@@ -20,7 +20,7 @@ const hrefs = (scope: HTMLElement) =>
       .map((a) => [a.textContent, a.getAttribute('href')]),
   )
 
-test('the header links home, to the export steps, the FAQ and the privacy page', () => {
+test('the header links home, to the export steps, the FAQ, the privacy page and the source code', () => {
   render(
     <Layout page="faq">
       <main />
@@ -31,8 +31,24 @@ test('the header links home, to the export steps, the FAQ and the privacy page',
     'Get your data': `${base}#how`,
     FAQ: `${base}faq.html`,
     Privacy: `${base}privacy.html`,
+    'Fork me on GitHub': 'https://github.com/nickatnight/openwrapped',
   })
 })
+
+test.each(['home', 'faq', 'privacy'] as const)(
+  'the %s page shows one fork me link to the repo, last in the header, in the same tab',
+  (page) => {
+    render(
+      <Layout page={page}>
+        <main />
+      </Layout>,
+    )
+    const fork = screen.getByRole('link', { name: 'Fork me on GitHub' })
+    expect(fork.getAttribute('href')).toBe('https://github.com/nickatnight/openwrapped')
+    expect(fork.hasAttribute('target')).toBe(false)
+    expect(within(screen.getByRole('banner')).getAllByRole('link').at(-1)).toBe(fork)
+  },
+)
 
 test('the footer links to the FAQ and the privacy page', () => {
   render(
@@ -127,7 +143,7 @@ test('on the home page the wordmark is not a link, so clicking it cannot reload 
     within(banner)
       .getAllByRole('link')
       .map((a) => a.textContent),
-  ).toEqual(['Get your data', 'FAQ', 'Privacy'])
+  ).toEqual(['Get your data', 'FAQ', 'Privacy', 'Fork me on GitHub'])
 })
 
 test('the header shows the favicon as a decorative logo inside the wordmark, linked home only off the home page', () => {
