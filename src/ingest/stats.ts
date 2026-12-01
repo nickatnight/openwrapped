@@ -19,8 +19,8 @@ export const mostCommon = (items: string[]) => top(items, 1)[0]?.[0] ?? ''
 
 export function busiestMonth(dates: Date[]) {
   if (!dates.length) return ''
-  const counts = monthBlocks(dates).map((b) => b.count)
-  return new Date(2000, counts.indexOf(Math.max(...counts))).toLocaleString('en', { month: 'long' })
+  const month = monthBlocks(dates).findIndex((b) => b.highlight)
+  return new Date(2000, month).toLocaleString('en', { month: 'long' })
 }
 
 // A local calendar day as a whole number, so consecutive days differ by exactly 1 even across a DST change.
@@ -56,16 +56,23 @@ type Blocks = NonNullable<StatSlide['blocks']>
 const lettered = (letters: string, indexOf: (d: Date) => number, dates: Date[]): Blocks =>
   [...letters].map((label, i) => ({ label, count: dates.filter((d) => indexOf(d) === i).length }))
 
-export const monthBlocks = (dates: Date[]) => lettered('JFMAMJJASOND', (d) => d.getMonth(), dates)
+/** Flags the one column a chart lights: `preferred` if it ties for the peak, else the earliest peak. */
+function highlightPeak(blocks: Blocks, preferred?: number): Blocks {
+  const peak = Math.max(...blocks.map((b) => b.count))
+  const lit =
+    preferred !== undefined && blocks[preferred]?.count === peak
+      ? preferred
+      : blocks.findIndex((b) => b.count === peak)
+  return blocks.map((b, i) => (i === lit ? { ...b, highlight: true } : b))
+}
+
+export const monthBlocks = (dates: Date[]) =>
+  highlightPeak(lettered('JFMAMJJASOND', (d) => d.getMonth(), dates))
 
 const weekdayOf = (d: Date) => (d.getDay() + 6) % 7
 
-export function weekdayBlocks(dates: Date[], card?: Date): Blocks {
-  const blocks = lettered('MTWTFSS', weekdayOf, dates)
-  const peak = Math.max(...blocks.map((b) => b.count))
-  const day = card && blocks[weekdayOf(card)]
-  return blocks.map((b) => (b === day && b.count === peak ? { ...b, highlight: true } : b))
-}
+export const weekdayBlocks = (dates: Date[], busiestDate?: Date) =>
+  highlightPeak(lettered('MTWTFSS', weekdayOf, dates), busiestDate && weekdayOf(busiestDate))
 
 const streakShown = 28
 

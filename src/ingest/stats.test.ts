@@ -104,6 +104,12 @@ test('busiestMonth gives a tie to the earlier month, whatever the order', () => 
   expect(busiestMonth([])).toBe('')
 })
 
+test('the month chart highlights the busiest month, the earlier one on a tie', () => {
+  const blocks = monthBlocks([at(9, 1), at(9, 2), at(4, 1), at(4, 2), at(1, 3)])
+  expect(blocks.filter((b) => b.highlight).map((b) => b.label)).toEqual(['A'])
+  expect(blocks[3]).toMatchObject({ count: 2, highlight: true })
+})
+
 test("the busiest day's chart highlights the card's weekday when it ties for the peak", () => {
   const dates = [at(5, 17, 9), at(5, 17, 12), at(5, 17, 20), at(5, 5), at(5, 12), at(5, 12, 18)]
   const [busiest] = funFacts(dates, 'rides')
@@ -111,7 +117,7 @@ test("the busiest day's chart highlights the card's weekday when it ties for the
   expect(busiest?.blocks?.[6]).toMatchObject({ count: 3, highlight: true })
 })
 
-test("the busiest day's chart flags nothing when the card's weekday is not the weekday peak", () => {
+test("the busiest day's chart highlights the busiest weekday when the card's weekday is not the peak", () => {
   const dates = [
     at(5, 17, 9),
     at(5, 17, 12),
@@ -123,6 +129,7 @@ test("the busiest day's chart flags nothing when the card's weekday is not the w
   ]
   const [busiest] = funFacts(dates, 'rides')
   expect(busiest?.value).toBe('Sunday, May 17')
-  expect(busiest?.blocks?.some((b) => b.highlight)).toBe(false)
   expect(busiest?.blocks?.map((b) => b.count)).toEqual([0, 4, 0, 0, 0, 0, 3])
+  expect(busiest?.blocks?.filter((b) => b.highlight).map((b) => b.label)).toEqual(['T'])
+  expect(busiest?.blocks?.[1]).toMatchObject({ highlight: true })
 })

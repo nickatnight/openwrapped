@@ -510,6 +510,7 @@ const counted = buildScenes('DoorDash', 2026, [
     blocks: [1, 0, 4, 2, 0, 0, 0, 0, 0, 0, 0, 1].map((count, i) => ({
       label: defined('JFMAMJJASOND'[i]),
       count,
+      ...(i === 2 && { highlight: true as const }),
     })),
     funFact: true,
   },
@@ -714,7 +715,7 @@ test.each(formats)(
   },
 )
 
-test('a column chart highlights one column: the flagged one, else the first peak', () => {
+test('a column chart highlights only the flagged column', () => {
   const week = (counts: number[], flag?: number) =>
     counts.map((count, i) => ({
       label: defined('MTWTFSS'[i]),
@@ -738,7 +739,7 @@ test('a column chart highlights one column: the flagged one, else the first peak
     return [...new Set(lit.map((sq) => xs.indexOf(sq.x)))]
   }
   expect(highlighted([1, 3, 0, 0, 0, 0, 3], 6)).toEqual([2])
-  expect(highlighted([1, 3, 0, 0, 0, 0, 3])).toEqual([1])
+  expect(highlighted([1, 3, 0, 0, 0, 0, 3])).toEqual([])
 })
 
 const listed = buildScenes('Netflix', 2026, [

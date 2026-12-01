@@ -261,8 +261,7 @@ function layoutChart({ unit, safeW }: Frame, blocks: Blocks, maxH: number): Char
   const pitch = Math.min(64 * unit, (safeW * 0.9) / perRow, maxH / (rows + 1))
   const labels = pitch >= 40 * unit && (!onOffRow || rows === 1)
   const h = (rows + (labels ? 1 : 0)) * pitch
-  const flagged = blocks.findIndex((b) => b.highlight)
-  const litColumn = flagged >= 0 ? flagged : blocks.findIndex((b) => b.count === peak)
+  const litColumn = blocks.findIndex((b) => b.highlight)
   return { pitch, rows, heights, labels, h, litColumn, onOffRow, perRow }
 }
 
