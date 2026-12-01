@@ -25,6 +25,7 @@ export const doordash: Vendor = {
     const orders = new Map(rows.map((r) => [orderKey(r), r]))
     const items = rows.reduce((s, r) => s + (num(r.QUANTITY) || 1), 0)
     // UNIT_PRICE × QUANTITY rather than SUBTOTAL, which is right whether SUBTOTAL is per item or repeated per order.
+    // shortcut: UNIT_PRICE is read as a plain decimal like "10.00", a format never checked against a real export; check one before trusting the total.
     const spent = rows.reduce((s, r) => s + num(r.UNIT_PRICE) * (num(r.QUANTITY) || 1), 0)
     // shortcut: the export has no currency column, so totals are shown in USD; read the country from DELIVERY_ADDRESS if non-US users matter.
     const currency = currencyCode()
