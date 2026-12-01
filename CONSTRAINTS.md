@@ -14,13 +14,13 @@ Read this before writing code. Do not weaken it to make a change pass.
     or set Do Not Track or Global Privacy Control.
   - GitHub's public REST API (`https://api.github.com`), only after the user submits a GitHub handle, sending only the
     handle and the year.
-- What never leaves the page:
+- Never sent to GitHub or analytics:
   - Dropped files, parsed data and other vendors' results never go to GitHub.
   - File contents, file names, parsed data, vendor names and the GitHub handle never go to analytics.
 - Beyond `'self'`, the build CSP allows only the three read-only GitHub API paths a lookup uses and the Umami Cloud endpoint:
-  - With an Umami ID:
+  - With a valid Umami ID:
     `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gateway.umami.is/api/send`
-  - Without one, only the three GitHub paths:
+  - Without a valid Umami ID, only the three GitHub paths:
     `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues`
   - Paths are exact, with no trailing `/`, because a source ending in `/` matches every path under it.
   - GitHub defines only GET on the three paths, so code on the page can't post to GitHub's write endpoints.
@@ -55,9 +55,10 @@ Read this before writing code. Do not weaken it to make a change pass.
   - They replace the old ESLint rules (typescript-eslint `recommended`, react-hooks `rules-of-hooks` and `exhaustive-deps`).
   - They are explicit because Biome ships some at info level, which `--error-on-warnings` does not fail,
     and a Biome upgrade could move others there. `biome.json` is the list.
-- `noUnusedVariables` and `noUnusedFunctionParameters` set `ignoreRestSiblings: false`, so an unused binding next to a `...rest` fails.
+- `noUnusedVariables` and `noUnusedFunctionParameters` set `ignoreRestSiblings: false`, so an unused binding next to a `...rest` fails, as under typescript-eslint.
 - After Biome, `pnpm lint` runs a `git grep` that fails on `@ts-ignore`, `@ts-nocheck` or `@ts-expect-error`, in any letter case,
-  in any `.ts`, `.tsx`, `.mts` or `.cts` file git doesn't ignore. Biome has no rule for the last two.
+  in any `.ts`, `.tsx`, `.mts` or `.cts` file git doesn't ignore.
+  Biome's `noTsIgnore` covers only `@ts-ignore`, so nothing else catches `@ts-nocheck` or `@ts-expect-error`.
 - Biome `organizeImports` groups and sorts imports: node, then `react`/`react-dom`, then packages, then paths.
   `pnpm format` fixes the order.
 
@@ -107,7 +108,7 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`).
 - Tests run as `pnpm test --coverage`, then the report uploads to Codecov.
 - Runs on `main` are serialized: one running, at most one pending, and a newer run replaces the pending one,
   so the newest commit is always checked.
-- A run on `main` deploys only when all of them pass.
+- A run on `main` deploys only when all four commands pass.
 - The Chrome contrast checks stay manual.
 
 ## Amendments
