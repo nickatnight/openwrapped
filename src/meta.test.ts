@@ -5,7 +5,6 @@ import faqHtml from '../faq.html?raw'
 import indexHtml from '../index.html?raw'
 import privacyHtml from '../privacy.html?raw'
 
-// Every PNG in public/ as a data URL, keyed by its path from the site root ('/og.png').
 const publicPngs = Object.fromEntries(
   Object.entries(
     import.meta.glob<string>('../public/*.png', {
