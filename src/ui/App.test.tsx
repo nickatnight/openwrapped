@@ -428,7 +428,8 @@ function holdFonts() {
 // A show whose name needs the latin-ext subsets, so a load without the drawn text would miss them.
 const accentedCsv = `${netflixCsv}Sam,2026-03-04 20:00:00,00:30:00,,Łódź Nights: Season 1: One,,iPhone,00:30:00,00:30:00,US (United States)\n`
 const asksForDrawnText = (asked: string[]) => {
-  expect(asked.length).toBeGreaterThan(0)
+  // One load per face: display, body and label.
+  expect(asked.length).toBeGreaterThanOrEqual(3)
   for (const text of asked) expect(text).toContain('Ł')
 }
 
@@ -443,7 +444,8 @@ test('the preview waits for the fonts that cover its text before it draws', asyn
     await screen.findByRole('combobox', { name: 'Size' })
     await new Promise((r) => setTimeout(r, 20))
     expect(drawn.size).toBe(0)
-    asksForDrawnText(asked)
+    // The first drop in a file also runs the lazy studio's blank font warm-up, which draws nothing.
+    asksForDrawnText(asked.filter((text) => text.trim()))
     release()
     // Paused at the start, the preview shows the settled intro rather than its blank first frame.
     await waitFor(() =>
