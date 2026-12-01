@@ -33,6 +33,8 @@ pnpm exec tsc   # type check
 pnpm build      # type check, then build to dist/
 ```
 
+The build counts page views only when `VITE_UMAMI_WEBSITE_ID` is set to an Umami website ID, as in `VITE_UMAMI_WEBSITE_ID=<id> pnpm build`. CI reads it from the `VITE_UMAMI_WEBSITE_ID` repository variable, so a fork builds without analytics unless it sets its own.
+
 ## Contributing
 
 To add a vendor, write a parser in `src/vendors/`, register it in `src/vendors/index.ts`, and add its name to `src/vendors/names.ts` and to both the meta description and the matching `og:description` in `index.html` (`src/meta.test.ts` fails if they differ). Add a fixture test like `src/vendors/doordash.test.ts`; shared fixtures live in `src/vendors/fixtures.ts`.
