@@ -26,7 +26,7 @@ export function VideoStudio({
   const soundtrack = useSoundtrack(setError)
   const fontText = useMemo(() => glyphsDrawn(scenes), [scenes])
   const { canvas, playing, toggle, pause } = usePlayback(render, duration, soundtrack.play, {
-    poster: scenes[0].duration / 2,
+    posterTime: scenes[0].duration / 2,
     fontText,
   })
   const { progress, saving, start, saveImage } = useExport(setError, fontText)

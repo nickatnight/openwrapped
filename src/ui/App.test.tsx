@@ -387,6 +387,9 @@ test('Save image stays disabled until its own save finishes', async () => {
   }
 })
 
+/** The opacity from which text counts as drawn for a viewer. */
+const visibleAlpha = 0.85
+
 /** jsdom has no 2D canvas: stand in contexts that record the text drawn on each canvas. */
 function stubCanvas() {
   const drawn = new Map<HTMLCanvasElement, string[]>()
@@ -397,7 +400,7 @@ function stubCanvas() {
     drawn.set(this, texts)
     let alpha = 1
     const stub: Record<string, unknown> = {
-      fillText: (text: string) => alpha >= 0.85 && texts.push(text),
+      fillText: (text: string) => alpha >= visibleAlpha && texts.push(text),
       measureText: (text: string) => ({ width: text.length * 10 }),
     }
     return new Proxy(stub, {

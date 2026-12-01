@@ -9,7 +9,7 @@ export function usePlayback(
   render: Render,
   duration: number,
   playAudio: PlayAudio,
-  { poster, fontText }: { poster: number; fontText: string },
+  { posterTime, fontText }: { posterTime: number; fontText: string },
 ) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const time = useRef(0)
@@ -26,11 +26,11 @@ export function usePlayback(
   useEffect(() => {
     if (playing) return
     let live = true
-    void loadFonts(fontText).then(() => live && draw(time.current || poster))
+    void loadFonts(fontText).then(() => live && draw(time.current || posterTime))
     return () => {
       live = false
     }
-  }, [playing, draw, poster, fontText])
+  }, [playing, draw, posterTime, fontText])
 
   useEffect(() => {
     if (!playing) return
