@@ -9,17 +9,25 @@ export type Template = {
   background: (ctx: Ctx, t: number, w: number, h: number) => void
 }
 
-const rand = (i: number) => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1
+const hash01 = (i: number) => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1
 
-function glow(ctx: Ctx, x: number, y: number, r: number, rgb: string, alpha: number) {
+type Rgb = [r: number, g: number, b: number]
+
+function glow(ctx: Ctx, x: number, y: number, r: number, [red, green, blue]: Rgb, alpha: number) {
   const g = ctx.createRadialGradient(x, y, 0, x, y, r)
-  g.addColorStop(0, `rgba(${rgb},${alpha})`)
-  g.addColorStop(1, `rgba(${rgb},0)`)
+  g.addColorStop(0, `rgba(${red},${green},${blue},${alpha})`)
+  g.addColorStop(1, `rgba(${red},${green},${blue},0)`)
   ctx.fillStyle = g
   ctx.fillRect(x - r, y - r, r * 2, r * 2)
 }
 
-const neonOrbs = ['244,114,182', '34,211,238', '167,139,250', '251,113,133', '96,165,250']
+const neonOrbs: Rgb[] = [
+  [244, 114, 182],
+  [34, 211, 238],
+  [167, 139, 250],
+  [251, 113, 133],
+  [96, 165, 250],
+]
 
 export const templates: [Template, ...Template[]] = [
   {
@@ -38,19 +46,19 @@ export const templates: [Template, ...Template[]] = [
 
       const r = Math.max(w, h) * 0.24
       neonOrbs.forEach((rgb, i) => {
-        const x = w * (0.5 + 0.5 * Math.sin(t * (0.21 + rand(i) * 0.12) + i * 2.1))
-        const y = h * (0.5 + 0.5 * Math.cos(t * (0.17 + rand(i + 9) * 0.1) + i * 1.3))
-        glow(ctx, x, y, r * (0.8 + 0.4 * rand(i + 5)), rgb, 0.8)
+        const x = w * (0.5 + 0.5 * Math.sin(t * (0.21 + hash01(i) * 0.12) + i * 2.1))
+        const y = h * (0.5 + 0.5 * Math.cos(t * (0.17 + hash01(i + 9) * 0.1) + i * 1.3))
+        glow(ctx, x, y, r * (0.8 + 0.4 * hash01(i + 5)), rgb, 0.8)
       })
 
       ctx.fillStyle = '#ffffff'
       const s = Math.min(w, h) / 1080
       for (let i = 0; i < 40; i++) {
-        const x = rand(i + 100) * w
-        const y = (((rand(i + 200) * h - t * (12 + rand(i + 300) * 24) * s) % h) + h) % h
-        ctx.globalAlpha = 0.25 + 0.55 * Math.max(0, Math.sin(t * (1.5 + rand(i + 500) * 2) + i))
+        const x = hash01(i + 100) * w
+        const y = (((hash01(i + 200) * h - t * (12 + hash01(i + 300) * 24) * s) % h) + h) % h
+        ctx.globalAlpha = 0.25 + 0.55 * Math.max(0, Math.sin(t * (1.5 + hash01(i + 500) * 2) + i))
         ctx.beginPath()
-        ctx.arc(x, y, (2 + rand(i + 400) * 3) * s, 0, Math.PI * 2)
+        ctx.arc(x, y, (2 + hash01(i + 400) * 3) * s, 0, Math.PI * 2)
         ctx.fill()
       }
       ctx.globalAlpha = 1
@@ -119,7 +127,7 @@ export const templates: [Template, ...Template[]] = [
       g.addColorStop(1, '#1e1b4b')
       ctx.fillStyle = g
       ctx.fillRect(0, 0, w, h)
-      glow(ctx, w / 2, cy, 420 * s, '254,240,138', 0.6)
+      glow(ctx, w / 2, cy, 420 * s, [254, 240, 138], 0.6)
       ctx.fillStyle = '#fde047'
       ctx.beginPath()
       ctx.arc(w / 2, cy, 210 * s, 0, Math.PI * 2)
@@ -139,11 +147,11 @@ export const templates: [Template, ...Template[]] = [
 
       ctx.fillStyle = '#fef3c7'
       for (let i = 0; i < 36; i++) {
-        const y = h - ((rand(i + 600) * h + t * (40 + rand(i + 700) * 60) * s) % h)
-        const x = rand(i + 800) * w + Math.sin(t * 0.9 + i) * 24 * s
+        const y = h - ((hash01(i + 600) * h + t * (40 + hash01(i + 700) * 60) * s) % h)
+        const x = hash01(i + 800) * w + Math.sin(t * 0.9 + i) * 24 * s
         ctx.globalAlpha = 0.2 + 0.6 * (y / h)
         ctx.beginPath()
-        ctx.arc(x, y, (2.5 + rand(i + 900) * 3.5) * s, 0, Math.PI * 2)
+        ctx.arc(x, y, (2.5 + hash01(i + 900) * 3.5) * s, 0, Math.PI * 2)
         ctx.fill()
       }
       ctx.globalAlpha = 1
