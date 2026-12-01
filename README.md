@@ -1,0 +1,37 @@
+# OpenWrapped
+
+[![CI](https://github.com/nickatnight/openwrapped/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nickatnight/openwrapped/actions/workflows/ci.yml) [![codecov](https://codecov.io/gh/nickatnight/openwrapped/branch/main/graph/badge.svg)](https://codecov.io/gh/nickatnight/openwrapped) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+Wrapped-style recaps, as story slides and an MP4 video, made from your own data exports. Your browser reads the files and uploads nothing. Try it at [openwrapped.com](https://openwrapped.com).
+
+## Supported exports
+
+- Netflix: viewing history from your personal information download.
+- Uber: rides and Uber Eats orders, either or both, from your data download.
+- DoorDash: orders from your copy of your data.
+
+## Privacy
+
+The app parses your files in the browser and never uploads them. The production build's Content Security Policy lets pages load only the site's own files and connect only to Umami Cloud's page-view endpoint. Umami counting runs only when a Umami website ID is set at build time, and skips visitors who send Do Not Track or Global Privacy Control or who opt out. Read the full policy at [openwrapped.com/privacy.html](https://openwrapped.com/privacy.html).
+
+## Develop
+
+You need Node 24 and pnpm (the version is pinned by `packageManager` in `package.json`).
+
+```sh
+pnpm install
+pnpm dev        # Vite dev server
+pnpm test       # Vitest
+pnpm lint       # Biome, then a check for TypeScript suppression comments
+pnpm exec tsc   # type check
+pnpm build      # type check, then build to dist/
+```
+
+## Contributing
+
+To add a vendor, write a parser in `src/vendors/`, register it in `src/vendors/index.ts`, and add a test against a fixture in `src/vendors/fixtures.ts`.
+The quality bar for every change is in [CONSTRAINTS.md](CONSTRAINTS.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
