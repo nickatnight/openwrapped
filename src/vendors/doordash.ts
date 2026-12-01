@@ -45,22 +45,24 @@ export const doordash: Vendor = {
         detail: 'Item prices, before fees, tax and tip',
         lead: 'How much went on food?',
       },
-      {
-        ...ranking(
-          'Top restaurants',
-          [...orders.values()].flatMap((r) => r.STORE_NAME || []),
-          'orders',
-        ),
-        lead: 'Where did you order from most?',
-      },
-      {
-        ...ranking(
-          'Most ordered',
-          rows.flatMap((r) => r.ITEM || []),
-          'times',
-        ),
-        lead: 'And what did you order most?',
-      },
+      ...[
+        {
+          ...ranking(
+            'Top restaurants',
+            [...orders.values()].flatMap((r) => r.STORE_NAME || []),
+            'orders',
+          ),
+          lead: 'Where did you order from most?',
+        },
+        {
+          ...ranking(
+            'Most ordered',
+            rows.flatMap((r) => r.ITEM || []),
+            'times',
+          ),
+          lead: 'And what did you order most?',
+        },
+      ].filter((r) => r.items.length),
       {
         kind: 'stat',
         title: 'Busiest month',

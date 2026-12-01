@@ -89,3 +89,9 @@ test('streakBlocks marks the longest streak with 2 quiet days either side', () =
   ])
   expect(streakBlocks([])).toEqual([])
 })
+
+test('streakBlocks shows only the last 28 days of a longer streak, then its 2 quiet days', () => {
+  const days = Array.from({ length: 60 }, (_, i) => at(1, 10 + i))
+  const blocks = streakBlocks(days)
+  expect(blocks.map((b) => b.count)).toEqual([...Array(28).fill(1), 0, 0])
+})

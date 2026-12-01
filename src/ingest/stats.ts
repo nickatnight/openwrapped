@@ -58,12 +58,18 @@ export const monthBlocks = (dates: Date[]) => lettered('JFMAMJJASOND', (d) => d.
 export const weekdayBlocks = (dates: Date[]) =>
   lettered('MTWTFSS', (d) => (d.getDay() + 6) % 7, dates)
 
+// A longer streak shows its last 28 days so the squares stay readable; the slide's value still gives its length.
+const streakShown = 28
+
 export function streakBlocks(dates: Date[]): Blocks {
   const { first, length } = longestRun(dates)
   if (!length) return []
-  return Array.from({ length: length + 4 }, (_, i) => ({
-    label: String(new Date((first - 2 + i) * 864e5).getUTCDate()),
-    count: i >= 2 && i < length + 2 ? 1 : 0,
+  const shown = Math.min(length, streakShown)
+  const quietBefore = shown < length ? 0 : 2
+  const start = first + length - shown - quietBefore
+  return Array.from({ length: quietBefore + shown + 2 }, (_, i) => ({
+    label: String(new Date((start + i) * 864e5).getUTCDate()),
+    count: i >= quietBefore && i < quietBefore + shown ? 1 : 0,
   }))
 }
 

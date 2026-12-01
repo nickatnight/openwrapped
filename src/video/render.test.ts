@@ -7,10 +7,8 @@ import { buildScenes, type Scenes, totalDuration } from './timeline'
 
 function recordingCtx() {
   const calls: unknown[][] = []
-  const props: Record<string, unknown> = { font: '10px sans-serif', globalAlpha: 1 }
-  const gradient = {
-    addColorStop: (...args: unknown[]) => void calls.push(['addColorStop', ...args]),
-  }
+  let props: Record<string, unknown> = { font: '10px sans-serif', globalAlpha: 1 }
+  const saved: (typeof props)[] = []
   const ctx = new Proxy(
     {},
     {
@@ -19,15 +17,17 @@ function recordingCtx() {
           ? props[key]
           : (...args: unknown[]) => {
               calls.push([key, ...args])
+              // Like a real canvas, save and restore cover state such as font, alpha and letterSpacing.
+              if (key === 'save') saved.push({ ...props })
+              if (key === 'restore') props = saved.pop() ?? props
               const size = parseFloat(String(props.font).match(/([0-9.]+)px/)?.[1] ?? '10')
               const spacing = parseFloat(String(props.letterSpacing ?? '0')) || 0
-              return key === 'measureText'
-                ? { width: String(args[0]).length * (size * 0.6 + spacing) }
-                : gradient
+              if (key === 'measureText')
+                return { width: String(args[0]).length * (size * 0.6 + spacing) }
             },
       set: (_, key: string, value: unknown) => {
         props[key] = value
-        calls.push([key, typeof value === 'object' ? 'gradient' : value])
+        calls.push([key, value])
         return true
       },
     },
@@ -168,10 +168,10 @@ const times = ([a, b, c, d, e, f]: Matrix, [p, q, r, s, t, u]: Matrix): Matrix =
 
 function placed(calls: unknown[][]) {
   let m: Matrix = [1, 0, 0, 1, 0, 0]
-  const stack: Matrix[] = []
   let align = 'start'
   let size = 10
   let spacing = 0
+  const stack: [Matrix, string, number, number][] = []
   const shapes: { what: string; points: [number, number][] }[] = []
   const at = (x: number, y: number): [number, number] => [
     m[0] * x + m[2] * y + m[4],
@@ -179,8 +179,8 @@ function placed(calls: unknown[][]) {
   ]
   for (const [name, ...args] of calls) {
     const [p, q, r, s] = args.map(Number) as [number, number, number, number]
-    if (name === 'save') stack.push(m)
-    if (name === 'restore') m = stack.pop() ?? [1, 0, 0, 1, 0, 0]
+    if (name === 'save') stack.push([m, align, size, spacing])
+    if (name === 'restore') [m, align, size, spacing] = stack.pop() ?? [m, align, size, spacing]
     if (name === 'translate') m = times(m, [1, 0, 0, 1, p, q])
     if (name === 'scale') m = times(m, [p, 0, 0, q, 0, 0])
     if (name === 'rotate') m = times(m, [Math.cos(p), Math.sin(p), -Math.sin(p), Math.cos(p), 0, 0])
@@ -215,7 +215,6 @@ const isProgress = (c: unknown[]) => c[0] === 'fillRect' && c[4] === progressBar
 
 const outside = ({ w, h }: { w: number; h: number }, calls: unknown[][]) =>
   placed(calls)
-    .filter(({ points }) => points.some(([, y]) => y >= h * 0.1))
     .filter(({ what }) => what !== 'corner')
     .filter(({ points }) =>
       points.some(
@@ -523,7 +522,7 @@ function squares(calls: unknown[][]) {
   return calls.flatMap((c) => {
     if (c[0] === 'fillStyle') style = c[1]
     const isSquare = c[0] === 'roundRect' && c[3] === c[4] && !isCornerCard(c)
-    return isSquare ? [{ fill: style, x: Number(c[1]) }] : []
+    return isSquare ? [{ fill: style, x: Number(c[1]), side: Number(c[3]) }] : []
   })
 }
 
@@ -583,11 +582,15 @@ function cornerCard(calls: unknown[][]) {
   let angle = 0
   let at: unknown[] = []
   const fills: unknown[] = []
+  let moved: unknown[] = []
   for (const c of calls) {
     if (c[0] === 'fillStyle') style = c[1]
     if (c[0] === 'rotate') angle = Number(c[1])
-    if (c[0] === 'translate') at = c.slice(1)
-    if (isCornerCard(c)) fills.push(style)
+    if (c[0] === 'translate') moved = c.slice(1)
+    if (isCornerCard(c)) {
+      fills.push(style)
+      if (!at.length) at = moved
+    }
   }
   return { fills, degrees: (angle * 180) / Math.PI, at }
 }
@@ -658,3 +661,38 @@ test.each(formats)('in $name the corner card never sits under scene text', (form
     }
   }
 })
+
+test.each(formats)(
+  'in $name a 60-day streak lights every day before the fade, in squares of 24 px or more',
+  (format) => {
+    // 2 quiet days, 60 streak days, 2 quiet days: more than streakBlocks ever returns, to test the renderer's own bounds.
+    const blocks = Array.from({ length: 64 }, (_, i) => ({
+      label: String(i),
+      count: i >= 2 && i < 62 ? 1 : 0,
+    }))
+    const long = buildScenes('Netflix', 2026, [
+      {
+        kind: 'stat',
+        title: 'Longest streak',
+        value: '60 days',
+        blocks,
+        funFact: true,
+      },
+    ])
+    const scene = long[1]!
+    const draw = createRenderer(long, format)
+    const accent = pairFor(1).accent
+    const { ctx, calls } = recordingCtx()
+    draw(ctx, scene.start + scene.duration - 0.31)
+    let alpha = 1
+    let style: unknown
+    const lit = calls.filter((c) => {
+      if (c[0] === 'globalAlpha') alpha = Number(c[1])
+      if (c[0] === 'fillStyle') style = c[1]
+      const isSquare = c[0] === 'roundRect' && c[3] === c[4] && !isCornerCard(c)
+      return isSquare && style === accent && alpha >= 0.85
+    })
+    expect(lit).toHaveLength(60)
+    for (const sq of squares(calls)) expect(Number(sq.side)).toBeGreaterThanOrEqual(24)
+  },
+)

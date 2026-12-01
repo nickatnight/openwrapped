@@ -317,6 +317,28 @@ test('export waits for the video fonts before it starts', async () => {
   }
 })
 
+test('Save image stays disabled until its own save finishes', async () => {
+  let fontsLoaded = () => {}
+  const pending = new Promise<void>((resolve) => (fontsLoaded = resolve))
+  Object.defineProperty(document, 'fonts', { value: { load: () => pending }, configurable: true })
+  try {
+    render(<App />)
+    fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+      target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+    })
+    await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+    const save = await screen.findByRole('button', { name: 'Save image' })
+    fireEvent.click(save)
+    expect(save).toHaveProperty('disabled', true)
+    fontsLoaded()
+    // jsdom can't draw, so the save ends in an error, and the button comes back.
+    await screen.findByRole('alert')
+    expect(save).toHaveProperty('disabled', false)
+  } finally {
+    Reflect.deleteProperty(document, 'fonts')
+  }
+})
+
 test('Save image downloads the share card as a PNG at the chosen size', async () => {
   const drawn: { w: number; h: number; texts: string[] }[] = []
   // jsdom has no 2D canvas, so stand in a context that only records the text it is asked to draw.

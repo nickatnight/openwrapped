@@ -8,6 +8,7 @@ import type { Render } from './render'
 
 export function useExport(setError: (message: string) => void) {
   const [progress, setProgress] = useState<number | null>(null)
+  const [saving, setSaving] = useState(false)
 
   async function start(options: Omit<ExportOptions, 'onProgress'>, filename: string) {
     setError('')
@@ -23,6 +24,7 @@ export function useExport(setError: (message: string) => void) {
 
   async function saveImage(render: Render, { w, h }: Format, t: number, filename: string) {
     setError('')
+    setSaving(true)
     try {
       await loadFonts()
       const canvas = document.createElement('canvas')
@@ -37,9 +39,10 @@ export function useExport(setError: (message: string) => void) {
     } catch (e) {
       setError(`Saving the image failed: ${errorMessage(e)}`)
     }
+    setSaving(false)
   }
 
-  return { progress, start, saveImage }
+  return { progress, saving, start, saveImage }
 }
 
 function downloadBlob(blob: Blob, filename: string) {

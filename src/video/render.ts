@@ -185,9 +185,19 @@ function drawTitle(
 
 function drawLabel(ctx: Ctx, frame: Frame, text: string, y: number) {
   const size = 36 * frame.unit
-  ctx.letterSpacing = `${size * 0.16}px`
-  drawTitle(ctx, frame, text.toUpperCase(), y, labelFont(size))
-  ctx.letterSpacing = '0px'
+  const tracking = size * 0.16
+  ctx.save()
+  ctx.letterSpacing = `${tracking}px`
+  // Canvas tracks after the last glyph too, so centred text sits half a tracking left without this.
+  ctx.translate(tracking / 2, 0)
+  drawTitle(
+    ctx,
+    { ...frame, safeW: frame.safeW - tracking },
+    text.toUpperCase(),
+    y,
+    labelFont(size),
+  )
+  ctx.restore()
 }
 
 function drawLead(ctx: Ctx, frame: Frame, lead: string, y: number) {
@@ -217,6 +227,7 @@ type ChartLayout = {
   h: number
   peak: number
   presence: boolean
+  perRow: number
 }
 
 const chartTint = 'rgba(27,16,48,0.2)'
@@ -230,18 +241,21 @@ function layoutChart({ unit, safeW }: Frame, blocks: Blocks, maxH: number): Char
   const heights = blocks.map((b) =>
     presence ? 1 : b.count > 0 ? Math.max(1, Math.round(b.count * scale)) : 0,
   )
-  const rows = Math.max(1, ...heights)
-  const pitch = Math.min(64 * unit, (safeW * 0.9) / blocks.length, maxH / (rows + 1))
-  const labels = pitch >= 40 * unit
-  return { pitch, rows, heights, labels, h: (rows + (labels ? 1 : 0)) * pitch, peak, presence }
+  // A presence row wraps at 16 squares, so a long streak keeps squares big enough to read.
+  const perRow = presence ? Math.min(blocks.length, 16) : blocks.length
+  const rows = presence ? Math.ceil(blocks.length / perRow) : Math.max(1, ...heights)
+  const pitch = Math.min(64 * unit, (safeW * 0.9) / perRow, maxH / (rows + 1))
+  const labels = pitch >= 40 * unit && (!presence || rows === 1)
+  const h = (rows + (labels ? 1 : 0)) * pitch
+  return { pitch, rows, heights, labels, h, peak, presence, perRow }
 }
 
 function drawChart(ctx: Ctx, frame: Frame, blocks: Blocks, layout: ChartLayout, cy: number) {
   const { pair, w, unit, revealTime, fadeOut } = frame
   if (revealTime <= 0) return
-  const { pitch, rows, heights, labels, h, peak, presence } = layout
+  const { pitch, rows, heights, labels, h, peak, presence, perRow } = layout
   const side = pitch * 0.82
-  const left = w / 2 - (blocks.length * pitch) / 2 + (pitch - side) / 2
+  const left = w / 2 - (perRow * pitch) / 2 + (pitch - side) / 2
   const floor = cy - h / 2 + rows * pitch - (pitch - side) / 2
   const shown = ease(revealTime / 0.3) * fadeOut
   const square = (x: number, row: number, fill: string, alpha: number) => {
@@ -251,13 +265,16 @@ function drawChart(ctx: Ctx, frame: Frame, blocks: Blocks, layout: ChartLayout, 
     ctx.roundRect(x, floor - (row + 1) * pitch + (pitch - side), side, side, side * 0.2)
     ctx.fill()
   }
+  // However many days are lit, the whole run lights within 1.5 s, well before the scene fades.
+  const step = Math.min(stagger, 1.5 / blocks.filter((b) => b.count > 0).length)
   let lit = 0
   blocks.forEach((b, i) => {
-    const x = left + i * pitch
+    const x = left + (i % perRow) * pitch
     if (presence) {
-      square(x, 0, chartTint, shown)
-      const p = b.count > 0 ? clamp((revealTime - 0.5 - lit++ * stagger) / 0.2) : 0
-      if (p > 0) square(x, 0, pair.accent, ease(p) * fadeOut)
+      const row = rows - 1 - Math.floor(i / perRow)
+      square(x, row, chartTint, shown)
+      const p = b.count > 0 ? clamp((revealTime - 0.5 - lit++ * step) / 0.2) : 0
+      if (p > 0) square(x, row, pair.accent, ease(p) * fadeOut)
     } else {
       const grown = Math.ceil((heights[i] ?? 0) * ease((revealTime - 0.5 - i * stagger) / 0.4))
       for (let row = 0; row < grown; row++)

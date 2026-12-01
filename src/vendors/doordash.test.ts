@@ -64,3 +64,11 @@ test('doordash leads into every slide and charts orders by month', () => {
     0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0,
   ])
 })
+
+test('doordash leaves out a ranking with nothing to rank', () => {
+  const header = orders.split('\n')[0]
+  const blank = `"","Mains","","5.00","1","5.00","2026-06-14 12:00:00","2026-06-14 12:30:00","A"`
+  const s = doordash.wrap({ 'consumer_order_details.csv': `${header}\n${blank}\n` }, 2026)
+  expect(s.map((x) => x.title)).not.toContain('Top restaurants')
+  expect(s.map((x) => x.title)).not.toContain('Most ordered')
+})
