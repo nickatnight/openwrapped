@@ -15,7 +15,6 @@ type Frame = {
   safeW: number
   safeH: number
   sceneTime: number
-  /** Seconds since the reveal began: negative during a lead-in. */
   revealTime: number
   fadeOut: number
 }
@@ -47,10 +46,8 @@ const degrees = (d: number) => (d * Math.PI) / 180
 const popPeak = 1.05
 const pop = (x: number) =>
   x < 0.6 ? 0.8 + (popPeak - 0.8) * ease(x / 0.6) : popPeak - (popPeak - 1) * ease((x - 0.6) / 0.4)
-// List pills settle into place with a slight overshoot; layout leaves room for its peak.
 const settle = (x: number) => 0.85 + 0.15 * easeOutBack(x)
 const settlePeak = Math.max(...Array.from({ length: 101 }, (_, i) => settle(i / 100)))
-// The outro freezes once its content is in, so its last frame is the share image Save image writes.
 const shareHoldTime = 1
 
 function wrapText(ctx: Ctx, text: string, maxW: number) {
@@ -64,7 +61,6 @@ function wrapText(ctx: Ctx, text: string, maxW: number) {
   return lines
 }
 
-/** wrapText's line count at the narrowest width that keeps it, so the lines come out even and no last word stands alone. */
 function balance(ctx: Ctx, text: string, maxW: number) {
   const count = wrapText(ctx, text, maxW).length
   let [narrow, wide] = [0, maxW]
@@ -76,7 +72,6 @@ function balance(ctx: Ctx, text: string, maxW: number) {
   return wrapText(ctx, text, wide)
 }
 
-/** Centres for blocks stacked around cy; an undefined height is a block the scene leaves out. */
 function stack(cy: number, gap: number, heights: (number | undefined)[]) {
   const shown = heights.filter((x) => x !== undefined)
   let y = cy - (shown.reduce((a, b) => a + b, 0) + gap * (shown.length - 1)) / 2
@@ -88,7 +83,6 @@ function stack(cy: number, gap: number, heights: (number | undefined)[]) {
 }
 
 const wipeTime = 0.3
-// Decoration sizes at a 1080 px short side, exported so tests can tell these shapes from scene content.
 export const cornerCardSize = 420
 export const progressBarHeight = 6
 const { display, body, label: labelFont } = theme.fonts
@@ -148,7 +142,6 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
     ctx.textBaseline = 'middle'
     renderScene(s.kind, ctx, s, frame)
     ctx.globalAlpha = 1
-    // The next colour grows over this scene's fading content, so the change reads as one clean wipe.
     const wipe = clamp((sceneTime - s.duration + wipeTime) / wipeTime) ** 2
     if (wipe > 0 && !isLast) {
       ctx.save()
@@ -213,8 +206,6 @@ function drawLabel(ctx: Ctx, frame: Frame, text: string, y: number) {
   ctx.restore()
 }
 
-// The lead line is the lead-in's one idea: large, balanced, centred on the frame, then it lifts away. In a short
-// composition the label sits near the middle, so the lead never starts above a gap below it.
 function drawLead(ctx: Ctx, frame: Frame, lead: string, labelY: number) {
   const { pair, w, h, unit, safeW, sceneTime, revealTime, fadeOut } = frame
   if (revealTime >= 0.3) return
@@ -244,7 +235,6 @@ type ChartLayout = {
   heights: number[]
   labels: boolean
   h: number
-  /** The one column lit in the text colour. */
   lit: number
   presence: boolean
   perRow: number
@@ -254,14 +244,12 @@ const chartTint = 'rgba(27,16,48,0.2)'
 
 function layoutChart({ unit, safeW }: Frame, blocks: Blocks, maxH: number): ChartLayout {
   const peak = Math.max(...blocks.map((b) => b.count))
-  // Counts of only 0 and 1 (a streak, or one order a month) read as days lit or not, in a single row.
   const presence = peak <= 1
   const maxRows = Math.min(8, Math.max(3, Math.floor(maxH / (44 * unit)) - 1))
   const scale = Math.min(1, maxRows / peak)
   const heights = blocks.map((b) =>
     presence ? 1 : b.count > 0 ? Math.max(1, Math.round(b.count * scale)) : 0,
   )
-  // A presence row wraps at 16 squares, so a long streak keeps squares big enough to read.
   const perRow = presence ? Math.min(blocks.length, 16) : blocks.length
   const rows = presence ? Math.ceil(blocks.length / perRow) : Math.max(1, ...heights)
   const pitch = Math.min(64 * unit, (safeW * 0.9) / perRow, maxH / (rows + 1))
@@ -287,7 +275,6 @@ function drawChart(ctx: Ctx, frame: Frame, blocks: Blocks, layout: ChartLayout, 
     ctx.roundRect(x, floor - (row + 1) * pitch + (pitch - side), side, side, side * 0.2)
     ctx.fill()
   }
-  // However many days are lit, the whole run lights within 1.5 s, well before the scene fades.
   const step = Math.min(stagger, 1.5 / blocks.filter((b) => b.count > 0).length)
   let lit = 0
   blocks.forEach((b, i) => {
@@ -311,7 +298,6 @@ function drawChart(ctx: Ctx, frame: Frame, blocks: Blocks, layout: ChartLayout, 
   })
 }
 
-/** boundsH is the height of the tilted card's upright bounding box at the pop's peak: what the layout stacks. */
 type CardLayout = { size: number; lines: string[]; w: number; h: number; boundsH: number }
 
 function fitCard(
@@ -466,10 +452,7 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   const tilt = degrees(s.funFact ? 4 : -3)
   const fixed = labelH + (s.detail ? detailH + gap : 0) + (s.funFact ? badgeH + gap : 0) + gap
   const blocks = s.blocks?.length ? s.blocks : undefined
-  // The value is the scene's idea, so the card is sized first, leaving a chart only the room for 3 rows
-  // and labels; the chart then takes whatever the card leaves.
   const chartRoom = blocks ? 4 * 44 * unit + gap : 0
-  // A big number keeps room above and below so its edge lines miss the corner cards.
   const cornerRoom = s.funFact ? 0 : 2 * 80 * unit
   const card = fitCard(
     ctx,
@@ -481,7 +464,6 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   )
   const chart =
     blocks &&
-    // A card that hit its size floor can overrun its room; a chart squeezed to nothing beats a negative size.
     layoutChart(
       frame,
       blocks,
@@ -514,8 +496,6 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   }
 }
 
-// No card or pill shows more than about 200 characters, so a huge string from a bad file is cut before it is
-// wrapped or trimmed a character at a time.
 const maxChars = 200
 
 function truncate(ctx: Ctx, text: string, maxW: number) {
@@ -531,8 +511,6 @@ const tintFor = ({ text }: Pair) =>
 function drawTopList(ctx: Ctx, s: RankingSlide, frame: Frame) {
   const { pair, w, h, unit, safeW, safeH, revealTime, fadeOut } = frame
   const [labelH, gap] = [36 * unit, 44 * unit]
-  // A tall frame has room for taller pills and larger type. The type grows less than the pills so a name
-  // still has room beside its count.
   const portrait = h > w
   const pitch = Math.min((portrait ? 176 : 128) * unit, (safeH - labelH - gap) / s.items.length)
   const pillH = pitch * 0.8

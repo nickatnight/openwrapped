@@ -5,7 +5,6 @@ import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 import { netflixCsv } from '../vendors/fixtures'
 import App from './App'
 
-// A tab opened before a deploy asks for a hashed studio chunk that no longer exists.
 vi.mock('../video/VideoStudio', async () => {
   throw new TypeError('Failed to fetch dynamically imported module')
 })

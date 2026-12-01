@@ -24,14 +24,12 @@ function recordingCtx() {
           ? props[key]
           : (...args: unknown[]) => {
               calls.push([key, ...args])
-              // Like a real canvas, save and restore cover state such as font, alpha and letterSpacing.
               if (key === 'save') saved.push({ ...props })
               if (key === 'restore') props = saved.pop() ?? props
               if (key === 'fillText') alphas.push(Number(props.globalAlpha))
               const size = parseFloat(String(props.font).match(/([0-9.]+)px/)?.[1] ?? '10')
               const spacing = parseFloat(String(props.letterSpacing ?? '0')) || 0
               if (key === 'measureText') {
-                // A real measureText costs time in proportion to the text, so tests can bound the work.
                 measured += String(args[0]).length
                 return { width: String(args[0]).length * (size * 0.6 + spacing) }
               }
@@ -149,7 +147,6 @@ test.each(formats)(
       const draw = createRenderer(video, format)
       const { duration } = video[0]
       const last = video.length - 1
-      // Entry, mid-wipe, scene edges, every scene's lead-in and mid-reveal (charts filling), and the outro.
       const times = [0.6, duration - 0.1, duration + 0.1, into(video, last, duration - 0.2)]
       for (const s of video) times.push(s.start + s.leadIn / 2, s.start + s.leadIn + 0.7)
       for (const t of times) {
@@ -159,7 +156,6 @@ test.each(formats)(
         draw(a.ctx, t)
         draw(recordingCtx().ctx, t + 1.7)
         draw(b.ctx, t)
-        // A renderer that has drawn nothing yet must agree too, so state kept between calls can't hide.
         createRenderer(video, format)(fresh.ctx, t)
         expect(a.calls.length).toBeGreaterThan(0)
         expect(a.calls, `at ${t.toFixed(2)} s`).toEqual(b.calls)
@@ -221,7 +217,6 @@ function placed(calls: unknown[][]) {
   return shapes
 }
 
-// Every format has a 1080 px short side, so a renderer unit is one pixel here.
 const isCornerCard = (c: unknown[]) =>
   c[0] === 'roundRect' && c[3] === cornerCardSize && c[4] === cornerCardSize
 const isProgress = (c: unknown[]) => c[0] === 'fillRect' && c[4] === progressBarHeight
@@ -365,7 +360,6 @@ test('a fun fact gets a "Fun fact" pill and a smaller card than a big number', (
 })
 
 test('a top list draws its title, then a pill per item with rank, label and count', () => {
-  // The square frame keeps the base pill size, so the fake 0.6 em widths leave the labels whole.
   const { ctx, texts } = recordingCtx()
   createRenderer(scenes, defined(formats[1]))(ctx, into(scenes, 2, 2))
   expect(texts()).toEqual([
@@ -681,7 +675,6 @@ test.each(formats)('in $name the corner card never sits under scene text', (form
 test.each(formats)(
   'in $name a 60-day streak lights every day before the fade, in squares of 24 px or more',
   (format) => {
-    // 2 quiet days, 60 streak days, 2 quiet days: more than streakBlocks ever returns, to test the renderer's own bounds.
     const blocks = Array.from({ length: 64 }, (_, i) => ({
       label: String(i),
       count: i >= 2 && i < 62 ? 1 : 0,
@@ -710,7 +703,6 @@ test.each(formats)(
     })
     expect(lit).toHaveLength(60)
     for (const sq of squares(calls)) expect(Number(sq.side)).toBeGreaterThanOrEqual(24)
-    // A chart wrapped over several rows drops its day labels, and stays inside the safe area.
     expect(texts().filter((t) => /^\d+$/.test(String(t)))).toEqual([])
     expect(outside(format, calls)).toEqual([])
   },
@@ -735,7 +727,6 @@ test('a column chart highlights one column: the flagged one, else the first peak
     ])
     const { ctx, calls } = recordingCtx()
     createRenderer(sc, formats[0])(ctx, into(sc, 1, 2.5))
-    // Columns with no squares draw nothing, so this is the index among Monday, Tuesday and Sunday.
     const xs = [...new Set(squares(calls).map((sq) => sq.x))].sort((a, b) => a - b)
     const lit = squares(calls).filter((sq) => sq.fill === pairFor(1).text)
     return [...new Set(lit.map((sq) => xs.indexOf(sq.x)))]
@@ -774,7 +765,6 @@ test("during a top list's lead-in only its label and lead show, and pills come a
   expect(firstPill).toBeGreaterThanOrEqual(list.leadIn)
 })
 
-/** Squares per chart column, keyed by x. */
 const columns = (calls: unknown[][]) => {
   const byX = new Map<number, number>()
   for (const sq of squares(calls)) byX.set(sq.x, (byX.get(sq.x) ?? 0) + 1)
@@ -787,7 +777,6 @@ test.each(formats)('in $name a month column never stacks more than 8 squares', (
   createRenderer(statScenes, format)(ctx, month.start + month.leadIn + 2.5)
   const heights = [...columns(calls).values()]
   expect(Math.max(...heights)).toBeLessThanOrEqual(8)
-  // March, the peak at 40 orders, is the third column and the tallest.
   expect(heights[2]).toBe(Math.max(...heights))
 })
 
@@ -802,7 +791,6 @@ test('chart columns and streak days fill in 80 ms apart', () => {
     }
     return seen.slice(1).map((ms, i) => ms - defined(seen[i]))
   }
-  // The month chart's columns are Jan, Mar, Apr and Dec, staggered 80 ms per position; the streak lights 3 days.
   const columnGaps = firstSeen(1, (calls) => columns(calls).size, 4)
   const dayGaps = firstSeen(
     2,
@@ -823,7 +811,6 @@ test('every text on the share image is fully opaque', () => {
   expect(alphas).toEqual(texts().map(() => 1))
 })
 
-/** Each fillText with its font size and y, in drawing order. */
 const textsWithSize = (calls: unknown[][]) => {
   let size = 10
   return calls.flatMap((c) => {
@@ -840,7 +827,6 @@ test.each(formats)(
     createRenderer(counted, format)(ctx, month.start + month.leadIn * 0.6)
     const lines = textsWithSize(calls).slice(1)
     expect(lines.map((l) => l.text).join(' ')).toBe('When did you order the most?')
-    // A short lead keeps the full 112 px, or at most one shrink step.
     for (const line of lines) expect(line.size).toBeGreaterThanOrEqual(112 * 0.92)
     const middle = (defined(lines[0]).y + defined(lines.at(-1)).y) / 2
     expect(Math.abs(middle - format.h / 2)).toBeLessThan(1)
@@ -894,7 +880,6 @@ test('a huge label from a bad file is cut short quickly instead of stalling the 
     const { ctx, texts, measured } = recordingCtx()
     createRenderer(huge, formats[0])(ctx, s.start + s.leadIn + 2)
     expect(texts().length).toBeGreaterThan(0)
-    // Cutting a 220k-character label a character at a time would measure billions of characters.
     expect(measured()).toBeLessThan(1_000_000)
   }
   expect(performance.now() - started).toBeLessThan(1000)
@@ -914,7 +899,6 @@ test('a value too long to fit still leaves the chart no negative sizes', () => {
   for (const format of formats) {
     const { ctx, calls } = recordingCtx()
     createRenderer(crowded, format)(ctx, into(crowded, 1, 2.5))
-    // A real canvas throws on a roundRect with a negative size or radius.
     for (const c of calls.filter((c) => c[0] === 'roundRect'))
       for (const n of c.slice(3).flat()) expect(Number(n)).toBeGreaterThanOrEqual(0)
   }
@@ -937,7 +921,6 @@ test.each(formats)(
     createRenderer(single, format)(ctx, list.start + list.leadIn * 0.6)
     const [label, ...lead] = textsWithSize(calls)
     expect(defined(label).text).toBe('TOP RESTAURANTS')
-    // Each line's box spans 0.36 em above and below its middle.
     const labelBottom = defined(label).y + defined(label).size * 0.36
     const leadTop = defined(lead[0]).y - defined(lead[0]).size * 0.36
     expect(leadTop).toBeGreaterThan(labelBottom)

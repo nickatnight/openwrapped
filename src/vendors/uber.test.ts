@@ -225,7 +225,6 @@ test('uber adds a busiest day and a streak of rides only once each reaches 3', (
   })
   expect(fact(s, 'Busiest day')).toHaveProperty(
     'blocks',
-    // Sunday is the card's weekday and the peak, so it is the column the chart lights.
     [1, 0, 0, 0, 0, 1, 3].map((count, i) => ({
       label: 'MTWTFSS'[i],
       count,
@@ -239,7 +238,6 @@ test('uber adds a busiest day and a streak of rides only once each reaches 3', (
   })
   expect(fact(s, 'Longest streak')).toHaveProperty(
     'blocks',
-    // Thursday 14 to Wednesday 20 May.
     [...'TFSSMTW'].map((label, i) => ({ label, count: i >= 2 && i <= 4 ? 1 : 0 })),
   )
   expect(fact(s, 'Late-night rides')).toMatchObject({ funFact: true })

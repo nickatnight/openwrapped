@@ -1,4 +1,3 @@
-// src/ui may import src/video only as types: the studio is loaded with import() so it stays out of the index page.
 // Biome's noRestrictedImports can't tell type-only imports apart, so this rule is a plugin.
 language js
 

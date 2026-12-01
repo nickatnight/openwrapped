@@ -25,7 +25,6 @@ export default defineConfig(({ mode }) => {
       },
     ],
     test: {
-      // Fixtures are UTC timestamps read on the viewer's local calendar, so every runner (CLI, IDE) pins the zone.
       env: { TZ: 'UTC' },
       coverage: { provider: 'v8', reporter: ['text', 'lcov'], include: ['src/**'] },
     },

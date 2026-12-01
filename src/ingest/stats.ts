@@ -17,7 +17,6 @@ export const lateNight = (dates: Date[]) => dates.filter((d) => d.getHours() < 4
 
 export const mostCommon = (items: string[]) => top(items, 1)[0]?.[0] ?? ''
 
-// The earliest month wins a tie, the same column the month chart lights.
 export function busiestMonth(dates: Date[]) {
   if (!dates.length) return ''
   const counts = monthBlocks(dates).map((b) => b.count)
@@ -61,7 +60,6 @@ export const monthBlocks = (dates: Date[]) => lettered('JFMAMJJASOND', (d) => d.
 
 const weekdayOf = (d: Date) => (d.getDay() + 6) % 7
 
-/** Events per weekday, Monday first. The chart lights `card`'s weekday if it ties for the peak, so it agrees with the card. */
 export function weekdayBlocks(dates: Date[], card?: Date): Blocks {
   const blocks = lettered('MTWTFSS', weekdayOf, dates)
   const peak = Math.max(...blocks.map((b) => b.count))
@@ -69,7 +67,6 @@ export function weekdayBlocks(dates: Date[], card?: Date): Blocks {
   return blocks.map((b) => (b === day && b.count === peak ? { ...b, highlight: true } : b))
 }
 
-// A longer streak shows its last 28 days so the squares stay readable; the slide's value still gives its length.
 const streakShown = 28
 
 export function streakBlocks(dates: Date[]): Blocks {

@@ -81,7 +81,6 @@ test('weekdayBlocks counts events per weekday, Monday first', () => {
 
 test('streakBlocks marks the longest streak with 2 quiet days either side', () => {
   const blocks = streakBlocks([at(4, 29), at(4, 30), at(4, 30, 20), at(5, 1), at(5, 9)])
-  // 27 April 2026 is a Monday.
   expect(blocks).toEqual([
     { label: 'M', count: 0 },
     { label: 'T', count: 0 },
@@ -106,7 +105,6 @@ test('busiestMonth gives a tie to the earlier month, whatever the order', () => 
 })
 
 test("the busiest day's chart highlights the card's weekday when it ties for the peak", () => {
-  // Sunday 17 May has 3 rides; Tuesdays 5 and 12 May have 3 between them, so the two weekdays tie.
   const dates = [at(5, 17, 9), at(5, 17, 12), at(5, 17, 20), at(5, 5), at(5, 12), at(5, 12, 18)]
   const [busiest] = funFacts(dates, 'rides')
   expect(busiest?.blocks?.filter((b) => b.highlight).map((b) => b.label)).toEqual(['S'])
@@ -114,7 +112,6 @@ test("the busiest day's chart highlights the card's weekday when it ties for the
 })
 
 test("the busiest day's chart flags nothing when the card's weekday is not the weekday peak", () => {
-  // Three rides on Sunday 17 May; four Tuesdays with one ride each make Tuesday the busiest weekday.
   const dates = [
     at(5, 17, 9),
     at(5, 17, 12),
