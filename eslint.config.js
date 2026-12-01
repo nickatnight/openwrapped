@@ -41,5 +41,24 @@ export default defineConfig([
   },
   { files: ['src/vendors/**'], rules: noImports(react, ui, video) },
   { files: ['src/video/**'], rules: noImports(ui) },
+  {
+    // The studio is lazy-loaded to keep it out of the index page; a static import from the UI would pull it back in.
+    files: ['src/ui/**'],
+    ignores: ['src/ui/**/*.test.tsx'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '(^|/)video(/|$)',
+              message: 'Load the video studio lazily (import()); static imports may be type-only.',
+              allowTypeImports: true,
+            },
+          ],
+        },
+      ],
+    },
+  },
   { files: ['src/analytics.ts', 'src/csp.ts'], rules: noImports(react, ui, video, vendors) },
 ])

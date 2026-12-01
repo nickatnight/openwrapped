@@ -474,7 +474,12 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   )
   const chart =
     blocks &&
-    layoutChart(frame, blocks, Math.min(9 * 64 * unit, safeH - fixed - card.boundsH - gap))
+    // A card that hit its size floor can overrun its room; a chart squeezed to nothing beats a negative size.
+    layoutChart(
+      frame,
+      blocks,
+      Math.max(0, Math.min(9 * 64 * unit, safeH - fixed - card.boundsH - gap)),
+    )
   const [badgeY, labelY, cardY, chartY, detailY] = stack(h / 2, gap, [
     s.funFact ? badgeH : undefined,
     labelH,

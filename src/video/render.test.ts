@@ -876,3 +876,23 @@ test('a huge label from a bad file is cut short quickly instead of stalling the 
   }
   expect(performance.now() - started).toBeLessThan(1000)
 })
+
+test('a value too long to fit still leaves the chart no negative sizes', () => {
+  const crowded = buildScenes('Netflix', 2026, [
+    {
+      kind: 'stat',
+      title: 'Busiest day',
+      value: Array.from({ length: 40 }, (_, i) => `Word${i}`).join(' '),
+      detail: 'a detail line',
+      blocks: [3, 9, 12, 4, 2, 7, 1].map((count, i) => ({ label: 'MTWTFSS'[i]!, count })),
+      funFact: true,
+    },
+  ])
+  for (const format of formats) {
+    const { ctx, calls } = recordingCtx()
+    createRenderer(crowded, format)(ctx, into(crowded, 1, 2.5))
+    // A real canvas throws on a roundRect with a negative size or radius.
+    for (const c of calls.filter((c) => c[0] === 'roundRect'))
+      for (const n of c.slice(3).flat()) expect(Number(n)).toBeGreaterThanOrEqual(0)
+  }
+})

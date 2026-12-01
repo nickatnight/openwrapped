@@ -1,11 +1,22 @@
 import { lazy, Suspense } from 'react'
 
+import type { VideoStudio as Studio } from '../video/VideoStudio'
 import { SlideView } from './SlideView'
 import type { Wrap } from './useWraps'
 
-// The renderer and encoder load only once a wrap exists, keeping them out of the page's first download.
+const StudioUnavailable: typeof Studio = () => (
+  <p role="alert" className="callout callout-error">
+    The video tools couldn't load. Reload the page to try again.
+  </p>
+)
+
+// The renderer and encoder load only once a wrap exists, keeping them out of the page's first download. A deploy
+// replaces the hashed chunk, so a tab opened before it can fail to load it; the wrap then stays on screen.
 const VideoStudio = lazy(() =>
-  import('../video/VideoStudio').then((m) => ({ default: m.VideoStudio })),
+  import('../video/VideoStudio').then(
+    (m) => ({ default: m.VideoStudio }),
+    () => ({ default: StudioUnavailable }),
+  ),
 )
 
 export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
