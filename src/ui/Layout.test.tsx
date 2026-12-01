@@ -132,7 +132,6 @@ test('on the home page the wordmark is not a link, so clicking it cannot reload 
 test('the header shows the favicon as a decorative logo inside the wordmark, linked home only off the home page', () => {
   const logo = () => {
     const wordmark = within(screen.getByRole('banner')).getByText('OpenWrapped')
-    // alt="" gives the img role presentation, so it is found by tag, not by role.
     const img = wordmark.querySelector('img')
     expect(img?.getAttribute('alt')).toBe('')
     expect(img?.getAttribute('src')).toBe(`${base}favicon.svg`)
