@@ -339,30 +339,70 @@ test('Save image stays disabled until its own save finishes', async () => {
   }
 })
 
-test('Save image downloads the share card as a PNG at the chosen size', async () => {
-  const drawn: { w: number; h: number; texts: string[] }[] = []
-  // jsdom has no 2D canvas, so stand in a context that only records the text it is asked to draw.
+/** jsdom has no 2D canvas: stand in contexts that record the text drawn on each canvas. */
+function stubCanvas() {
+  const drawn = new Map<HTMLCanvasElement, string[]>()
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
     this: HTMLCanvasElement,
   ) {
-    const frame = { w: this.width, h: this.height, texts: [] as string[] }
-    drawn.push(frame)
+    const texts = drawn.get(this) ?? []
+    drawn.set(this, texts)
     const stub: Record<string, unknown> = {
-      fillText: (text: string) => frame.texts.push(text),
+      fillText: (text: string) => texts.push(text),
       measureText: (text: string) => ({ width: text.length * 10 }),
     }
     return new Proxy(stub, { get: (t, k: string) => t[k] ?? (() => {}), set: () => true }) as never
   })
-  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) =>
-    done(new Blob(['png'], { type: 'image/png' })),
-  )
-  URL.createObjectURL = () => 'blob:share'
-  const saved: string[] = []
+  return drawn
+}
+
+function holdFonts() {
+  let release = () => {}
+  const pending = new Promise<void>((resolve) => (release = resolve))
+  Object.defineProperty(document, 'fonts', { value: { load: () => pending }, configurable: true })
+  return release
+}
+
+test('the preview waits for the video fonts before it draws', async () => {
+  const drawn = stubCanvas()
+  const release = holdFonts()
+  try {
+    render(<App />)
+    fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+      target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+    })
+    await screen.findByRole('combobox', { name: 'Size' })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(drawn.size).toBe(0)
+    release()
+    await waitFor(() => expect(drawn.size).toBe(1))
+  } finally {
+    vi.restoreAllMocks()
+    Reflect.deleteProperty(document, 'fonts')
+  }
+})
+
+test('Save image waits for the fonts, then downloads the share card as a PNG at the chosen size', async () => {
+  // downloadBlob revokes its URL a second later; fake timers let the test run that before restoring URL.
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  const drawn = stubCanvas()
+  const saved: { name: string; canvas?: HTMLCanvasElement }[] = []
+  const encoded: HTMLCanvasElement[] = []
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
+    this: HTMLCanvasElement,
+    done,
+  ) {
+    encoded.push(this)
+    done(new Blob(['png'], { type: 'image/png' }))
+  })
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
     this: HTMLAnchorElement,
   ) {
-    saved.push(this.download)
+    saved.push({ name: this.download, canvas: encoded.at(-1) })
   })
+  URL.createObjectURL = () => 'blob:share'
+  URL.revokeObjectURL = () => {}
+  const release = holdFonts()
   try {
     render(<App />)
     fireEvent.change(screen.getByLabelText(/drop export zips/i), {
@@ -373,11 +413,19 @@ test('Save image downloads the share card as a PNG at the chosen size', async ()
       target: { value: '1:1 (Feed)' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Save image' }))
-    await waitFor(() => expect(saved).toEqual(['netflix-2026-wrapped.png']))
-    const image = drawn.at(-1)!
-    expect([image.w, image.h]).toEqual([1080, 1080])
-    expect(image.texts).toEqual(expect.arrayContaining(['Netflix 2026', 'openwrapped.com']))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(saved).toEqual([])
+    release()
+    await waitFor(() => expect(saved.map((s) => s.name)).toEqual(['netflix-2026-wrapped.png']))
+    const image = saved[0]!.canvas!
+    expect([image.width, image.height]).toEqual([1080, 1080])
+    expect(drawn.get(image)).toEqual(expect.arrayContaining(['Netflix 2026', 'openwrapped.com']))
   } finally {
+    vi.runOnlyPendingTimers()
+    vi.useRealTimers()
     vi.restoreAllMocks()
+    Reflect.deleteProperty(document, 'fonts')
+    Reflect.deleteProperty(URL, 'createObjectURL')
+    Reflect.deleteProperty(URL, 'revokeObjectURL')
   }
 })

@@ -9,6 +9,7 @@ function recordingCtx() {
   const calls: unknown[][] = []
   let props: Record<string, unknown> = { font: '10px sans-serif', globalAlpha: 1 }
   const saved: (typeof props)[] = []
+  const alphas: number[] = []
   const ctx = new Proxy(
     {},
     {
@@ -20,6 +21,7 @@ function recordingCtx() {
               // Like a real canvas, save and restore cover state such as font, alpha and letterSpacing.
               if (key === 'save') saved.push({ ...props })
               if (key === 'restore') props = saved.pop() ?? props
+              if (key === 'fillText') alphas.push(Number(props.globalAlpha))
               const size = parseFloat(String(props.font).match(/([0-9.]+)px/)?.[1] ?? '10')
               const spacing = parseFloat(String(props.letterSpacing ?? '0')) || 0
               if (key === 'measureText')
@@ -33,7 +35,7 @@ function recordingCtx() {
     },
   )
   const texts = () => calls.filter((c) => c[0] === 'fillText').map((c) => c[1])
-  return { ctx: ctx as Ctx, calls, texts }
+  return { ctx: ctx as Ctx, calls, texts, alphas }
 }
 
 const scenes = buildScenes('Netflix', 2026, [
@@ -134,24 +136,22 @@ test("the next scene's colour wipes in during the last 0.3 s of a scene", () => 
 test.each(formats)(
   'draws the same calls for the same t in $name, whatever was drawn before',
   (format) => {
-    const draw = createRenderer(scenes, format)
-    const { duration } = scenes[0]
-    const last = scenes.length - 1
-    for (const t of [
-      0.6,
-      duration - 0.1,
-      duration + 0.1,
-      into(scenes, 2, 1.3),
-      into(scenes, last, 0.2),
-      into(scenes, last, duration - 0.2),
-    ]) {
-      const a = recordingCtx()
-      const b = recordingCtx()
-      draw(a.ctx, t)
-      draw(recordingCtx().ctx, t + 1.7)
-      draw(b.ctx, t)
-      expect(a.calls.length).toBeGreaterThan(0)
-      expect(a.calls).toEqual(b.calls)
+    for (const video of [scenes, statScenes, counted]) {
+      const draw = createRenderer(video, format)
+      const { duration } = video[0]
+      const last = video.length - 1
+      // Entry, mid-wipe, scene edges, every scene's lead-in and mid-reveal (charts filling), and the outro.
+      const times = [0.6, duration - 0.1, duration + 0.1, into(video, last, duration - 0.2)]
+      for (const s of video) times.push(s.start + s.leadIn / 2, s.start + s.leadIn + 0.7)
+      for (const t of times) {
+        const a = recordingCtx()
+        const b = recordingCtx()
+        draw(a.ctx, t)
+        draw(recordingCtx().ctx, t + 1.7)
+        draw(b.ctx, t)
+        expect(a.calls.length).toBeGreaterThan(0)
+        expect(a.calls, `at ${t.toFixed(2)} s`).toEqual(b.calls)
+      }
     }
   },
 )
@@ -723,4 +723,83 @@ test('a column chart highlights one column: the flagged one, else the first peak
   }
   expect(highlighted([1, 3, 0, 0, 0, 0, 3], 6)).toEqual([2])
   expect(highlighted([1, 3, 0, 0, 0, 0, 3])).toEqual([1])
+})
+
+const listed = buildScenes('Netflix', 2026, [
+  {
+    kind: 'ranking',
+    title: 'Top shows',
+    unit: 'sessions',
+    lead: 'What did you keep coming back to?',
+    items: [
+      { label: 'Dark', count: 4 },
+      { label: 'Ozark', count: 2 },
+    ],
+  },
+])
+
+test("during a top list's lead-in only its label and lead show, and pills come after it", () => {
+  const list = listed[1]!
+  const at = (sceneTime: number) => {
+    const { ctx, calls, texts } = recordingCtx()
+    createRenderer(listed, formats[0])(ctx, list.start + sceneTime)
+    return { calls, texts: texts() }
+  }
+  const lead = at(list.leadIn * 0.6)
+  expect(lead.texts[0]).toBe('TOP SHOWS')
+  expect(lead.texts.slice(1).join(' ')).toBe('What did you keep coming back to?')
+  expect(lead.calls.filter((c) => c[0] === 'roundRect' && !isCornerCard(c))).toEqual([])
+  const firstPill = [...Array(100).keys()]
+    .map((i) => i * 0.03)
+    .find((t) => at(t).texts.includes('1'))
+  expect(firstPill).toBeGreaterThanOrEqual(list.leadIn)
+})
+
+/** Squares per chart column, keyed by x. */
+const columns = (calls: unknown[][]) => {
+  const byX = new Map<number, number>()
+  for (const sq of squares(calls)) byX.set(sq.x, (byX.get(sq.x) ?? 0) + 1)
+  return byX
+}
+
+test.each(formats)('in $name a month column never stacks more than 8 squares', (format) => {
+  const month = statScenes.find((s) => s.title === 'Busiest month')!
+  const { ctx, calls } = recordingCtx()
+  createRenderer(statScenes, format)(ctx, month.start + month.leadIn + 2.5)
+  const heights = [...columns(calls).values()]
+  expect(Math.max(...heights)).toBeLessThanOrEqual(8)
+  // March, the peak at 40 orders, is the third column and the tallest.
+  expect(heights[2]).toBe(Math.max(...heights))
+})
+
+test('chart columns and streak days fill in 80 ms apart', () => {
+  const firstSeen = (scene: number, count: (calls: unknown[][]) => number, n: number) => {
+    const s = counted[scene]!
+    const seen: number[] = []
+    for (let ms = 0; ms < 2500 && seen.length < n; ms += 2) {
+      const { ctx, calls } = recordingCtx()
+      createRenderer(counted, formats[0])(ctx, s.start + s.leadIn + ms / 1000)
+      while (seen.length < Math.min(n, count(calls))) seen.push(ms)
+    }
+    return seen.slice(1).map((ms, i) => ms - seen[i]!)
+  }
+  // The month chart's columns are Jan, Mar, Apr and Dec, staggered 80 ms per position; the streak lights 3 days.
+  const columnGaps = firstSeen(1, (calls) => columns(calls).size, 4)
+  const dayGaps = firstSeen(
+    2,
+    (calls) => squares(calls).filter((sq) => sq.fill === pairFor(2).accent).length,
+    3,
+  )
+  const expected = [2 * 80, 80, 8 * 80, 80, 80]
+  ;[...columnGaps, ...dayGaps].forEach((gap, k) =>
+    expect(Math.abs(gap - expected[k]!)).toBeLessThanOrEqual(4),
+  )
+  expect([...columnGaps, ...dayGaps]).toHaveLength(5)
+})
+
+test('every text on the share image is fully opaque', () => {
+  const { ctx, texts, alphas } = recordingCtx()
+  createRenderer(share, formats[0])(ctx, end)
+  expect(texts().length).toBeGreaterThan(0)
+  expect(alphas).toEqual(texts().map(() => 1))
 })

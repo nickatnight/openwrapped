@@ -103,7 +103,8 @@ test('uber reads ride times as the local wall-clock time, west of UTC too', () =
     expect(headline(s, 'Rides taken')).toBe('1')
     expect(headline(s, 'Late-night rides')).toBe('1')
   } finally {
-    process.env.TZ = tz
+    if (tz === undefined) delete process.env.TZ
+    else process.env.TZ = tz
   }
 })
 

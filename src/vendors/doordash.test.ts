@@ -72,3 +72,20 @@ test('doordash leaves out a ranking with nothing to rank', () => {
   expect(s.map((x) => x.title)).not.toContain('Top restaurants')
   expect(s.map((x) => x.title)).not.toContain('Most ordered')
 })
+
+test('doordash reads CREATED_AT as UTC, so a late-evening order lands on the local day before', () => {
+  const tz = process.env.TZ
+  process.env.TZ = 'America/Los_Angeles'
+  try {
+    const header = orders.split('\n')[0]
+    const row = (store: string) =>
+      `"Taco","Mains","${store}","5.00","1","5.00","2026-06-15 03:00:00.250000000","2026-06-15 03:30:00","A"`
+    const csv = [header, row('Taco Spot'), row('Pho House'), row('Old Slice')].join('\n')
+    const s = doordash.wrap({ 'consumer_order_details.csv': csv }, 2026)
+    // 03:00 UTC on 15 June is 20:00 on 14 June in Los Angeles; read as local time it would stay on the 15th.
+    expect(s.find((x) => x.title === 'Busiest day')).toMatchObject({ value: 'Sunday, June 14' })
+  } finally {
+    if (tz === undefined) delete process.env.TZ
+    else process.env.TZ = tz
+  }
+})

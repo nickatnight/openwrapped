@@ -62,7 +62,8 @@ test('longestStreak and busiestDay follow the local calendar across a DST change
     expect(longestStreak([at(3, 7, 23), at(3, 8, 23), at(3, 9, 0)])).toBe(3)
     expect(busiestDay([at(3, 8, 0), at(3, 8, 23), at(3, 9, 0)])?.count).toBe(2)
   } finally {
-    process.env.TZ = tz
+    if (tz === undefined) delete process.env.TZ
+    else process.env.TZ = tz
   }
 })
 
