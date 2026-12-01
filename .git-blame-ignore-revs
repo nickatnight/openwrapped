@@ -1,4 +1,4 @@
 # style(format): apply prettier to the repo
 15808ffdfb4cdcb2d315ba5f0b7317a5ad020571
-# build(lint): group and sort imports with simple-import-sort (pnpm lint --fix output)
+# build(lint): group and sort imports with simple-import-sort
 fe9779c058fc995e4de8c2ff40c9aef299c5734c
