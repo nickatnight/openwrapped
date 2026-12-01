@@ -1,5 +1,5 @@
 import type { ByKind, RankingSlide, Slide, StatSlide } from '../domain'
-import { formatStat, rankingLines, topLabel } from '../format'
+import { formatStat } from '../format'
 import type { Format } from './formats'
 import { type Pair, pairFor, theme } from './theme'
 import { type Scene, sceneAt, type Scenes } from './timeline'
@@ -17,12 +17,7 @@ type Frame = {
   safeH: number
   sceneTime: number
   fadeOut: number
-  maxW: number
-  headlineY: number
-  titleY: number
-  footerY: number
 }
-type HeadlineLayout = { size: number; lines: string[]; belowY: number }
 
 type SceneRenderers = {
   [K in Slide['kind']]: (ctx: Ctx, scene: ByKind<Scene>[K], frame: Frame) => void
@@ -30,12 +25,7 @@ type SceneRenderers = {
 
 const sceneRenderers: SceneRenderers = {
   stat: drawStat,
-  ranking: (ctx, s, frame) => {
-    drawTitle(ctx, frame, s.title, frame.titleY)
-    const headline = layoutHeadline(ctx, frame, topLabel(s))
-    drawHeadline(ctx, frame, headline)
-    drawBars(ctx, frame, s, headline.belowY)
-  },
+  ranking: drawTopList,
 }
 
 const renderScene = <K extends Slide['kind']>(
@@ -76,11 +66,6 @@ function stack(cy: number, gap: number, heights: number[]) {
   })
 }
 
-function headlineYFor(kind: Slide['kind'], w: number, h: number) {
-  const needsRoomForBars = kind === 'ranking' && h <= w
-  return h * (needsRoomForBars ? 0.36 : 0.45)
-}
-
 const wipeTime = 0.3
 const { display, body } = theme.fonts
 
@@ -102,8 +87,6 @@ function drawBackground(ctx: Ctx, { bg, text }: Pair, t: number, w: number, h: n
 
 export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
   const unit = Math.min(w, h) / 1080
-  const maxW = w * 0.8
-  const footerY = h - 100 * unit
   return (ctx, t) => {
     const s = sceneAt(scenes, t)
     const i = scenes.indexOf(s)
@@ -121,7 +104,6 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
     }
     ctx.restore()
 
-    const headlineY = headlineYFor(s.kind, w, h)
     const frame = {
       pair,
       w,
@@ -131,10 +113,6 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
       safeH: h * 0.8,
       sceneTime,
       fadeOut: clamp((s.duration - sceneTime) / 0.3),
-      maxW,
-      headlineY,
-      titleY: headlineY - h * 0.15,
-      footerY,
     }
     drawProgressBars(ctx, scenes, t, pair.text, w, unit)
     ctx.textAlign = 'center'
@@ -291,80 +269,59 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   }
 }
 
-function fitHeadline(ctx: Ctx, text: string, maxW: number, maxH: number, unit: number) {
-  for (let size = 200 * unit; ; size *= 0.9) {
-    ctx.font = `700 ${size}px ${display}`
-    const lines = wrapText(ctx, text, maxW)
-    const fits =
-      lines.length <= 2 &&
-      lines.length * size * 1.1 <= maxH &&
-      lines.every((l) => ctx.measureText(l).width <= maxW)
-    if (fits || size < 70 * unit) return { size, lines }
-  }
+/** `text`, cut with an ellipsis if needed so that it fits `maxW` in the current font. */
+function truncate(ctx: Ctx, text: string, maxW: number) {
+  if (ctx.measureText(text).width <= maxW) return text
+  let cut = text
+  while (cut && ctx.measureText(`${cut}\u2026`).width > maxW) cut = cut.slice(0, -1)
+  return `${cut.trimEnd()}\u2026`
 }
 
-function layoutHeadline(
-  ctx: Ctx,
-  { unit, maxW, headlineY, titleY }: Frame,
-  finalValue: string,
-): HeadlineLayout {
-  const heightClearOfTitle = 2 * (headlineY - titleY - 40 * unit)
-  const { size, lines } = fitHeadline(ctx, finalValue, maxW, heightClearOfTitle, unit)
-  const top = headlineY - (lines.length - 1) * size * 0.55
-  return { size, lines, belowY: top + (lines.length - 0.5) * size * 1.1 + 50 * unit }
-}
+// Quieter pills tint toward the opposite of the text colour, so the text on them only gains contrast.
+const tintFor = ({ text }: Pair) =>
+  text === theme.colors.ink ? 'rgba(255,255,255,0.4)' : 'rgba(27,16,48,0.25)'
 
-function drawHeadline(
-  ctx: Ctx,
-  { pair, w, sceneTime, fadeOut, maxW, headlineY }: Frame,
-  { size, lines }: HeadlineLayout,
-) {
-  const pop = clamp((sceneTime - 0.3) / 0.5)
-  const k = 0.6 + 0.4 * easeOutBack(pop)
-  ctx.fillStyle = pair.text
-  ctx.save()
-  ctx.translate(w / 2, headlineY)
-  ctx.scale(k, k)
-  ctx.font = `700 ${size}px ${display}`
-  ctx.globalAlpha = ease(pop / 0.5) * fadeOut
-  lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * size * 1.1, maxW))
-  ctx.restore()
-}
+function drawTopList(ctx: Ctx, s: RankingSlide, frame: Frame) {
+  const { pair, w, h, unit, safeW, safeH, sceneTime, fadeOut } = frame
+  const [titleH, gap] = [52 * unit, 44 * unit]
+  const pitch = Math.min(128 * unit, (safeH - titleH - gap) / s.items.length)
+  const pillH = pitch * 0.8
+  const listH = s.items.length * pitch - (pitch - pillH)
+  const [titleY, listY] = stack(h / 2, gap, [titleH, listH]) as [number, number]
+  drawTitle(ctx, frame, s.title, titleY)
 
-function drawBars(
-  ctx: Ctx,
-  { pair, w, unit, maxW, sceneTime, fadeOut, footerY }: Frame,
-  s: RankingSlide,
-  y: number,
-) {
-  const max = Math.max(...s.items.map((item) => item.count))
-  const barsW = Math.min(maxW, 900 * unit)
-  // A headline that wraps past the footer leaves no room; skip the bars rather than ask for negative sizes.
-  const pitch = Math.min(110 * unit, (footerY - 50 * unit - y) / s.items.length)
-  if (!(pitch > 0)) return
-  const barH = pitch * 0.78
-  const x = w / 2 - barsW / 2
-  ctx.textAlign = 'left'
-  ctx.font = `600 ${Math.min(40 * unit, barH * 0.5)}px ${body}`
-  const lines = rankingLines(s)
-  s.items.forEach(({ count }, i) => {
-    const grow = ease((sceneTime - 0.7 - i * 0.12) / 0.7)
-    const alpha = clamp(grow * 3) * fadeOut
-    const top = y - 20 * unit + i * pitch
-    ctx.globalAlpha = alpha
-    ctx.fillStyle = 'rgba(0,0,0,0.55)'
+  // Leaves room for the settle's overshoot past full width.
+  const pillW = Math.min(safeW / 1.03, 960 * unit)
+  const pad = pillH * 0.45
+  const size = Math.min(42 * unit, pillH * 0.42)
+  s.items.forEach(({ label, count }, i) => {
+    const p = clamp((sceneTime - 0.35 - (i * theme.motion.staggerMs) / 1000) / 0.5)
+    if (p <= 0) return
+    const k = 0.85 + 0.15 * easeOutBack(p)
+    const [fill, ink] = i === 0 ? [pair.accent, pair.onAccent] : [tintFor(pair), pair.text]
+    ctx.save()
+    ctx.translate(w / 2, listY - listH / 2 + i * pitch + pillH / 2)
+    ctx.scale(k, k)
+    ctx.globalAlpha = ease(p / 0.4) * fadeOut
+    ctx.fillStyle = fill
     ctx.beginPath()
-    ctx.roundRect(x, top, barsW, barH, barH / 2)
+    ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, pillH / 2)
     ctx.fill()
-    ctx.fillStyle = 'rgba(255,255,255,0.08)'
-    ctx.fill()
-    ctx.fillStyle = pair.accent
-    ctx.beginPath()
-    ctx.roundRect(x, top, (barsW * count * grow) / max, barH, barH / 2)
-    ctx.fill()
-    ctx.globalAlpha = alpha
-    ctx.fillStyle = pair.text
-    ctx.fillText(lines[i] ?? '', x + 28 * unit, top + barH / 2, barsW - 56 * unit)
+    ctx.fillStyle = ink
+    const left = -pillW / 2 + pad
+    ctx.textAlign = 'left'
+    ctx.font = `700 ${size * 1.15}px ${display}`
+    ctx.fillText(`${i + 1}`, left, 0)
+    const countText = `${count} ${s.unit}`
+    ctx.font = `700 ${size}px ${body}`
+    const countW = ctx.measureText(countText).width
+    ctx.font = `600 ${size}px ${body}`
+    const labelX = left + size * 1.6
+    ctx.fillText(truncate(ctx, label, pillW / 2 - pad - countW - size * 0.8 - labelX), labelX, 0)
+    ctx.textAlign = 'right'
+    ctx.font = `700 ${size}px ${body}`
+    ctx.fillText(countText, pillW / 2 - pad, 0)
+    ctx.restore()
   })
   ctx.textAlign = 'center'
 }

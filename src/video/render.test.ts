@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import { formats } from './formats'
 import { createRenderer, type Ctx } from './render'
-import { buildScenes } from './timeline'
+import { buildScenes, type Scenes } from './timeline'
 
 function recordingCtx() {
   const calls: unknown[][] = []
@@ -48,6 +48,8 @@ const scenes = buildScenes('Netflix', 2026, [
   },
 ])
 const render = createRenderer(scenes, formats[0])
+/** A time `sceneTime` seconds into scene `i`, so no test assumes how long a scene lasts. */
+const into = (sc: Scenes, i: number, sceneTime: number) => sc[i]!.start + sceneTime
 const textAt = (t: number) => {
   const { ctx, texts } = recordingCtx()
   render(ctx, t)
@@ -55,35 +57,14 @@ const textAt = (t: number) => {
 }
 
 test('a stat scene draws its title, counted-up value and detail', () => {
-  expect(textAt(3 + 2)).toEqual(['Hours watched', '110', '3 viewing sessions'])
-})
-
-test('a ranking scene draws its title and the numbered list', () => {
-  expect(textAt(6 + 2)).toEqual(
-    expect.arrayContaining([
-      'Top shows',
-      '1. Stranger Things (2 sessions)',
-      '2. The Bear (1 sessions)',
-    ]),
-  )
+  expect(textAt(into(scenes, 1, 2))).toEqual(['Hours watched', '110', '3 viewing sessions'])
 })
 
 test('a stat scene shows a partly counted value mid-count', () => {
-  const value = Number(textAt(3 + 0.9)[1])
+  const value = Number(textAt(into(scenes, 1, 0.9))[1])
   expect(value).toBeGreaterThan(0)
   expect(value).toBeLessThan(110)
 })
-
-/** Widths of the bar fills, in drawing order: the roundRects drawn while fillStyle is the accent. */
-function fillWidths(calls: unknown[][], accent: string) {
-  let style: unknown
-  const widths: number[] = []
-  for (const c of calls) {
-    if (c[0] === 'fillStyle') style = c[1]
-    if (c[0] === 'roundRect' && style === accent) widths.push(Number(c[3]))
-  }
-  return widths
-}
 
 const fiveShows = buildScenes('Netflix', 2026, [
   {
@@ -103,67 +84,12 @@ const fiveShows = buildScenes('Netflix', 2026, [
 test('the title rises into place, centred', () => {
   const titleAt = (sceneTime: number) => {
     const { ctx, calls } = recordingCtx()
-    createRenderer(scenes, formats[0])(ctx, 3 + sceneTime)
+    createRenderer(scenes, formats[0])(ctx, into(scenes, 1, sceneTime))
     return calls.find((c) => c[0] === 'fillText' && c[1] === 'Hours watched')
   }
   expect(titleAt(0.1)?.[2]).toBe(formats[0].w / 2)
   expect(Number(titleAt(0.1)?.[3])).toBeGreaterThan(Number(titleAt(1)?.[3]))
   expect(titleAt(1)?.[3]).toBe(titleAt(2)?.[3])
-})
-
-test('a ranking scene draws bars proportional to the counts, labelled with the list', () => {
-  const ranked = buildScenes('Netflix', 2026, [
-    {
-      kind: 'ranking',
-      title: 'Top shows',
-      unit: 'sessions',
-      items: [
-        { label: 'Dark', count: 4 },
-        { label: 'Arcane', count: 2 },
-        { label: 'Ozark', count: 1 },
-      ],
-    },
-  ])
-  const { ctx, calls, texts } = recordingCtx()
-  createRenderer(ranked, formats[0])(ctx, 3 + 2)
-  const track = Number(calls.find((c) => c[0] === 'roundRect')?.[3])
-  expect(fillWidths(calls, mint)).toEqual([track, track / 2, track / 4])
-  expect(texts()).toEqual(
-    expect.arrayContaining([
-      '1. Dark (4 sessions)',
-      '2. Arcane (2 sessions)',
-      '3. Ozark (1 sessions)',
-    ]),
-  )
-})
-
-test('ranking bars grow in one after another', () => {
-  const grownAt = (t: number) => {
-    const { ctx, calls } = recordingCtx()
-    createRenderer(fiveShows, formats[0])(ctx, t)
-    return fillWidths(calls, mint)
-  }
-  const final = grownAt(3 + 2)
-  const early = grownAt(3 + 1.2).map((wd, i) => wd / final[i]!)
-  for (let i = 1; i < early.length; i++) expect(early[i]).toBeLessThan(early[i - 1]!)
-})
-
-test('a very long top label never asks for a bar with a negative size', () => {
-  const huge = buildScenes('Netflix', 2026, [
-    {
-      kind: 'ranking',
-      title: 'Top',
-      unit: 'x',
-      items: [{ label: Array(600).fill('word').join(' '), count: 1 }],
-    },
-  ])
-  const { ctx, calls } = recordingCtx()
-  createRenderer(huge, { name: '16:9', w: 1920, h: 1080 })(ctx, 3 + 2)
-  // A browser's roundRect throws on a negative radius, which would stop preview and export.
-  for (const c of calls.filter((c) => c[0] === 'roundRect')) {
-    expect(Number(c[4])).toBeGreaterThanOrEqual(0)
-    expect(Number(c[5])).toBeGreaterThanOrEqual(0)
-  }
 })
 
 const pink = '#F0658A'
@@ -199,17 +125,18 @@ test("the next scene's colour wipes in during the last 0.3 s of a scene", () => 
     render(ctx, t)
     return calls.filter((c) => c[0] === 'fillStyle').map((c) => c[1])
   }
-  expect(fillsAt(1.5)).not.toContain(lavender)
-  expect(fillsAt(2.6)).not.toContain(lavender)
-  expect(fillsAt(2.85)).toContain(lavender)
-  expect(fillsAt(3 + 1.5)[0]).toBe(lavender)
+  const end = scenes[0].duration
+  expect(fillsAt(end / 2)).not.toContain(lavender)
+  expect(fillsAt(end - 0.4)).not.toContain(lavender)
+  expect(fillsAt(end - 0.15)).toContain(lavender)
+  expect(fillsAt(into(scenes, 1, 1.5))[0]).toBe(lavender)
 })
 
 test('the background blobs drift within a scene', () => {
   const { ctx: a, calls: before } = recordingCtx()
   const { ctx: b, calls: after } = recordingCtx()
-  render(a, 4)
-  render(b, 4.5)
+  render(a, into(scenes, 1, 1))
+  render(b, into(scenes, 1, 1.5))
   const gradients = (calls: unknown[][]) => calls.filter((c) => c[0] === 'createRadialGradient')
   expect(gradients(before).length).toBeGreaterThan(0)
   expect(gradients(before)).not.toEqual(gradients(after))
@@ -219,7 +146,17 @@ test.each(formats)(
   'draws the same calls for the same t in $name, whatever was drawn before',
   (format) => {
     const draw = createRenderer(scenes, format)
-    for (const t of [0.6, 2.9, 3.1, 7.3, 8.85, 11.8]) {
+    // Entry, mid-wipe, a scene edge, mid-scene, and the last moments of the video.
+    const { duration } = scenes[0]
+    const last = scenes.length - 1
+    for (const t of [
+      0.6,
+      duration - 0.1,
+      duration + 0.1,
+      into(scenes, 2, 1.3),
+      into(scenes, last, 0.2),
+      into(scenes, last, duration - 0.2),
+    ]) {
       const a = recordingCtx()
       const b = recordingCtx()
       draw(a.ctx, t)
@@ -359,7 +296,7 @@ function card(calls: unknown[][], fill: string) {
 test('a big number sits on a tilted accent card in ink', () => {
   // The first data scene is on lavender, whose accent is mint.
   const { ctx, calls } = recordingCtx()
-  render(ctx, 3 + 2)
+  render(ctx, into(scenes, 1, 2))
   const key = card(calls, mint)
   expect(key.found).toBe(true)
   expect(key.texts).toEqual(['110'])
@@ -371,7 +308,7 @@ test('a big number sits on a tilted accent card in ink', () => {
 test('the key card pops in from 0.8, past full size, and settles at 1', () => {
   const scaleAt = (sceneTime: number) => {
     const { ctx, calls } = recordingCtx()
-    render(ctx, 3 + sceneTime)
+    render(ctx, into(scenes, 1, sceneTime))
     return card(calls, mint).scale
   }
   const samples = Array.from({ length: 60 }, (_, i) => scaleAt(i * 0.025))
@@ -390,10 +327,88 @@ test('a fun fact gets a "Fun fact" pill and a smaller card than a big number', (
     draw(ctx, t)
     return { calls, texts: texts() }
   }
-  const big = at(3 + 2)
-  const fact = at(6 + 2)
+  const big = at(into(both, 1, 2))
+  const fact = at(into(both, 2, 2))
   expect(big.texts).not.toContain('Fun fact')
   expect(fact.texts.slice(0, 2)).toEqual(['Fun fact', 'Busiest day'])
   // Scene 1 is lavender (mint card) and scene 2 butter (pink card).
   expect(card(fact.calls, pink).height).toBeLessThan(card(big.calls, mint).height * 0.8)
+})
+
+test('a top list draws its title, then a pill per item with rank, label and count', () => {
+  expect(textAt(into(scenes, 2, 2))).toEqual([
+    'Top shows',
+    '1',
+    'Stranger Things',
+    '2 sessions',
+    '2',
+    'The Bear',
+    '1 sessions',
+  ])
+})
+
+/** The fill of each list pill (a roundRect taller than the progress indicator), in drawing order. */
+function pillFills(calls: unknown[][]) {
+  let style: unknown
+  return calls.flatMap((c) => {
+    if (c[0] === 'fillStyle') style = c[1]
+    return c[0] === 'roundRect' && Number(c[4]) > 40 ? [style] : []
+  })
+}
+
+test('the first pill is the accent and the rest share one quieter tint', () => {
+  const { ctx, calls } = recordingCtx()
+  createRenderer(fiveShows, formats[0])(ctx, into(fiveShows, 1, 2))
+  // The list is the first data scene, on lavender, whose accent is mint.
+  const [first, ...rest] = pillFills(calls)
+  expect(first).toBe(mint)
+  expect(rest).toHaveLength(4)
+  expect(new Set(rest).size).toBe(1)
+  expect(rest[0]).not.toBe(mint)
+})
+
+test('pills appear one after another, 80 ms apart', () => {
+  const ranks = ['1', '2', '3', '4', '5']
+  const draw = createRenderer(fiveShows, formats[0])
+  const firstSeen = ranks.map((rank) => {
+    for (let ms = 0; ms < 1500; ms += 2) {
+      const { ctx, texts } = recordingCtx()
+      draw(ctx, into(fiveShows, 1, ms / 1000))
+      if (texts().includes(rank)) return ms
+    }
+    return NaN
+  })
+  const gaps = firstSeen.slice(1).map((ms, i) => ms - firstSeen[i]!)
+  // Sampled every 2 ms, so a gap is known to within 4 ms.
+  for (const gap of gaps) expect(Math.abs(gap - 80)).toBeLessThanOrEqual(4)
+})
+
+const longList = buildScenes('DoorDash', 2026, [
+  {
+    kind: 'ranking',
+    title: 'Top restaurants near the office and home',
+    unit: 'orders',
+    items: Array.from({ length: 5 }, (_, i) => ({
+      label: `Golden Wok Express and Noodle House Number ${i + 1} on the Corner`,
+      count: 1200 - i,
+    })),
+  },
+])
+
+test.each(formats)('in $name a five-item top list stays inside the safe area', (format) => {
+  const draw = createRenderer(longList, format)
+  const { start, duration } = longList[1]!
+  for (let t = start; t < start + duration; t += 0.05) {
+    const { ctx, calls } = recordingCtx()
+    draw(ctx, t)
+    expect(outside(format, calls), `at ${t.toFixed(2)} s`).toEqual([])
+  }
+})
+
+test('a label too long for its pill is cut short with an ellipsis', () => {
+  const { ctx, texts } = recordingCtx()
+  createRenderer(longList, formats[1]!)(ctx, into(longList, 1, 2))
+  const labels = texts().filter((x) => String(x).startsWith('Golden Wok'))
+  expect(labels).toHaveLength(5)
+  for (const label of labels) expect(String(label)).toMatch(/\u2026$/)
 })
