@@ -18,10 +18,11 @@ function recordingCtx() {
           ? props[key]
           : (...args: unknown[]) => {
               calls.push([key, ...args])
-              // About 0.6 em per character, so wider text and bigger type both take more room.
+              // About 0.6 em per character plus any tracking, so wider text and bigger type both take more room.
               const size = parseFloat(String(props.font).match(/([0-9.]+)px/)?.[1] ?? '10')
+              const spacing = parseFloat(String(props.letterSpacing ?? '0')) || 0
               return key === 'measureText'
-                ? { width: String(args[0]).length * size * 0.6 }
+                ? { width: String(args[0]).length * (size * 0.6 + spacing) }
                 : gradient
             },
       set: (_, key: string, value: unknown) => {
@@ -57,7 +58,7 @@ const textAt = (t: number) => {
 }
 
 test('a stat scene draws its title, counted-up value and detail', () => {
-  expect(textAt(into(scenes, 1, 2))).toEqual(['Hours watched', '110', '3 viewing sessions'])
+  expect(textAt(into(scenes, 1, 2))).toEqual(['HOURS WATCHED', '110', '3 viewing sessions'])
 })
 
 test('a stat scene shows a partly counted value mid-count', () => {
@@ -85,7 +86,7 @@ test('the title rises into place, centred', () => {
   const titleAt = (sceneTime: number) => {
     const { ctx, calls } = recordingCtx()
     createRenderer(scenes, formats[0])(ctx, into(scenes, 1, sceneTime))
-    return calls.find((c) => c[0] === 'fillText' && c[1] === 'Hours watched')
+    return calls.find((c) => c[0] === 'fillText' && c[1] === 'HOURS WATCHED')
   }
   expect(titleAt(0.1)?.[2]).toBe(formats[0].w / 2)
   expect(Number(titleAt(0.1)?.[3])).toBeGreaterThan(Number(titleAt(1)?.[3]))
@@ -187,6 +188,7 @@ function placed(calls: unknown[][]) {
   const stack: Matrix[] = []
   let align = 'start'
   let size = 10
+  let spacing = 0
   const shapes: { what: string; points: [number, number][] }[] = []
   const at = (x: number, y: number): [number, number] => [
     m[0] * x + m[2] * y + m[4],
@@ -200,6 +202,7 @@ function placed(calls: unknown[][]) {
     if (name === 'scale') m = times(m, [p, 0, 0, q, 0, 0])
     if (name === 'rotate') m = times(m, [Math.cos(p), Math.sin(p), -Math.sin(p), Math.cos(p), 0, 0])
     if (name === 'textAlign') align = String(args[0])
+    if (name === 'letterSpacing') spacing = parseFloat(String(args[0])) || 0
     if (name === 'font') size = parseFloat(String(args[0]).match(/([0-9.]+)px/)?.[1] ?? '10')
     if (name === 'roundRect')
       shapes.push({
@@ -207,7 +210,10 @@ function placed(calls: unknown[][]) {
         points: [at(p, q), at(p + r, q), at(p, q + s), at(p + r, q + s)],
       })
     if (name === 'fillText') {
-      const width = Math.min(String(args[0]).length * size * 0.6, Number(args[3] ?? Infinity))
+      const width = Math.min(
+        String(args[0]).length * (size * 0.6 + spacing),
+        Number(args[3] ?? Infinity),
+      )
       const x0 = align === 'center' ? q - width / 2 : align === 'right' ? q - width : q
       const [top, bottom] = [r - size * 0.36, r + size * 0.36]
       shapes.push({
@@ -244,6 +250,30 @@ const statScenes = buildScenes('Netflix', 2026, [
     title: 'Busiest day',
     value: 'Wednesday, September 30',
     detail: '12 orders',
+    lead: 'Which day had the most orders of all, by a long way, all year?',
+    blocks: [3, 9, 12, 4, 2, 7, 1].map((count, i) => ({ label: 'MTWTFSS'[i]!, count })),
+    fact: true,
+  },
+  {
+    kind: 'stat',
+    title: 'Busiest month',
+    value: 'March',
+    lead: 'When did you order the most?',
+    blocks: [5, 2, 40, 9, 0, 1, 3, 3, 8, 12, 20, 6].map((count, i) => ({
+      label: 'JFMAMJJASOND'[i]!,
+      count,
+    })),
+    fact: true,
+  },
+  {
+    kind: 'stat',
+    title: 'Longest streak',
+    value: '31 days',
+    detail: 'of orders in a row',
+    blocks: Array.from({ length: 35 }, (_, i) => ({
+      label: String((i % 30) + 1),
+      count: i >= 2 && i < 33 ? 1 : 0,
+    })),
     fact: true,
   },
   { kind: 'stat', title: 'Favorite device', value: 'Living Room Streaming Stick 4K Max Edition' },
@@ -330,14 +360,14 @@ test('a fun fact gets a "Fun fact" pill and a smaller card than a big number', (
   const big = at(into(both, 1, 2))
   const fact = at(into(both, 2, 2))
   expect(big.texts).not.toContain('Fun fact')
-  expect(fact.texts.slice(0, 2)).toEqual(['Fun fact', 'Busiest day'])
+  expect(fact.texts).toEqual(expect.arrayContaining(['Fun fact', 'BUSIEST DAY']))
   // Scene 1 is lavender (mint card) and scene 2 butter (pink card).
   expect(card(fact.calls, pink).height).toBeLessThan(card(big.calls, mint).height * 0.8)
 })
 
 test('a top list draws its title, then a pill per item with rank, label and count', () => {
   expect(textAt(into(scenes, 2, 2))).toEqual([
-    'Top shows',
+    'TOP SHOWS',
     '1',
     'Stranger Things',
     '2 sessions',
@@ -442,7 +472,7 @@ test('the outro shows the wrap, its headline stat, top 3 and where to get one', 
   createRenderer(share, formats[0])(ctx, end)
   expect(texts()).toEqual([
     'DoorDash 2026',
-    'Orders placed',
+    'ORDERS PLACED',
     '128',
     'Taqueria Uno',
     'Golden Wok',
@@ -489,4 +519,77 @@ test.each(formats)('in $name every scene of the video stays inside the safe area
     draw(ctx, t)
     expect(outside(format, calls), `at ${t.toFixed(1)} s`).toEqual([])
   }
+})
+
+const counted = buildScenes('DoorDash', 2026, [
+  {
+    kind: 'stat',
+    title: 'Busiest month',
+    value: 'March',
+    lead: 'When did you order the most?',
+    blocks: [1, 0, 4, 2, 0, 0, 0, 0, 0, 0, 0, 1].map((count, i) => ({
+      label: 'JFMAMJJASOND'[i]!,
+      count,
+    })),
+    fact: true,
+  },
+  {
+    kind: 'stat',
+    title: 'Longest streak',
+    value: '3 days',
+    blocks: [0, 0, 1, 1, 1, 0, 0].map((count, i) => ({ label: String(20 + i), count })),
+    fact: true,
+  },
+])
+const month = counted[1]!
+
+test('during the lead-in only the label and the lead line show', () => {
+  const { ctx, texts, calls } = recordingCtx()
+  createRenderer(counted, formats[0])(ctx, into(counted, 1, month.leadIn * 0.6))
+  const [label, ...lead] = texts()
+  expect(label).toBe('BUSIEST MONTH')
+  expect(lead.join(' ')).toBe('When did you order the most?')
+  expect(calls.filter((c) => c[0] === 'roundRect' && Number(c[4]) > 20)).toEqual([])
+})
+
+/** The squares of a block chart: roundRects with equal sides, bigger than a progress dot, in drawing order. */
+function squares(calls: unknown[][]) {
+  let style: unknown
+  return calls.flatMap((c) => {
+    if (c[0] === 'fillStyle') style = c[1]
+    const isSquare = c[0] === 'roundRect' && c[3] === c[4] && Number(c[3]) > 20
+    return isSquare ? [{ fill: style, x: Number(c[1]) }] : []
+  })
+}
+
+test('in the reveal the value pops and the month chart stacks a square per order', () => {
+  const { ctx, texts, calls } = recordingCtx()
+  createRenderer(counted, formats[0])(ctx, into(counted, 1, month.leadIn + 2))
+  expect(texts()).toEqual(expect.arrayContaining(['BUSIEST MONTH', 'March', 'J', 'D']))
+  expect(texts()).not.toContain('When did you order the most?')
+  const chart = squares(calls)
+  expect(chart).toHaveLength(1 + 4 + 2 + 1)
+  // March, the peak, is in the text colour (white on lavender); the other columns share a darker tint.
+  const fills = [...new Map(chart.map((sq) => [sq.x, sq.fill])).values()]
+  expect(fills[1]).toBe('#FFFFFF')
+  expect(new Set([fills[0], fills[2], fills[3]]).size).toBe(1)
+  expect(fills[0]).not.toBe('#FFFFFF')
+})
+
+test('a streak lights its days up one by one in the accent, between quiet days', () => {
+  const streak = counted[2]!
+  const litAt = (sceneTime: number) => {
+    const { ctx, calls } = recordingCtx()
+    createRenderer(counted, formats[0])(ctx, into(counted, 2, sceneTime))
+    // The streak scene is on butter, whose accent is pink.
+    return squares(calls).filter((sq) => sq.fill === pink).length
+  }
+  const lit = Array.from({ length: 40 }, (_, i) => litAt(i * 0.05))
+  expect(Math.max(...lit)).toBe(3)
+  expect(lit).toContain(1)
+  expect(lit).toContain(2)
+  expect(litAt(streak.duration - 0.5)).toBe(3)
+  const { ctx, calls } = recordingCtx()
+  createRenderer(counted, formats[0])(ctx, into(counted, 2, 2))
+  expect(squares(calls).filter((sq) => sq.fill !== pink)).toHaveLength(7)
 })
