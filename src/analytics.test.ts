@@ -17,8 +17,8 @@ afterEach(() => {
 
 test('only a UUID is a valid Umami website ID', () => {
   expect(validId(ID)).toBe(ID)
-  expect(validId('6f6e8b58-794b-4ccf-a8f8-7fe4449bccb7')).toBe(
-    '6f6e8b58-794b-4ccf-a8f8-7fe4449bccb7',
+  expect(validId('a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d')).toBe(
+    'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d',
   )
   for (const bad of [
     undefined,
