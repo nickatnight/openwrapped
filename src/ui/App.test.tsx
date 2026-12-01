@@ -87,7 +87,6 @@ test('a wrap shows its video studio with no click, and its stats only as text fo
     'Late-night sessions',
     'Favorite device',
   ])
-  // jsdom has no layout, so "not visible" is the visually-hidden class the page's CSS clips.
   for (const a of stats) expect(a.closest('.visually-hidden')).toBeTruthy()
 })
 
@@ -492,7 +491,6 @@ test('Download cards waits for the fonts, then saves every scene as a settled PN
     this: HTMLCanvasElement,
     done,
   ) {
-    // Each PNG holds its index, so the zip entries can be matched to what was drawn for them.
     pngs.push({ size: [this.width, this.height], texts: drawn.get(this)?.splice(0) ?? [] })
     done(new Blob([`png ${pngs.length - 1}`], { type: 'image/png' }))
   })
@@ -547,7 +545,6 @@ test('Download cards waits for the fonts, then saves every scene as a settled PN
       return png
     })
     for (const card of cards) expect(card.size).toEqual([1920, 1080])
-    // Every stat card draws its title and the value the page lists for it, fully faded in.
     const stats = within(netflix)
       .getAllByRole('article')
       .map((a) => [

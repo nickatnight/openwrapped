@@ -42,7 +42,6 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
       {!wrap.error && !wrap.slides.length && (
         <p className="callout">No activity found for {year}.</p>
       )}
-      {/* The canvas has no text for assistive tech, so the stats stay here as text. */}
       <div className="visually-hidden">
         {wrap.slides.map((s) => (
           <SlideView key={slideKey(s)} slide={s} />

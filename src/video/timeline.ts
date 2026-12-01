@@ -47,13 +47,8 @@ export const totalDuration = (scenes: Scenes) => scenes.reduce((sum, s) => sum +
 export const sceneAt = (scenes: Scenes, t: number) =>
   scenes.filter((s) => s.start <= t).at(-1) ?? scenes[0]
 
-/** How long a scene takes to fade out and wipe into the next one, in seconds. */
 export const outTime = 0.3
 
-/**
- * One settled frame per scene, for stills: 0.1 s before its fade-out starts (on the edge itself,
- * float error starts the wipe), and the held share card at the end.
- */
 export const cardTimes = (scenes: Scenes) =>
   scenes.map((scene, i) => ({
     scene,

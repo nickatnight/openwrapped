@@ -47,8 +47,6 @@ export function useExport(setError: (message: string) => void, fontText: string)
         render(ctx, t)
         const png = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'))
         if (!png) throw new Error("This browser couldn't make the PNG.")
-        // PNGs are already compressed, so they are stored as they are. Storing also keeps fflate's
-        // deflate code, which zipSync would pull in, out of the index page's shared fflate chunk.
         const file = new ZipPassThrough(name)
         zip.add(file)
         file.push(new Uint8Array(await png.arrayBuffer()), true)
