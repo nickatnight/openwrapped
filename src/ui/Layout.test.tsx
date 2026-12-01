@@ -45,6 +45,15 @@ test('the footer links to the FAQ and the privacy page', () => {
   })
 })
 
+test('the footer carries one 2026 copyright line', () => {
+  render(
+    <Layout page="faq">
+      <main />
+    </Layout>,
+  )
+  expect(within(screen.getByRole('contentinfo')).getAllByText('© 2026 OpenWrapped')).toHaveLength(1)
+})
+
 test('the footer promises no tracking only when nothing is counted', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   render(

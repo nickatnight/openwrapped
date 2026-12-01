@@ -50,6 +50,7 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
             {link('faq', 'FAQ')}
             {link('privacy', 'Privacy')}
           </nav>
+          <p className="copyright">© 2026 OpenWrapped</p>
         </div>
       </footer>
     </>
