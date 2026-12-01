@@ -4,7 +4,8 @@ import { busiestMonth, funFacts, monthBlocks, ranking } from '../ingest/stats'
 
 // CREATED_AT is UTC with no zone and nine fraction digits, e.g. "2026-06-14 18:30:00.500000000" (format checked against a real export). Anything else is left to Date.
 const parseTime = (s = '') => {
-  const utc = new Date(s.replace(' ', 'T') + 'Z')
+  // Only V8 accepts more than 3 fraction digits, so trim to milliseconds for Safari and Firefox.
+  const utc = new Date(s.replace(' ', 'T').replace(/(\.\d{3})\d+$/, '$1') + 'Z')
   return isNaN(utc.getTime()) ? new Date(s) : utc
 }
 

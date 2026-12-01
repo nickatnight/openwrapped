@@ -857,3 +857,22 @@ test("the wipe covers the outgoing scene's content rather than sitting under it"
   const wipe = calls.findIndex((c) => c[0] === 'fillStyle' && c[1] === lavender)
   expect(wipe).toBeGreaterThan(lastText)
 })
+
+test('a huge label from a bad file is cut short quickly instead of stalling the frame', () => {
+  const huge = buildScenes('DoorDash', 2026, [
+    {
+      kind: 'ranking',
+      title: 'Top restaurants',
+      unit: 'orders',
+      items: [{ label: 'Golden Wok '.repeat(20000), count: 3 }],
+    },
+    { kind: 'stat', title: 'Favorite device', value: 'TV '.repeat(200000) },
+  ])
+  const started = performance.now()
+  for (const s of huge.slice(1, -1)) {
+    const { ctx, texts } = recordingCtx()
+    createRenderer(huge, formats[0])(ctx, s.start + s.leadIn + 2)
+    expect(texts().length).toBeGreaterThan(0)
+  }
+  expect(performance.now() - started).toBeLessThan(1000)
+})

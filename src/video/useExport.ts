@@ -6,7 +6,7 @@ import { loadFonts } from './fonts'
 import type { Format } from './formats'
 import type { Render } from './render'
 
-export function useExport(setError: (message: string) => void) {
+export function useExport(setError: (message: string) => void, fontText: string) {
   const [progress, setProgress] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
 
@@ -14,7 +14,7 @@ export function useExport(setError: (message: string) => void) {
     setError('')
     setProgress(0)
     try {
-      await loadFonts()
+      await loadFonts(fontText)
       downloadBlob(await exportMp4({ ...options, onProgress: setProgress }), filename)
     } catch (e) {
       setError(`Export failed: ${errorMessage(e)}`)
@@ -26,7 +26,7 @@ export function useExport(setError: (message: string) => void) {
     setError('')
     setSaving(true)
     try {
-      await loadFonts()
+      await loadFonts(fontText)
       const canvas = document.createElement('canvas')
       canvas.width = w
       canvas.height = h

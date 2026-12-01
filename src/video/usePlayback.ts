@@ -5,12 +5,15 @@ import type { Render } from './render'
 
 type PlayAudio = ((from: number, duration: number) => AudioScheduledSourceNode) | null
 
-/** poster is the time shown while paused at the start: a settled frame instead of the intro's blank first one. */
+/**
+ * poster is the time shown while paused at the start: a settled frame instead of the intro's blank first one.
+ * fontText is what the video draws, so the preview waits for every font subset it needs.
+ */
 export function usePlayback(
   render: Render,
   duration: number,
   playAudio: PlayAudio,
-  poster: number,
+  { poster, fontText }: { poster: number; fontText: string },
 ) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const time = useRef(0)
@@ -27,11 +30,11 @@ export function usePlayback(
   useEffect(() => {
     if (playing) return
     let live = true
-    void loadFonts().then(() => live && draw(time.current || poster))
+    void loadFonts(fontText).then(() => live && draw(time.current || poster))
     return () => {
       live = false
     }
-  }, [playing, draw, poster])
+  }, [playing, draw, poster, fontText])
 
   useEffect(() => {
     if (!playing) return

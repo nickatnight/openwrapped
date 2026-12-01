@@ -321,7 +321,7 @@ function fitCard(
   for (let size = maxSize * frame.unit; ; size *= 0.92) {
     ctx.font = `700 ${size}px ${display}`
     const pad = size * 0.3
-    const lines = wrapText(ctx, text, frame.safeW * 0.9 - 2 * pad)
+    const lines = wrapText(ctx, text.slice(0, maxChars), frame.safeW * 0.9 - 2 * pad)
     const textW = Math.max(...lines.map((l) => ctx.measureText(l).width))
     const h = lines.length * size * 1.05 + 1.6 * pad
     const w = Math.max(textW + 2 * pad, h * 1.3)
@@ -502,9 +502,13 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   }
 }
 
+// No card or pill shows more than about 200 characters, so a huge string from a bad file is cut before it is
+// wrapped or trimmed a character at a time.
+const maxChars = 200
+
 function truncate(ctx: Ctx, text: string, maxW: number) {
   if (ctx.measureText(text).width <= maxW) return text
-  let cut = text
+  let cut = text.slice(0, maxChars)
   while (cut && ctx.measureText(`${cut}\u2026`).width > maxW) cut = cut.slice(0, -1)
   return `${cut.trimEnd()}\u2026`
 }

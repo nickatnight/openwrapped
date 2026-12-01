@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 
 import type { Slide } from '../domain'
+import { sceneText } from './fonts'
 import { formats } from './formats'
 import { createRenderer } from './render'
 import { buildScenes, totalDuration } from './timeline'
@@ -23,13 +24,12 @@ export function VideoStudio({
   const [error, setError] = useState('')
   const render = useMemo(() => createRenderer(scenes, format), [scenes, format])
   const soundtrack = useSoundtrack(setError)
-  const { canvas, playing, toggle, pause } = usePlayback(
-    render,
-    duration,
-    soundtrack.play,
-    scenes[0].duration / 2,
-  )
-  const { progress, saving, start, saveImage } = useExport(setError)
+  const fontText = useMemo(() => sceneText(scenes), [scenes])
+  const { canvas, playing, toggle, pause } = usePlayback(render, duration, soundtrack.play, {
+    poster: scenes[0].duration / 2,
+    fontText,
+  })
+  const { progress, saving, start, saveImage } = useExport(setError, fontText)
   const name = `${vendor}-${year}-wrapped`.toLowerCase()
 
   function onExport() {
