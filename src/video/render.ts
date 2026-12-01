@@ -358,6 +358,9 @@ function drawCard(
   ctx.restore()
 }
 
+const pillFont = (unit: number) => `700 ${32 * unit}px ${body}`
+const pillPad = 56
+
 function drawPill(
   ctx: Ctx,
   unit: number,
@@ -367,15 +370,14 @@ function drawPill(
   fill: string,
   ink: string,
 ) {
-  ctx.font = `700 ${32 * unit}px ${body}`
-  const w = ctx.measureText(text).width + 56 * unit
+  ctx.font = pillFont(unit)
+  const w = ctx.measureText(text).width + pillPad * unit
   ctx.fillStyle = fill
   ctx.beginPath()
   ctx.roundRect(x - w / 2, y - 32 * unit, w, 64 * unit, 32 * unit)
   ctx.fill()
   ctx.fillStyle = ink
   ctx.fillText(text, x, y)
-  return w
 }
 
 function drawIntro(ctx: Ctx, s: Intro, frame: Frame) {
@@ -397,8 +399,8 @@ function drawOutro(ctx: Ctx, s: Outro, frame: Frame) {
     40 * unit,
   ]
 
-  ctx.font = `700 ${32 * unit}px ${body}`
-  const pad = 56 * unit
+  ctx.font = pillFont(unit)
+  const pad = pillPad * unit
   const tops = s.tops.map((label) => {
     const text = truncate(ctx, label, safeW * 0.8 - pad)
     return { text, w: ctx.measureText(text).width + pad }
