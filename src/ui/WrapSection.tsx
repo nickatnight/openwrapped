@@ -28,6 +28,16 @@ const VideoStudio = lazy(() => {
 
 const slideKey = (s: Slide) => `${s.title} ${s.kind === 'stat' ? s.detail : s.unit}`
 
+function CanvasTextAlternative({ slides }: { slides: Slide[] }) {
+  return (
+    <div className="visually-hidden">
+      {slides.map((s) => (
+        <SlideView key={slideKey(s)} slide={s} />
+      ))}
+    </div>
+  )
+}
+
 export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
   return (
     <section className="wrap">
@@ -42,11 +52,7 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
       {!wrap.error && !wrap.slides.length && (
         <p className="callout">No activity found for {year}.</p>
       )}
-      <div className="visually-hidden">
-        {wrap.slides.map((s) => (
-          <SlideView key={slideKey(s)} slide={s} />
-        ))}
-      </div>
+      <CanvasTextAlternative slides={wrap.slides} />
       {wrap.slides.length > 0 && (
         <Suspense fallback={<p className="callout">Loading the video studio…</p>}>
           <VideoStudio vendor={wrap.name} year={year} slides={wrap.slides} />
