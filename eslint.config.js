@@ -9,7 +9,7 @@ const react = { regex: '^react(-dom)?(/|$)', message: 'Domain, ingest and vendor
 const vendors = { regex: '(^|/)vendors(/|$)', message: 'Take the vendor list as a parameter instead of importing the registry.' }
 
 export default defineConfig([
-  { ignores: ['dist', 'public/umami.js'] },
+  { ignores: ['dist', 'coverage', 'public/umami.js'] },
   tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,
   { files: ['src/domain.ts', 'src/format.ts', 'src/errorMessage.ts', 'src/ingest/**'], rules: noImports(react, ui, video, vendors) },
