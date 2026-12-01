@@ -67,6 +67,18 @@ test('a scene draws an entry accent behind the value early on, gone by its middl
   expect(strokesAt(2.5 + 1.75)).toBe(0)
 })
 
+test('a ranking scene draws bars proportional to the counts, labelled with the list', () => {
+  const ranked = buildScenes('Netflix', 2026, [
+    { kind: 'ranking', title: 'Top shows', unit: 'sessions', items: [{ label: 'Dark', count: 4 }, { label: 'Arcane', count: 2 }, { label: 'Ozark', count: 1 }] },
+  ])
+  const { ctx, calls, texts } = recordingCtx()
+  createRenderer(ranked, { ...templates[0], background: () => {} }, formats[0])(ctx, 2.5 + 3)
+  const widths = calls.filter((c) => c[0] === 'roundRect').map((c) => Number(c[3]))
+  const full = Math.max(...widths)
+  expect(widths).toEqual(expect.arrayContaining([full, full / 2, full / 4]))
+  expect(texts()).toEqual(expect.arrayContaining(['1. Dark (4 sessions)', '2. Arcane (2 sessions)', '3. Ozark (1 sessions)']))
+})
+
 describe.each(templates)('$name template', (tpl) => {
   test.each(formats)('draws the same calls for the same t in $name', (format) => {
     const draw = createRenderer(scenes, tpl, format)

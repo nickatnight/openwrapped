@@ -1,4 +1,4 @@
-import type { ByKind, Slide } from '../domain'
+import type { ByKind, RankingSlide, Slide } from '../domain'
 import { formatStat, rankingLines, topLabel } from '../format'
 import type { Format } from './formats'
 import type { Template } from './templates'
@@ -7,13 +7,14 @@ import { sceneAt, type Scene, type Scenes } from './timeline'
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Render = (ctx: Ctx, t: number) => void
 
-type Frame = { tpl: Template; w: number; h: number; unit: number; maxW: number; sceneTime: number; fadeOut: number }
+/** cy is the headline's centre line; the title sits 15% of the height above it. */
+type Frame = { tpl: Template; w: number; h: number; unit: number; maxW: number; sceneTime: number; fadeOut: number; cy: number }
 
 type SceneRenderers = { [K in Slide['kind']]: (ctx: Ctx, scene: ByKind<Scene>[K], frame: Frame) => void }
 
 const sceneRenderers: SceneRenderers = {
   stat: (ctx, s, frame) => drawHeadline(ctx, frame, formatStat(s), s.detail ? [s.detail] : [], (p) => formatStat(s, p)),
-  ranking: (ctx, s, frame) => drawHeadline(ctx, frame, topLabel(s), rankingLines(s)),
+  ranking: (ctx, s, frame) => drawBars(ctx, frame, s, drawHeadline(ctx, frame, topLabel(s), [])),
 }
 
 const renderScene = <K extends Slide['kind']>(kind: K, ctx: Ctx, scene: ByKind<Scene>[K], frame: Frame) =>
@@ -44,7 +45,9 @@ export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format):
     const s = sceneAt(scenes, t)
     const sceneTime = t - s.start
     const fadeOut = clamp((s.duration - sceneTime) / 0.3)
-    const frame = { tpl, w, h, unit, maxW, sceneTime, fadeOut }
+    // In square and wide frames a ranking moves up to leave room for its bars.
+    const cy = h * (s.kind === 'ranking' && h <= w ? 0.36 : 0.45)
+    const frame = { tpl, w, h, unit, maxW, sceneTime, fadeOut, cy }
     drawAccent(ctx, frame)
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -53,7 +56,7 @@ export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format):
     ctx.globalAlpha = slide * fadeOut
     ctx.fillStyle = tpl.muted
     ctx.font = `600 ${52 * unit}px ${tpl.font}`
-    ctx.fillText(s.title, w / 2 - (1 - slide) * 160 * unit, h * 0.3, maxW)
+    ctx.fillText(s.title, w / 2 - (1 - slide) * 160 * unit, cy - h * 0.15, maxW)
 
     renderScene(s.kind, ctx, s, frame)
     ctx.globalAlpha = 1
@@ -73,21 +76,21 @@ function drawProgressBars(ctx: Ctx, scenes: Scenes, t: number, color: string, w:
   })
 }
 
-function fitHeadline(ctx: Ctx, text: string, font: string, maxW: number, unit: number) {
+function fitHeadline(ctx: Ctx, text: string, font: string, maxW: number, maxH: number, unit: number) {
   for (let size = 200 * unit; ; size *= 0.9) {
     ctx.font = `800 ${size}px ${font}`
     const lines = wrapText(ctx, text, maxW)
-    if ((lines.length <= 2 && lines.every((l) => ctx.measureText(l).width <= maxW)) || size < 70 * unit) return { size, lines }
+    const fits = lines.length <= 2 && lines.length * size * 1.1 <= maxH && lines.every((l) => ctx.measureText(l).width <= maxW)
+    if (fits || size < 70 * unit) return { size, lines }
   }
 }
 
 /** A ring with a burst of rays that expands once from behind the value and fades within the scene's first second. */
-function drawAccent(ctx: Ctx, { tpl, w, h, unit, sceneTime, fadeOut }: Frame) {
+function drawAccent(ctx: Ctx, { tpl, w, unit, sceneTime, fadeOut, cy }: Frame) {
   const e = (sceneTime - 0.25) / 0.9
   if (e <= 0 || e >= 1) return
   const r = (120 + ease(e) * 420) * unit
   const cx = w / 2
-  const cy = h * 0.45
   ctx.strokeStyle = tpl.muted
   ctx.globalAlpha = (1 - e) * 0.7 * fadeOut
   ctx.lineWidth = (4 + 14 * (1 - e)) * unit
@@ -101,20 +104,22 @@ function drawAccent(ctx: Ctx, { tpl, w, h, unit, sceneTime, fadeOut }: Frame) {
   ctx.stroke()
 }
 
+/** Returns the y of the first line under the headline. */
 function drawHeadline(ctx: Ctx, frame: Frame, finalValue: string, detail: string[], countUp?: (p: number) => string) {
-  const { tpl, w, h, unit, maxW, sceneTime, fadeOut } = frame
+  const { tpl, w, h, unit, maxW, sceneTime, fadeOut, cy } = frame
   // Fit the final value, not the counting one, so the size doesn't change while counting.
-  const { size, lines: fitted } = fitHeadline(ctx, finalValue, tpl.font, maxW, unit)
+  // Keep it 40 units clear of the title above, and as far below the centre line.
+  const { size, lines: fitted } = fitHeadline(ctx, finalValue, tpl.font, maxW, h * 0.3 - 80 * unit, unit)
   const fitsOneLine = fitted.length === 1
   const lines = countUp && fitsOneLine ? [countUp(ease((sceneTime - 0.3) / 1.2))] : fitted
-  const top = h * 0.45 - (lines.length - 1) * size * 0.55
+  const top = cy - (lines.length - 1) * size * 0.55
 
   // Pop in around the headline's centre: grow from 60% with a slight overshoot.
   const pop = clamp((sceneTime - 0.3) / 0.5)
   const k = 0.6 + 0.4 * easeOutBack(pop)
   ctx.fillStyle = tpl.fg
   ctx.save()
-  ctx.translate(w / 2, h * 0.45)
+  ctx.translate(w / 2, cy)
   ctx.scale(k, k)
   ctx.font = `800 ${size}px ${tpl.font}`
   ctx.globalAlpha = ease(pop / 0.5) * fadeOut
@@ -127,4 +132,35 @@ function drawHeadline(ctx: Ctx, frame: Frame, finalValue: string, detail: string
     ctx.globalAlpha = ease((sceneTime - 0.9 - i * 0.15) / 0.4) * fadeOut * 0.9
     ctx.fillText(line, w / 2, y + i * 58 * unit, maxW)
   })
+  return y
+}
+
+/** One bar per item below the headline, widths proportional to the counts, growing in one after another. */
+function drawBars(ctx: Ctx, { tpl, w, h, unit, maxW, sceneTime, fadeOut }: Frame, s: RankingSlide, y: number) {
+  const max = Math.max(...s.items.map((item) => item.count))
+  const barsW = Math.min(maxW, 900 * unit)
+  // Fill the space down to the footer, but no taller than 110 units a bar.
+  const pitch = Math.min(110 * unit, (h - 150 * unit - y) / s.items.length)
+  const barH = pitch * 0.78
+  const x = w / 2 - barsW / 2
+  ctx.textAlign = 'left'
+  ctx.font = `600 ${Math.min(40 * unit, barH * 0.5)}px ${tpl.font}`
+  rankingLines(s).forEach((line, i) => {
+    const grow = ease((sceneTime - 0.7 - i * 0.12) / 0.7)
+    const top = y - 20 * unit + i * pitch
+    ctx.globalAlpha = clamp(grow * 3) * fadeOut
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'
+    ctx.beginPath()
+    ctx.roundRect(x, top, barsW, barH, barH / 2)
+    ctx.fill()
+    ctx.globalAlpha *= 0.5
+    ctx.fillStyle = tpl.muted
+    ctx.beginPath()
+    ctx.roundRect(x, top, (barsW * (s.items[i]?.count ?? 0) * grow) / max, barH, barH / 2)
+    ctx.fill()
+    ctx.globalAlpha = clamp(grow * 3) * fadeOut
+    ctx.fillStyle = tpl.fg
+    ctx.fillText(line, x + 28 * unit, top + barH / 2, barsW - 56 * unit)
+  })
+  ctx.textAlign = 'center'
 }
