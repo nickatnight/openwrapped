@@ -42,8 +42,8 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
         </p>
       )}
       <div className="slides">
-        {wrap.slides.map((s, i) => (
-          <SlideView key={`${i}-${s.title}`} slide={s} />
+        {wrap.slides.map((s) => (
+          <SlideView key={s.title} slide={s} />
         ))}
       </div>
       {wrap.slides.length > 0 && (

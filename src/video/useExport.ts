@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { errorMessage } from '../errorMessage'
-import { exportMp4, type ExportOptions } from './encode'
+import { type ExportOptions, exportMp4 } from './encode'
 import { loadFonts } from './fonts'
 import type { Format } from './formats'
 import type { Render } from './render'

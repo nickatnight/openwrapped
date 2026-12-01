@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, assert, expect, test, vi } from 'vitest'
 
 import { count, optedOut, trySaveOptOut, validId } from './analytics'
 
@@ -11,7 +11,7 @@ const setDoNotTrack = (value: string | null) =>
 afterEach(() => {
   vi.restoreAllMocks()
   localStorage.clear()
-  trackers().forEach((s) => s.remove())
+  for (const s of trackers()) s.remove()
   setDoNotTrack(null)
 })
 
@@ -36,7 +36,8 @@ test('counting adds the vendored tracker once, sending page views to Umami Cloud
   count(ID)
   count(ID)
   expect(trackers()).toHaveLength(1)
-  const s = trackers()[0]!
+  const s = trackers()[0]
+  assert(s)
   expect(s.getAttribute('src')).toBe('umami.js')
   expect({ ...s.dataset }).toEqual({
     websiteId: ID,

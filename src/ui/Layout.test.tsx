@@ -74,7 +74,7 @@ test('the current page is marked in the header and the footer, and nothing else 
     screen
       .getAllByRole('link')
       .filter((a) => a.getAttribute('aria-current') === 'page')
-      .map((a) => [a.textContent, a.closest('header, footer')!.tagName])
+      .map((a) => [a.textContent, a.closest('header, footer')?.tagName])
   render(
     <Layout page="privacy">
       <main />

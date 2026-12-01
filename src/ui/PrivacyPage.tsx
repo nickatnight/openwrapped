@@ -39,80 +39,94 @@ function OptOut() {
   )
 }
 
-const counted: [string, ReactNode][] = [
-  [
-    'Analytics',
-    <>
+type Section = { heading: string; body: ReactNode }
+
+const counted: Section[] = [
+  {
+    heading: 'Analytics',
+    body: (
+      <>
+        <p>
+          OpenWrapped counts page views with Umami Cloud, run by the makers of the open-source
+          Umami. It sets no cookies and counts page views only. For each page you open, Umami
+          receives:
+        </p>
+        <ul>
+          <li>the page's path and title</li>
+          <li>the page you came from</li>
+          <li>your browser, operating system and device type</li>
+          <li>your screen size and language</li>
+          <li>your country, region and city, worked out from your IP address</li>
+          <li>
+            a visitor ID Umami works out from a hash of your IP address and browser, so page views
+            from one browser count as one visitor for about a month; nothing for it is stored on
+            your device
+          </li>
+        </ul>
+        <p>
+          Umami doesn't store your IP address. Read{' '}
+          <a href="https://umami.is/privacy">Umami's privacy policy</a>. The counting script is
+          served from this site, not from Umami. To stop being counted, untick Count my visits under
+          Your choices, or turn on Do Not Track or Global Privacy Control in your browser.
+        </p>
+      </>
+    ),
+  },
+  {
+    heading: 'Storage on your device',
+    body: (
       <p>
-        OpenWrapped counts page views with Umami Cloud, run by the makers of the open-source Umami.
-        It sets no cookies and counts page views only. For each page you open, Umami receives:
+        One flag, and only if you opt out: <code>umami.disabled</code> in this browser's local
+        storage, so the page stops counting you. No cookies.
       </p>
-      <ul>
-        <li>the page's path and title</li>
-        <li>the page you came from</li>
-        <li>your browser, operating system and device type</li>
-        <li>your screen size and language</li>
-        <li>your country, region and city, worked out from your IP address</li>
-        <li>
-          a visitor ID Umami works out from a hash of your IP address and browser, so page views
-          from one browser count as one visitor for about a month; nothing for it is stored on your
-          device
-        </li>
-      </ul>
-      <p>
-        Umami doesn't store your IP address. Read{' '}
-        <a href="https://umami.is/privacy">Umami's privacy policy</a>. The counting script is served
-        from this site, not from Umami. To stop being counted, untick Count my visits under Your
-        choices, or turn on Do Not Track or Global Privacy Control in your browser.
-      </p>
-    </>,
-  ],
-  [
-    'Storage on your device',
-    <p>
-      One flag, and only if you opt out: <code>umami.disabled</code> in this browser's local
-      storage, so the page stops counting you. No cookies.
-    </p>,
-  ],
-  ['Your choices', <OptOut />],
+    ),
+  },
+  { heading: 'Your choices', body: <OptOut /> },
 ]
 
-const uncounted: [string, ReactNode][] = [
-  ['Analytics', <p>None. Nothing on this site counts your visits.</p>],
-  [
-    'Storage on your device',
-    <p>Nothing. The site sets no cookies and keeps nothing in your browser's storage.</p>,
-  ],
+const uncounted: Section[] = [
+  { heading: 'Analytics', body: <p>None. Nothing on this site counts your visits.</p> },
+  {
+    heading: 'Storage on your device',
+    body: <p>Nothing. The site sets no cookies and keeps nothing in your browser's storage.</p>,
+  },
 ]
 
 export function PrivacyPage() {
   const counting = analyticsOn()
-  const sections: [string, ReactNode][] = [
-    [
-      'Who runs OpenWrapped',
-      <p>
-        OpenWrapped is an independent open-source project, not affiliated with {or}. Questions about
-        this page or your data go to {email}.
-      </p>,
-    ],
-    [
-      'Your files',
-      <>
+  const sections: Section[] = [
+    {
+      heading: 'Who runs OpenWrapped',
+      body: (
         <p>
-          Your browser reads the files you drop, in this tab. They are never uploaded, and the
-          slides and the video are made on your device.
+          OpenWrapped is an independent open-source project, not affiliated with {or}. Questions
+          about this page or your data go to {email}.
         </p>
-        <p>Nothing from your files is stored. Close the tab and they're gone.</p>
-        <p>
-          The page's security policy tells your browser to block connections to other servers
-          {counting
-            ? ", except Umami's page counter, and no code on the page sends it your files, their names, what's in them, or which services you used."
-            : ", so the page couldn't send your files anywhere."}
-        </p>
-      </>,
-    ],
+      ),
+    },
+    {
+      heading: 'Your files',
+      body: (
+        <>
+          <p>
+            Your browser reads the files you drop, in this tab. They are never uploaded, and the
+            slides and the video are made on your device.
+          </p>
+          <p>Nothing from your files is stored. Close the tab and they're gone.</p>
+          <p>
+            The page's security policy tells your browser to block connections to other servers
+            {counting
+              ? ", except Umami's page counter, and no code on the page sends it your files, their names, what's in them, or which services you used."
+              : ", so the page couldn't send your files anywhere."}
+          </p>
+        </>
+      ),
+    },
     ...(counting ? counted : uncounted),
-    ['Contact', <p>Write to {email} with any question about privacy on OpenWrapped.</p>],
+    {
+      heading: 'Contact',
+      body: <p>Write to {email} with any question about privacy on OpenWrapped.</p>,
+    },
   ]
   return (
     <main className="doc">
@@ -123,7 +137,7 @@ export function PrivacyPage() {
           : 'Your files never leave your browser, and nothing on this site tracks you.'}
       </p>
       <p className="updated">Last updated 1 December 2026</p>
-      {sections.map(([heading, body]) => (
+      {sections.map(({ heading, body }) => (
         <div key={heading} className="qa">
           <h2>{heading}</h2>
           <div>{body}</div>

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
 import { formats } from './formats'
-import { cornerCardSize, createRenderer, type Ctx, progressBarHeight } from './render'
+import { type Ctx, cornerCardSize, createRenderer, progressBarHeight } from './render'
 import { pairFor } from './theme'
 import { buildScenes, type Scenes, totalDuration } from './timeline'
 

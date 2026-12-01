@@ -13,7 +13,7 @@ export const netflix: Vendor = {
       .flatMap(csv)
       .filter((r) => !r['Supplemental Video Type']) // trailers, previews, recaps
       .map((r) =>
-        Object.assign({}, r, { at: new Date((r['Start Time'] ?? '').replace(' ', 'T') + 'Z') }),
+        Object.assign({}, r, { at: new Date(`${(r['Start Time'] ?? '').replace(' ', 'T')}Z`) }),
       ) // Netflix times are UTC
       .filter((r) => r.at.getFullYear() === year)
     if (!rows.length) return []

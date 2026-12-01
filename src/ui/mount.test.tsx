@@ -13,7 +13,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs()
   localStorage.clear()
-  trackers().forEach((s) => s.remove())
+  for (const s of trackers()) s.remove()
 })
 
 test('loading a page with a website ID counts it once', () => {

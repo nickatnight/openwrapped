@@ -51,7 +51,8 @@ export async function exportMp4({ render, duration, format, audio, onProgress }:
   }
 
   const canvas = new OffscreenCanvas(w, h)
-  const ctx = canvas.getContext('2d')!
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error("This browser can't draw video frames.")
   const output = new Output({ format: new Mp4OutputFormat(), target: new BufferTarget() })
   const video = new CanvasSource(canvas, { codec: videoCodec, quality: QUALITY_HIGH })
   output.addVideoTrack(video, { frameRate: FPS })
@@ -74,5 +75,7 @@ export async function exportMp4({ render, duration, format, audio, onProgress }:
     await output.cancel()
     throw e
   }
-  return new Blob([output.target.buffer!], { type: 'video/mp4' })
+  const { buffer } = output.target
+  if (!buffer) throw new Error('The video encoder returned no data.')
+  return new Blob([buffer], { type: 'video/mp4' })
 }
