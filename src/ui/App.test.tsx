@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import axe from 'axe-core'
 import { strToU8, zipSync } from 'fflate'
-import { afterEach, beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { vendors } from '../vendors'
 import { netflixCsv, uberEatsCsv, uberTrips, uberTripsCsv } from '../vendors/fixtures'
@@ -306,6 +306,7 @@ test('export waits for the video fonts before it starts', async () => {
     })
     await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
     fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
+    expect(screen.getByRole('button', { name: 'Save image' })).toHaveProperty('disabled', true)
     // jsdom has no VideoEncoder, so a started export fails at once with a readable error.
     await new Promise((r) => setTimeout(r, 20))
     expect(screen.queryByRole('alert')).toBeNull()
@@ -313,5 +314,49 @@ test('export waits for the video fonts before it starts', async () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/can't encode video/)
   } finally {
     Reflect.deleteProperty(document, 'fonts')
+  }
+})
+
+test('Save image downloads the share card as a PNG at the chosen size', async () => {
+  const drawn: { w: number; h: number; texts: string[] }[] = []
+  // jsdom has no 2D canvas, so stand in a context that only records the text it is asked to draw.
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+    this: HTMLCanvasElement,
+  ) {
+    const frame = { w: this.width, h: this.height, texts: [] as string[] }
+    drawn.push(frame)
+    const stub: Record<string, unknown> = {
+      fillText: (text: string) => frame.texts.push(text),
+      measureText: (text: string) => ({ width: text.length * 10 }),
+      createRadialGradient: () => ({ addColorStop: () => {} }),
+    }
+    return new Proxy(stub, { get: (t, k: string) => t[k] ?? (() => {}), set: () => true }) as never
+  })
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) =>
+    done(new Blob(['png'], { type: 'image/png' })),
+  )
+  URL.createObjectURL = () => 'blob:share'
+  const saved: string[] = []
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    saved.push(this.download)
+  })
+  try {
+    render(<App />)
+    fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+      target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+    })
+    await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+    fireEvent.change(screen.getByRole('combobox', { name: 'Size' }), {
+      target: { value: '1:1 (Feed)' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Save image' }))
+    await waitFor(() => expect(saved).toEqual(['netflix-2026-wrapped.png']))
+    const image = drawn.at(-1)!
+    expect([image.w, image.h]).toEqual([1080, 1080])
+    expect(image.texts).toEqual(expect.arrayContaining(['Netflix 2026', 'openwrapped.com']))
+  } finally {
+    vi.restoreAllMocks()
   }
 })

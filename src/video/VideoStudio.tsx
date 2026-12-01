@@ -24,14 +24,12 @@ export function VideoStudio({
   const render = useMemo(() => createRenderer(scenes, format), [scenes, format])
   const soundtrack = useSoundtrack(setError)
   const { canvas, playing, toggle, pause } = usePlayback(render, duration, soundtrack.play)
-  const { progress, start } = useExport(setError)
+  const { progress, start, saveImage } = useExport(setError)
+  const name = `${vendor}-${year}-wrapped`.toLowerCase()
 
   function onExport() {
     pause()
-    void start(
-      { render, duration, format, audio: soundtrack.audio?.buffer ?? null },
-      `${vendor}-${year}-wrapped.mp4`.toLowerCase(),
-    )
+    void start({ render, duration, format, audio: soundtrack.audio?.buffer ?? null }, `${name}.mp4`)
   }
 
   const busy = progress !== null
@@ -75,6 +73,13 @@ export function VideoStudio({
         <div className="actions">
           <button className="button secondary" onClick={toggle} disabled={busy}>
             {playing ? 'Pause' : 'Play'}
+          </button>
+          <button
+            className="button secondary"
+            onClick={() => void saveImage(render, format, duration, `${name}.png`)}
+            disabled={busy}
+          >
+            Save image
           </button>
           <button className="button primary" onClick={onExport} disabled={busy}>
             {busy ? 'Exporting…' : 'Export MP4'}
