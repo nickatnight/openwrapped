@@ -13,7 +13,17 @@ export const theme = {
     body: "'DM Sans Variable', system-ui, sans-serif",
   },
   radius: { card: 48, pill: 999 },
-  motion: { staggerMs: 80, sceneMs: 3000 },
+  motion: {
+    staggerMs: 80,
+    /** The optional lead-in beat before a stat or list is revealed. */
+    leadMs: 1500,
+    introMs: 3500,
+    statMs: 3500,
+    /** A top list's reveal: a base plus a beat per pill. */
+    listMs: 2000,
+    listPillMs: 300,
+    outroMs: 5000,
+  },
 } as const
 
 const { pink, lavender, butter, mint, ink, white } = theme.colors

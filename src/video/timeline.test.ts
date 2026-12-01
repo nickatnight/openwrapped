@@ -3,17 +3,35 @@ import { expect, test } from 'vitest'
 import type { Slide } from '../domain'
 import { buildScenes, sceneAt, totalDuration } from './timeline'
 
-test('scenes are laid end to end with intro and outro, 3 s each', () => {
-  const scenes = buildScenes('Uber', 2026, [{ kind: 'stat', title: 'Rides', value: 110 }])
-  expect(scenes.map((s) => [s.kind, s.title, s.start, s.duration])).toEqual([
-    ['intro', 'Your 2026', 0, 3],
-    ['stat', 'Rides', 3, 3],
-    ['outro', 'Uber 2026', 6, 3],
+test('scenes are laid end to end, each lasting what its kind needs', () => {
+  const scenes = buildScenes('Uber', 2026, [
+    { kind: 'stat', title: 'Rides', value: 110 },
+    { kind: 'ranking', title: 'Top cities', unit: 'rides', items: [{ label: 'A', count: 2 }] },
   ])
-  expect(totalDuration(scenes)).toBe(9)
+  expect(scenes.map((s) => [s.kind, s.title, s.start, s.duration, s.leadIn])).toEqual([
+    ['intro', 'Your 2026', 0, 3.5, 0],
+    ['stat', 'Rides', 3.5, 3.5, 0],
+    ['ranking', 'Top cities', 7, 2.3, 0],
+    ['outro', 'Uber 2026', 9.3, 5, 0],
+  ])
+  expect(totalDuration(scenes)).toBeCloseTo(14.3)
   expect(sceneAt(scenes, 0)).toMatchObject({ kind: 'intro', value: 'Uber' })
-  expect(sceneAt(scenes, 3)).toMatchObject({ title: 'Rides', value: 110 })
+  expect(sceneAt(scenes, 3.5)).toMatchObject({ title: 'Rides', value: 110 })
   expect(sceneAt(scenes, 99)).toMatchObject({ kind: 'outro' })
+})
+
+test('a lead line adds a 1.5 s lead-in before the reveal', () => {
+  const items = ['A', 'B', 'C', 'D', 'E'].map((label) => ({ label, count: 1 }))
+  const scenes = buildScenes('Uber', 2026, [
+    { kind: 'stat', title: 'Rides', value: 110, lead: "Let's count your rides." },
+    { kind: 'stat', title: 'Busiest day', value: 'Sunday', fact: true, lead: 'Which day?' },
+    { kind: 'ranking', title: 'Top cities', unit: 'rides', items, lead: 'Where to?' },
+  ])
+  expect(scenes.slice(1, -1).map((s) => [s.duration, s.leadIn])).toEqual([
+    [5, 1.5],
+    [5, 1.5],
+    [5, 1.5],
+  ])
 })
 
 const city = { kind: 'ranking', title: 'Top cities', unit: 'rides' } as const

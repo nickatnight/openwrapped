@@ -7,6 +7,8 @@ export type StatSlide = {
   value: number | string
   format?: StatFormat
   detail?: string
+  /** A friendly line shown alone before the value is revealed. */
+  lead?: string
   /** A surprising one-off rather than a total; the video gives it its own look. */
   fact?: true
 }
@@ -15,6 +17,7 @@ export type RankingSlide = {
   title: string
   items: { label: string; count: number }[]
   unit: string
+  lead?: string
 }
 export type Slide = StatSlide | RankingSlide
 
