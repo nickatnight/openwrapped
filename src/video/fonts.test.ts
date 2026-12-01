@@ -10,13 +10,14 @@ afterEach(() => {
   Reflect.deleteProperty(document, 'fonts')
 })
 
-test('loadFonts asks the browser for both candy faces', async () => {
+test('loadFonts asks the browser for all three candy faces', async () => {
   const load = vi.fn(() => Promise.resolve([]))
   stubFonts(load)
   await loadFonts()
   const asked = load.mock.calls.map((c: unknown[]) => String(c[0]))
   expect(asked.some((f) => f.includes('Fredoka Variable'))).toBe(true)
   expect(asked.some((f) => f.includes('DM Sans Variable'))).toBe(true)
+  expect(asked.some((f) => f.includes('DM Mono'))).toBe(true)
 })
 
 test('a face that fails to load does not block drawing', async () => {

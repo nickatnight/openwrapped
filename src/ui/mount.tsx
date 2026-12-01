@@ -1,3 +1,4 @@
+import '@fontsource/dm-mono/latin-500.css'
 import '@fontsource-variable/dm-sans/wght.css'
 import '@fontsource-variable/fredoka/wght.css'
 import '../index.css'

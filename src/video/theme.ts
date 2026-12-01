@@ -11,6 +11,8 @@ export const theme = {
   fonts: {
     display: "'Fredoka Variable', ui-rounded, sans-serif",
     body: "'DM Sans Variable', system-ui, sans-serif",
+    /** Scene labels: uppercase, widely tracked, weight 500 only. */
+    label: "'DM Mono', ui-monospace, monospace",
   },
   radius: { card: 48, pill: 999 },
   motion: {
