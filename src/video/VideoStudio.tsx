@@ -4,10 +4,20 @@ import type { Slide } from '../domain'
 import { glyphsDrawn } from './fonts'
 import { formats } from './formats'
 import { createRenderer } from './render'
-import { buildScenes, totalDuration } from './timeline'
+import { buildScenes, cardTimes, type Scene, totalDuration } from './timeline'
 import { useExport } from './useExport'
 import { usePlayback } from './usePlayback'
 import { useSoundtrack } from './useSoundtrack'
+
+const cardName = (s: Scene, i: number) => {
+  const what =
+    s.kind === 'intro'
+      ? 'intro'
+      : s.kind === 'outro'
+        ? 'share'
+        : s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+  return `${String(i + 1).padStart(2, '0')}-${what}.png`
+}
 
 export function VideoStudio({
   vendor,
@@ -29,8 +39,13 @@ export function VideoStudio({
     posterTime: scenes[0].duration / 2,
     fontText,
   })
-  const { progress, saving, start, saveImage } = useExport(setError, fontText)
+  const { progress, saving, start, saveCards } = useExport(setError, fontText)
   const name = `${vendor}-${year}-wrapped`.toLowerCase()
+
+  function onSaveCards() {
+    const cards = cardTimes(scenes).map(({ scene, t }, i) => ({ name: cardName(scene, i), t }))
+    void saveCards(render, format, cards, `${name}-cards.zip`)
+  }
 
   function onExport() {
     pause()
@@ -85,13 +100,8 @@ export function VideoStudio({
           <button type="button" className="button secondary" onClick={toggle} disabled={busy}>
             {playing ? 'Pause' : 'Play'}
           </button>
-          <button
-            type="button"
-            className="button secondary"
-            onClick={() => void saveImage(render, format, duration, `${name}.png`)}
-            disabled={busy}
-          >
-            Save image
+          <button type="button" className="button secondary" onClick={onSaveCards} disabled={busy}>
+            Download cards
           </button>
           <button type="button" className="button primary" onClick={onExport} disabled={busy}>
             {exporting ? 'Exporting…' : 'Export MP4'}

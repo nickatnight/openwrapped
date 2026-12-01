@@ -1004,7 +1004,7 @@ test.each(formats)('in $name every card frame shows its scene settled, with no w
   const draw = createRenderer(cards, format)
   const times = cardTimes(cards)
   expect(times).toHaveLength(expected.length)
-  times.forEach((t, i) => {
+  times.forEach(({ t }, i) => {
     const { ctx, calls, texts, alphas } = recordingCtx()
     draw(ctx, t)
     expect(texts(), `card ${i}`).toEqual(expect.arrayContaining(defined(expected[i])))

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Zip, ZipPassThrough } from 'fflate'
 
 import { errorMessage } from '../errorMessage'
 import { type ExportOptions, exportMp4 } from './encode'
@@ -22,7 +23,12 @@ export function useExport(setError: (message: string) => void, fontText: string)
     setProgress(null)
   }
 
-  async function saveImage(render: Render, { w, h }: Format, t: number, filename: string) {
+  async function saveCards(
+    render: Render,
+    { w, h }: Format,
+    cards: { name: string; t: number }[],
+    filename: string,
+  ) {
     setError('')
     setSaving(true)
     try {
@@ -31,18 +37,31 @@ export function useExport(setError: (message: string) => void, fontText: string)
       canvas.width = w
       canvas.height = h
       const ctx = canvas.getContext('2d')
-      if (!ctx) throw new Error("This browser can't draw the image.")
-      render(ctx, t)
-      const png = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'))
-      if (!png) throw new Error("This browser couldn't make the PNG.")
-      downloadBlob(png, filename)
+      if (!ctx) throw new Error("This browser can't draw the cards.")
+      const parts: Uint8Array<ArrayBuffer>[] = []
+      const zip = new Zip((err, chunk) => {
+        if (err) throw err
+        parts.push(new Uint8Array(chunk))
+      })
+      for (const { name, t } of cards) {
+        render(ctx, t)
+        const png = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'))
+        if (!png) throw new Error("This browser couldn't make the PNG.")
+        // PNGs are already compressed, so they are stored as they are. Storing also keeps fflate's
+        // deflate code, which zipSync would pull in, out of the index page's shared fflate chunk.
+        const file = new ZipPassThrough(name)
+        zip.add(file)
+        file.push(new Uint8Array(await png.arrayBuffer()), true)
+      }
+      zip.end()
+      downloadBlob(new Blob(parts, { type: 'application/zip' }), filename)
     } catch (e) {
-      setError(`Saving the image failed: ${errorMessage(e)}`)
+      setError(`Saving the cards failed: ${errorMessage(e)}`)
     }
     setSaving(false)
   }
 
-  return { progress, saving, start, saveImage }
+  return { progress, saving, start, saveCards }
 }
 
 function downloadBlob(blob: Blob, filename: string) {

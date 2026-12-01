@@ -66,5 +66,5 @@ test('each card is taken 0.1 s before its scene fades out, and the share card at
     { kind: 'stat', title: 'Rides', value: 110 },
     { kind: 'ranking', title: 'Top cities', unit: 'rides', items: [{ label: 'A', count: 2 }] },
   ])
-  expect(cardTimes(scenes).map((t) => t.toFixed(2))).toEqual(['3.10', '6.60', '8.90', '14.30'])
+  expect(cardTimes(scenes).map(({ t }) => t.toFixed(2))).toEqual(['3.10', '6.60', '8.90', '14.30'])
 })

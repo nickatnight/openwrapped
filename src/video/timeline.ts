@@ -55,6 +55,10 @@ export const outTime = 0.3
  * float error starts the wipe), and the held share card at the end.
  */
 export const cardTimes = (scenes: Scenes) =>
-  scenes.map((s, i) =>
-    i === scenes.length - 1 ? totalDuration(scenes) : s.start + s.duration - outTime - 0.1,
-  )
+  scenes.map((scene, i) => ({
+    scene,
+    t:
+      i === scenes.length - 1
+        ? totalDuration(scenes)
+        : scene.start + scene.duration - outTime - 0.1,
+  }))
