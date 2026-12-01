@@ -27,19 +27,22 @@ export const netflix: Vendor = {
         title: 'Hours watched',
         value: Math.round(hours),
         detail: `${rows.length.toLocaleString()} viewing sessions`,
+        lead: 'How much did you watch?',
       },
-      ranking('Top shows', shows, 'sessions'),
+      { ...ranking('Top shows', shows, 'sessions'), lead: 'What did you keep coming back to?' },
       {
         kind: 'stat',
         title: 'Late-night sessions',
         value: lateNight(rows.map((r) => r.at)),
         detail: 'Started between midnight and 4am',
+        lead: 'Any late nights?',
         fact: true,
       },
       {
         kind: 'stat',
         title: 'Favorite device',
         value: mostCommon(rows.map((r) => r['Device Type'] ?? '')),
+        lead: 'Where did you watch?',
       },
       ...funFacts(
         rows.map((r) => r.at),

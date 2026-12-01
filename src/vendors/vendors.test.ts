@@ -17,6 +17,11 @@ test('netflix', () => {
   expect(netflix.wrap({ 'ViewingActivity.csv': netflixCsv }, 2020)).toEqual([])
 })
 
+test('every Netflix slide opens with a lead line', () => {
+  const s = netflix.wrap({ 'ViewingActivity.csv': netflixCsv }, 2026)
+  expect(s.filter((slide) => !slide.lead).map((slide) => slide.title)).toEqual([])
+})
+
 test('netflix marks late-night as a fun fact and adds a streak of 3 viewing days', () => {
   const facts = (csv: string) =>
     netflix

@@ -1,6 +1,13 @@
 import { expect, test } from 'vitest'
 
-import { busiestDay, longestStreak, mostCommon } from './stats'
+import {
+  busiestDay,
+  longestStreak,
+  monthBlocks,
+  mostCommon,
+  streakBlocks,
+  weekdayBlocks,
+} from './stats'
 
 test('mostCommon picks the most frequent item, or empty for no items', () => {
   expect(mostCommon(['iPhone', 'Apple TV', 'Apple TV'])).toBe('Apple TV')
@@ -56,4 +63,31 @@ test('longestStreak and busiestDay follow the local calendar across a DST change
   } finally {
     process.env.TZ = tz
   }
+})
+
+test('monthBlocks counts events in each month, January to December', () => {
+  const blocks = monthBlocks([at(1, 5), at(3, 1), at(3, 31, 23), at(12, 25)])
+  expect(blocks.map((b) => b.label).join('')).toBe('JFMAMJJASOND')
+  expect(blocks.map((b) => b.count)).toEqual([1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 1])
+})
+
+test('weekdayBlocks counts events per weekday, Monday first', () => {
+  // 4 May 2026 is a Monday and 10 May a Sunday.
+  const blocks = weekdayBlocks([at(5, 4), at(5, 11), at(5, 10), at(5, 6, 23)])
+  expect(blocks.map((b) => b.label).join('')).toBe('MTWTFSS')
+  expect(blocks.map((b) => b.count)).toEqual([2, 0, 1, 0, 0, 0, 1])
+})
+
+test('streakBlocks marks the longest streak with 2 quiet days either side', () => {
+  const blocks = streakBlocks([at(4, 29), at(4, 30), at(4, 30, 20), at(5, 1), at(5, 9)])
+  expect(blocks).toEqual([
+    { label: '27', count: 0 },
+    { label: '28', count: 0 },
+    { label: '29', count: 1 },
+    { label: '30', count: 1 },
+    { label: '1', count: 1 },
+    { label: '2', count: 0 },
+    { label: '3', count: 0 },
+  ])
+  expect(streakBlocks([])).toEqual([])
 })

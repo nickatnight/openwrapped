@@ -32,11 +32,14 @@ function rideSlides(rows: Row[], year: number): Slide[] {
     (s, r) => s + num(r.original_fare_local || r.client_upfront_fare_local),
     0,
   )
-  const cities = ranking(
-    'Top cities',
-    rides.flatMap((r) => r.city_name || []),
-    'rides',
-  )
+  const cities = {
+    ...ranking(
+      'Top cities',
+      rides.flatMap((r) => r.city_name || []),
+      'rides',
+    ),
+    lead: 'Where did you ride the most?',
+  }
   const miles = rides.reduce((s, r) => s + num(r.trip_distance_miles), 0)
   return [
     {
@@ -44,14 +47,21 @@ function rideSlides(rows: Row[], year: number): Slide[] {
       title: 'Rides taken',
       value: rides.length,
       detail: `${money(fares, rides[0]?.currency_code)} in fares`,
+      lead: "Let's count your rides.",
     },
-    { kind: 'stat', title: 'Miles traveled', value: Math.round(miles) },
+    {
+      kind: 'stat',
+      title: 'Miles traveled',
+      value: Math.round(miles),
+      lead: 'How far did they take you?',
+    },
     ...(cities.items.length ? [cities] : []),
     {
       kind: 'stat',
       title: 'Late-night rides',
       value: lateNight(rides.map((r) => r.at)),
       detail: 'Started between midnight and 4am',
+      lead: 'Any rides after midnight?',
       fact: true,
     },
     ...funFacts(
@@ -76,6 +86,7 @@ function eatsSlides(rows: Row[], year: number): Slide[] {
       title: 'Uber Eats orders',
       value: orders.length,
       detail: `${money(spent, orders[0]?.Currency)} on Eats`,
+      lead: 'Now, your Uber Eats orders.',
     },
     ...funFacts(
       orders.map((r) => parseLocal(r.Request_Time_Local)),

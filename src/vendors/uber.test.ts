@@ -217,20 +217,28 @@ test('uber adds a busiest day and a streak of rides only once each reaches 3', (
 
   const threes = [...twos, '2026-05-17 23:30:00', '2026-05-18 08:00:00']
   const s = uber.wrap({ 'rider_lifetime_trips-0.csv': uberTrips(threes.map(ride)) }, 2026)
-  expect(fact(s, 'Busiest day')).toEqual({
-    kind: 'stat',
-    title: 'Busiest day',
+  expect(fact(s, 'Busiest day')).toMatchObject({
     value: 'Sunday, May 17',
     detail: '3 rides',
     fact: true,
   })
-  expect(fact(s, 'Longest streak')).toEqual({
-    kind: 'stat',
-    title: 'Longest streak',
+  // Rides on Sat 16, Sun 17 (three) and Mon 18 May.
+  expect(fact(s, 'Busiest day')).toHaveProperty(
+    'blocks',
+    [1, 0, 0, 0, 0, 1, 3].map((count, i) => ({ label: 'MTWTFSS'[i], count })),
+  )
+  expect(fact(s, 'Longest streak')).toMatchObject({
     value: '3 days',
     detail: 'of rides in a row',
     fact: true,
   })
+  expect(fact(s, 'Longest streak')).toHaveProperty(
+    'blocks',
+    [14, 15, 16, 17, 18, 19, 20].map((day, i) => ({
+      label: String(day),
+      count: i >= 2 && i <= 4 ? 1 : 0,
+    })),
+  )
   expect(fact(s, 'Late-night rides')).toMatchObject({ fact: true })
   expect(fact(s, 'Rides taken')).not.toHaveProperty('fact')
 })
@@ -252,4 +260,12 @@ test('uber adds a busiest day of Eats orders once it reaches 3', () => {
     value: 'Tuesday, February 10',
     detail: '3 orders',
   })
+})
+
+test('every Uber slide opens with a lead line', () => {
+  const s = uber.wrap(
+    { 'rider_lifetime_trips-0.csv': uberTripsCsv, 'eats_order_details-0.csv': uberEatsCsv },
+    2026,
+  )
+  expect(s.filter((slide) => !slide.lead).map((slide) => slide.title)).toEqual([])
 })

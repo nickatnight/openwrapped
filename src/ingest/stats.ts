@@ -35,15 +35,38 @@ export function busiestDay(dates: Date[]) {
   }
 }
 
-export function longestStreak(dates: Date[]) {
+/** The longest run of consecutive days with an event, as its first day number and length; the earliest wins a tie. */
+function longestRun(dates: Date[]) {
   const days = [...new Set(dates.map(dayNumber))].sort((a, b) => a - b)
-  let best = 0
-  let run = 0
+  let best = { first: 0, length: 0 }
+  let first = 0
   days.forEach((d, i) => {
-    run = d - (days[i - 1] ?? NaN) === 1 ? run + 1 : 1
-    best = Math.max(best, run)
+    if (d - (days[i - 1] ?? NaN) !== 1) first = d
+    if (d - first + 1 > best.length) best = { first, length: d - first + 1 }
   })
   return best
+}
+
+export const longestStreak = (dates: Date[]) => longestRun(dates).length
+
+type Blocks = NonNullable<StatSlide['blocks']>
+
+const lettered = (letters: string, indexOf: (d: Date) => number, dates: Date[]): Blocks =>
+  [...letters].map((label, i) => ({ label, count: dates.filter((d) => indexOf(d) === i).length }))
+
+export const monthBlocks = (dates: Date[]) => lettered('JFMAMJJASOND', (d) => d.getMonth(), dates)
+
+export const weekdayBlocks = (dates: Date[]) =>
+  lettered('MTWTFSS', (d) => (d.getDay() + 6) % 7, dates)
+
+/** The longest streak's days (count 1) between 2 quiet days (count 0) on each side, labelled by day of month. */
+export function streakBlocks(dates: Date[]): Blocks {
+  const { first, length } = longestRun(dates)
+  if (!length) return []
+  return Array.from({ length: length + 4 }, (_, i) => ({
+    label: String(new Date((first - 2 + i) * 864e5).getUTCDate()),
+    count: i >= 2 && i < length + 2 ? 1 : 0,
+  }))
 }
 
 // A busiest day of 2, or 2 days in a row, is not surprising enough to get its own slide.
@@ -63,6 +86,8 @@ export function funFacts(dates: Date[], unit: string): StatSlide[] {
         day: 'numeric',
       }),
       detail: `${busiest.count} ${unit}`,
+      lead: `Which day had the most ${unit}?`,
+      blocks: weekdayBlocks(dates),
       fact: true,
     })
   if (streak >= factMin)
@@ -71,6 +96,8 @@ export function funFacts(dates: Date[], unit: string): StatSlide[] {
       title: 'Longest streak',
       value: `${streak} days`,
       detail: `of ${unit} in a row`,
+      lead: 'How many days in a row?',
+      blocks: streakBlocks(dates),
       fact: true,
     })
   return facts

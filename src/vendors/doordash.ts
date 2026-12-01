@@ -1,6 +1,6 @@
 import type { Vendor } from '../domain'
 import { csv, currencyCode, num } from '../ingest/csv'
-import { busiestMonth, funFacts, ranking } from '../ingest/stats'
+import { busiestMonth, funFacts, monthBlocks, ranking } from '../ingest/stats'
 
 // CREATED_AT is UTC with no zone and nine fraction digits, e.g. "2026-06-14 18:30:00.500000000" (format checked against a real export). Anything else is left to Date.
 const parseTime = (s = '') => {
@@ -34,6 +34,7 @@ export const doordash: Vendor = {
         title: 'Orders placed',
         value: orders.size,
         detail: `${items.toLocaleString()} items`,
+        lead: "Let's count your orders.",
       },
       {
         kind: 'stat',
@@ -41,21 +42,30 @@ export const doordash: Vendor = {
         value: spent,
         format: { style: 'currency', currency },
         detail: 'Item prices, before fees, tax and tip',
+        lead: 'How much went on food?',
       },
-      ranking(
-        'Top restaurants',
-        [...orders.values()].flatMap((r) => r.STORE_NAME || []),
-        'orders',
-      ),
-      ranking(
-        'Most ordered',
-        rows.flatMap((r) => r.ITEM || []),
-        'times',
-      ),
+      {
+        ...ranking(
+          'Top restaurants',
+          [...orders.values()].flatMap((r) => r.STORE_NAME || []),
+          'orders',
+        ),
+        lead: 'Where did you order from most?',
+      },
+      {
+        ...ranking(
+          'Most ordered',
+          rows.flatMap((r) => r.ITEM || []),
+          'times',
+        ),
+        lead: 'And what did you order most?',
+      },
       {
         kind: 'stat',
         title: 'Busiest month',
         value: busiestMonth([...orders.values()].map((r) => r.at)),
+        lead: 'When did you order the most?',
+        blocks: monthBlocks([...orders.values()].map((r) => r.at)),
         fact: true,
       },
       ...funFacts(
