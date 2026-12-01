@@ -132,9 +132,9 @@ test('on the home page the wordmark is not a link, so clicking it cannot reload 
 test('the header shows the favicon as a decorative logo inside the wordmark, linked home only off the home page', () => {
   const logo = () => {
     const wordmark = within(screen.getByRole('banner')).getByText('OpenWrapped')
-    const img = wordmark.querySelector('img')
-    expect(img?.getAttribute('alt')).toBe('')
-    expect(img?.getAttribute('src')).toBe(`${base}favicon.svg`)
+    const img = within(wordmark).getByRole('presentation')
+    expect(img.getAttribute('alt')).toBe('')
+    expect(img.getAttribute('src')).toBe(`${base}favicon.svg`)
     return img
   }
   render(
@@ -142,7 +142,7 @@ test('the header shows the favicon as a decorative logo inside the wordmark, lin
       <main />
     </Layout>,
   )
-  expect(logo()?.closest('a')).toBeNull()
+  expect(logo().closest('a')).toBeNull()
 
   cleanup()
   render(
@@ -150,7 +150,7 @@ test('the header shows the favicon as a decorative logo inside the wordmark, lin
       <main />
     </Layout>,
   )
-  expect(logo()?.closest('a')?.getAttribute('href')).toBe(base)
+  expect(logo().closest('a')?.getAttribute('href')).toBe(base)
 })
 
 test('on the home page Get your data is a pure fragment link, so it scrolls instead of reloading away a wrap', () => {
