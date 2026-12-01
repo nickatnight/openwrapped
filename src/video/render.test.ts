@@ -77,9 +77,14 @@ test('a ranking scene draws bars proportional to the counts, labelled with the l
   ])
   const { ctx, calls, texts } = recordingCtx()
   createRenderer(ranked, { ...templates[0], background: () => {} }, formats[0], brand)(ctx, 2.5 + 3)
-  const widths = calls.filter((c) => c[0] === 'roundRect').map((c) => Number(c[3]))
-  const full = Math.max(...widths)
-  expect(widths).toEqual(expect.arrayContaining([full, full / 2, full / 4]))
+  let style: unknown
+  const fills: number[] = []
+  for (const c of calls) {
+    if (c[0] === 'fillStyle') style = c[1]
+    if (c[0] === 'roundRect' && style === templates[0].accent) fills.push(Number(c[3]))
+  }
+  const track = Number(calls.find((c) => c[0] === 'roundRect')?.[3])
+  expect(fills).toEqual([track, track / 2, track / 4])
   expect(texts()).toEqual(expect.arrayContaining(['1. Dark (4 sessions)', '2. Arcane (2 sessions)', '3. Ozark (1 sessions)']))
 })
 

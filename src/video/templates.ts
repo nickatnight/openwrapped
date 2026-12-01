@@ -5,6 +5,8 @@ export type Template = {
   font: string
   fg: string
   muted: string
+  /** Fill for chart bars; white text on it must reach 4.5:1. */
+  accent: string
   /** Must depend only on t so every export of the same video is identical. */
   background: (ctx: Ctx, t: number, w: number, h: number) => void
 }
@@ -22,11 +24,11 @@ function glow(ctx: Ctx, x: number, y: number, r: number, [red, green, blue]: Rgb
 }
 
 const neonOrbs: Rgb[] = [
-  [244, 114, 182],
-  [34, 211, 238],
-  [167, 139, 250],
-  [251, 113, 133],
-  [96, 165, 250],
+  [236, 72, 153],
+  [8, 145, 178],
+  [139, 92, 246],
+  [244, 63, 94],
+  [59, 130, 246],
 ]
 
 export const templates: [Template, ...Template[]] = [
@@ -35,6 +37,7 @@ export const templates: [Template, ...Template[]] = [
     font: 'system-ui, sans-serif',
     fg: '#ffffff',
     muted: 'rgba(255,255,255,0.75)',
+    accent: '#db2777',
     background(ctx, t, w, h) {
       const a = t * 0.3
       const g = ctx.createLinearGradient(w / 2 - Math.cos(a) * w, h / 2 - Math.sin(a) * h, w / 2 + Math.cos(a) * w, h / 2 + Math.sin(a) * h)
@@ -48,8 +51,14 @@ export const templates: [Template, ...Template[]] = [
       neonOrbs.forEach((rgb, i) => {
         const x = w * (0.5 + 0.5 * Math.sin(t * (0.21 + hash01(i) * 0.12) + i * 2.1))
         const y = h * (0.5 + 0.5 * Math.cos(t * (0.17 + hash01(i + 9) * 0.1) + i * 1.3))
-        glow(ctx, x, y, r * (0.8 + 0.4 * hash01(i + 5)), rgb, 0.8)
+        glow(ctx, x, y, r * (0.8 + 0.4 * hash01(i + 5)), rgb, 0.5)
       })
+      // A deep shade over the lower part keeps the footer at 4.5:1 when the pink end of the gradient sits there.
+      const shade = ctx.createLinearGradient(0, h * 0.7, 0, h)
+      shade.addColorStop(0, 'rgba(24,6,60,0)')
+      shade.addColorStop(1, 'rgba(24,6,60,0.6)')
+      ctx.fillStyle = shade
+      ctx.fillRect(0, h * 0.7, w, h * 0.3)
 
       ctx.fillStyle = '#ffffff'
       const s = Math.min(w, h) / 1080
@@ -69,6 +78,7 @@ export const templates: [Template, ...Template[]] = [
     font: 'ui-monospace, Menlo, monospace',
     fg: '#ffffff',
     muted: '#facc15',
+    accent: '#a16207',
     background(ctx, t, w, h) {
       const s = Math.min(w, h) / 1080
       const sx = w * (0.9 + 0.03 * Math.sin(t * 0.8))
@@ -117,23 +127,27 @@ export const templates: [Template, ...Template[]] = [
     font: 'Georgia, serif',
     fg: '#ffffff',
     muted: 'rgba(255,255,255,0.8)',
+    accent: '#c2410c',
     background(ctx, t, w, h) {
       const s = Math.min(w, h) / 1080
-      const cy = h * (1.08 - 0.2 * (1 - Math.exp(-t / 8)))
-      const g = ctx.createRadialGradient(w / 2, cy, 0, w / 2, cy, Math.max(w, h))
+      // The sky stays put so the text band never brightens; only the sun rises, all the way to the end.
+      const skyY = h * (1.1 - 0.04 * Math.sin(t * 0.5))
+      const g = ctx.createRadialGradient(w / 2, skyY, 0, w / 2, skyY, h)
       g.addColorStop(0, '#fbbf24')
       g.addColorStop(0.3, '#f97316')
       g.addColorStop(0.6, '#be123c')
       g.addColorStop(1, '#1e1b4b')
       ctx.fillStyle = g
       ctx.fillRect(0, 0, w, h)
-      glow(ctx, w / 2, cy, 420 * s, [254, 240, 138], 0.6)
+      const rise = Math.min(1, t / 18)
+      const sunY = h + (160 - 330 * rise * rise * (3 - 2 * rise)) * s
+      glow(ctx, w / 2, sunY, 420 * s, [254, 240, 138], 0.6)
       ctx.fillStyle = '#fde047'
       ctx.beginPath()
-      ctx.arc(w / 2, cy, 210 * s, 0, Math.PI * 2)
+      ctx.arc(w / 2, sunY, 210 * s, 0, Math.PI * 2)
       ctx.fill()
 
-      ;['rgba(190,18,60,0.75)', 'rgba(112,26,117,0.85)', '#1e1b4b'].forEach((color, i) => {
+      ;['#cd3034', '#7e1d6b', '#1e1b4b'].forEach((color, i) => {
         const base = h - (190 - i * 60) * s
         ctx.fillStyle = color
         ctx.beginPath()

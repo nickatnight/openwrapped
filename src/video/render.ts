@@ -41,7 +41,8 @@ const renderScene = <K extends Slide['kind']>(kind: K, ctx: Ctx, scene: ByKind<S
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 const ease = (x: number) => 1 - (1 - clamp(x)) ** 3
-const easeOutBack = (x: number) => 1 + 2.7 * (clamp(x) - 1) ** 3 + 1.7 * (clamp(x) - 1) ** 2
+const overshoot = 1.70158
+const easeOutBack = (x: number) => 1 + (overshoot + 1) * (clamp(x) - 1) ** 3 + overshoot * (clamp(x) - 1) ** 2
 
 function wrapText(ctx: Ctx, text: string, maxW: number) {
   const lines: string[] = []
@@ -64,8 +65,9 @@ export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format, 
   const footerY = h - 100 * unit
   const footer = `OpenWrapped · ${vendor} ${year}`
   return (ctx, t) => {
+    ctx.save()
     tpl.background(ctx, t, w, h)
-    drawProgressBars(ctx, scenes, t, tpl.fg, w, unit)
+    ctx.restore()
 
     const s = sceneAt(scenes, t)
     const sceneTime = t - s.start
@@ -73,6 +75,7 @@ export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format, 
     const headlineY = headlineYFor(s.kind, w, h)
     const frame = { tpl, w, h, unit, maxW, sceneTime, fadeOut, headlineY, titleY: headlineY - h * 0.15, footerY }
     drawAccent(ctx, frame)
+    drawProgressBars(ctx, scenes, t, tpl.fg, w, unit)
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
 
@@ -184,13 +187,16 @@ function drawBars(ctx: Ctx, { tpl, w, unit, maxW, sceneTime, fadeOut, footerY }:
     const grow = ease((sceneTime - 0.7 - i * 0.12) / 0.7)
     const alpha = clamp(grow * 3) * fadeOut
     const top = y - 20 * unit + i * pitch
+    // A dark glass track with a faint light tint: visible on black and on the Sunset sun alike, and dark enough
+    // under white labels wherever the bar has not reached.
     ctx.globalAlpha = alpha
-    ctx.fillStyle = 'rgba(0,0,0,0.35)'
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'
     ctx.beginPath()
     ctx.roundRect(x, top, barsW, barH, barH / 2)
     ctx.fill()
-    ctx.globalAlpha = alpha * 0.35
-    ctx.fillStyle = tpl.muted
+    ctx.fillStyle = 'rgba(255,255,255,0.08)'
+    ctx.fill()
+    ctx.fillStyle = tpl.accent
     ctx.beginPath()
     ctx.roundRect(x, top, (barsW * count * grow) / max, barH, barH / 2)
     ctx.fill()
