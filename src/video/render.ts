@@ -44,6 +44,7 @@ const ease = (x: number) => 1 - (1 - clamp(x)) ** 3
 const overshoot = 1.70158
 const easeOutBack = (x: number) =>
   1 + (overshoot + 1) * (clamp(x) - 1) ** 3 + overshoot * (clamp(x) - 1) ** 2
+const degrees = (d: number) => (d * Math.PI) / 180
 // The design's spring pop, 0.8 → 1.05 → 1, as two eased legs.
 const pop = (x: number) =>
   x < 0.6 ? 0.8 + 0.25 * ease(x / 0.6) : 1.05 - 0.05 * ease((x - 0.6) / 0.4)
@@ -74,19 +75,34 @@ const wipeTime = 0.3
 const { display, body, label: mono } = theme.fonts
 const stagger = theme.motion.staggerMs / 1000
 
-// Blobs tint toward the opposite of the text colour, so they can only raise text contrast.
-function drawBackground(ctx: Ctx, { bg, text }: Pair, t: number, w: number, h: number) {
-  ctx.fillStyle = bg
+// One tilted square per scene, partly off-frame in a corner that rotates with the scene. Its colour is the previous
+// scene's background, never this scene's background or accent. It slides in with a little overshoot and then holds,
+// so the outro's last frames match. Tall and wide frames have free bands beside the centred content; a square one
+// does not, so there the card shows less of itself.
+function drawBackground(ctx: Ctx, i: number, sceneTime: number, w: number, h: number) {
+  const unit = Math.min(w, h) / 1080
+  ctx.fillStyle = pairFor(i).bg
   ctx.fillRect(0, 0, w, h)
-  const tint = text === theme.colors.ink ? '255,255,255' : '27,16,48'
-  for (const i of [0, 1]) {
-    const x = w * (0.15 + 0.7 * i + 0.08 * Math.sin(t * 0.25 + i * 2))
-    const y = h * (0.2 + 0.6 * i + 0.06 * Math.cos(t * 0.2 + i * 3))
-    const g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(w, h) * 0.45)
-    g.addColorStop(0, `rgba(${tint},0.22)`)
-    g.addColorStop(1, `rgba(${tint},0)`)
-    ctx.fillStyle = g
-    ctx.fillRect(0, 0, w, h)
+  const size = 420 * unit
+  const showing = (Math.max(w, h) / Math.min(w, h) < 1.3 ? 150 : 216) * unit
+  const [right, bottom] = [
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [0, 1],
+  ][i % 4] as [number, number]
+  const out = (1 - easeOutBack(sceneTime / 0.6)) * size * 0.6 + size / 2 - showing
+  const shadow = 14 * unit
+  ctx.translate(right ? w + out : -out, bottom ? h + out : -out)
+  ctx.rotate(degrees([-8, 6, -5, 8][i % 4] ?? 0))
+  for (const [offset, fill] of [
+    [shadow, theme.colors.ink],
+    [0, pairFor(i + 3).bg],
+  ] as const) {
+    ctx.fillStyle = fill
+    ctx.beginPath()
+    ctx.roundRect(-size / 2 + offset, -size / 2 + offset, size, size, size * 0.2)
+    ctx.fill()
   }
 }
 
@@ -99,15 +115,16 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
     const sceneTime = t - s.start
     const isLast = i === scenes.length - 1
     ctx.save()
-    // The share card settles: its blobs stop once its content is in, so the last frames match the saved image.
-    drawBackground(ctx, pair, isLast ? Math.min(t, s.start + 1) : t, w, h)
+    drawBackground(ctx, i, sceneTime, w, h)
+    ctx.restore()
+    ctx.save()
     // The next colour grows from the bottom edge, ease-in, so it is still small while this scene's text fades.
     const wipe = clamp((sceneTime - s.duration + wipeTime) / wipeTime) ** 2
     if (wipe > 0 && !isLast) {
       ctx.beginPath()
       ctx.arc(w / 2, h, wipe * Math.hypot(w / 2, h), 0, Math.PI * 2)
       ctx.clip()
-      drawBackground(ctx, pairFor(i + 1), t, w, h)
+      drawBackground(ctx, i + 1, sceneTime - s.duration, w, h)
     }
     ctx.restore()
 
@@ -122,7 +139,7 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
       reveal: sceneTime - s.leadIn,
       fadeOut: isLast ? 1 : clamp((s.duration - sceneTime) / 0.3),
     }
-    drawProgress(ctx, scenes.length, i, pair.text, frame)
+    drawProgress(ctx, scenes, i, t, frame)
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     renderScene(s.kind, ctx, s, frame)
@@ -130,26 +147,25 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
   }
 }
 
-/** One dot per scene near the top edge, the current scene drawn as a longer pill. */
+/** A thin bar per scene along the top edge, outside the safe area: past scenes full, the current one filling. */
 function drawProgress(
   ctx: Ctx,
-  count: number,
+  scenes: Scenes,
   current: number,
-  color: string,
-  { w, h, unit }: Frame,
+  t: number,
+  { pair, w, unit }: Frame,
 ) {
-  const [dot, long, gap] = [14 * unit, 44 * unit, 12 * unit]
-  let x = w / 2 - (dot * (count - 1) + long + gap * (count - 1)) / 2
-  ctx.fillStyle = color
-  for (let i = 0; i < count; i++) {
-    const width = i === current ? long : dot
-    ctx.globalAlpha = i === current ? 1 : 0.4
-    ctx.beginPath()
-    ctx.roundRect(x, h * 0.05 - dot / 2, width, dot, dot / 2)
-    ctx.fill()
-    x += width + gap
-  }
-  ctx.globalAlpha = 1
+  const gap = 8 * unit
+  const barW = (w - 80 * unit - gap * (scenes.length - 1)) / scenes.length
+  ctx.fillStyle = pair.text
+  scenes.forEach((sc, i) => {
+    const x = 40 * unit + i * (barW + gap)
+    ctx.globalAlpha = 0.3
+    ctx.fillRect(x, 40 * unit, barW, 6 * unit)
+    const filled = i < current ? 1 : i === current ? clamp((t - sc.start) / sc.duration) : 0
+    ctx.globalAlpha = 1
+    if (filled > 0) ctx.fillRect(x, 40 * unit, barW * filled, 6 * unit)
+  })
 }
 
 /** A line of text, small and in the body face unless `font` says otherwise, rising into place as the scene starts. */
@@ -336,8 +352,6 @@ function drawPill(
   return w
 }
 
-const degrees = (d: number) => (d * Math.PI) / 180
-
 function drawIntro(ctx: Ctx, s: Intro, frame: Frame) {
   const { h, unit, safeH } = frame
   const [titleH, gap] = [110 * unit, 48 * unit]
@@ -423,7 +437,16 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   const chart =
     blocks && layoutChart(frame, blocks, Math.min(9 * 64 * unit, (safeH - fixed) * 0.45))
   const chartH = chart ? chart.h + gap : 0
-  const card = fitCard(ctx, frame, formatStat(s), s.fact ? 150 : 360, safeH - fixed - chartH, tilt)
+  // Room left clear above and below the composition, so its first and last lines miss the corner cards.
+  const cornerRoom = 2 * 80 * unit
+  const card = fitCard(
+    ctx,
+    frame,
+    formatStat(s),
+    s.fact ? 150 : 360,
+    safeH - fixed - chartH - cornerRoom,
+    tilt,
+  )
   const [badgeY, labelY, cardY, chartY, detailY] = stack(h / 2, gap, [
     s.fact ? badgeH : 0,
     labelH,

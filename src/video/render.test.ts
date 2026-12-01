@@ -133,16 +133,6 @@ test("the next scene's colour wipes in during the last 0.3 s of a scene", () => 
   expect(fillsAt(into(scenes, 1, 1.5))[0]).toBe(lavender)
 })
 
-test('the background blobs drift within a scene', () => {
-  const { ctx: a, calls: before } = recordingCtx()
-  const { ctx: b, calls: after } = recordingCtx()
-  render(a, into(scenes, 1, 1))
-  render(b, into(scenes, 1, 1.5))
-  const gradients = (calls: unknown[][]) => calls.filter((c) => c[0] === 'createRadialGradient')
-  expect(gradients(before).length).toBeGreaterThan(0)
-  expect(gradients(before)).not.toEqual(gradients(after))
-})
-
 test.each(formats)(
   'draws the same calls for the same t in $name, whatever was drawn before',
   (format) => {
@@ -206,7 +196,7 @@ function placed(calls: unknown[][]) {
     if (name === 'font') size = parseFloat(String(args[0]).match(/([0-9.]+)px/)?.[1] ?? '10')
     if (name === 'roundRect')
       shapes.push({
-        what: 'card',
+        what: isCornerCard([name, ...args]) ? 'corner' : 'card',
         points: [at(p, q), at(p + r, q), at(p, q + s), at(p + r, q + s)],
       })
     if (name === 'fillText') {
@@ -225,10 +215,16 @@ function placed(calls: unknown[][]) {
   return shapes
 }
 
+/** The decorative corner card (and its shadow): the only square roundRect bigger than 150 px. */
+const isCornerCard = (c: unknown[]) => c[0] === 'roundRect' && c[3] === c[4] && Number(c[3]) > 150
+/** The progress bars: the only fillRects thinner than 20 px. */
+const isProgress = (c: unknown[]) => c[0] === 'fillRect' && Number(c[4]) < 20
+
 const outside = ({ w, h }: { w: number; h: number }, calls: unknown[][]) =>
   placed(calls)
-    // The progress indicator lives above the safe area by design.
+    // The progress indicator and the corner card sit outside the safe area by design.
     .filter(({ points }) => points.some(([, y]) => y >= h * 0.1))
+    .filter(({ what }) => what !== 'corner')
     .filter(({ points }) =>
       points.some(
         ([x, y]) =>
@@ -382,7 +378,7 @@ function pillFills(calls: unknown[][]) {
   let style: unknown
   return calls.flatMap((c) => {
     if (c[0] === 'fillStyle') style = c[1]
-    return c[0] === 'roundRect' && Number(c[4]) > 40 ? [style] : []
+    return c[0] === 'roundRect' && Number(c[4]) > 40 && !isCornerCard(c) ? [style] : []
   })
 }
 
@@ -489,28 +485,11 @@ test.each(formats)(
     const b = recordingCtx()
     draw(a.ctx, end - 0.5)
     draw(b.ctx, end - 0.01)
-    expect(a.calls).toEqual(b.calls)
+    // Only the progress bar's fill may move on.
+    const still = (calls: unknown[][]) => calls.filter((c) => !isProgress(c))
+    expect(still(a.calls)).toEqual(still(b.calls))
   },
 )
-
-test('the progress indicator draws a dot per scene, the current one as a longer pill', () => {
-  const widthsAt = (t: number) => {
-    const { ctx, calls } = recordingCtx()
-    createRenderer(share, formats[0])(ctx, t)
-    return (
-      calls
-        // Progress marks are the only roundRects shorter than 20 px at 1080.
-        .filter((c) => c[0] === 'roundRect' && Number(c[4]) < 20)
-        .map((c) => Number(c[3]))
-    )
-  }
-  for (const [i, s] of share.entries()) {
-    const widths = widthsAt(s.start + 1)
-    expect(widths).toHaveLength(share.length)
-    expect(widths.indexOf(Math.max(...widths))).toBe(i)
-    expect(new Set(widths.filter((_, j) => j !== i)).size).toBe(1)
-  }
-})
 
 test.each(formats)('in $name every scene of the video stays inside the safe area', (format) => {
   const draw = createRenderer(share, format)
@@ -549,7 +528,8 @@ test('during the lead-in only the label and the lead line show', () => {
   const [label, ...lead] = texts()
   expect(label).toBe('BUSIEST MONTH')
   expect(lead.join(' ')).toBe('When did you order the most?')
-  expect(calls.filter((c) => c[0] === 'roundRect' && Number(c[4]) > 20)).toEqual([])
+  const content = calls.filter((c) => c[0] === 'roundRect' && Number(c[4]) > 20)
+  expect(content.filter((c) => !isCornerCard(c))).toEqual([])
 })
 
 /** The squares of a block chart: roundRects with equal sides, bigger than a progress dot, in drawing order. */
@@ -557,7 +537,7 @@ function squares(calls: unknown[][]) {
   let style: unknown
   return calls.flatMap((c) => {
     if (c[0] === 'fillStyle') style = c[1]
-    const isSquare = c[0] === 'roundRect' && c[3] === c[4] && Number(c[3]) > 20
+    const isSquare = c[0] === 'roundRect' && c[3] === c[4] && Number(c[3]) > 20 && !isCornerCard(c)
     return isSquare ? [{ fill: style, x: Number(c[1]) }] : []
   })
 }
@@ -592,4 +572,119 @@ test('a streak lights its days up one by one in the accent, between quiet days',
   const { ctx, calls } = recordingCtx()
   createRenderer(counted, formats[0])(ctx, into(counted, 2, 2))
   expect(squares(calls).filter((sq) => sq.fill !== pink)).toHaveLength(7)
+})
+
+test('progress is a thin bar per scene, past ones full and the current one filling', () => {
+  const fillsAt = (t: number) => {
+    const { ctx, calls } = recordingCtx()
+    createRenderer(share, formats[0])(ctx, t)
+    let alpha = 1
+    return calls.flatMap((c) => {
+      if (c[0] === 'globalAlpha') alpha = Number(c[1])
+      return isProgress(c) ? [{ alpha, width: Number(c[3]) }] : []
+    })
+  }
+  const current = share[2]!
+  const bars = fillsAt(current.start + current.duration / 2)
+  const tracks = bars.filter((b) => b.alpha < 1)
+  const filled = bars.filter((b) => b.alpha === 1).map((b) => b.width)
+  expect(tracks).toHaveLength(share.length)
+  const full = tracks[0]!.width
+  expect(filled.slice(0, 2)).toEqual([full, full])
+  expect(filled[2]).toBeCloseTo(full / 2, 0)
+  expect(filled).toHaveLength(3)
+})
+
+/** The corner card's fill, tilt in degrees and centre, from the transform in force when it is drawn. */
+function cornerCard(calls: unknown[][]) {
+  let style: unknown
+  let angle = 0
+  let at: unknown[] = []
+  const fills: unknown[] = []
+  for (const c of calls) {
+    if (c[0] === 'fillStyle') style = c[1]
+    if (c[0] === 'rotate') angle = Number(c[1])
+    if (c[0] === 'translate') at = c.slice(1)
+    if (isCornerCard(c)) fills.push(style)
+  }
+  return { fills, degrees: (angle * 180) / Math.PI, at }
+}
+
+test('each scene has a tilted corner card in another colour, over a hard ink shadow', () => {
+  const backgrounds = [pink, lavender, butter, mint]
+  for (const [i, s] of share.entries()) {
+    const { ctx, calls } = recordingCtx()
+    createRenderer(share, formats[0])(ctx, s.start + s.leadIn + 1.5)
+    const { fills } = cornerCard(
+      calls.slice(
+        0,
+        calls.findIndex((c) => c[0] === 'fillText'),
+      ),
+    )
+    expect(fills, s.title).toHaveLength(2)
+    expect(fills[0]).toBe('#1B1030')
+    expect(fills[1]).not.toBe(backgrounds[i % 4])
+    expect(backgrounds).toContain(fills[1])
+  }
+})
+
+test('the corner card slides in, then holds still, tilted no more than 8 degrees', () => {
+  const at = (sceneTime: number) => {
+    const { ctx, calls } = recordingCtx()
+    render(ctx, into(scenes, 1, sceneTime))
+    return cornerCard(
+      calls.slice(
+        0,
+        calls.findIndex((c) => c[0] === 'fillText'),
+      ),
+    )
+  }
+  expect(at(0.1).at).not.toEqual(at(1).at)
+  expect(at(1).at).toEqual(at(2).at)
+  expect(Math.abs(at(1).degrees)).toBeGreaterThan(0)
+  expect(Math.abs(at(1).degrees)).toBeLessThanOrEqual(8)
+})
+
+/** Whether two convex quads overlap (separating axis test); points go round each quad or form its box corners. */
+function overlaps(p: [number, number][], q: [number, number][]) {
+  const ring = (pts: [number, number][]) => {
+    // placed() lists box corners as top-left, top-right, bottom-left, bottom-right; walk them round.
+    const [a, b, c, d] = pts as [
+      [number, number],
+      [number, number],
+      [number, number],
+      [number, number],
+    ]
+    return [a, b, d, c]
+  }
+  const [P, Q] = [ring(p), ring(q)]
+  for (const poly of [P, Q])
+    for (let i = 0; i < 4; i++) {
+      const [x0, y0] = poly[i]!
+      const [x1, y1] = poly[(i + 1) % 4]!
+      const [nx, ny] = [y0 - y1, x1 - x0]
+      const span = (pts: [number, number][]) => pts.map(([x, y]) => x * nx + y * ny)
+      if (
+        Math.max(...span(P)) <= Math.min(...span(Q)) ||
+        Math.max(...span(Q)) <= Math.min(...span(P))
+      )
+        return false
+    }
+  return true
+}
+
+test.each(formats)('in $name the corner card never sits under scene text', (format) => {
+  for (const video of [share, statScenes, longList, counted]) {
+    const draw = createRenderer(video, format)
+    for (let t = 0; t < totalDuration(video); t += 0.1) {
+      const { ctx, calls } = recordingCtx()
+      draw(ctx, t)
+      const shapes = placed(calls)
+      const corners = shapes.filter((x) => x.what === 'corner')
+      for (const text of shapes.filter((x) => x.what !== 'corner' && x.what !== 'card')) {
+        const hit = corners.some((c) => overlaps(c.points, text.points))
+        expect(hit, `"${text.what}" at ${t.toFixed(1)} s`).toBe(false)
+      }
+    }
+  }
 })
