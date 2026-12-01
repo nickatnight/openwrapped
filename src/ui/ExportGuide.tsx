@@ -32,6 +32,10 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
             </p>
           </li>
         ))}
+        <li>
+          <h3>GitHub</h3>
+          <p>Nothing to export. Type your handle under the drop zone.</p>
+        </li>
       </ul>
     </section>
   )

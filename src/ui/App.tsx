@@ -2,14 +2,19 @@ import { useEffect, useRef } from 'react'
 
 import { year } from '../domain'
 import { vendors } from '../vendors'
+import { sourceNames } from '../vendors/names'
 import { DropZone } from './DropZone'
 import { ExportGuide } from './ExportGuide'
+import { HandleForm } from './HandleForm'
 import { SampleStack } from './SampleStack'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
 export default function App() {
-  const { wraps, error, busy, addFiles } = useWraps(vendors, year)
+  const { wraps, fileError, lookupError, busy, lookingUp, addFiles, addHandle } = useWraps(
+    vendors,
+    year,
+  )
   const results = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!wraps.length) return
@@ -28,17 +33,21 @@ export default function App() {
             Turn your data exports into story slides and a video you can share.
           </p>
           <DropZone busy={busy} onFiles={addFiles} />
-          {error && (
+          {fileError && (
             <p role="alert" className="callout callout-error">
-              {error}
+              {fileError}
             </p>
           )}
-          <p className="privacy">Read in your browser. Nothing is uploaded.</p>
+          <HandleForm busy={lookingUp} lookupError={lookupError} onHandle={addHandle} />
+          <p className="privacy">
+            Files are read in your browser and never uploaded. A GitHub lookup sends only your
+            handle to GitHub.
+          </p>
           <div className="chips">
             <span>Works with</span>
             <ul>
-              {vendors.map((v) => (
-                <li key={v.name}>{v.name}</li>
+              {sourceNames.map((name) => (
+                <li key={name}>{name}</li>
               ))}
             </ul>
           </div>

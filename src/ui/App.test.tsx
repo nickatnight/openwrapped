@@ -32,8 +32,12 @@ beforeEach(() => {
   Element.prototype.scrollIntoView = function (this: Element) {
     scrolledTo.push(this)
   }
+  vi.stubGlobal('fetch', () => Promise.reject(new Error('unexpected network call')))
 })
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 test('dropping a Netflix export shows its wrap', async () => {
   render(<App />)
@@ -132,9 +136,10 @@ test('a drag after a drop still resets when it leaves', async () => {
 test('each service card shows its export steps in full', () => {
   render(<App />)
   const cards = document.querySelectorAll('#how .vendors li')
-  expect([...cards].map((li) => li.querySelector('p')?.textContent)).toEqual(
-    vendors.map((v) => v.how),
-  )
+  expect([...cards].map((li) => li.querySelector('p')?.textContent)).toEqual([
+    ...vendors.map((v) => v.how),
+    'Nothing to export. Type your handle under the drop zone.',
+  ])
 })
 
 test('the drop zone says it is reading while files load', async () => {
@@ -166,7 +171,8 @@ test('the header link leads to export steps for every supported service', () => 
   const guide = document.querySelector<HTMLElement>(href)
   assert(guide)
   expect(within(guide).getAllByRole('list')[0]?.children).toHaveLength(3)
-  for (const v of vendors) expect(within(guide).getByRole('heading', { name: v.name })).toBeTruthy()
+  for (const name of [...vendors.map((v) => v.name), 'GitHub'])
+    expect(within(guide).getByRole('heading', { name })).toBeTruthy()
 })
 
 test('the drop zone stays ready while the drag moves over its own text', () => {
@@ -503,4 +509,321 @@ test('Save image waits for the fonts that cover its text, then downloads the sha
     Reflect.deleteProperty(URL, 'createObjectURL')
     Reflect.deleteProperty(URL, 'revokeObjectURL')
   }
+})
+
+const githubUser = {
+  total_count: 1,
+  incomplete_results: false,
+  items: [{ login: 'octocat', id: 583231, type: 'User' }],
+}
+const githubCommits = (n: number, repo = 'octocat/Hello-World') => ({
+  total_count: n,
+  incomplete_results: false,
+  items: Array.from({ length: n }, (_, i) => ({
+    commit: { author: { date: `2026-04-0${i + 1}T12:00:00.000-07:00` } },
+    repository: { full_name: repo },
+  })),
+})
+const githubCount = (n: number) => ({ total_count: n, incomplete_results: false, items: [] })
+
+function stubGithub({
+  userStatus = 200,
+  searchStatus = 200,
+  offline = false,
+  hang = false,
+  commits = 3,
+  pulls = 4,
+  issues = 1,
+  repo = 'octocat/Hello-World',
+} = {}) {
+  const urls: string[] = []
+  const fetch = vi.fn(async (url: string) => {
+    urls.push(url)
+    if (offline) throw new TypeError('Failed to fetch')
+    if (hang) return new Promise<Response>(() => {})
+    if (url.includes('/search/users'))
+      return new Response(JSON.stringify(userStatus === 200 ? githubUser : {}), {
+        status: userStatus,
+      })
+    if (searchStatus !== 200) return new Response('{}', { status: searchStatus })
+    if (url.includes('search/commits'))
+      return new Response(JSON.stringify(githubCommits(commits, repo)))
+    return new Response(JSON.stringify(githubCount(url.includes('type:pr') ? pulls : issues)))
+  })
+  vi.stubGlobal('fetch', fetch)
+  return { fetch, urls }
+}
+
+const lookUp = (handle: string) => {
+  fireEvent.change(screen.getByLabelText('Or use your GitHub handle'), {
+    target: { value: handle },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Look up' }))
+}
+
+const sectionNamed = async (name: string) => {
+  const section = (await screen.findByRole('heading', { level: 2, name })).closest('section')
+  assert(section)
+  return section
+}
+
+test('looking up a GitHub handle shows a GitHub wrap', async () => {
+  stubGithub()
+  render(<App />)
+  lookUp('@octocat')
+  const github = await sectionNamed('GitHub 2026')
+  expect(
+    within(github)
+      .getAllByRole('heading', { level: 3 })
+      .map((h) => h.textContent),
+  ).toEqual(['Commits', 'Pull requests', 'Top repos', 'Late-night commits', 'Longest streak'])
+  expect(within(github).getByText('Make a video')).toBeTruthy()
+})
+
+test('an invalid handle says why under the field and asks GitHub nothing', () => {
+  const { fetch } = stubGithub()
+  render(<App />)
+  lookUp('octo--cat')
+  const field = screen.getByLabelText('Or use your GitHub handle')
+  expect(field.getAttribute('aria-invalid')).toBe('true')
+  const message = field.getAttribute('aria-describedby')
+  assert(message)
+  expect(document.getElementById(message)?.textContent).toMatch(
+    /letters, digits and single hyphens/,
+  )
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('the lookup button says it is looking while GitHub answers', async () => {
+  stubGithub()
+  render(<App />)
+  lookUp('octocat')
+  expect(screen.getByRole('button', { name: 'Looking…' })).toBeTruthy()
+  await sectionNamed('GitHub 2026')
+  expect(screen.getByRole('button', { name: 'Look up' })).toBeTruthy()
+})
+
+test('a lookup in progress is announced, and the announcement ends with it', async () => {
+  stubGithub()
+  render(<App />)
+  const status = screen.getByRole('status')
+  expect(status.textContent).toBe('')
+  lookUp('octocat')
+  expect(status.textContent).toBe('Looking up your GitHub activity…')
+  expect(status.closest('form')?.getAttribute('aria-busy')).toBe('true')
+  await sectionNamed('GitHub 2026')
+  expect(status.textContent).toBe('')
+})
+
+test('a lookup error shows in the form, under the field it is about', async () => {
+  stubGithub({ userStatus: 422 })
+  render(<App />)
+  lookUp('octocat')
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toBe('No GitHub user named octocat.')
+  expect(alert.closest('form')).toBeTruthy()
+  const described = screen
+    .getByLabelText('Or use your GitHub handle')
+    .getAttribute('aria-describedby')
+  assert(described)
+  expect(document.getElementById(described)?.textContent).toBe('No GitHub user named octocat.')
+})
+
+test('a lookup error is scrolled into view, since the form can sit at the fold', async () => {
+  stubGithub({ userStatus: 422 })
+  render(<App />)
+  lookUp('octocat')
+  const alert = await screen.findByRole('alert')
+  expect(scrolledTo).toContain(alert)
+})
+
+test('a failed lookup after a good one keeps the earlier GitHub wrap and shows the error', async () => {
+  stubGithub()
+  render(<App />)
+  lookUp('octocat')
+  await screen.findByText('octocat/Hello-World')
+  stubGithub({ userStatus: 422 })
+  lookUp('nobody-here')
+  expect((await screen.findByRole('alert')).textContent).toBe('No GitHub user named nobody-here.')
+  expect(screen.getByText('octocat/Hello-World')).toBeTruthy()
+})
+
+test('typing after a lookup error hides it until the next submit', async () => {
+  stubGithub({ userStatus: 422 })
+  render(<App />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  fireEvent.change(screen.getByLabelText('Or use your GitHub handle'), {
+    target: { value: 'octocat2' },
+  })
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('typing while a lookup runs still shows the error it ends with', async () => {
+  let answer = (_: Response) => {}
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => new Promise<Response>((r) => (answer = r))),
+  )
+  render(<App />)
+  lookUp('octocat')
+  fireEvent.change(screen.getByLabelText('Or use your GitHub handle'), {
+    target: { value: 'octocat2' },
+  })
+  answer(new Response('{}', { status: 422 }))
+  expect((await screen.findByRole('alert')).textContent).toBe('No GitHub user named octocat.')
+})
+
+test('a file error shows directly under the drop zone', async () => {
+  render(<App />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: { files: [new File(['hello'], 'notes.txt')] },
+  })
+  const alert = await screen.findByRole('alert')
+  expect(getDropZone().nextElementSibling).toBe(alert)
+  expect(alert.closest('form')).toBeNull()
+})
+
+test('an empty submit asks for a handle instead of quoting the rules', () => {
+  render(<App />)
+  lookUp('  ')
+  expect(screen.getByRole('alert').textContent).toBe('Type your GitHub handle.')
+})
+
+test('typing after a refused handle clears the error until the next submit', () => {
+  render(<App />)
+  lookUp('-bad')
+  const field = screen.getByLabelText('Or use your GitHub handle')
+  fireEvent.change(field, { target: { value: '-bad-' } })
+  expect(field.getAttribute('aria-invalid')).toBeNull()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('the hero caption does not say slides come only from files', () => {
+  render(<App />)
+  expect(screen.getByText('Example slides. Yours come from your own data.')).toBeTruthy()
+})
+
+test.each([
+  ['an unknown user', { userStatus: 422 }, 'No GitHub user named octocat.'],
+  [
+    'a rate limit',
+    { searchStatus: 403 },
+    "GitHub's limit for signed-out lookups was hit. Try again in a minute.",
+  ],
+  ['a network failure', { offline: true }, "Couldn't reach GitHub."],
+])('%s is reported as an alert and the dropped-file wraps stay', async (_, failure, message) => {
+  render(<App />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  await sectionNamed('Netflix 2026')
+  stubGithub(failure)
+  lookUp('octocat')
+  expect((await screen.findByRole('alert')).textContent).toBe(message)
+  expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
+})
+
+test('a lookup that works clears the alert an earlier one left', async () => {
+  stubGithub({ userStatus: 422 })
+  render(<App />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  stubGithub()
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('submitting again while a lookup runs starts no second lookup', async () => {
+  const { urls } = stubGithub({ hang: true })
+  render(<App />)
+  lookUp('octocat')
+  const busy = screen.getByRole('button', { name: 'Looking…' })
+  fireEvent.click(busy)
+  const form = busy.closest('form')
+  assert(form)
+  fireEvent.submit(form)
+  await new Promise((r) => setTimeout(r, 20))
+  expect(urls.filter((u) => u.includes('/search/users'))).toHaveLength(1)
+})
+
+test('a handle with no public activity in the year shows an empty GitHub wrap and no video', async () => {
+  stubGithub({ commits: 0, pulls: 0, issues: 0 })
+  render(<App />)
+  lookUp('octocat')
+  const github = await sectionNamed('GitHub 2026')
+  expect(within(github).getByText('No activity found for 2026.')).toBeTruthy()
+  expect(within(github).queryByText('Make a video')).toBeNull()
+})
+
+test('a file dropped after a lookup keeps the GitHub wrap', async () => {
+  stubGithub()
+  render(<App />)
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  await sectionNamed('Netflix 2026')
+  expect(screen.getByRole('heading', { level: 2, name: 'GitHub 2026' })).toBeTruthy()
+})
+
+test('a second lookup replaces the first GitHub wrap', async () => {
+  stubGithub({ repo: 'octocat/first' })
+  render(<App />)
+  lookUp('octocat')
+  await screen.findByText('octocat/first')
+  stubGithub({ repo: 'octocat/second' })
+  lookUp('octocat')
+  await screen.findByText('octocat/second')
+  expect(screen.queryByText('octocat/first')).toBeNull()
+  expect(screen.getAllByRole('heading', { level: 2, name: 'GitHub 2026' })).toHaveLength(1)
+})
+
+test('a lookup sends the handle only to GitHub and leaves the page address and title alone', async () => {
+  const { urls } = stubGithub()
+  render(<App />)
+  const address = location.href
+  const title = document.title
+  const stored = [localStorage.length, sessionStorage.length]
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  expect([localStorage.length, sessionStorage.length]).toEqual(stored)
+  expect(urls.every((u) => u.startsWith('https://api.github.com/'))).toBe(true)
+  expect(location.href).toBe(address)
+  expect(document.title).toBe(title)
+})
+
+test('the services next to the drop zone include GitHub', () => {
+  render(<App />)
+  const chips = screen.getByText('Works with').nextElementSibling
+  assert(chips)
+  expect([...chips.children].map((li) => li.textContent)).toEqual([
+    ...vendors.map((v) => v.name),
+    'GitHub',
+  ])
+})
+
+test('the page has no axe violations with a handle error and after a lookup', async () => {
+  stubGithub()
+  render(
+    <Layout page="home">
+      <App />
+    </Layout>,
+  )
+  lookUp('-')
+  expect(await violations()).toEqual([])
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  expect(await violations()).toEqual([])
+})
+
+test('the home page says files stay in the browser and a lookup sends only the handle', () => {
+  render(<App />)
+  expect(
+    screen.getByText(
+      'Files are read in your browser and never uploaded. A GitHub lookup sends only your handle to GitHub.',
+    ),
+  ).toBeTruthy()
 })

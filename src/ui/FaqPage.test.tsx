@@ -22,6 +22,7 @@ test('the FAQ has one title and a heading for each question', () => {
     'What is OpenWrapped?',
     'Which services work?',
     'How do I get my data?',
+    'How does the GitHub wrap work?',
     'Are my files uploaded anywhere?',
     'Why only 2026?',
     'Which browsers can make the video?',
@@ -33,7 +34,7 @@ test('the FAQ has one title and a heading for each question', () => {
 test('the services answer lists every supported service', () => {
   render(<FaqPage />)
   const items = within(answerTo('Which services work?')).getAllByRole('listitem')
-  expect(items.map((li) => li.textContent)).toEqual(vendors.map((v) => v.name))
+  expect(items.map((li) => li.textContent)).toEqual([...vendors.map((v) => v.name), 'GitHub'])
 })
 
 test('the FAQ points to the export steps and to the privacy page', () => {
@@ -82,4 +83,30 @@ test('the analytics answer names Umami only when page counting is on', () => {
   render(<FaqPage />)
   expect(answerTo('What does the analytics collect?').textContent).toMatch(/^Nothing\./)
   expect(screen.queryByText(/umami/i)).toBeNull()
+})
+
+test('the GitHub answer says only public activity counts and why commits can differ from the graph', () => {
+  render(<FaqPage />)
+  const answer = answerTo('How does the GitHub wrap work?').textContent
+  expect(answer).toMatch(/only public activity/i)
+  expect(answer).toMatch(/contribution graph/)
+  expect(answer).toMatch(/every fork or mirror/)
+  expect(answer).toMatch(/one or two lookups a minute/)
+  expect(answer).toMatch(/latest 500/)
+})
+
+test('the uploads answer says a GitHub lookup sends the handle, and the policy allows only what the build allows', () => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
+  render(<FaqPage />)
+  const counted = answerTo('Are my files uploaded anywhere?').textContent
+  expect(counted).toMatch(/sends the handle you type to GitHub/)
+  expect(counted).toMatch(/sees your IP address and that the request came from OpenWrapped/)
+  expect(counted).toMatch(/except GitHub's API and Umami's page counter/)
+
+  cleanup()
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
+  render(<FaqPage />)
+  const uncounted = answerTo('Are my files uploaded anywhere?').textContent
+  expect(uncounted).toMatch(/except GitHub's API,/)
+  expect(uncounted).not.toMatch(/umami/i)
 })

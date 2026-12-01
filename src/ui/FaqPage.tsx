@@ -2,20 +2,20 @@ import type { ReactNode } from 'react'
 
 import { analyticsOn } from '../analytics'
 import { year } from '../domain'
-import { vendorNames as names } from '../vendors/names'
+import { sourceNames, vendorNames } from '../vendors/names'
 
 const base = import.meta.env.BASE_URL
-const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(names)
-const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(names)
+const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(vendorNames)
+const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(sourceNames)
 
 const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   {
     q: 'What is OpenWrapped?',
     a: (
       <p>
-        A web page that turns your {and} data exports into story slides about your {year}, and a
-        video you can save and post. You drop the files on the page and the slides appear right
-        below.
+        A web page that turns your {and} data exports, or your public GitHub activity, into story
+        slides about your {year}, and a video you can save and post. You drop the files on the page,
+        or type your GitHub handle, and the slides appear right below.
       </p>
     ),
   },
@@ -26,7 +26,7 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
         <p>These, for now:</p>
         <div className="chips">
           <ul>
-            {names.map((n) => (
+            {sourceNames.map((n) => (
               <li key={n}>{n}</li>
             ))}
           </ul>
@@ -40,8 +40,31 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
       <p>
         Ask the service for a copy of your data. It emails you a download link when the file is
         ready. The steps for each service are under <a href={`${base}#how`}>Get your data</a>. Drop
-        the ZIP as it arrives. You don't need to unzip it.
+        the ZIP as it arrives. You don't need to unzip it. GitHub needs no export: type your handle.
       </p>
+    ),
+  },
+  {
+    q: 'How does the GitHub wrap work?',
+    a: (
+      <>
+        <p>
+          Type your handle under the drop zone. Your browser asks GitHub's public API about your{' '}
+          {year}: commits, pull requests and issues. There's no sign-in and no token, so only public
+          activity counts.
+        </p>
+        <p>
+          Commits come from GitHub's commit search. It reads only the default branches of public
+          repositories, and it counts a commit again in every fork or mirror that has it. So your
+          count can differ from the contribution graph on your profile either way, and can be far
+          higher. With more than 500 commits in the year, the top repos and the timing slides come
+          from your latest 500.
+        </p>
+        <p>
+          GitHub allows signed-out visitors 10 searches a minute, and a lookup uses 4 to 8, so
+          that's one or two lookups a minute. If you hit the limit, wait a minute and try again.
+        </p>
+      </>
     ),
   },
   {
@@ -50,13 +73,15 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
       <>
         <p>
           No. Your browser reads the files in this tab and builds the slides and the video there.
-          Nothing is sent to a server, and nothing is kept after you close the tab.
+          Nothing from your files is sent to a server, and nothing is kept after you close the tab.
+          A GitHub lookup sends the handle you type to GitHub, which sees your IP address and that
+          the request came from OpenWrapped, as with any site that uses its API.
         </p>
         <p>
           The page's security policy also tells your browser to block connections to other servers
           {analyticsOn
-            ? ", except Umami's page counter, which never gets your files or anything read from them."
-            : '.'}
+            ? ", except GitHub's API and Umami's page counter, which never get your files or anything read from them."
+            : ", except GitHub's API, which never gets your files or anything read from them."}
         </p>
       </>
     ),

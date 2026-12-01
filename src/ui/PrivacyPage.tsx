@@ -1,10 +1,11 @@
 import { type ReactNode, useState } from 'react'
 
 import { analyticsOn, optedOut, privacySignal, trySaveOptOut } from '../analytics'
-import { vendorNames } from '../vendors/names'
+import { year } from '../domain'
+import { sourceNames } from '../vendors/names'
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
-const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(vendorNames)
+const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(sourceNames)
 
 function OptOut() {
   const [out, setOut] = useState(optedOut)
@@ -116,8 +117,29 @@ export function PrivacyPage() {
           <p>
             The page's security policy tells your browser to block connections to other servers
             {counting
-              ? ", except Umami's page counter, and no code on the page sends it your files, their names, what's in them, or which services you used."
-              : ", so the page couldn't send your files anywhere."}
+              ? ", except GitHub's API and Umami's page counter, and no code on the page sends either of them your files, their names, what's in them, or which services you used."
+              : ", except GitHub's API, and no code on the page sends it your files, their names or what's in them."}
+          </p>
+        </>
+      ),
+    },
+    {
+      heading: 'GitHub lookups',
+      body: (
+        <>
+          <p>
+            If you type a GitHub handle, your browser asks GitHub's public API (api.github.com)
+            about that handle's public activity in {year}. The requests carry only the handle and
+            the year: no files and nothing read from them. GitHub sees your IP address and that the
+            request came from OpenWrapped, as with any site that uses its API. Read{' '}
+            <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
+              GitHub's privacy statement
+            </a>
+            .
+          </p>
+          <p>
+            OpenWrapped doesn't store or count the handle. Your browser may remember what you type
+            in forms, as on any site.
           </p>
         </>
       ),

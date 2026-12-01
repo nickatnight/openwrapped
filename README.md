@@ -6,17 +6,18 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
 </p>
 
-Wrapped-style recaps, as story slides and an MP4 video, made from your own data exports. Your browser reads the files and uploads nothing. Try it at [openwrapped.com](https://openwrapped.com).
+Wrapped-style recaps, as story slides and an MP4 video, made from your own data exports or a GitHub handle. Your browser reads your files and never uploads them. Try it at [openwrapped.com](https://openwrapped.com).
 
-## Supported exports
+## Supported sources
 
 - Netflix: viewing history from your personal information download.
 - Uber: rides and Uber Eats orders, either or both, from your data download.
 - DoorDash: orders from your copy of your data.
+- GitHub: no export. Type a handle to see a year of public commits, pull requests and issues.
 
 ## Privacy
 
-The app parses your files in the browser and never uploads them. The production build's Content Security Policy lets pages load only the site's own files and connect only to Umami Cloud's page-view endpoint, or nowhere at all when no Umami website ID is set at build time. Page-view counting skips visitors who send Do Not Track or Global Privacy Control or who opt out. Read the full policy at [openwrapped.com/privacy.html](https://openwrapped.com/privacy.html).
+The app parses your files in the browser and never uploads them. A GitHub lookup sends only the handle and the year to GitHub's user, commit and issue search endpoints, and GitHub sees your IP address, as with any site that uses its API. The production build's Content Security Policy lets pages load only the site's own files and connect only to those three search paths, plus Umami Cloud's page-view endpoint when an Umami website ID is set at build time. Page-view counting skips visitors who send Do Not Track or Global Privacy Control or who opt out. Read the full policy at [openwrapped.com/privacy.html](https://openwrapped.com/privacy.html).
 
 ## Develop
 

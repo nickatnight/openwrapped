@@ -48,6 +48,7 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
   expect(headings()).toEqual([
     'Who runs OpenWrapped',
     'Your files',
+    'GitHub lookups',
     'Analytics',
     'Storage on your device',
     'Your choices',
@@ -71,6 +72,7 @@ test('without a website ID the page says nothing is counted and offers no switch
   expect(headings()).toEqual([
     'Who runs OpenWrapped',
     'Your files',
+    'GitHub lookups',
     'Analytics',
     'Storage on your device',
     'Contact',
@@ -138,4 +140,23 @@ test('the privacy page has no axe violations, with page counting on and off', as
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   page()
   expect(await violations()).toEqual([])
+})
+
+test('the privacy page says what a GitHub lookup sends, and that the policy allows GitHub', () => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
+  page()
+  const lookups = screen.getByRole('heading', { level: 2, name: 'GitHub lookups' })
+    .nextElementSibling?.textContent
+  expect(lookups).toMatch(/only the handle and the year/)
+  expect(lookups).toMatch(/sees your IP address and that the request came from OpenWrapped/)
+  expect(lookups).toMatch(/OpenWrapped doesn't store or count the handle/)
+  expect(lookups).not.toMatch(/it's gone/)
+  expect(screen.getByText(/except GitHub's API,/)).toBeTruthy()
+})
+
+test('the footer names GitHub among the services OpenWrapped is not affiliated with', () => {
+  page()
+  expect(screen.getByRole('contentinfo').textContent).toMatch(
+    /Not affiliated with Netflix, Uber, DoorDash, or GitHub\./,
+  )
 })

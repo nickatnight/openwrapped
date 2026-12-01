@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { analyticsOn } from '../analytics'
-import { vendorNames } from '../vendors/names'
+import { sourceNames } from '../vendors/names'
 
 const base = import.meta.env.BASE_URL
 
@@ -57,7 +57,7 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
           </p>
           <p>
             Not affiliated with{' '}
-            {new Intl.ListFormat('en', { type: 'disjunction' }).format(vendorNames)}.
+            {new Intl.ListFormat('en', { type: 'disjunction' }).format(sourceNames)}.
           </p>
           <p>Open source under the MIT license.</p>
           <nav aria-label="Footer" className="footer-links">

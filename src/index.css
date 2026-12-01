@@ -317,6 +317,62 @@ main {
   color: inherit;
 }
 
+.handle {
+  display: grid;
+  gap: var(--s1);
+  margin-top: var(--s3);
+}
+.handle label {
+  font-weight: 700;
+}
+.handle-row {
+  display: flex;
+  gap: var(--s1);
+}
+.handle input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  padding: 0.65rem 1.1rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+}
+.handle input::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+}
+.handle input[aria-invalid='true'] {
+  border-color: var(--error-ink);
+}
+.handle .handle-button {
+  display: inline-grid;
+  flex: none;
+}
+.handle-button > span {
+  grid-area: 1 / 1;
+}
+.handle-button > [aria-hidden='true'] {
+  visibility: hidden;
+}
+.handle .button[aria-disabled='true'] {
+  cursor: progress;
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+.handle-message-slot {
+  min-height: calc(0.9375rem * 1.5);
+}
+.handle-error {
+  margin: 0;
+  line-height: 1.5;
+  color: var(--error-ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
 @keyframes pulse {
   to {
     opacity: 0.45;
@@ -324,7 +380,7 @@ main {
 }
 
 .privacy {
-  margin: var(--s2) 0 var(--s3);
+  margin: var(--s1) 0 var(--s3);
   font-weight: 700;
 }
 
@@ -868,11 +924,11 @@ summary:hover {
   color: var(--ink);
   border-color: var(--line);
 }
-.button:hover:not(:disabled),
+.button:hover:not(:disabled, [aria-disabled='true']),
 .field.file:hover .button {
   transform: translateY(-2px);
 }
-.button:active:not(:disabled) {
+.button:active:not(:disabled, [aria-disabled='true']) {
   transform: scale(0.97);
 }
 .button:disabled,

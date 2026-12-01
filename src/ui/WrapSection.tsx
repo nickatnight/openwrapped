@@ -40,9 +40,7 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
         </p>
       )}
       {!wrap.error && !wrap.slides.length && (
-        <p className="callout">
-          No activity found for {year}. Check that the export covers this year.
-        </p>
+        <p className="callout">No activity found for {year}.</p>
       )}
       <div className="slides">
         {wrap.slides.map((s) => (
