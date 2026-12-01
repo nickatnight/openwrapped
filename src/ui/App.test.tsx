@@ -283,3 +283,14 @@ test('dropping the two loose Uber CSVs shows rides and Eats in one Uber wrap', a
   expect(screen.getAllByRole('heading', { level: 2, name: /2026/ })).toHaveLength(1)
   expect(await violations()).toEqual([])
 })
+
+test('the video studio offers a size but no template to pick', async () => {
+  render(<App />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  document.querySelector('details')!.open = true
+  expect(screen.getByRole('combobox', { name: 'Size' })).toBeTruthy()
+  expect(screen.queryByRole('combobox', { name: /template/i })).toBeNull()
+})

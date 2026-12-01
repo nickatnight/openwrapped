@@ -1,14 +1,14 @@
 import type { ByKind, RankingSlide, Slide } from '../domain'
 import { formatStat, rankingLines, topLabel } from '../format'
 import type { Format } from './formats'
-import type { Template } from './templates'
+import { type Pair, pairFor, theme } from './theme'
 import { type Scene, sceneAt, type Scenes } from './timeline'
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Render = (ctx: Ctx, t: number) => void
 
 type Frame = {
-  tpl: Template
+  pair: Pair
   w: number
   unit: number
   maxW: number
@@ -66,9 +66,27 @@ function headlineYFor(kind: Slide['kind'], w: number, h: number) {
   return h * (needsRoomForBars ? 0.36 : 0.45)
 }
 
+const wipeTime = 0.3
+const font = theme.fonts.display
+
+// Blobs tint toward the opposite of the text colour, so they can only raise text contrast.
+function drawBackground(ctx: Ctx, { bg, text }: Pair, t: number, w: number, h: number) {
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, w, h)
+  const tint = text === theme.colors.ink ? '255,255,255' : '27,16,48'
+  for (const i of [0, 1]) {
+    const x = w * (0.15 + 0.7 * i + 0.08 * Math.sin(t * 0.25 + i * 2))
+    const y = h * (0.2 + 0.6 * i + 0.06 * Math.cos(t * 0.2 + i * 3))
+    const g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(w, h) * 0.45)
+    g.addColorStop(0, `rgba(${tint},0.22)`)
+    g.addColorStop(1, `rgba(${tint},0)`)
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, w, h)
+  }
+}
+
 export function createRenderer(
   scenes: Scenes,
-  tpl: Template,
   { w, h }: Format,
   { vendor, year }: { vendor: string; year: number },
 ): Render {
@@ -77,16 +95,26 @@ export function createRenderer(
   const footerY = h - 100 * unit
   const footer = `OpenWrapped · ${vendor} ${year}`
   return (ctx, t) => {
+    const s = sceneAt(scenes, t)
+    const i = scenes.indexOf(s)
+    const pair = pairFor(i)
+    const sceneTime = t - s.start
     ctx.save()
-    tpl.background(ctx, t, w, h)
+    drawBackground(ctx, pair, t, w, h)
+    // The next colour grows from the bottom edge, ease-in, so it is still small while this scene's text fades.
+    const wipe = clamp((sceneTime - s.duration + wipeTime) / wipeTime) ** 2
+    if (wipe > 0 && i < scenes.length - 1) {
+      ctx.beginPath()
+      ctx.arc(w / 2, h, wipe * Math.hypot(w / 2, h), 0, Math.PI * 2)
+      ctx.clip()
+      drawBackground(ctx, pairFor(i + 1), t, w, h)
+    }
     ctx.restore()
 
-    const s = sceneAt(scenes, t)
-    const sceneTime = t - s.start
     const fadeOut = clamp((s.duration - sceneTime) / 0.3)
     const headlineY = headlineYFor(s.kind, w, h)
     const frame = {
-      tpl,
+      pair,
       w,
       unit,
       maxW,
@@ -97,14 +125,14 @@ export function createRenderer(
       footerY,
     }
     drawAccent(ctx, frame, s.kind === 'ranking' ? 0.45 : 0.9)
-    drawProgressBars(ctx, scenes, t, tpl.fg, w, unit)
+    drawProgressBars(ctx, scenes, t, pair.text, w, unit)
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
 
     const slide = ease(sceneTime / 0.5)
     ctx.globalAlpha = slide * fadeOut
-    ctx.fillStyle = tpl.muted
-    ctx.font = `600 ${52 * unit}px ${tpl.font}`
+    ctx.fillStyle = pair.text
+    ctx.font = `600 ${52 * unit}px ${font}`
     ctx.fillText(s.title, w / 2 - (1 - slide) * 160 * unit, frame.titleY, maxW)
 
     renderScene(s.kind, ctx, s, frame)
@@ -138,14 +166,7 @@ function drawProgressBars(
   })
 }
 
-function fitHeadline(
-  ctx: Ctx,
-  text: string,
-  font: string,
-  maxW: number,
-  maxH: number,
-  unit: number,
-) {
+function fitHeadline(ctx: Ctx, text: string, maxW: number, maxH: number, unit: number) {
   for (let size = 200 * unit; ; size *= 0.9) {
     ctx.font = `800 ${size}px ${font}`
     const lines = wrapText(ctx, text, maxW)
@@ -159,19 +180,19 @@ function fitHeadline(
 
 function drawFooter(
   ctx: Ctx,
-  { tpl, w, unit, maxW, fadeOut, footerY }: Frame,
+  { pair, w, unit, maxW, fadeOut, footerY }: Frame,
   text: string,
   fadesWithScene: boolean,
 ) {
   ctx.globalAlpha = fadesWithScene ? fadeOut : 1
-  ctx.fillStyle = tpl.muted
-  ctx.font = `600 ${30 * unit}px ${tpl.font}`
+  ctx.fillStyle = pair.text
+  ctx.font = `600 ${30 * unit}px ${font}`
   ctx.fillText(text, w / 2, footerY, maxW)
 }
 
 function drawAccent(
   ctx: Ctx,
-  { tpl, w, unit, sceneTime, fadeOut, headlineY: cy, titleY, footerY }: Frame,
+  { pair, w, unit, sceneTime, fadeOut, headlineY: cy, titleY, footerY }: Frame,
   duration: number,
 ) {
   const e = (sceneTime - 0.25) / duration
@@ -185,7 +206,7 @@ function drawAccent(
   ctx.rect(0, 0, w, titleY - 40 * unit)
   ctx.rect(0, titleY + 40 * unit, w, footerY)
   ctx.clip()
-  ctx.strokeStyle = tpl.muted
+  ctx.strokeStyle = pair.text
   ctx.globalAlpha = (1 - e) * 0.7 * fadeOut
   ctx.lineWidth = (4 + 14 * (1 - e)) * unit
   ctx.beginPath()
@@ -201,20 +222,13 @@ function drawAccent(
 
 function layoutHeadline(
   ctx: Ctx,
-  { tpl, unit, maxW, sceneTime, headlineY, titleY }: Frame,
+  { unit, maxW, sceneTime, headlineY, titleY }: Frame,
   finalValue: string,
   countUp?: (p: number) => string,
 ): HeadlineLayout {
   const heightClearOfTitle = 2 * (headlineY - titleY - 40 * unit)
   // Fit the final value, not the counting one, so the size doesn't change while counting.
-  const { size, lines: fitted } = fitHeadline(
-    ctx,
-    finalValue,
-    tpl.font,
-    maxW,
-    heightClearOfTitle,
-    unit,
-  )
+  const { size, lines: fitted } = fitHeadline(ctx, finalValue, maxW, heightClearOfTitle, unit)
   const lines = countUp && fitted.length === 1 ? [countUp(ease((sceneTime - 0.3) / 1.2))] : fitted
   const top = headlineY - (lines.length - 1) * size * 0.55
   return { size, lines, belowY: top + (lines.length - 0.5) * size * 1.1 + 50 * unit }
@@ -222,16 +236,16 @@ function layoutHeadline(
 
 function drawHeadline(
   ctx: Ctx,
-  { tpl, w, sceneTime, fadeOut, maxW, headlineY }: Frame,
+  { pair, w, sceneTime, fadeOut, maxW, headlineY }: Frame,
   { size, lines }: HeadlineLayout,
 ) {
   const pop = clamp((sceneTime - 0.3) / 0.5)
   const k = 0.6 + 0.4 * easeOutBack(pop)
-  ctx.fillStyle = tpl.fg
+  ctx.fillStyle = pair.text
   ctx.save()
   ctx.translate(w / 2, headlineY)
   ctx.scale(k, k)
-  ctx.font = `800 ${size}px ${tpl.font}`
+  ctx.font = `800 ${size}px ${font}`
   ctx.globalAlpha = ease(pop / 0.5) * fadeOut
   lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * size * 1.1, maxW))
   ctx.restore()
@@ -239,19 +253,19 @@ function drawHeadline(
 
 function drawDetail(
   ctx: Ctx,
-  { tpl, w, unit, maxW, sceneTime, fadeOut }: Frame,
+  { pair, w, unit, maxW, sceneTime, fadeOut }: Frame,
   detail: string,
   y: number,
 ) {
-  ctx.fillStyle = tpl.fg
-  ctx.font = `500 ${40 * unit}px ${tpl.font}`
+  ctx.fillStyle = pair.text
+  ctx.font = `500 ${40 * unit}px ${font}`
   ctx.globalAlpha = ease((sceneTime - 0.9) / 0.4) * fadeOut * 0.9
   ctx.fillText(detail, w / 2, y, maxW)
 }
 
 function drawBars(
   ctx: Ctx,
-  { tpl, w, unit, maxW, sceneTime, fadeOut, footerY }: Frame,
+  { pair, w, unit, maxW, sceneTime, fadeOut, footerY }: Frame,
   s: RankingSlide,
   y: number,
 ) {
@@ -263,7 +277,7 @@ function drawBars(
   const barH = pitch * 0.78
   const x = w / 2 - barsW / 2
   ctx.textAlign = 'left'
-  ctx.font = `600 ${Math.min(40 * unit, barH * 0.5)}px ${tpl.font}`
+  ctx.font = `600 ${Math.min(40 * unit, barH * 0.5)}px ${font}`
   const lines = rankingLines(s)
   s.items.forEach(({ count }, i) => {
     const grow = ease((sceneTime - 0.7 - i * 0.12) / 0.7)
@@ -278,12 +292,12 @@ function drawBars(
     ctx.fill()
     ctx.fillStyle = 'rgba(255,255,255,0.08)'
     ctx.fill()
-    ctx.fillStyle = tpl.accent
+    ctx.fillStyle = pair.accent
     ctx.beginPath()
     ctx.roundRect(x, top, (barsW * count * grow) / max, barH, barH / 2)
     ctx.fill()
     ctx.globalAlpha = alpha
-    ctx.fillStyle = tpl.fg
+    ctx.fillStyle = pair.text
     ctx.fillText(lines[i] ?? '', x + 28 * unit, top + barH / 2, barsW - 56 * unit)
   })
   ctx.textAlign = 'center'

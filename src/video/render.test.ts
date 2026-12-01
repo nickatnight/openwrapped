@@ -1,8 +1,7 @@
-import { describe, expect, test } from 'vitest'
+import { expect, test } from 'vitest'
 
 import { formats } from './formats'
 import { createRenderer, type Ctx } from './render'
-import { templates } from './templates'
 import { buildScenes } from './timeline'
 
 function recordingCtx() {
@@ -45,7 +44,7 @@ const scenes = buildScenes('Netflix', 2026, [
   },
 ])
 const brand = { vendor: 'Netflix', year: 2026 }
-const render = createRenderer(scenes, templates[0], formats[0], brand)
+const render = createRenderer(scenes, formats[0], brand)
 const textAt = (t: number) => {
   const { ctx, texts } = recordingCtx()
   render(ctx, t)
@@ -53,7 +52,7 @@ const textAt = (t: number) => {
 }
 
 test('a stat scene draws its title, counted-up value and detail', () => {
-  expect(textAt(2.5 + 3)).toEqual([
+  expect(textAt(3 + 2)).toEqual([
     'Hours watched',
     '110',
     '3 viewing sessions',
@@ -62,7 +61,7 @@ test('a stat scene draws its title, counted-up value and detail', () => {
 })
 
 test('a ranking scene draws the top item and the numbered list', () => {
-  expect(textAt(6 + 3)).toEqual([
+  expect(textAt(6 + 2)).toEqual([
     'Top shows',
     'Stranger Things',
     '1. Stranger Things (2 sessions)',
@@ -73,7 +72,7 @@ test('a ranking scene draws the top item and the numbered list', () => {
 
 test('the footer wordmark shows on data scenes but not on the closing scene', () => {
   expect(textAt(0.5)).toContain('OpenWrapped · Netflix 2026')
-  expect(textAt(9.5 + 1.2)).toEqual([
+  expect(textAt(9 + 1.2)).toEqual([
     'Get yours at',
     'OpenWrapped',
     'Made in your browser, from your own data',
@@ -81,12 +80,10 @@ test('the footer wordmark shows on data scenes but not on the closing scene', ()
 })
 
 test('a stat scene shows a partly counted value mid-count', () => {
-  const value = Number(textAt(2.5 + 0.9)[1])
+  const value = Number(textAt(3 + 0.9)[1])
   expect(value).toBeGreaterThan(0)
   expect(value).toBeLessThan(110)
 })
-
-const plain = { ...templates[0], background: () => {} }
 
 /** Widths of the bar fills, in drawing order: the roundRects drawn while fillStyle is the accent. */
 function fillWidths(calls: unknown[][], accent: string) {
@@ -130,19 +127,19 @@ const fiveShows = buildScenes('Netflix', 2026, [
 ])
 
 test('a scene draws an entry accent behind the value early on, gone by its middle', () => {
-  const draw = createRenderer(scenes, plain, formats[0], brand)
+  const draw = createRenderer(scenes, formats[0], brand)
   const strokesAt = (t: number) => {
     const { ctx, calls } = recordingCtx()
     draw(ctx, t)
     return calls.filter((c) => c[0] === 'stroke').length
   }
-  expect(strokesAt(2.5 + 0.6)).toBeGreaterThan(0)
-  expect(strokesAt(2.5 + 1.75)).toBe(0)
+  expect(strokesAt(3 + 0.6)).toBeGreaterThan(0)
+  expect(strokesAt(3 + 1.75)).toBe(0)
 })
 
 test('the entry accent is a ring centred on the headline', () => {
   const { ctx, calls } = recordingCtx()
-  createRenderer(scenes, plain, formats[0], brand)(ctx, 2.5 + 0.6)
+  createRenderer(scenes, formats[0], brand)(ctx, 3 + 0.6)
   const ring = calls.find((c) => c[0] === 'arc')
   const headline = calls.find((c) => c[0] === 'translate')
   expect(ring?.slice(1, 3)).toEqual(headline?.slice(1, 3))
@@ -152,7 +149,7 @@ test('the entry accent is a ring centred on the headline', () => {
 test('the headline pops in past full size and settles at it', () => {
   const scaleAt = (sceneTime: number) => {
     const { ctx, calls } = recordingCtx()
-    createRenderer(scenes, plain, formats[0], brand)(ctx, 2.5 + sceneTime)
+    createRenderer(scenes, formats[0], brand)(ctx, 3 + sceneTime)
     return Number(calls.find((c) => c[0] === 'scale')?.[1])
   }
   expect(scaleAt(0.35)).toBeLessThan(1)
@@ -163,7 +160,7 @@ test('the headline pops in past full size and settles at it', () => {
 test('the title slides in from the left and settles centred', () => {
   const titleXAt = (sceneTime: number) => {
     const { ctx, calls } = recordingCtx()
-    createRenderer(scenes, plain, formats[0], brand)(ctx, 2.5 + sceneTime)
+    createRenderer(scenes, formats[0], brand)(ctx, 3 + sceneTime)
     return Number(calls.find((c) => c[0] === 'fillText')?.[2])
   }
   expect(titleXAt(0.1)).toBeLessThan(formats[0].w / 2)
@@ -184,9 +181,9 @@ test('a ranking scene draws bars proportional to the counts, labelled with the l
     },
   ])
   const { ctx, calls, texts } = recordingCtx()
-  createRenderer(ranked, plain, formats[0], brand)(ctx, 2.5 + 3)
+  createRenderer(ranked, formats[0], brand)(ctx, 3 + 2)
   const track = Number(calls.find((c) => c[0] === 'roundRect')?.[3])
-  expect(fillWidths(calls, plain.accent)).toEqual([track, track / 2, track / 4])
+  expect(fillWidths(calls, mint)).toEqual([track, track / 2, track / 4])
   expect(texts()).toEqual(
     expect.arrayContaining([
       '1. Dark (4 sessions)',
@@ -199,11 +196,11 @@ test('a ranking scene draws bars proportional to the counts, labelled with the l
 test('ranking bars grow in one after another', () => {
   const grownAt = (t: number) => {
     const { ctx, calls } = recordingCtx()
-    createRenderer(fiveShows, plain, formats[0], brand)(ctx, t)
-    return fillWidths(calls, plain.accent)
+    createRenderer(fiveShows, formats[0], brand)(ctx, t)
+    return fillWidths(calls, mint)
   }
-  const final = grownAt(2.5 + 3)
-  const early = grownAt(2.5 + 1.2).map((wd, i) => wd / final[i]!)
+  const final = grownAt(3 + 2)
+  const early = grownAt(3 + 1.2).map((wd, i) => wd / final[i]!)
   for (let i = 1; i < early.length; i++) expect(early[i]).toBeLessThan(early[i - 1]!)
 })
 
@@ -211,7 +208,7 @@ test.each(formats)(
   'in $name the bars stay above the footer and all text stays on screen',
   (format) => {
     const { ctx, calls } = recordingCtx()
-    createRenderer(fiveShows, plain, format, brand)(ctx, 2.5 + 3)
+    createRenderer(fiveShows, format, brand)(ctx, 3 + 2)
     const barsBottom = Math.max(
       ...calls.filter((c) => c[0] === 'roundRect').map((c) => Number(c[2]) + Number(c[4])),
     )
@@ -233,7 +230,7 @@ test('in 16:9 a two-line headline stays clear of the title', () => {
     },
   ])
   const { ctx, calls } = recordingCtx()
-  createRenderer(long, plain, { name: '16:9', w: 1920, h: 1080 }, brand)(ctx, 2.5 + 3)
+  createRenderer(long, { name: '16:9', w: 1920, h: 1080 }, brand)(ctx, 3 + 2)
   const title = Number(calls.find((c) => c[0] === 'fillText')?.[3])
   const start = calls.findIndex((c) => c[0] === 'translate')
   const headlineY = Number(calls[start]?.[2])
@@ -259,7 +256,7 @@ test('a very long top label never asks for a bar with a negative size', () => {
     },
   ])
   const { ctx, calls } = recordingCtx()
-  createRenderer(huge, plain, { name: '16:9', w: 1920, h: 1080 }, brand)(ctx, 2.5 + 3)
+  createRenderer(huge, { name: '16:9', w: 1920, h: 1080 }, brand)(ctx, 3 + 2)
   // A browser's roundRect throws on a negative radius, which would stop preview and export.
   for (const c of calls.filter((c) => c[0] === 'roundRect')) {
     expect(Number(c[4])).toBeGreaterThanOrEqual(0)
@@ -267,43 +264,67 @@ test('a very long top label never asks for a bar with a negative size', () => {
   }
 })
 
-describe.each(templates)('$name template', (tpl) => {
-  test.each(formats)(
-    'draws the same calls for the same t in $name, whatever was drawn before',
-    (format) => {
-      const draw = createRenderer(scenes, tpl, format, brand)
-      for (const t of [0.6, 3.1, 7.3, 9.8]) {
-        const a = recordingCtx()
-        const b = recordingCtx()
-        draw(a.ctx, t)
-        draw(recordingCtx().ctx, t + 1.7)
-        draw(b.ctx, t)
-        expect(a.calls.length).toBeGreaterThan(0)
-        expect(a.calls).toEqual(b.calls)
-      }
-    },
-  )
+const pink = '#F0658A'
+const lavender = '#7C5CFA'
+const butter = '#FFD84D'
+const mint = '#6FF2B0'
 
-  test('its background moves within a scene', () => {
-    const { w, h } = formats[0]
-    const a = recordingCtx()
-    const b = recordingCtx()
-    tpl.background(a.ctx, 3, w, h)
-    tpl.background(b.ctx, 3.5, w, h)
-    expect(a.calls).not.toEqual(b.calls)
-  })
+/** The first colour each frame fills with, which is its background. */
+const backgroundAt = (draw: (ctx: Ctx, t: number) => void, t: number) => {
+  const { ctx, calls } = recordingCtx()
+  draw(ctx, t)
+  return calls.find((c) => c[0] === 'fillStyle')?.[1]
+}
 
-  // The y argument of each positioned call; the full-frame base fillRect is left out on purpose.
-  const yArg: Record<string, number> = { arc: 2, moveTo: 2, lineTo: 2, fillText: 3 }
-  test.each(formats)('its background moves near the top and bottom edges in $name', ({ w, h }) => {
-    const inBand = (t: number, keep: (y: number) => boolean) => {
-      const { ctx, calls } = recordingCtx()
-      tpl.background(ctx, t, w, h)
-      return calls.filter((c) => String(c[0]) in yArg && keep(Number(c[yArg[String(c[0])]!])))
-    }
-    for (const keep of [(y: number) => y < h * 0.25, (y: number) => y > h * 0.75]) {
-      expect(inBand(3, keep).length).toBeGreaterThan(0)
-      expect(inBand(3, keep)).not.toEqual(inBand(3.5, keep))
-    }
-  })
+test('scene backgrounds rotate pink, lavender, butter, mint from the intro on', () => {
+  const stat = { kind: 'stat', title: 'Rides', value: 1 } as const
+  const many = buildScenes('Uber', 2026, [stat, stat, stat, stat, stat])
+  const draw = createRenderer(many, formats[0], brand)
+  expect(many.map((s) => backgroundAt(draw, s.start + 1.5))).toEqual([
+    pink,
+    lavender,
+    butter,
+    mint,
+    pink,
+    lavender,
+    butter,
+  ])
 })
+
+test("the next scene's colour wipes in during the last 0.3 s of a scene", () => {
+  const fillsAt = (t: number) => {
+    const { ctx, calls } = recordingCtx()
+    render(ctx, t)
+    return calls.filter((c) => c[0] === 'fillStyle').map((c) => c[1])
+  }
+  expect(fillsAt(1.5)).not.toContain(lavender)
+  expect(fillsAt(2.6)).not.toContain(lavender)
+  expect(fillsAt(2.85)).toContain(lavender)
+  expect(fillsAt(3 + 1.5)[0]).toBe(lavender)
+})
+
+test('the background blobs drift within a scene', () => {
+  const { ctx: a, calls: before } = recordingCtx()
+  const { ctx: b, calls: after } = recordingCtx()
+  render(a, 4)
+  render(b, 4.5)
+  const gradients = (calls: unknown[][]) => calls.filter((c) => c[0] === 'createRadialGradient')
+  expect(gradients(before).length).toBeGreaterThan(0)
+  expect(gradients(before)).not.toEqual(gradients(after))
+})
+
+test.each(formats)(
+  'draws the same calls for the same t in $name, whatever was drawn before',
+  (format) => {
+    const draw = createRenderer(scenes, format, brand)
+    for (const t of [0.6, 2.9, 3.1, 7.3, 8.85, 11.8]) {
+      const a = recordingCtx()
+      const b = recordingCtx()
+      draw(a.ctx, t)
+      draw(recordingCtx().ctx, t + 1.7)
+      draw(b.ctx, t)
+      expect(a.calls.length).toBeGreaterThan(0)
+      expect(a.calls).toEqual(b.calls)
+    }
+  },
+)

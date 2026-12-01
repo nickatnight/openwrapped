@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react'
 import type { Slide } from '../domain'
 import { formats } from './formats'
 import { createRenderer } from './render'
-import { templates } from './templates'
 import { buildScenes, totalDuration } from './timeline'
 import { useExport } from './useExport'
 import { usePlayback } from './usePlayback'
@@ -20,12 +19,11 @@ export function VideoStudio({
 }) {
   const scenes = useMemo(() => buildScenes(vendor, year, slides), [vendor, year, slides])
   const duration = totalDuration(scenes)
-  const [template, setTemplate] = useState(templates[0])
   const [format, setFormat] = useState(formats[0])
   const [error, setError] = useState('')
   const render = useMemo(
-    () => createRenderer(scenes, template, format, { vendor, year }),
-    [scenes, template, format, vendor, year],
+    () => createRenderer(scenes, format, { vendor, year }),
+    [scenes, format, vendor, year],
   )
   const soundtrack = useSoundtrack(setError)
   const { canvas, playing, toggle, pause } = usePlayback(render, duration, soundtrack.play)
@@ -49,20 +47,6 @@ export function VideoStudio({
         aria-label={`${vendor} ${year} video preview`}
       />
       <div className="controls">
-        <label className="field">
-          <span>Template</span>
-          <select
-            value={template.name}
-            onChange={(e) =>
-              setTemplate(templates.find((t) => t.name === e.target.value) ?? template)
-            }
-            disabled={busy}
-          >
-            {templates.map((t) => (
-              <option key={t.name}>{t.name}</option>
-            ))}
-          </select>
-        </label>
         <label className="field">
           <span>Size</span>
           <select
