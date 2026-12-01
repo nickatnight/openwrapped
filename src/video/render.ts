@@ -188,7 +188,9 @@ function drawDetail(ctx: Ctx, { tpl, w, unit, maxW, sceneTime, fadeOut }: Frame,
 function drawBars(ctx: Ctx, { tpl, w, unit, maxW, sceneTime, fadeOut, footerY }: Frame, s: RankingSlide, y: number) {
   const max = Math.max(...s.items.map((item) => item.count))
   const barsW = Math.min(maxW, 900 * unit)
+  // A headline that wraps past the footer leaves no room; skip the bars rather than ask for negative sizes.
   const pitch = Math.min(110 * unit, (footerY - 50 * unit - y) / s.items.length)
+  if (!(pitch > 0)) return
   const barH = pitch * 0.78
   const x = w / 2 - barsW / 2
   ctx.textAlign = 'left'

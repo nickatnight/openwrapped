@@ -182,6 +182,19 @@ test('in 16:9 a two-line headline stays clear of the title', () => {
   expect((lines * size * 1.1) / 2).toBeLessThan(headlineY - title)
 })
 
+test('a very long top label never asks for a bar with a negative size', () => {
+  const huge = buildScenes('Netflix', 2026, [
+    { kind: 'ranking', title: 'Top', unit: 'x', items: [{ label: Array(600).fill('word').join(' '), count: 1 }] },
+  ])
+  const { ctx, calls } = recordingCtx()
+  createRenderer(huge, plain, { name: '16:9', w: 1920, h: 1080 }, brand)(ctx, 2.5 + 3)
+  // A browser's roundRect throws on a negative radius, which would stop preview and export.
+  for (const c of calls.filter((c) => c[0] === 'roundRect')) {
+    expect(Number(c[4])).toBeGreaterThanOrEqual(0)
+    expect(Number(c[5])).toBeGreaterThanOrEqual(0)
+  }
+})
+
 describe.each(templates)('$name template', (tpl) => {
   test.each(formats)('draws the same calls for the same t in $name, whatever was drawn before', (format) => {
     const draw = createRenderer(scenes, tpl, format, brand)
