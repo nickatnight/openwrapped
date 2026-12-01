@@ -146,6 +146,10 @@
       }
     },
     {
+      "includes": ["src/ui/**", "!src/ui/**/*.test.tsx"],
+      "plugins": ["./no-static-video-in-ui.grit"]
+    },
+    {
       "includes": ["src/analytics.ts", "src/csp.ts"],
       "linter": {
         "rules": {
