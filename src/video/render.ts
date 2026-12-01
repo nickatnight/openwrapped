@@ -157,11 +157,11 @@ function drawBars(ctx: Ctx, { tpl, w, h, unit, maxW, sceneTime, fadeOut }: Frame
     const grow = ease((sceneTime - 0.7 - i * 0.12) / 0.7)
     const top = y - 20 * unit + i * pitch
     ctx.globalAlpha = clamp(grow * 3) * fadeOut
-    ctx.fillStyle = 'rgba(0,0,0,0.3)'
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'
     ctx.beginPath()
     ctx.roundRect(x, top, barsW, barH, barH / 2)
     ctx.fill()
-    ctx.globalAlpha *= 0.5
+    ctx.globalAlpha *= 0.35
     ctx.fillStyle = tpl.muted
     ctx.beginPath()
     ctx.roundRect(x, top, (barsW * (s.items[i]?.count ?? 0) * grow) / max, barH, barH / 2)
