@@ -38,21 +38,14 @@ export function useExport(setError: (message: string) => void, fontText: string)
       canvas.height = h
       const ctx = canvas.getContext('2d')
       if (!ctx) throw new Error("This browser can't draw the cards.")
-      const parts: Uint8Array<ArrayBuffer>[] = []
-      const zip = new Zip((err, chunk) => {
-        if (err) throw err
-        parts.push(new Uint8Array(chunk))
-      })
+      const pngs: [string, Uint8Array][] = []
       for (const { name, t } of cards) {
         render(ctx, t)
         const png = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'))
         if (!png) throw new Error("This browser couldn't make the PNG.")
-        const file = new ZipPassThrough(name)
-        zip.add(file)
-        file.push(new Uint8Array(await png.arrayBuffer()), true)
+        pngs.push([name, new Uint8Array(await png.arrayBuffer())])
       }
-      zip.end()
-      downloadBlob(new Blob(parts, { type: 'application/zip' }), filename)
+      downloadBlob(storedZip(pngs), filename)
     } catch (e) {
       setError(`Saving the cards failed: ${errorMessage(e)}`)
     }
@@ -60,6 +53,22 @@ export function useExport(setError: (message: string) => void, fontText: string)
   }
 
   return { progress, saving, start, saveCards }
+}
+
+// Stored, not deflated: zipSync would pull fflate's deflate code into the index page's chunk.
+function storedZip(files: [string, Uint8Array][]) {
+  const parts: Uint8Array<ArrayBuffer>[] = []
+  const zip = new Zip((err, chunk) => {
+    if (err) throw err
+    parts.push(new Uint8Array(chunk))
+  })
+  for (const [name, data] of files) {
+    const file = new ZipPassThrough(name)
+    zip.add(file)
+    file.push(data, true)
+  }
+  zip.end()
+  return new Blob(parts, { type: 'application/zip' })
 }
 
 function downloadBlob(blob: Blob, filename: string) {
