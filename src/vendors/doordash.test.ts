@@ -1,4 +1,3 @@
-// Synthetic rows under the real consumer_order_details.csv headers. CREATED_AT follows the verified format; money formats are unverified.
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
 
@@ -61,7 +60,6 @@ test('doordash leads into every slide and charts orders by month', () => {
   const s = doordash.wrap({ 'consumer_order_details.csv': orders }, 2026)
   expect(s.filter((slide) => !slide.lead).map((slide) => slide.title)).toEqual([])
   const month = s.find((x) => x.title === 'Busiest month')
-  // Two March orders (the 1st and the 15th) and one in April.
   expect(month?.kind === 'stat' && month.blocks?.map((b) => b.count)).toEqual([
     0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0,
   ])

@@ -222,7 +222,6 @@ test('uber adds a busiest day and a streak of rides only once each reaches 3', (
     detail: '3 rides',
     fact: true,
   })
-  // Rides on Sat 16, Sun 17 (three) and Mon 18 May.
   expect(fact(s, 'Busiest day')).toHaveProperty(
     'blocks',
     [1, 0, 0, 0, 0, 1, 3].map((count, i) => ({ label: 'MTWTFSS'[i], count })),
@@ -254,7 +253,6 @@ test('uber adds a busiest day of Eats orders once it reaches 3', () => {
   const orders = [order('a', '2026-02-10 12:00:00'), order('b', '2026-02-10 19:00:00')]
   const eats = (rows: Record<string, string>[]) =>
     uber.wrap({ 'eats_order_details-0.csv': uberEats(rows) }, 2026)
-  // Two item rows of one order are still one order.
   expect(fact(eats([...orders, order('b', '2026-02-10 19:00:00')]), 'Busiest day')).toBeUndefined()
   expect(fact(eats([...orders, order('c', '2026-02-10 21:00:00')]), 'Busiest day')).toMatchObject({
     value: 'Tuesday, February 10',

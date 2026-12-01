@@ -12,11 +12,9 @@ type Frame = {
   w: number
   h: number
   unit: number
-  /** Scene content stays inside a 10% margin on every side, clear of social app chrome. */
   safeW: number
   safeH: number
   sceneTime: number
-  /** Time since the reveal began: negative during a lead-in, equal to sceneTime without one. */
   reveal: number
   fadeOut: number
 }
@@ -45,7 +43,6 @@ const overshoot = 1.70158
 const easeOutBack = (x: number) =>
   1 + (overshoot + 1) * (clamp(x) - 1) ** 3 + overshoot * (clamp(x) - 1) ** 2
 const degrees = (d: number) => (d * Math.PI) / 180
-// The design's spring pop, 0.8 → 1.05 → 1, as two eased legs.
 const pop = (x: number) =>
   x < 0.6 ? 0.8 + 0.25 * ease(x / 0.6) : 1.05 - 0.05 * ease((x - 0.6) / 0.4)
 
@@ -60,7 +57,6 @@ function wrapText(ctx: Ctx, text: string, maxW: number) {
   return lines
 }
 
-/** Centres for blocks of the given heights stacked around cy; a 0 height takes no room and no gap. */
 function stack(cy: number, gap: number, heights: number[]) {
   const shown = heights.filter((x) => x > 0)
   let y = cy - (shown.reduce((a, b) => a + b, 0) + gap * (shown.length - 1)) / 2
@@ -75,10 +71,6 @@ const wipeTime = 0.3
 const { display, body, label: mono } = theme.fonts
 const stagger = theme.motion.staggerMs / 1000
 
-// One tilted square per scene, partly off-frame in a corner that rotates with the scene. Its colour is the previous
-// scene's background, never this scene's background or accent. It slides in with a little overshoot and then holds,
-// so the outro's last frames match. Tall and wide frames have free bands beside the centred content; a square one
-// does not, so there the card shows less of itself.
 function drawBackground(ctx: Ctx, i: number, sceneTime: number, w: number, h: number) {
   const unit = Math.min(w, h) / 1080
   ctx.fillStyle = pairFor(i).bg
@@ -118,7 +110,6 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
     drawBackground(ctx, i, sceneTime, w, h)
     ctx.restore()
     ctx.save()
-    // The next colour grows from the bottom edge, ease-in, so it is still small while this scene's text fades.
     const wipe = clamp((sceneTime - s.duration + wipeTime) / wipeTime) ** 2
     if (wipe > 0 && !isLast) {
       ctx.beginPath()
@@ -147,7 +138,6 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
   }
 }
 
-/** A thin bar per scene along the top edge, outside the safe area: past scenes full, the current one filling. */
 function drawProgress(
   ctx: Ctx,
   scenes: Scenes,
@@ -168,7 +158,6 @@ function drawProgress(
   })
 }
 
-/** A line of text, small and in the body face unless `font` says otherwise, rising into place as the scene starts. */
 function drawTitle(
   ctx: Ctx,
   { pair, w, unit, safeW, sceneTime, fadeOut }: Frame,
@@ -183,7 +172,6 @@ function drawTitle(
   ctx.fillText(text, w / 2, y + (1 - rise) * 24 * unit, safeW)
 }
 
-/** The scene's title as an uppercase, widely tracked DM Mono label, rising in with the scene. */
 function drawLabel(ctx: Ctx, frame: Frame, text: string, y: number) {
   const size = 36 * frame.unit
   ctx.letterSpacing = `${size * 0.16}px`
@@ -191,7 +179,6 @@ function drawLabel(ctx: Ctx, frame: Frame, text: string, y: number) {
   ctx.letterSpacing = '0px'
 }
 
-/** The lead-in line, centred where the reveal's main content will land; it lifts away in the reveal's first 0.3 s. */
 function drawLead(ctx: Ctx, frame: Frame, lead: string, y: number) {
   const { pair, w, unit, safeW, sceneTime, reveal, fadeOut } = frame
   if (reveal >= 0.3) return
@@ -213,15 +200,9 @@ function drawLead(ctx: Ctx, frame: Frame, lead: string, y: number) {
 type Blocks = NonNullable<StatSlide['blocks']>
 type ChartLayout = { pitch: number; rows: number; heights: number[]; labels: boolean; h: number }
 
-// Ink-ward tint for chart squares that are not the highlight, on any background.
 const chartTint = 'rgba(27,16,48,0.2)'
-// Counts of only 0 and 1 (a streak, or one order a month) read as days lit or not, in a single row.
 const isPresence = (blocks: Blocks) => blocks.every((b) => b.count <= 1)
 
-/**
- * Square size and column heights for a block chart within maxH. Columns hold at most 8 squares, fewer where height
- * is short, so squares stay big enough to carry their labels.
- */
 function layoutChart({ unit, safeW }: Frame, blocks: Blocks, maxH: number): ChartLayout {
   const peak = Math.max(...blocks.map((b) => b.count))
   const maxRows = Math.min(8, Math.max(3, Math.floor(maxH / (44 * unit)) - 1))
@@ -231,7 +212,6 @@ function layoutChart({ unit, safeW }: Frame, blocks: Blocks, maxH: number): Char
   )
   const rows = Math.max(1, ...heights)
   const pitch = Math.min(64 * unit, (safeW * 0.9) / blocks.length, maxH / (rows + 1))
-  // Labels only where they stay legible; a long streak's row of days goes without.
   const labels = pitch >= 40 * unit
   return { pitch, rows, heights, labels, h: (rows + (labels ? 1 : 0)) * pitch }
 }
@@ -275,10 +255,6 @@ function drawChart(ctx: Ctx, frame: Frame, blocks: Blocks, layout: ChartLayout, 
 
 type CardLayout = { size: number; lines: string[]; w: number; h: number; boxH: number }
 
-/**
- * The biggest type for `text` whose card, tilted and at the pop's 1.05 peak, fits the safe width and `maxBoxH`.
- * boxH is the tilted card's upright height, which is what the layout stacks.
- */
 function fitCard(
   ctx: Ctx,
   frame: Frame,
@@ -302,7 +278,6 @@ function fitCard(
   }
 }
 
-/** A tilted accent card with soft shadow, popping in, with `lines` of display type on it. */
 function drawCard(
   ctx: Ctx,
   { pair, w: frameW, unit, reveal, fadeOut }: Frame,
@@ -331,7 +306,6 @@ function drawCard(
   ctx.restore()
 }
 
-/** A pill of body text: `fill` behind, `ink` on it, centred on (x, y). Returns its width. */
 function drawPill(
   ctx: Ctx,
   unit: number,
@@ -361,7 +335,6 @@ function drawIntro(ctx: Ctx, s: Intro, frame: Frame) {
   drawCard(ctx, frame, card, cardY, degrees(3))
 }
 
-// Static from 1 s on, so the last frame works as the share image.
 function drawOutro(ctx: Ctx, s: Outro, frame: Frame) {
   const { pair, w, h, unit, safeW, safeH, sceneTime } = frame
   const [headingH, titleH, pillH, rowGap, gap] = [
@@ -426,8 +399,6 @@ function drawOutro(ctx: Ctx, s: Outro, frame: Frame) {
   drawPill(ctx, unit, 'openwrapped.com', w / 2, linkY, pair.text, pair.bg)
 }
 
-// A big number fills the frame; a fun fact is a smaller card under its own pill, tilted the other way, over its
-// block chart if it has one. With a lead line, the label and the lead show alone until the reveal.
 function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   const { pair, w, h, unit, safeW, safeH, reveal, fadeOut } = frame
   const [labelH, detailH, badgeH, gap] = [36 * unit, 40 * unit, 64 * unit, 44 * unit]
@@ -437,7 +408,6 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   const chart =
     blocks && layoutChart(frame, blocks, Math.min(9 * 64 * unit, (safeH - fixed) * 0.45))
   const chartH = chart ? chart.h + gap : 0
-  // Room left clear above and below the composition, so its first and last lines miss the corner cards.
   const cornerRoom = 2 * 80 * unit
   const card = fitCard(
     ctx,
@@ -462,7 +432,6 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
     ctx.globalAlpha = ease(reveal / 0.4) * fadeOut
     drawPill(ctx, unit, 'Fun fact', w / 2, badgeY, pair.text, pair.bg)
   }
-  // Fit the final value, not the counting one, so the card doesn't change size while counting.
   const counting =
     card.lines.length === 1 ? [formatStat(s, ease((reveal - 0.3) / 1.2))] : card.lines
   drawCard(ctx, frame, { ...card, lines: counting }, cardY, tilt)
@@ -475,7 +444,6 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   }
 }
 
-/** `text`, cut with an ellipsis if needed so that it fits `maxW` in the current font. */
 function truncate(ctx: Ctx, text: string, maxW: number) {
   if (ctx.measureText(text).width <= maxW) return text
   let cut = text
@@ -483,7 +451,6 @@ function truncate(ctx: Ctx, text: string, maxW: number) {
   return `${cut.trimEnd()}\u2026`
 }
 
-// Quieter pills tint toward the opposite of the text colour, so the text on them only gains contrast.
 const tintFor = ({ text }: Pair) =>
   text === theme.colors.ink ? 'rgba(255,255,255,0.4)' : 'rgba(27,16,48,0.25)'
 
@@ -497,7 +464,6 @@ function drawTopList(ctx: Ctx, s: RankingSlide, frame: Frame) {
   drawLabel(ctx, frame, s.title, labelY)
   if (s.lead) drawLead(ctx, frame, s.lead, listY)
 
-  // Leaves room for the settle's overshoot past full width.
   const pillW = Math.min(safeW / 1.03, 960 * unit)
   const pad = pillH * 0.45
   const size = Math.min(42 * unit, pillH * 0.42)

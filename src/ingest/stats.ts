@@ -35,7 +35,6 @@ export function busiestDay(dates: Date[]) {
   }
 }
 
-/** The longest run of consecutive days with an event, as its first day number and length; the earliest wins a tie. */
 function longestRun(dates: Date[]) {
   const days = [...new Set(dates.map(dayNumber))].sort((a, b) => a - b)
   let best = { first: 0, length: 0 }
@@ -59,7 +58,6 @@ export const monthBlocks = (dates: Date[]) => lettered('JFMAMJJASOND', (d) => d.
 export const weekdayBlocks = (dates: Date[]) =>
   lettered('MTWTFSS', (d) => (d.getDay() + 6) % 7, dates)
 
-/** The longest streak's days (count 1) between 2 quiet days (count 0) on each side, labelled by day of month. */
 export function streakBlocks(dates: Date[]): Blocks {
   const { first, length } = longestRun(dates)
   if (!length) return []
@@ -69,7 +67,6 @@ export function streakBlocks(dates: Date[]): Blocks {
   }))
 }
 
-// A busiest day of 2, or 2 days in a row, is not surprising enough to get its own slide.
 const factMin = 3
 
 export function funFacts(dates: Date[], unit: string): StatSlide[] {

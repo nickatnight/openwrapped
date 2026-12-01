@@ -10,7 +10,5 @@ const faces = [
 export async function loadFonts() {
   try {
     await Promise.all(faces.map((f) => document.fonts.load(f)))
-  } catch {
-    // A face that can't load leaves the fallback stack: a video in it beats no video at all.
-  }
+  } catch {}
 }

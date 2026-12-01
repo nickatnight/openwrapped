@@ -7,11 +7,8 @@ export type StatSlide = {
   value: number | string
   format?: StatFormat
   detail?: string
-  /** A friendly line shown alone before the value is revealed. */
   lead?: string
-  /** Data for a small block chart under a fun fact: months, weekdays, or the days around a streak. */
   blocks?: { label: string; count: number }[]
-  /** A surprising one-off rather than a total; the video gives it its own look. */
   fact?: true
 }
 export type RankingSlide = {

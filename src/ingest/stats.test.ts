@@ -54,7 +54,6 @@ test('longestStreak and busiestDay follow the local calendar across a DST change
   const tz = process.env.TZ
   process.env.TZ = 'America/Los_Angeles'
   try {
-    // Clocks went forward on 8 March 2026, so that local day is 23 hours long.
     expect(new Date(2026, 2, 8, 12).getTimezoneOffset()).not.toBe(
       new Date(2026, 2, 7, 12).getTimezoneOffset(),
     )
@@ -72,7 +71,6 @@ test('monthBlocks counts events in each month, January to December', () => {
 })
 
 test('weekdayBlocks counts events per weekday, Monday first', () => {
-  // 4 May 2026 is a Monday and 10 May a Sunday.
   const blocks = weekdayBlocks([at(5, 4), at(5, 11), at(5, 10), at(5, 6, 23)])
   expect(blocks.map((b) => b.label).join('')).toBe('MTWTFSS')
   expect(blocks.map((b) => b.count)).toEqual([2, 0, 1, 0, 0, 0, 1])

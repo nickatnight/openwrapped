@@ -2,13 +2,10 @@ import type { Slide, StatSlide } from '../domain'
 import { theme } from './theme'
 
 export type Intro = { kind: 'intro'; title: string; value: string }
-/** The share card: the headline stat and the first ranking's top 3, if the wrap has them. */
 export type Outro = { kind: 'outro'; title: string; stat?: StatSlide; tops: string[] }
-/** leadIn is the lead-in beat's length in seconds (0 without one); the reveal fills the rest of `duration`. */
 export type Scene = (Slide | Intro | Outro) & { start: number; duration: number; leadIn: number }
 export type Scenes = [Scene, ...Scene[]]
 
-// The one place scene lengths are set; the renderer times everything from a scene's start, leadIn and duration.
 const { motion } = theme
 const revealMs = (s: Slide | Intro | Outro) =>
   s.kind === 'intro'
@@ -20,7 +17,6 @@ const revealMs = (s: Slide | Intro | Outro) =>
         : motion.statMs
 
 export function buildScenes(vendor: string, year: number, slides: Slide[]): Scenes {
-  // Summed in whole milliseconds so starts don't pick up float error.
   let startMs = 0
   const place = (s: Slide | Intro | Outro): Scene => {
     const leadMs = 'lead' in s && s.lead ? motion.leadMs : 0

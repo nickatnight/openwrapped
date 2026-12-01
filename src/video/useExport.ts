@@ -21,7 +21,6 @@ export function useExport(setError: (message: string) => void) {
     setProgress(null)
   }
 
-  /** Saves the frame at time t as a PNG, e.g. the outro's last frame as a share image. */
   async function saveImage(render: Render, { w, h }: Format, t: number, filename: string) {
     setError('')
     try {

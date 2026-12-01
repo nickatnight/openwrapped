@@ -18,7 +18,6 @@ function recordingCtx() {
           ? props[key]
           : (...args: unknown[]) => {
               calls.push([key, ...args])
-              // About 0.6 em per character plus any tracking, so wider text and bigger type both take more room.
               const size = parseFloat(String(props.font).match(/([0-9.]+)px/)?.[1] ?? '10')
               const spacing = parseFloat(String(props.letterSpacing ?? '0')) || 0
               return key === 'measureText'
@@ -49,7 +48,6 @@ const scenes = buildScenes('Netflix', 2026, [
   },
 ])
 const render = createRenderer(scenes, formats[0])
-/** A time `sceneTime` seconds into scene `i`, so no test assumes how long a scene lasts. */
 const into = (sc: Scenes, i: number, sceneTime: number) => sc[i]!.start + sceneTime
 const textAt = (t: number) => {
   const { ctx, texts } = recordingCtx()
@@ -98,7 +96,6 @@ const lavender = '#7C5CFA'
 const butter = '#FFD84D'
 const mint = '#6FF2B0'
 
-/** The first colour each frame fills with, which is its background. */
 const backgroundAt = (draw: (ctx: Ctx, t: number) => void, t: number) => {
   const { ctx, calls } = recordingCtx()
   draw(ctx, t)
@@ -137,7 +134,6 @@ test.each(formats)(
   'draws the same calls for the same t in $name, whatever was drawn before',
   (format) => {
     const draw = createRenderer(scenes, format)
-    // Entry, mid-wipe, a scene edge, mid-scene, and the last moments of the video.
     const { duration } = scenes[0]
     const last = scenes.length - 1
     for (const t of [
@@ -169,10 +165,6 @@ const times = ([a, b, c, d, e, f]: Matrix, [p, q, r, s, t, u]: Matrix): Matrix =
   b * t + d * u + f,
 ]
 
-/**
- * Where each fillText box and each roundRect lands on the canvas, following save/restore, translate, rotate and
- * scale. A text box runs the drawn width (capped by maxWidth) at the cap height above and below its middle line.
- */
 function placed(calls: unknown[][]) {
   let m: Matrix = [1, 0, 0, 1, 0, 0]
   const stack: Matrix[] = []
@@ -215,14 +207,11 @@ function placed(calls: unknown[][]) {
   return shapes
 }
 
-/** The decorative corner card (and its shadow): the only square roundRect bigger than 150 px. */
 const isCornerCard = (c: unknown[]) => c[0] === 'roundRect' && c[3] === c[4] && Number(c[3]) > 150
-/** The progress bars: the only fillRects thinner than 20 px. */
 const isProgress = (c: unknown[]) => c[0] === 'fillRect' && Number(c[4]) < 20
 
 const outside = ({ w, h }: { w: number; h: number }, calls: unknown[][]) =>
   placed(calls)
-    // The progress indicator and the corner card sit outside the safe area by design.
     .filter(({ points }) => points.some(([, y]) => y >= h * 0.1))
     .filter(({ what }) => what !== 'corner')
     .filter(({ points }) =>
@@ -294,7 +283,6 @@ test.each(formats)(
   },
 )
 
-/** The transform in force when the first roundRect filled with `fill` is drawn, and the texts drawn under it. */
 function card(calls: unknown[][], fill: string) {
   let style: unknown
   let angle = 0
@@ -320,7 +308,6 @@ function card(calls: unknown[][], fill: string) {
 }
 
 test('a big number sits on a tilted accent card in ink', () => {
-  // The first data scene is on lavender, whose accent is mint.
   const { ctx, calls } = recordingCtx()
   render(ctx, into(scenes, 1, 2))
   const key = card(calls, mint)
@@ -357,7 +344,6 @@ test('a fun fact gets a "Fun fact" pill and a smaller card than a big number', (
   const fact = at(into(both, 2, 2))
   expect(big.texts).not.toContain('Fun fact')
   expect(fact.texts).toEqual(expect.arrayContaining(['Fun fact', 'BUSIEST DAY']))
-  // Scene 1 is lavender (mint card) and scene 2 butter (pink card).
   expect(card(fact.calls, pink).height).toBeLessThan(card(big.calls, mint).height * 0.8)
 })
 
@@ -373,7 +359,6 @@ test('a top list draws its title, then a pill per item with rank, label and coun
   ])
 })
 
-/** The fill of each list pill (a roundRect taller than the progress indicator), in drawing order. */
 function pillFills(calls: unknown[][]) {
   let style: unknown
   return calls.flatMap((c) => {
@@ -385,7 +370,6 @@ function pillFills(calls: unknown[][]) {
 test('the first pill is the accent and the rest share one quieter tint', () => {
   const { ctx, calls } = recordingCtx()
   createRenderer(fiveShows, formats[0])(ctx, into(fiveShows, 1, 2))
-  // The list is the first data scene, on lavender, whose accent is mint.
   const [first, ...rest] = pillFills(calls)
   expect(first).toBe(mint)
   expect(rest).toHaveLength(4)
@@ -405,7 +389,6 @@ test('pills appear one after another, 80 ms apart', () => {
     return NaN
   })
   const gaps = firstSeen.slice(1).map((ms, i) => ms - firstSeen[i]!)
-  // Sampled every 2 ms, so a gap is known to within 4 ms.
   for (const gap of gaps) expect(Math.abs(gap - 80)).toBeLessThanOrEqual(4)
 })
 
@@ -458,7 +441,6 @@ test('the intro shows the year above the vendor name on a tilted card', () => {
   const { ctx, calls, texts } = recordingCtx()
   createRenderer(share, formats[0])(ctx, 2)
   expect(texts()).toEqual(['Your 2026', 'DoorDash'])
-  // The intro is on pink, whose accent is butter.
   expect(card(calls, butter).texts).toEqual(['DoorDash'])
   expect(card(calls, butter).degrees).not.toBe(0)
 })
@@ -485,7 +467,6 @@ test.each(formats)(
     const b = recordingCtx()
     draw(a.ctx, end - 0.5)
     draw(b.ctx, end - 0.01)
-    // Only the progress bar's fill may move on.
     const still = (calls: unknown[][]) => calls.filter((c) => !isProgress(c))
     expect(still(a.calls)).toEqual(still(b.calls))
   },
@@ -532,7 +513,6 @@ test('during the lead-in only the label and the lead line show', () => {
   expect(content.filter((c) => !isCornerCard(c))).toEqual([])
 })
 
-/** The squares of a block chart: roundRects with equal sides, bigger than a progress dot, in drawing order. */
 function squares(calls: unknown[][]) {
   let style: unknown
   return calls.flatMap((c) => {
@@ -549,7 +529,6 @@ test('in the reveal the value pops and the month chart stacks a square per order
   expect(texts()).not.toContain('When did you order the most?')
   const chart = squares(calls)
   expect(chart).toHaveLength(1 + 4 + 2 + 1)
-  // March, the peak, is in the text colour (white on lavender); the other columns share a darker tint.
   const fills = [...new Map(chart.map((sq) => [sq.x, sq.fill])).values()]
   expect(fills[1]).toBe('#FFFFFF')
   expect(new Set([fills[0], fills[2], fills[3]]).size).toBe(1)
@@ -561,7 +540,6 @@ test('a streak lights its days up one by one in the accent, between quiet days',
   const litAt = (sceneTime: number) => {
     const { ctx, calls } = recordingCtx()
     createRenderer(counted, formats[0])(ctx, into(counted, 2, sceneTime))
-    // The streak scene is on butter, whose accent is pink.
     return squares(calls).filter((sq) => sq.fill === pink).length
   }
   const lit = Array.from({ length: 40 }, (_, i) => litAt(i * 0.05))
@@ -595,7 +573,6 @@ test('progress is a thin bar per scene, past ones full and the current one filli
   expect(filled).toHaveLength(3)
 })
 
-/** The corner card's fill, tilt in degrees and centre, from the transform in force when it is drawn. */
 function cornerCard(calls: unknown[][]) {
   let style: unknown
   let angle = 0
@@ -645,10 +622,8 @@ test('the corner card slides in, then holds still, tilted no more than 8 degrees
   expect(Math.abs(at(1).degrees)).toBeLessThanOrEqual(8)
 })
 
-/** Whether two convex quads overlap (separating axis test); points go round each quad or form its box corners. */
 function overlaps(p: [number, number][], q: [number, number][]) {
   const ring = (pts: [number, number][]) => {
-    // placed() lists box corners as top-left, top-right, bottom-left, bottom-right; walk them round.
     const [a, b, c, d] = pts as [
       [number, number],
       [number, number],
