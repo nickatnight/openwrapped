@@ -5,7 +5,7 @@ import { strToU8, zipSync } from 'fflate'
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
 import { vendors } from '../vendors'
-import { netflixCsv, uberEatsCsv, uberTrips, uberTripsCsv } from '../vendors/fixtures'
+import { netflixCsv, uberEats, uberEatsCsv, uberTrips, uberTripsCsv } from '../vendors/fixtures'
 import App from './App'
 import { Layout } from './Layout'
 
@@ -296,6 +296,37 @@ test('dropping the two loose Uber CSVs shows rides and Eats in one Uber wrap', a
   ])
   expect(screen.getAllByRole('heading', { level: 2, name: /2026/ })).toHaveLength(1)
   expect(await violations()).toEqual([])
+})
+
+test('rides and Eats can each have a busiest day, and both show', async () => {
+  const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+  render(<App />)
+  const ride = {
+    status: 'completed',
+    begintrip_timestamp_local: '2026-06-01 12:00:00',
+    original_fare_local: '10.00',
+    currency_code: 'USD',
+  }
+  const order = (id: string) => ({
+    Request_Time_Local: '2026-06-02 19:00:00',
+    Order_Status: 'completed',
+    Order_Price: '20.00',
+    Currency: 'USD',
+    Order_UUID: id,
+  })
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: {
+      files: [
+        new File([uberTrips([ride, ride, ride])], 'rider_lifetime_trips-0.csv'),
+        new File([uberEats(['a', 'b', 'c'].map(order))], 'eats_order_details-0.csv'),
+      ],
+    },
+  })
+  await screen.findByRole('heading', { level: 2, name: 'Uber 2026' })
+  const logged = errors.mock.calls.flat().join(' ')
+  errors.mockRestore()
+  expect(screen.getAllByRole('heading', { name: 'Busiest day' })).toHaveLength(2)
+  expect(logged).not.toMatch(/same key/)
 })
 
 test('the video studio offers a size but no template to pick', async () => {

@@ -43,7 +43,8 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
       )}
       <div className="slides">
         {wrap.slides.map((s) => (
-          <SlideView key={s.title} slide={s} />
+          // Uber's rides and Eats each add a "Busiest day", so the title alone can repeat.
+          <SlideView key={`${s.title} ${s.kind === 'stat' ? s.detail : s.unit}`} slide={s} />
         ))}
       </div>
       {wrap.slides.length > 0 && (
