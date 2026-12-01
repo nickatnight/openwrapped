@@ -10,6 +10,7 @@ const base = import.meta.env.BASE_URL
 afterEach(() => {
   cleanup()
   vi.unstubAllEnvs()
+  vi.resetModules()
 })
 
 const hrefs = (scope: HTMLElement) =>
@@ -133,6 +134,7 @@ test('the header shows the favicon as a decorative logo inside the wordmark, lin
   const logo = () => {
     const wordmark = within(screen.getByRole('banner')).getByText('OpenWrapped')
     const img = within(wordmark).getByRole('presentation')
+    expect(wordmark.firstChild).toBe(img)
     expect(img.getAttribute('alt')).toBe('')
     expect(img.getAttribute('src')).toBe(`${base}favicon.svg`)
     return img
@@ -151,6 +153,19 @@ test('the header shows the favicon as a decorative logo inside the wordmark, lin
     </Layout>,
   )
   expect(logo().closest('a')?.getAttribute('href')).toBe(base)
+})
+
+test('the header logo follows the build base, so sub-path hosting still finds it', async () => {
+  vi.stubEnv('BASE_URL', './')
+  vi.resetModules()
+  const { Layout } = await import('./Layout')
+  render(
+    <Layout page="faq">
+      <main />
+    </Layout>,
+  )
+  const wordmark = within(screen.getByRole('banner')).getByText('OpenWrapped')
+  expect(within(wordmark).getByRole('presentation').getAttribute('src')).toBe('./favicon.svg')
 })
 
 test('on the home page Get your data is a pure fragment link, so it scrolls instead of reloading away a wrap', () => {
