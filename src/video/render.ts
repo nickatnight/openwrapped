@@ -179,22 +179,24 @@ function drawBars(ctx: Ctx, { tpl, w, unit, maxW, sceneTime, fadeOut, footerY }:
   const x = w / 2 - barsW / 2
   ctx.textAlign = 'left'
   ctx.font = `600 ${Math.min(40 * unit, barH * 0.5)}px ${tpl.font}`
-  rankingLines(s).forEach((line, i) => {
+  const lines = rankingLines(s)
+  s.items.forEach(({ count }, i) => {
     const grow = ease((sceneTime - 0.7 - i * 0.12) / 0.7)
+    const alpha = clamp(grow * 3) * fadeOut
     const top = y - 20 * unit + i * pitch
-    ctx.globalAlpha = clamp(grow * 3) * fadeOut
+    ctx.globalAlpha = alpha
     ctx.fillStyle = 'rgba(0,0,0,0.35)'
     ctx.beginPath()
     ctx.roundRect(x, top, barsW, barH, barH / 2)
     ctx.fill()
-    ctx.globalAlpha *= 0.35
+    ctx.globalAlpha = alpha * 0.35
     ctx.fillStyle = tpl.muted
     ctx.beginPath()
-    ctx.roundRect(x, top, (barsW * (s.items[i]?.count ?? 0) * grow) / max, barH, barH / 2)
+    ctx.roundRect(x, top, (barsW * count * grow) / max, barH, barH / 2)
     ctx.fill()
-    ctx.globalAlpha = clamp(grow * 3) * fadeOut
+    ctx.globalAlpha = alpha
     ctx.fillStyle = tpl.fg
-    ctx.fillText(line, x + 28 * unit, top + barH / 2, barsW - 56 * unit)
+    ctx.fillText(lines[i] ?? '', x + 28 * unit, top + barH / 2, barsW - 56 * unit)
   })
   ctx.textAlign = 'center'
 }
