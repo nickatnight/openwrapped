@@ -55,6 +55,18 @@ test('a stat scene shows a partly counted value mid-count', () => {
   expect(value).toBeLessThan(110)
 })
 
+test('a scene draws an entry accent behind the value early on, gone by its middle', () => {
+  // A blank background, so every stroke comes from the scene itself.
+  const draw = createRenderer(scenes, { ...templates[0], background: () => {} }, formats[0])
+  const strokesAt = (t: number) => {
+    const { ctx, calls } = recordingCtx()
+    draw(ctx, t)
+    return calls.filter((c) => c[0] === 'stroke').length
+  }
+  expect(strokesAt(2.5 + 0.6)).toBeGreaterThan(0)
+  expect(strokesAt(2.5 + 1.75)).toBe(0)
+})
+
 describe.each(templates)('$name template', (tpl) => {
   test.each(formats)('draws the same calls for the same t in $name', (format) => {
     const draw = createRenderer(scenes, tpl, format)
