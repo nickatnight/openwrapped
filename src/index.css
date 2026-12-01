@@ -121,9 +121,11 @@ main a {
 
 .site-header,
 main {
-  max-width: 1200px;
+  --page-max: 1200px;
+  --page-gutter: clamp(16px, 5vw, 64px);
+  max-width: var(--page-max);
   margin: 0 auto;
-  padding-inline: clamp(16px, 5vw, 64px);
+  padding-inline: var(--page-gutter);
 }
 
 .site-header {
@@ -135,8 +137,8 @@ main {
   padding-block: var(--s3);
   --fork-room: 9.25rem;
   padding-right: clamp(
-    clamp(16px, 5vw, 64px),
-    calc(var(--fork-room) + 600px - 50vw),
+    var(--page-gutter),
+    calc(var(--fork-room) - (100vw - var(--page-max)) / 2),
     var(--fork-room)
   );
   font-weight: 600;
