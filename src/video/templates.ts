@@ -117,7 +117,9 @@ export const templates: [Template, ...Template[]] = [
     fg: '#ffffff',
     muted: 'rgba(255,255,255,0.8)',
     background(ctx, t, w, h) {
-      const cy = h * (1.1 - 0.04 * Math.sin(t * 0.5))
+      const s = Math.min(w, h) / 1080
+      // The sun rises from behind the waves, quickly at first, and keeps climbing for the whole video.
+      const cy = h * (1.08 - 0.2 * (1 - Math.exp(-t / 8)))
       const g = ctx.createRadialGradient(w / 2, cy, 0, w / 2, cy, Math.max(w, h))
       g.addColorStop(0, '#fbbf24')
       g.addColorStop(0.3, '#f97316')
@@ -125,6 +127,36 @@ export const templates: [Template, ...Template[]] = [
       g.addColorStop(1, '#1e1b4b')
       ctx.fillStyle = g
       ctx.fillRect(0, 0, w, h)
+      glow(ctx, w / 2, cy, 420 * s, '254,240,138', 0.6)
+      ctx.fillStyle = '#fde047'
+      ctx.beginPath()
+      ctx.arc(w / 2, cy, 210 * s, 0, Math.PI * 2)
+      ctx.fill()
+
+      // Three horizon waves roll at different speeds, back to front.
+      ;['rgba(190,18,60,0.75)', 'rgba(112,26,117,0.85)', '#1e1b4b'].forEach((color, i) => {
+        const base = h - (190 - i * 60) * s
+        ctx.fillStyle = color
+        ctx.beginPath()
+        ctx.moveTo(0, h)
+        for (let x = 0; x <= w + 20 * s; x += 20 * s) {
+          ctx.lineTo(x, base + Math.sin(x / ((260 - i * 50) * s) + t * (0.8 + i * 0.5) + i * 2) * (22 - i * 4) * s)
+        }
+        ctx.lineTo(w, h)
+        ctx.fill()
+      })
+
+      // Light particles float upward, sway, and loop from the bottom again.
+      ctx.fillStyle = '#fef3c7'
+      for (let i = 0; i < 36; i++) {
+        const y = h - ((rand(i + 600) * h + t * (40 + rand(i + 700) * 60) * s) % h)
+        const x = rand(i + 800) * w + Math.sin(t * 0.9 + i) * 24 * s
+        ctx.globalAlpha = 0.2 + 0.6 * (y / h)
+        ctx.beginPath()
+        ctx.arc(x, y, (2.5 + rand(i + 900) * 3.5) * s, 0, Math.PI * 2)
+        ctx.fill()
+      }
+      ctx.globalAlpha = 1
     },
   },
 ]
