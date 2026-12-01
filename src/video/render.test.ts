@@ -60,8 +60,40 @@ test('a stat scene shows a partly counted value mid-count', () => {
   expect(value).toBeLessThan(110)
 })
 
+const plain = { ...templates[0], background: () => {} }
+
+/** Widths of the bar fills, in drawing order: the roundRects drawn while fillStyle is the accent. */
+function fillWidths(calls: unknown[][], accent: string) {
+  let style: unknown
+  const widths: number[] = []
+  for (const c of calls) {
+    if (c[0] === 'fillStyle') style = c[1]
+    if (c[0] === 'roundRect' && style === accent) widths.push(Number(c[3]))
+  }
+  return widths
+}
+
+/** Each fillText's y on the canvas, following save/restore, translate and scale. */
+function textYs(calls: unknown[][]) {
+  const stack: [number, number][] = []
+  let [ty, k] = [0, 1]
+  const ys: { text: string; y: number }[] = []
+  for (const c of calls) {
+    if (c[0] === 'save') stack.push([ty, k])
+    if (c[0] === 'restore') [ty, k] = stack.pop() ?? [0, 1]
+    if (c[0] === 'translate') ty += k * Number(c[2])
+    if (c[0] === 'scale') k *= Number(c[2])
+    if (c[0] === 'fillText') ys.push({ text: String(c[1]), y: ty + k * Number(c[3]) })
+  }
+  return ys
+}
+
+const fiveShows = buildScenes('Netflix', 2026, [
+  { kind: 'ranking', title: 'Top shows', unit: 'sessions', items: [{ label: 'Stranger Things', count: 14 }, { label: 'The Bear', count: 9 }, { label: 'Wednesday', count: 7 }, { label: 'Dark', count: 4 }, { label: 'Squid Game', count: 2 }] },
+])
+
 test('a scene draws an entry accent behind the value early on, gone by its middle', () => {
-  const draw = createRenderer(scenes, { ...templates[0], background: () => {} }, formats[0], brand)
+  const draw = createRenderer(scenes, plain, formats[0], brand)
   const strokesAt = (t: number) => {
     const { ctx, calls } = recordingCtx()
     draw(ctx, t)
@@ -71,32 +103,97 @@ test('a scene draws an entry accent behind the value early on, gone by its middl
   expect(strokesAt(2.5 + 1.75)).toBe(0)
 })
 
+test('the entry accent is a ring centred on the headline', () => {
+  const { ctx, calls } = recordingCtx()
+  createRenderer(scenes, plain, formats[0], brand)(ctx, 2.5 + 0.6)
+  const ring = calls.find((c) => c[0] === 'arc')
+  const headline = calls.find((c) => c[0] === 'translate')
+  expect(ring?.slice(1, 3)).toEqual(headline?.slice(1, 3))
+  expect(Number(ring?.[3])).toBeGreaterThan(0)
+})
+
+test('the headline pops in past full size and settles at it', () => {
+  const scaleAt = (sceneTime: number) => {
+    const { ctx, calls } = recordingCtx()
+    createRenderer(scenes, plain, formats[0], brand)(ctx, 2.5 + sceneTime)
+    return Number(calls.find((c) => c[0] === 'scale')?.[1])
+  }
+  expect(scaleAt(0.35)).toBeLessThan(1)
+  expect(scaleAt(0.65)).toBeGreaterThan(1)
+  expect(scaleAt(1.5)).toBe(1)
+})
+
+test('the title slides in from the left and settles centred', () => {
+  const titleXAt = (sceneTime: number) => {
+    const { ctx, calls } = recordingCtx()
+    createRenderer(scenes, plain, formats[0], brand)(ctx, 2.5 + sceneTime)
+    return Number(calls.find((c) => c[0] === 'fillText')?.[2])
+  }
+  expect(titleXAt(0.1)).toBeLessThan(formats[0].w / 2)
+  expect(titleXAt(1)).toBe(formats[0].w / 2)
+})
+
 test('a ranking scene draws bars proportional to the counts, labelled with the list', () => {
   const ranked = buildScenes('Netflix', 2026, [
     { kind: 'ranking', title: 'Top shows', unit: 'sessions', items: [{ label: 'Dark', count: 4 }, { label: 'Arcane', count: 2 }, { label: 'Ozark', count: 1 }] },
   ])
   const { ctx, calls, texts } = recordingCtx()
-  createRenderer(ranked, { ...templates[0], background: () => {} }, formats[0], brand)(ctx, 2.5 + 3)
-  let style: unknown
-  const fills: number[] = []
-  for (const c of calls) {
-    if (c[0] === 'fillStyle') style = c[1]
-    if (c[0] === 'roundRect' && style === templates[0].accent) fills.push(Number(c[3]))
-  }
+  createRenderer(ranked, plain, formats[0], brand)(ctx, 2.5 + 3)
   const track = Number(calls.find((c) => c[0] === 'roundRect')?.[3])
-  expect(fills).toEqual([track, track / 2, track / 4])
+  expect(fillWidths(calls, plain.accent)).toEqual([track, track / 2, track / 4])
   expect(texts()).toEqual(expect.arrayContaining(['1. Dark (4 sessions)', '2. Arcane (2 sessions)', '3. Ozark (1 sessions)']))
 })
 
+test('ranking bars grow in one after another', () => {
+  const grownAt = (t: number) => {
+    const { ctx, calls } = recordingCtx()
+    createRenderer(fiveShows, plain, formats[0], brand)(ctx, t)
+    return fillWidths(calls, plain.accent)
+  }
+  const final = grownAt(2.5 + 3)
+  const early = grownAt(2.5 + 1.2).map((wd, i) => wd / final[i]!)
+  for (let i = 1; i < early.length; i++) expect(early[i]).toBeLessThan(early[i - 1]!)
+})
+
+test.each(formats)('in $name the bars stay above the footer and all text stays on screen', (format) => {
+  const { ctx, calls } = recordingCtx()
+  createRenderer(fiveShows, plain, format, brand)(ctx, 2.5 + 3)
+  const barsBottom = Math.max(...calls.filter((c) => c[0] === 'roundRect').map((c) => Number(c[2]) + Number(c[4])))
+  const ys = textYs(calls)
+  const footer = ys.find((y) => y.text.startsWith('OpenWrapped ·'))
+  expect(barsBottom).toBeLessThan(footer!.y)
+  for (const { y } of ys) expect(y).toBeGreaterThan(0)
+  for (const { y } of ys) expect(y).toBeLessThan(format.h)
+})
+
+test('in 16:9 a two-line headline stays clear of the title', () => {
+  const long = buildScenes('Netflix', 2026, [
+    { kind: 'ranking', title: 'Top shows', unit: 'sessions', items: [{ label: Array(25).fill('Longname').join(' '), count: 1 }] },
+  ])
+  const { ctx, calls } = recordingCtx()
+  createRenderer(long, plain, { name: '16:9', w: 1920, h: 1080 }, brand)(ctx, 2.5 + 3)
+  const title = Number(calls.find((c) => c[0] === 'fillText')?.[3])
+  const start = calls.findIndex((c) => c[0] === 'translate')
+  const headlineY = Number(calls[start]?.[2])
+  const inHeadline = calls.slice(start, calls.findIndex((c, i) => i > start && c[0] === 'restore'))
+  const lines = inHeadline.filter((c) => c[0] === 'fillText').length
+  const size = parseFloat(String(inHeadline.filter((c) => c[0] === 'font').at(-1)?.[1]).split(' ')[1]!)
+  expect(lines).toBe(2)
+  expect((lines * size * 1.1) / 2).toBeLessThan(headlineY - title)
+})
+
 describe.each(templates)('$name template', (tpl) => {
-  test.each(formats)('draws the same calls for the same t in $name', (format) => {
+  test.each(formats)('draws the same calls for the same t in $name, whatever was drawn before', (format) => {
     const draw = createRenderer(scenes, tpl, format, brand)
-    const a = recordingCtx()
-    const b = recordingCtx()
-    draw(a.ctx, 7.3)
-    draw(b.ctx, 7.3)
-    expect(a.calls.length).toBeGreaterThan(0)
-    expect(a.calls).toEqual(b.calls)
+    for (const t of [0.6, 3.1, 7.3, 9.8]) {
+      const a = recordingCtx()
+      const b = recordingCtx()
+      draw(a.ctx, t)
+      draw(recordingCtx().ctx, t + 1.7)
+      draw(b.ctx, t)
+      expect(a.calls.length).toBeGreaterThan(0)
+      expect(a.calls).toEqual(b.calls)
+    }
   })
 
   test('its background moves within a scene', () => {
@@ -106,5 +203,19 @@ describe.each(templates)('$name template', (tpl) => {
     tpl.background(a.ctx, 3, w, h)
     tpl.background(b.ctx, 3.5, w, h)
     expect(a.calls).not.toEqual(b.calls)
+  })
+
+  // The y argument of each positioned call; the full-frame base fillRect is left out on purpose.
+  const yArg: Record<string, number> = { arc: 2, moveTo: 2, lineTo: 2, fillText: 3 }
+  test.each(formats)('its background moves near the top and bottom edges in $name', ({ w, h }) => {
+    const inBand = (t: number, keep: (y: number) => boolean) => {
+      const { ctx, calls } = recordingCtx()
+      tpl.background(ctx, t, w, h)
+      return calls.filter((c) => String(c[0]) in yArg && keep(Number(c[yArg[String(c[0])]!])))
+    }
+    for (const keep of [(y: number) => y < h * 0.25, (y: number) => y > h * 0.75]) {
+      expect(inBand(3, keep).length).toBeGreaterThan(0)
+      expect(inBand(3, keep)).not.toEqual(inBand(3.5, keep))
+    }
   })
 })
