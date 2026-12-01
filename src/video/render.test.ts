@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 
 import { formats } from './formats'
-import { createRenderer, type Ctx } from './render'
+import { cornerCardSize, createRenderer, type Ctx, progressBarHeight } from './render'
+import { pairFor } from './theme'
 import { buildScenes, type Scenes, totalDuration } from './timeline'
 
 function recordingCtx() {
@@ -189,7 +190,7 @@ function placed(calls: unknown[][]) {
     if (name === 'roundRect')
       shapes.push({
         what: isCornerCard([name, ...args]) ? 'corner' : 'card',
-        points: [at(p, q), at(p + r, q), at(p, q + s), at(p + r, q + s)],
+        points: [at(p, q), at(p + r, q), at(p + r, q + s), at(p, q + s)],
       })
     if (name === 'fillText') {
       const width = Math.min(
@@ -200,15 +201,17 @@ function placed(calls: unknown[][]) {
       const [top, bottom] = [r - size * 0.36, r + size * 0.36]
       shapes.push({
         what: String(args[0]),
-        points: [at(x0, top), at(x0 + width, top), at(x0, bottom), at(x0 + width, bottom)],
+        points: [at(x0, top), at(x0 + width, top), at(x0 + width, bottom), at(x0, bottom)],
       })
     }
   }
   return shapes
 }
 
-const isCornerCard = (c: unknown[]) => c[0] === 'roundRect' && c[3] === c[4] && Number(c[3]) > 150
-const isProgress = (c: unknown[]) => c[0] === 'fillRect' && Number(c[4]) < 20
+// Every format has a 1080 px short side, so a renderer unit is one pixel here.
+const isCornerCard = (c: unknown[]) =>
+  c[0] === 'roundRect' && c[3] === cornerCardSize && c[4] === cornerCardSize
+const isProgress = (c: unknown[]) => c[0] === 'fillRect' && c[4] === progressBarHeight
 
 const outside = ({ w, h }: { w: number; h: number }, calls: unknown[][]) =>
   placed(calls)
@@ -310,7 +313,7 @@ function card(calls: unknown[][], fill: string) {
 test('a big number sits on a tilted accent card in ink', () => {
   const { ctx, calls } = recordingCtx()
   render(ctx, into(scenes, 1, 2))
-  const key = card(calls, mint)
+  const key = card(calls, pairFor(1).accent)
   expect(key.found).toBe(true)
   expect(key.texts).toEqual(['110'])
   expect(Math.abs(key.degrees)).toBeGreaterThan(0)
@@ -322,7 +325,7 @@ test('the key card pops in from 0.8, past full size, and settles at 1', () => {
   const scaleAt = (sceneTime: number) => {
     const { ctx, calls } = recordingCtx()
     render(ctx, into(scenes, 1, sceneTime))
-    return card(calls, mint).scale
+    return card(calls, pairFor(1).accent).scale
   }
   const samples = Array.from({ length: 60 }, (_, i) => scaleAt(i * 0.025))
   const visible = samples.filter((k) => k > 0)
@@ -344,7 +347,9 @@ test('a fun fact gets a "Fun fact" pill and a smaller card than a big number', (
   const fact = at(into(both, 2, 2))
   expect(big.texts).not.toContain('Fun fact')
   expect(fact.texts).toEqual(expect.arrayContaining(['Fun fact', 'BUSIEST DAY']))
-  expect(card(fact.calls, pink).height).toBeLessThan(card(big.calls, mint).height * 0.8)
+  expect(card(fact.calls, pairFor(2).accent).height).toBeLessThan(
+    card(big.calls, pairFor(1).accent).height * 0.8,
+  )
 })
 
 test('a top list draws its title, then a pill per item with rank, label and count', () => {
@@ -363,7 +368,7 @@ function pillFills(calls: unknown[][]) {
   let style: unknown
   return calls.flatMap((c) => {
     if (c[0] === 'fillStyle') style = c[1]
-    return c[0] === 'roundRect' && Number(c[4]) > 40 && !isCornerCard(c) ? [style] : []
+    return c[0] === 'roundRect' && !isCornerCard(c) ? [style] : []
   })
 }
 
@@ -371,10 +376,10 @@ test('the first pill is the accent and the rest share one quieter tint', () => {
   const { ctx, calls } = recordingCtx()
   createRenderer(fiveShows, formats[0])(ctx, into(fiveShows, 1, 2))
   const [first, ...rest] = pillFills(calls)
-  expect(first).toBe(mint)
+  expect(first).toBe(pairFor(1).accent)
   expect(rest).toHaveLength(4)
   expect(new Set(rest).size).toBe(1)
-  expect(rest[0]).not.toBe(mint)
+  expect(rest[0]).not.toBe(pairFor(1).accent)
 })
 
 test('pills appear one after another, 80 ms apart', () => {
@@ -441,8 +446,8 @@ test('the intro shows the year above the vendor name on a tilted card', () => {
   const { ctx, calls, texts } = recordingCtx()
   createRenderer(share, formats[0])(ctx, 2)
   expect(texts()).toEqual(['Your 2026', 'DoorDash'])
-  expect(card(calls, butter).texts).toEqual(['DoorDash'])
-  expect(card(calls, butter).degrees).not.toBe(0)
+  expect(card(calls, pairFor(0).accent).texts).toEqual(['DoorDash'])
+  expect(card(calls, pairFor(0).accent).degrees).not.toBe(0)
 })
 
 test('the outro shows the wrap, its headline stat, top 3 and where to get one', () => {
@@ -509,7 +514,7 @@ test('during the lead-in only the label and the lead line show', () => {
   const [label, ...lead] = texts()
   expect(label).toBe('BUSIEST MONTH')
   expect(lead.join(' ')).toBe('When did you order the most?')
-  const content = calls.filter((c) => c[0] === 'roundRect' && Number(c[4]) > 20)
+  const content = calls.filter((c) => c[0] === 'roundRect')
   expect(content.filter((c) => !isCornerCard(c))).toEqual([])
 })
 
@@ -517,7 +522,7 @@ function squares(calls: unknown[][]) {
   let style: unknown
   return calls.flatMap((c) => {
     if (c[0] === 'fillStyle') style = c[1]
-    const isSquare = c[0] === 'roundRect' && c[3] === c[4] && Number(c[3]) > 20 && !isCornerCard(c)
+    const isSquare = c[0] === 'roundRect' && c[3] === c[4] && !isCornerCard(c)
     return isSquare ? [{ fill: style, x: Number(c[1]) }] : []
   })
 }
@@ -530,9 +535,9 @@ test('in the reveal the value pops and the month chart stacks a square per order
   const chart = squares(calls)
   expect(chart).toHaveLength(1 + 4 + 2 + 1)
   const fills = [...new Map(chart.map((sq) => [sq.x, sq.fill])).values()]
-  expect(fills[1]).toBe('#FFFFFF')
+  expect(fills[1]).toBe(pairFor(1).text)
   expect(new Set([fills[0], fills[2], fills[3]]).size).toBe(1)
-  expect(fills[0]).not.toBe('#FFFFFF')
+  expect(fills[0]).not.toBe(pairFor(1).text)
 })
 
 test('a streak lights its days up one by one in the accent, between quiet days', () => {
@@ -540,7 +545,7 @@ test('a streak lights its days up one by one in the accent, between quiet days',
   const litAt = (sceneTime: number) => {
     const { ctx, calls } = recordingCtx()
     createRenderer(counted, formats[0])(ctx, into(counted, 2, sceneTime))
-    return squares(calls).filter((sq) => sq.fill === pink).length
+    return squares(calls).filter((sq) => sq.fill === pairFor(2).accent).length
   }
   const lit = Array.from({ length: 40 }, (_, i) => litAt(i * 0.05))
   expect(Math.max(...lit)).toBe(3)
@@ -549,7 +554,7 @@ test('a streak lights its days up one by one in the accent, between quiet days',
   expect(litAt(streak.duration - 0.5)).toBe(3)
   const { ctx, calls } = recordingCtx()
   createRenderer(counted, formats[0])(ctx, into(counted, 2, 2))
-  expect(squares(calls).filter((sq) => sq.fill !== pink)).toHaveLength(7)
+  expect(squares(calls).filter((sq) => sq.fill !== pairFor(2).accent)).toHaveLength(7)
 })
 
 test('progress is a thin bar per scene, past ones full and the current one filling', () => {
@@ -622,17 +627,7 @@ test('the corner card slides in, then holds still, tilted no more than 8 degrees
   expect(Math.abs(at(1).degrees)).toBeLessThanOrEqual(8)
 })
 
-function overlaps(p: [number, number][], q: [number, number][]) {
-  const ring = (pts: [number, number][]) => {
-    const [a, b, c, d] = pts as [
-      [number, number],
-      [number, number],
-      [number, number],
-      [number, number],
-    ]
-    return [a, b, d, c]
-  }
-  const [P, Q] = [ring(p), ring(q)]
+function overlaps(P: [number, number][], Q: [number, number][]) {
   for (const poly of [P, Q])
     for (let i = 0; i < 4; i++) {
       const [x0, y0] = poly[i]!

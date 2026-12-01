@@ -76,6 +76,9 @@ function stack(cy: number, gap: number, heights: (number | undefined)[]) {
 }
 
 const wipeTime = 0.3
+// Decoration sizes at a 1080 px short side, exported so tests can tell these shapes from scene content.
+export const cornerCardSize = 420
+export const progressBarHeight = 6
 const { display, body, label: labelFont } = theme.fonts
 const stagger = theme.motion.staggerMs / 1000
 
@@ -83,7 +86,7 @@ function drawBackground(ctx: Ctx, i: number, sceneTime: number, w: number, h: nu
   const unit = Math.min(w, h) / 1080
   ctx.fillStyle = pairFor(i).bg
   ctx.fillRect(0, 0, w, h)
-  const size = 420 * unit
+  const size = cornerCardSize * unit
   const showing = (Math.max(w, h) / Math.min(w, h) < 1.3 ? 150 : 216) * unit
   const [right, bottom] = [
     [0, 0],
@@ -159,10 +162,10 @@ function drawProgress(
   scenes.forEach((sc, i) => {
     const x = 40 * unit + i * (barW + gap)
     ctx.globalAlpha = 0.3
-    ctx.fillRect(x, 40 * unit, barW, 6 * unit)
+    ctx.fillRect(x, 40 * unit, barW, progressBarHeight * unit)
     const filled = i < current ? 1 : i === current ? clamp((t - sc.start) / sc.duration) : 0
     ctx.globalAlpha = 1
-    if (filled > 0) ctx.fillRect(x, 40 * unit, barW * filled, 6 * unit)
+    if (filled > 0) ctx.fillRect(x, 40 * unit, barW * filled, progressBarHeight * unit)
   })
 }
 
