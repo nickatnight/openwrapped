@@ -29,9 +29,7 @@ export default function App() {
       <section className="hero">
         <div className="hero-copy">
           <h1>Your {year}, wrapped.</h1>
-          <p className="lede">
-            Turn your data exports into story slides and a video you can share.
-          </p>
+          <p className="lede">Turn your data exports into a video and image cards you can share.</p>
           <DropZone busy={busy} onFiles={addFiles} />
           {fileError && (
             <p role="alert" className="callout callout-error">

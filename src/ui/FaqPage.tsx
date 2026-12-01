@@ -13,9 +13,9 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     q: 'What is OpenWrapped?',
     a: (
       <p>
-        A web page that turns your {and} data exports, or your public GitHub activity, into story
-        slides about your {year}, and a video you can save and post. You drop the files on the page,
-        or type your GitHub handle, and the slides appear right below.
+        A web page that turns your {and} data exports, or your public GitHub activity, into a video
+        about your {year} that you can save and post, and its cards as PNG images. You drop the
+        files on the page, or type your GitHub handle, and the video appears right below.
       </p>
     ),
   },
@@ -72,7 +72,7 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     a: (
       <>
         <p>
-          No. Your browser reads the files in this tab and builds the slides and the video there.
+          No. Your browser reads the files in this tab and builds the video and its cards there.
           Nothing from your files is sent to a server, and nothing is kept after you close the tab.
           A GitHub lookup sends the handle you type to GitHub, which sees your IP address and that
           the request came from OpenWrapped, as with any site that uses its API.
@@ -90,8 +90,8 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     q: `Why only ${year}?`,
     a: (
       <p>
-        OpenWrapped makes one wrap, for {year}. Your export holds your whole history, and the slides
-        count only what happened in {year}.
+        OpenWrapped makes one wrap, for {year}. Your export holds your whole history, and the wrap
+        counts only what happened in {year}.
       </p>
     ),
   },
@@ -99,9 +99,10 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     q: 'Which browsers can make the video?',
     a: (
       <p>
-        The slides work in any current browser. Saving the MP4 needs a browser that can encode video
-        itself, which a recent Chrome, Edge or Safari can. A soundtrack also needs AAC or Opus audio
-        encoding. If your browser can't do either, the page tells you when you try to save.
+        The preview and the cards work in any current browser. Saving the MP4 needs a browser that
+        can encode video itself, which a recent Chrome, Edge or Safari can. A soundtrack also needs
+        AAC or Opus audio encoding. If your browser can't do either, the page tells you when you try
+        to save.
       </p>
     ),
   },
