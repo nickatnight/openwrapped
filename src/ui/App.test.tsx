@@ -291,7 +291,7 @@ test('the video studio offers a size but no template to pick', async () => {
   })
   await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
   document.querySelector('details')!.open = true
-  expect(screen.getByRole('combobox', { name: 'Size' })).toBeTruthy()
+  expect(await screen.findByRole('combobox', { name: 'Size' })).toBeTruthy()
   expect(screen.queryByRole('combobox', { name: /template/i })).toBeNull()
 })
 
@@ -305,7 +305,7 @@ test('export waits for the video fonts before it starts', async () => {
       target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
     })
     await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
-    fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Export MP4' }))
     expect(screen.getByRole('button', { name: 'Save image' })).toHaveProperty('disabled', true)
     // jsdom has no VideoEncoder, so a started export fails at once with a readable error.
     await new Promise((r) => setTimeout(r, 20))
@@ -369,7 +369,7 @@ test('Save image downloads the share card as a PNG at the chosen size', async ()
       target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
     })
     await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
-    fireEvent.change(screen.getByRole('combobox', { name: 'Size' }), {
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Size' }), {
       target: { value: '1:1 (Feed)' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Save image' }))

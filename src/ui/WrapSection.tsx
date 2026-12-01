@@ -1,6 +1,12 @@
-import { VideoStudio } from '../video/VideoStudio'
+import { lazy, Suspense } from 'react'
+
 import { SlideView } from './SlideView'
 import type { Wrap } from './useWraps'
+
+// The renderer and encoder load only once a wrap exists, keeping them out of the page's first download.
+const VideoStudio = lazy(() =>
+  import('../video/VideoStudio').then((m) => ({ default: m.VideoStudio })),
+)
 
 export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
   return (
@@ -26,7 +32,9 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
       {wrap.slides.length > 0 && (
         <details>
           <summary>Make a video</summary>
-          <VideoStudio vendor={wrap.name} year={year} slides={wrap.slides} />
+          <Suspense fallback={<p className="callout">Loading the video studio…</p>}>
+            <VideoStudio vendor={wrap.name} year={year} slides={wrap.slides} />
+          </Suspense>
         </details>
       )}
     </section>
