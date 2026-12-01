@@ -9,10 +9,8 @@ export type Template = {
   background: (ctx: Ctx, t: number, w: number, h: number) => void
 }
 
-/** Seeded pseudo-random in [0, 1): the same i always gives the same value, so layouts stay deterministic. */
 const rand = (i: number) => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1
 
-/** A soft round glow of colour `rgb` ("r,g,b") fading to transparent at radius r. */
 function glow(ctx: Ctx, x: number, y: number, r: number, rgb: string, alpha: number) {
   const g = ctx.createRadialGradient(x, y, 0, x, y, r)
   g.addColorStop(0, `rgba(${rgb},${alpha})`)
@@ -38,7 +36,6 @@ export const templates: [Template, ...Template[]] = [
       ctx.fillStyle = g
       ctx.fillRect(0, 0, w, h)
 
-      // Orbs drift on slow Lissajous loops that sweep the whole frame, top and bottom included.
       const r = Math.max(w, h) * 0.24
       neonOrbs.forEach((rgb, i) => {
         const x = w * (0.5 + 0.5 * Math.sin(t * (0.21 + rand(i) * 0.12) + i * 2.1))
@@ -46,7 +43,6 @@ export const templates: [Template, ...Template[]] = [
         glow(ctx, x, y, r * (0.8 + 0.4 * rand(i + 5)), rgb, 0.8)
       })
 
-      // Sparkles twinkle and rise slowly, wrapping from the top back to the bottom.
       ctx.fillStyle = '#ffffff'
       const s = Math.min(w, h) / 1080
       for (let i = 0; i < 40; i++) {
@@ -73,7 +69,6 @@ export const templates: [Template, ...Template[]] = [
       ctx.fillStyle = '#0a0a0a'
       ctx.fillRect(0, 0, w, h)
 
-      // A dot grid ripples outward from the sun.
       ctx.fillStyle = '#ffffff'
       const gap = 90 * s
       for (let x = gap / 2; x < w; x += gap) {
@@ -85,7 +80,6 @@ export const templates: [Template, ...Template[]] = [
         }
       }
 
-      // The sun pulses and sends out a ring every two seconds.
       ctx.globalAlpha = 1
       ctx.fillStyle = ctx.strokeStyle = '#facc15'
       ctx.beginPath()
@@ -98,7 +92,6 @@ export const templates: [Template, ...Template[]] = [
       ctx.arc(sx, sy, sr * (1.1 + ring * 0.9), 0, Math.PI * 2)
       ctx.stroke()
 
-      // A ticker band scrolls along the bottom edge.
       const band = 64 * s
       ctx.globalAlpha = 1
       ctx.fillRect(0, h - band, w, band)
@@ -118,7 +111,6 @@ export const templates: [Template, ...Template[]] = [
     muted: 'rgba(255,255,255,0.8)',
     background(ctx, t, w, h) {
       const s = Math.min(w, h) / 1080
-      // The sun rises from behind the waves, quickly at first, and keeps climbing for the whole video.
       const cy = h * (1.08 - 0.2 * (1 - Math.exp(-t / 8)))
       const g = ctx.createRadialGradient(w / 2, cy, 0, w / 2, cy, Math.max(w, h))
       g.addColorStop(0, '#fbbf24')
@@ -133,7 +125,6 @@ export const templates: [Template, ...Template[]] = [
       ctx.arc(w / 2, cy, 210 * s, 0, Math.PI * 2)
       ctx.fill()
 
-      // Three horizon waves roll at different speeds, back to front.
       ;['rgba(190,18,60,0.75)', 'rgba(112,26,117,0.85)', '#1e1b4b'].forEach((color, i) => {
         const base = h - (190 - i * 60) * s
         ctx.fillStyle = color
@@ -146,7 +137,6 @@ export const templates: [Template, ...Template[]] = [
         ctx.fill()
       })
 
-      // Light particles float upward, sway, and loop from the bottom again.
       ctx.fillStyle = '#fef3c7'
       for (let i = 0; i < 36; i++) {
         const y = h - ((rand(i + 600) * h + t * (40 + rand(i + 700) * 60) * s) % h)

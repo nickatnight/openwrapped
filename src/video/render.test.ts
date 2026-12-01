@@ -4,7 +4,6 @@ import { createRenderer, type Ctx } from './render'
 import { templates } from './templates'
 import { buildScenes } from './timeline'
 
-/** A fake 2D context that logs every method call and property write with its arguments. */
 function recordingCtx() {
   const calls: unknown[][] = []
   const props: Record<string, unknown> = { font: '10px sans-serif', globalAlpha: 1 }
@@ -62,7 +61,6 @@ test('a stat scene shows a partly counted value mid-count', () => {
 })
 
 test('a scene draws an entry accent behind the value early on, gone by its middle', () => {
-  // A blank background, so every stroke comes from the scene itself.
   const draw = createRenderer(scenes, { ...templates[0], background: () => {} }, formats[0], brand)
   const strokesAt = (t: number) => {
     const { ctx, calls } = recordingCtx()
