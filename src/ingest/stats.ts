@@ -17,4 +17,5 @@ export const lateNight = (dates: Date[]) => dates.filter((d) => d.getHours() < 4
 
 export const mostCommon = (items: string[]) => top(items, 1)[0]?.[0] ?? ''
 
-export const busiestMonth = (dates: Date[]) => mostCommon(dates.map((d) => d.toLocaleString('en', { month: 'long' })))
+export const busiestMonth = (dates: Date[]) =>
+  mostCommon(dates.map((d) => d.toLocaleString('en', { month: 'long' })))

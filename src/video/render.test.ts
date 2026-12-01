@@ -22,7 +22,15 @@ function recordingCtx() {
 
 const scenes = buildScenes('Netflix', 2026, [
   { kind: 'stat', title: 'Hours watched', value: 110, detail: '3 viewing sessions' },
-  { kind: 'ranking', title: 'Top shows', unit: 'sessions', items: [{ label: 'Stranger Things', count: 2 }, { label: 'The Bear', count: 1 }] },
+  {
+    kind: 'ranking',
+    title: 'Top shows',
+    unit: 'sessions',
+    items: [
+      { label: 'Stranger Things', count: 2 },
+      { label: 'The Bear', count: 1 },
+    ],
+  },
 ])
 const render = createRenderer(scenes, templates[0], formats[0])
 const textAt = (t: number) => {
@@ -36,7 +44,12 @@ test('a stat scene draws its title, counted-up value and detail', () => {
 })
 
 test('a ranking scene draws the top item and the numbered list', () => {
-  expect(textAt(6 + 3)).toEqual(['Top shows', 'Stranger Things', '1. Stranger Things (2 sessions)', '2. The Bear (1 sessions)'])
+  expect(textAt(6 + 3)).toEqual([
+    'Top shows',
+    'Stranger Things',
+    '1. Stranger Things (2 sessions)',
+    '2. The Bear (1 sessions)',
+  ])
 })
 
 test('a stat scene shows a partly counted value mid-count', () => {

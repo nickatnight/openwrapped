@@ -17,7 +17,12 @@ export const templates: [Template, ...Template[]] = [
     muted: 'rgba(255,255,255,0.75)',
     background(ctx, t, w, h) {
       const a = t * 0.3
-      const g = ctx.createLinearGradient(w / 2 - Math.cos(a) * w, h / 2 - Math.sin(a) * h, w / 2 + Math.cos(a) * w, h / 2 + Math.sin(a) * h)
+      const g = ctx.createLinearGradient(
+        w / 2 - Math.cos(a) * w,
+        h / 2 - Math.sin(a) * h,
+        w / 2 + Math.cos(a) * w,
+        h / 2 + Math.sin(a) * h,
+      )
       g.addColorStop(0, '#2b0b6e')
       g.addColorStop(0.5, '#6d28d9')
       g.addColorStop(1, '#db2777')

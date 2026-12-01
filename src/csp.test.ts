@@ -11,7 +11,7 @@ test('without a website ID the policy allows no network at all', () => {
 
 test('an invalid website ID is treated as none', () => {
   expect(cspFor('evil.com')).toBe(withoutAnalytics)
-  expect(cspFor("x; connect-src *")).toBe(withoutAnalytics)
+  expect(cspFor('x; connect-src *')).toBe(withoutAnalytics)
 })
 
 test("a valid website ID opens only Umami Cloud's collection endpoint; the tracker itself is served from 'self'", () => {

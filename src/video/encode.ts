@@ -26,11 +26,21 @@ export type ExportOptions = {
 export async function exportMp4({ render, duration, format, audio, onProgress }: ExportOptions) {
   const { w, h } = format
   // shortcut: WebCodecs only, no MediaRecorder fallback; add one if browsers without VideoEncoder matter.
-  if (typeof VideoEncoder === 'undefined') throw new Error("This browser can't encode video. Try a recent Chrome, Edge or Safari.")
-  const videoCodec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], { width: w, height: h })
+  if (typeof VideoEncoder === 'undefined')
+    throw new Error("This browser can't encode video. Try a recent Chrome, Edge or Safari.")
+  const videoCodec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], {
+    width: w,
+    height: h,
+  })
   if (!videoCodec) throw new Error(`This browser can't encode ${w}×${h} video.`)
-  const audioCodec = audio && (await getFirstEncodableAudioCodec(['aac', 'opus'], { numberOfChannels: 2, sampleRate: SAMPLE_RATE }))
-  if (audio && !audioCodec) throw new Error("This browser can't encode audio. Remove the soundtrack to export.")
+  const audioCodec =
+    audio &&
+    (await getFirstEncodableAudioCodec(['aac', 'opus'], {
+      numberOfChannels: 2,
+      sampleRate: SAMPLE_RATE,
+    }))
+  if (audio && !audioCodec)
+    throw new Error("This browser can't encode audio. Remove the soundtrack to export.")
 
   let mixed: AudioBuffer | null = null
   if (audio) {
@@ -44,7 +54,9 @@ export async function exportMp4({ render, duration, format, audio, onProgress }:
   const output = new Output({ format: new Mp4OutputFormat(), target: new BufferTarget() })
   const video = new CanvasSource(canvas, { codec: videoCodec, quality: QUALITY_HIGH })
   output.addVideoTrack(video, { frameRate: FPS })
-  const sound = audioCodec ? new AudioBufferSource({ codec: audioCodec, quality: QUALITY_HIGH }) : null
+  const sound = audioCodec
+    ? new AudioBufferSource({ codec: audioCodec, quality: QUALITY_HIGH })
+    : null
   if (sound) output.addAudioTrack(sound)
 
   try {

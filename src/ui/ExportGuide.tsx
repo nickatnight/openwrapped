@@ -4,7 +4,9 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
   return (
     <section id="how" className="how">
       <h2>Don't have your data yet?</h2>
-      <p className="lede">Ask the service for a copy. It emails you a download link when the file is ready.</p>
+      <p className="lede">
+        Ask the service for a copy. It emails you a download link when the file is ready.
+      </p>
       <ol className="steps">
         <li>
           <h3>Request your export</h3>
@@ -23,7 +25,9 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
         {vendors.map((v) => (
           <li key={v.name}>
             <h3>{v.name}</h3>
-            <p>{v.how.split('/').flatMap((part, i) => (i ? ['/', <wbr key={i} />, part] : [part]))}</p>
+            <p>
+              {v.how.split('/').flatMap((part, i) => (i ? ['/', <wbr key={i} />, part] : [part]))}
+            </p>
           </li>
         ))}
       </ul>

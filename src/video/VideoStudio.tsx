@@ -8,7 +8,15 @@ import { useExport } from './useExport'
 import { usePlayback } from './usePlayback'
 import { useSoundtrack } from './useSoundtrack'
 
-export function VideoStudio({ vendor, year, slides }: { vendor: string; year: number; slides: Slide[] }) {
+export function VideoStudio({
+  vendor,
+  year,
+  slides,
+}: {
+  vendor: string
+  year: number
+  slides: Slide[]
+}) {
   const scenes = useMemo(() => buildScenes(vendor, year, slides), [vendor, year, slides])
   const duration = totalDuration(scenes)
   const [template, setTemplate] = useState(templates[0])
@@ -21,29 +29,57 @@ export function VideoStudio({ vendor, year, slides }: { vendor: string; year: nu
 
   function onExport() {
     pause()
-    void start({ render, duration, format, audio: soundtrack.audio?.buffer ?? null }, `${vendor}-${year}-wrapped.mp4`.toLowerCase())
+    void start(
+      { render, duration, format, audio: soundtrack.audio?.buffer ?? null },
+      `${vendor}-${year}-wrapped.mp4`.toLowerCase(),
+    )
   }
 
   const busy = progress !== null
   return (
     <div className="video">
-      <canvas ref={canvas} width={format.w} height={format.h} aria-label={`${vendor} ${year} video preview`} />
+      <canvas
+        ref={canvas}
+        width={format.w}
+        height={format.h}
+        aria-label={`${vendor} ${year} video preview`}
+      />
       <div className="controls">
         <label className="field">
           <span>Template</span>
-          <select value={template.name} onChange={(e) => setTemplate(templates.find((t) => t.name === e.target.value) ?? template)} disabled={busy}>
-            {templates.map((t) => <option key={t.name}>{t.name}</option>)}
+          <select
+            value={template.name}
+            onChange={(e) =>
+              setTemplate(templates.find((t) => t.name === e.target.value) ?? template)
+            }
+            disabled={busy}
+          >
+            {templates.map((t) => (
+              <option key={t.name}>{t.name}</option>
+            ))}
           </select>
         </label>
         <label className="field">
           <span>Size</span>
-          <select value={format.name} onChange={(e) => setFormat(formats.find((f) => f.name === e.target.value) ?? format)} disabled={busy}>
-            {formats.map((f) => <option key={f.name}>{f.name}</option>)}
+          <select
+            value={format.name}
+            onChange={(e) => setFormat(formats.find((f) => f.name === e.target.value) ?? format)}
+            disabled={busy}
+          >
+            {formats.map((f) => (
+              <option key={f.name}>{f.name}</option>
+            ))}
           </select>
         </label>
         <label className="field file">
           <span>Soundtrack (optional)</span>
-          <input className="visually-hidden" type="file" accept="audio/*" onChange={(e) => soundtrack.load(e.target.files?.[0])} disabled={busy} />
+          <input
+            className="visually-hidden"
+            type="file"
+            accept="audio/*"
+            onChange={(e) => soundtrack.load(e.target.files?.[0])}
+            disabled={busy}
+          />
           <span className="button secondary">Choose audio</span>
         </label>
         {soundtrack.audio && (
@@ -60,7 +96,11 @@ export function VideoStudio({ vendor, year, slides }: { vendor: string; year: nu
           </button>
         </div>
         {busy && <progress value={progress} aria-label="Export progress" />}
-        {error && <p role="alert" className="callout callout-error">{error}</p>}
+        {error && (
+          <p role="alert" className="callout callout-error">
+            {error}
+          </p>
+        )}
       </div>
     </div>
   )

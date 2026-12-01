@@ -7,17 +7,32 @@ import { sceneAt, type Scene, type Scenes } from './timeline'
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Render = (ctx: Ctx, t: number) => void
 
-type Frame = { tpl: Template; w: number; h: number; unit: number; maxW: number; sceneTime: number; fadeOut: number }
+type Frame = {
+  tpl: Template
+  w: number
+  h: number
+  unit: number
+  maxW: number
+  sceneTime: number
+  fadeOut: number
+}
 
-type SceneRenderers = { [K in Slide['kind']]: (ctx: Ctx, scene: ByKind<Scene>[K], frame: Frame) => void }
+type SceneRenderers = {
+  [K in Slide['kind']]: (ctx: Ctx, scene: ByKind<Scene>[K], frame: Frame) => void
+}
 
 const sceneRenderers: SceneRenderers = {
-  stat: (ctx, s, frame) => drawHeadline(ctx, frame, formatStat(s), s.detail ? [s.detail] : [], (p) => formatStat(s, p)),
+  stat: (ctx, s, frame) =>
+    drawHeadline(ctx, frame, formatStat(s), s.detail ? [s.detail] : [], (p) => formatStat(s, p)),
   ranking: (ctx, s, frame) => drawHeadline(ctx, frame, topLabel(s), rankingLines(s)),
 }
 
-const renderScene = <K extends Slide['kind']>(kind: K, ctx: Ctx, scene: ByKind<Scene>[K], frame: Frame) =>
-  sceneRenderers[kind](ctx, scene, frame)
+const renderScene = <K extends Slide['kind']>(
+  kind: K,
+  ctx: Ctx,
+  scene: ByKind<Scene>[K],
+  frame: Frame,
+) => sceneRenderers[kind](ctx, scene, frame)
 
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 const ease = (x: number) => 1 - (1 - clamp(x)) ** 3
@@ -26,7 +41,8 @@ function wrapText(ctx: Ctx, text: string, maxW: number) {
   const lines: string[] = []
   for (const word of text.split(' ')) {
     const last = lines.at(-1)
-    if (last !== undefined && ctx.measureText(`${last} ${word}`).width <= maxW) lines[lines.length - 1] = `${last} ${word}`
+    if (last !== undefined && ctx.measureText(`${last} ${word}`).width <= maxW)
+      lines[lines.length - 1] = `${last} ${word}`
     else lines.push(word)
   }
   return lines
@@ -55,7 +71,14 @@ export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format):
   }
 }
 
-function drawProgressBars(ctx: Ctx, scenes: Scenes, t: number, color: string, w: number, unit: number) {
+function drawProgressBars(
+  ctx: Ctx,
+  scenes: Scenes,
+  t: number,
+  color: string,
+  w: number,
+  unit: number,
+) {
   const gap = 8 * unit
   const barW = (w - 80 * unit - gap * (scenes.length - 1)) / scenes.length
   ctx.fillStyle = color
@@ -72,11 +95,21 @@ function fitHeadline(ctx: Ctx, text: string, font: string, maxW: number, unit: n
   for (let size = 200 * unit; ; size *= 0.9) {
     ctx.font = `800 ${size}px ${font}`
     const lines = wrapText(ctx, text, maxW)
-    if ((lines.length <= 2 && lines.every((l) => ctx.measureText(l).width <= maxW)) || size < 70 * unit) return { size, lines }
+    if (
+      (lines.length <= 2 && lines.every((l) => ctx.measureText(l).width <= maxW)) ||
+      size < 70 * unit
+    )
+      return { size, lines }
   }
 }
 
-function drawHeadline(ctx: Ctx, { tpl, w, h, unit, maxW, sceneTime, fadeOut }: Frame, finalValue: string, detail: string[], countUp?: (p: number) => string) {
+function drawHeadline(
+  ctx: Ctx,
+  { tpl, w, h, unit, maxW, sceneTime, fadeOut }: Frame,
+  finalValue: string,
+  detail: string[],
+  countUp?: (p: number) => string,
+) {
   // Fit the final value, not the counting one, so the size doesn't change while counting.
   const { size, lines: fitted } = fitHeadline(ctx, finalValue, tpl.font, maxW, unit)
   const fitsOneLine = fitted.length === 1

@@ -29,11 +29,34 @@ export const doordash: Vendor = {
     // shortcut: the export has no currency column, so totals are shown in USD; read the country from DELIVERY_ADDRESS if non-US users matter.
     const currency = currencyCode()
     return [
-      { kind: 'stat', title: 'Orders placed', value: orders.size, detail: `${items.toLocaleString()} items` },
-      { kind: 'stat', title: 'Spent on food', value: spent, format: { style: 'currency', currency }, detail: 'Item prices, before fees, tax and tip' },
-      ranking('Top restaurants', [...orders.values()].flatMap((r) => r.STORE_NAME || []), 'orders'),
-      ranking('Most ordered', rows.flatMap((r) => r.ITEM || []), 'times'),
-      { kind: 'stat', title: 'Busiest month', value: busiestMonth([...orders.values()].map((r) => r.at)) },
+      {
+        kind: 'stat',
+        title: 'Orders placed',
+        value: orders.size,
+        detail: `${items.toLocaleString()} items`,
+      },
+      {
+        kind: 'stat',
+        title: 'Spent on food',
+        value: spent,
+        format: { style: 'currency', currency },
+        detail: 'Item prices, before fees, tax and tip',
+      },
+      ranking(
+        'Top restaurants',
+        [...orders.values()].flatMap((r) => r.STORE_NAME || []),
+        'orders',
+      ),
+      ranking(
+        'Most ordered',
+        rows.flatMap((r) => r.ITEM || []),
+        'times',
+      ),
+      {
+        kind: 'stat',
+        title: 'Busiest month',
+        value: busiestMonth([...orders.values()].map((r) => r.at)),
+      },
     ]
   },
 }

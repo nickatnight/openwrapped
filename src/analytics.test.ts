@@ -4,7 +4,8 @@ import { count, optedOut, trySaveOptOut, validId } from './analytics'
 
 const ID = '00000000-0000-4000-8000-000000000000'
 const trackers = () => document.querySelectorAll<HTMLScriptElement>('script[data-website-id]')
-const setDoNotTrack = (value: string | null) => Object.defineProperty(navigator, 'doNotTrack', { value, configurable: true })
+const setDoNotTrack = (value: string | null) =>
+  Object.defineProperty(navigator, 'doNotTrack', { value, configurable: true })
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -15,8 +16,19 @@ afterEach(() => {
 
 test('only a UUID is a valid Umami website ID', () => {
   expect(validId(ID)).toBe(ID)
-  expect(validId('6f6e8b58-794b-4ccf-a8f8-7fe4449bccb7')).toBe('6f6e8b58-794b-4ccf-a8f8-7fe4449bccb7')
-  for (const bad of [undefined, '', 'openwrapped', `${ID}x`, ` ${ID}`, '00000000-0000-4000-8000-00000000000g', `${ID}"><script>`]) expect(validId(bad)).toBeUndefined()
+  expect(validId('6f6e8b58-794b-4ccf-a8f8-7fe4449bccb7')).toBe(
+    '6f6e8b58-794b-4ccf-a8f8-7fe4449bccb7',
+  )
+  for (const bad of [
+    undefined,
+    '',
+    'openwrapped',
+    `${ID}x`,
+    ` ${ID}`,
+    '00000000-0000-4000-8000-00000000000g',
+    `${ID}"><script>`,
+  ])
+    expect(validId(bad)).toBeUndefined()
 })
 
 test('counting adds the vendored tracker once, sending page views to Umami Cloud', () => {
@@ -61,7 +73,10 @@ test('Global Privacy Control stops counting', () => {
     count(ID)
     expect(trackers()).toHaveLength(0)
   } finally {
-    Object.defineProperty(navigator, 'globalPrivacyControl', { value: undefined, configurable: true })
+    Object.defineProperty(navigator, 'globalPrivacyControl', {
+      value: undefined,
+      configurable: true,
+    })
   }
 })
 

@@ -9,7 +9,12 @@ function OptOut() {
   const [out, setOut] = useState(optedOut)
   const [saved, setSaved] = useState(true)
   if (privacySignal())
-    return <p>Your browser asks sites not to track you (Do Not Track or Global Privacy Control), so your visits are never counted. There is nothing to change.</p>
+    return (
+      <p>
+        Your browser asks sites not to track you (Do Not Track or Global Privacy Control), so your
+        visits are never counted. There is nothing to change.
+      </p>
+    )
   const optOut = (next: boolean) => {
     setSaved(trySaveOptOut(next))
     setOut(next)
@@ -38,8 +43,8 @@ const counted: [string, ReactNode][] = [
     'Analytics',
     <>
       <p>
-        OpenWrapped counts page views with Umami Cloud, run by the makers of the open-source Umami. It sets no cookies and counts page views
-        only. For each page you open, Umami receives:
+        OpenWrapped counts page views with Umami Cloud, run by the makers of the open-source Umami.
+        It sets no cookies and counts page views only. For each page you open, Umami receives:
       </p>
       <ul>
         <li>the page's path and title</li>
@@ -48,21 +53,24 @@ const counted: [string, ReactNode][] = [
         <li>your screen size and language</li>
         <li>your country, region and city, worked out from your IP address</li>
         <li>
-          a visitor ID Umami works out from a hash of your IP address and browser, so page views from one browser count as one visitor for
-          about a month; nothing for it is stored on your device
+          a visitor ID Umami works out from a hash of your IP address and browser, so page views
+          from one browser count as one visitor for about a month; nothing for it is stored on your
+          device
         </li>
       </ul>
       <p>
-        Umami doesn't store your IP address. Read <a href="https://umami.is/privacy">Umami's privacy policy</a>. The counting script is served
-        from this site, not from Umami. To stop being counted, untick Count my visits under Your choices, or turn on Do Not Track or Global Privacy Control in your browser.
+        Umami doesn't store your IP address. Read{' '}
+        <a href="https://umami.is/privacy">Umami's privacy policy</a>. The counting script is served
+        from this site, not from Umami. To stop being counted, untick Count my visits under Your
+        choices, or turn on Do Not Track or Global Privacy Control in your browser.
       </p>
     </>,
   ],
   [
     'Storage on your device',
     <p>
-      One flag, and only if you opt out: <code>umami.disabled</code> in this browser's local storage, so the page stops counting you. No
-      cookies.
+      One flag, and only if you opt out: <code>umami.disabled</code> in this browser's local
+      storage, so the page stops counting you. No cookies.
     </p>,
   ],
   ['Your choices', <OptOut />],
@@ -70,7 +78,10 @@ const counted: [string, ReactNode][] = [
 
 const uncounted: [string, ReactNode][] = [
   ['Analytics', <p>None. Nothing on this site counts your visits.</p>],
-  ['Storage on your device', <p>Nothing. The site sets no cookies and keeps nothing in your browser's storage.</p>],
+  [
+    'Storage on your device',
+    <p>Nothing. The site sets no cookies and keeps nothing in your browser's storage.</p>,
+  ],
 ]
 
 export function PrivacyPage() {
@@ -79,17 +90,23 @@ export function PrivacyPage() {
     [
       'Who runs OpenWrapped',
       <p>
-        OpenWrapped is an independent open-source project, not affiliated with {or}. Questions about this page or your data go to {email}.
+        OpenWrapped is an independent open-source project, not affiliated with {or}. Questions about
+        this page or your data go to {email}.
       </p>,
     ],
     [
       'Your files',
       <>
-        <p>Your browser reads the files you drop, in this tab. They are never uploaded, and the slides and the video are made on your device.</p>
+        <p>
+          Your browser reads the files you drop, in this tab. They are never uploaded, and the
+          slides and the video are made on your device.
+        </p>
         <p>Nothing from your files is stored. Close the tab and they're gone.</p>
         <p>
           The page's security policy tells your browser to block connections to other servers
-          {counting ? ", except Umami's page counter, and no code on the page sends it your files, their names, what's in them, or which services you used." : ', so the page couldn\'t send your files anywhere.'}
+          {counting
+            ? ", except Umami's page counter, and no code on the page sends it your files, their names, what's in them, or which services you used."
+            : ", so the page couldn't send your files anywhere."}
         </p>
       </>,
     ],
@@ -100,7 +117,9 @@ export function PrivacyPage() {
     <main className="doc">
       <h1>Privacy</h1>
       <p className="lede">
-        {counting ? 'Your files never leave your browser. The site counts page views, with no cookies.' : 'Your files never leave your browser, and nothing on this site tracks you.'}
+        {counting
+          ? 'Your files never leave your browser. The site counts page views, with no cookies.'
+          : 'Your files never leave your browser, and nothing on this site tracks you.'}
       </p>
       <p className="updated">Last updated 1 December 2026</p>
       {sections.map(([heading, body]) => (

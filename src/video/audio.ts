@@ -1,4 +1,9 @@
-export function playAudio(ctx: BaseAudioContext, buffer: AudioBuffer, from: number, duration: number) {
+export function playAudio(
+  ctx: BaseAudioContext,
+  buffer: AudioBuffer,
+  from: number,
+  duration: number,
+) {
   const left = duration - from
   const src = ctx.createBufferSource()
   const gain = ctx.createGain()

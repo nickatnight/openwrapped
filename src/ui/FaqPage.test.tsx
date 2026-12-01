@@ -11,7 +11,8 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-const answerTo = (question: string) => screen.getByRole('heading', { level: 2, name: question }).nextElementSibling as HTMLElement
+const answerTo = (question: string) =>
+  screen.getByRole('heading', { level: 2, name: question }).nextElementSibling as HTMLElement
 
 test('the FAQ has one title and a heading for each question', () => {
   render(<FaqPage />)
@@ -36,27 +37,44 @@ test('the services answer lists every supported service', () => {
 
 test('the FAQ points to the export steps and to the privacy page', () => {
   render(<FaqPage />)
-  expect(within(answerTo('How do I get my data?')).getByRole('link').getAttribute('href')).toBe(`${import.meta.env.BASE_URL}#how`)
-  expect(within(answerTo('What does the analytics collect?')).getByRole('link').getAttribute('href')).toBe(`${import.meta.env.BASE_URL}privacy.html`)
+  expect(within(answerTo('How do I get my data?')).getByRole('link').getAttribute('href')).toBe(
+    `${import.meta.env.BASE_URL}#how`,
+  )
+  expect(
+    within(answerTo('What does the analytics collect?')).getByRole('link').getAttribute('href'),
+  ).toBe(`${import.meta.env.BASE_URL}privacy.html`)
 })
 
 test('the FAQ page has no axe violations, with page counting on and off', async () => {
-  const violations = async () => (await axe.run(document.body)).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+  const violations = async () =>
+    (await axe.run(document.body)).violations.map(
+      (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+    )
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
-  render(<Layout page="faq"><FaqPage /></Layout>)
+  render(
+    <Layout page="faq">
+      <FaqPage />
+    </Layout>,
+  )
   expect(screen.getByText(/umami cloud/i)).toBeTruthy()
   expect(await violations()).toEqual([])
 
   cleanup()
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
-  render(<Layout page="faq"><FaqPage /></Layout>)
+  render(
+    <Layout page="faq">
+      <FaqPage />
+    </Layout>,
+  )
   expect(await violations()).toEqual([])
 })
 
 test('the analytics answer names Umami only when page counting is on', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   render(<FaqPage />)
-  expect(answerTo('What does the analytics collect?').textContent).toMatch(/Umami Cloud.*one visitor for about a month.*no cookies/)
+  expect(answerTo('What does the analytics collect?').textContent).toMatch(
+    /Umami Cloud.*one visitor for about a month.*no cookies/,
+  )
 
   cleanup()
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')

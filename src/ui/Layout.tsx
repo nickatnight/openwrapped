@@ -16,7 +16,13 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
     <>
       <header className="site-header">
         {/* On the home page a link would reload it and drop any wraps already made. */}
-        {page === 'home' ? <span className="wordmark">OpenWrapped</span> : <a className="wordmark" href={base}>OpenWrapped</a>}
+        {page === 'home' ? (
+          <span className="wordmark">OpenWrapped</span>
+        ) : (
+          <a className="wordmark" href={base}>
+            OpenWrapped
+          </a>
+        )}
         <nav aria-label="Site">
           {/* Same reason: on the home page a path (./#how) reloads it when the URL has a query or index.html. */}
           <a href={page === 'home' ? '#how' : `${base}#how`}>Get your data</a>
@@ -30,9 +36,14 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
           <p className="footer-mark">OpenWrapped</p>
           <p>
             Your files are read in this browser tab and never leave your device.{' '}
-            {analyticsOn() ? 'No accounts, no cookies, page counts only.' : 'No accounts, no cookies, no tracking.'}
+            {analyticsOn()
+              ? 'No accounts, no cookies, page counts only.'
+              : 'No accounts, no cookies, no tracking.'}
           </p>
-          <p>Not affiliated with {new Intl.ListFormat('en', { type: 'disjunction' }).format(vendorNames)}.</p>
+          <p>
+            Not affiliated with{' '}
+            {new Intl.ListFormat('en', { type: 'disjunction' }).format(vendorNames)}.
+          </p>
           <p>Open source under the MIT license.</p>
           <nav aria-label="Footer" className="footer-links">
             {link('faq', 'FAQ')}

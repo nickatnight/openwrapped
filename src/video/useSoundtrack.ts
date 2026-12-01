@@ -18,14 +18,20 @@ export function useSoundtrack(setError: (message: string) => void) {
     if (!file) return
     setError('')
     try {
-      setAudio({ name: file.name, buffer: await context().decodeAudioData(await file.arrayBuffer()) })
+      setAudio({
+        name: file.name,
+        buffer: await context().decodeAudioData(await file.arrayBuffer()),
+      })
     } catch {
       setError(`Couldn't read ${file.name} as audio.`)
     }
   }
 
   const play = useMemo(
-    () => (audio ? (from: number, duration: number) => playAudio(context(), audio.buffer, from, duration) : null),
+    () =>
+      audio
+        ? (from: number, duration: number) => playAudio(context(), audio.buffer, from, duration)
+        : null,
     [audio, context],
   )
 

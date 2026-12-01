@@ -15,7 +15,11 @@ export default defineConfig(({ mode }) => {
         name: 'csp',
         apply: 'build',
         transformIndexHtml: () => [
-          { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: csp }, injectTo: 'head-prepend' },
+          {
+            tag: 'meta',
+            attrs: { 'http-equiv': 'Content-Security-Policy', content: csp },
+            injectTo: 'head-prepend',
+          },
         ],
       },
     ],
