@@ -38,3 +38,6 @@ const pairs: [Pair, ...Pair[]] = [
 ]
 
 export const pairFor = (sceneIndex: number) => pairs[sceneIndex % pairs.length] ?? pairs[0]
+
+/** The pair of the scene before; its background is never this scene's background or accent. */
+export const pairBefore = (sceneIndex: number) => pairFor(sceneIndex + pairs.length - 1)
