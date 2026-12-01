@@ -17,6 +17,7 @@ const vendors = {
   regex: '(^|/)vendors(/|$)',
   message: 'Take the vendor list as a parameter instead of importing the registry.',
 }
+const reactPackages = '^react(-dom)?(/|$|\\u0000)'
 
 export default defineConfig([
   { ignores: ['dist', 'coverage', 'public/umami.js'] },
@@ -28,13 +29,7 @@ export default defineConfig([
       'simple-import-sort/imports': [
         'error',
         {
-          groups: [
-            ['^\\u0000'],
-            ['^node:'],
-            ['^react(-dom)?(/|$|\\u0000)', '^@?\\w'],
-            ['^'],
-            ['^\\.'],
-          ],
+          groups: [['^\\u0000'], ['^node:'], [reactPackages, '^@?\\w'], ['^'], ['^\\.']],
         },
       ],
       'simple-import-sort/exports': 'error',
