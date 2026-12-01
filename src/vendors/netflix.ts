@@ -12,7 +12,9 @@ export const netflix: Vendor = {
     const rows = Object.values(files)
       .flatMap(csv)
       .filter((r) => !r['Supplemental Video Type']) // trailers, previews, recaps
-      .map((r) => Object.assign({}, r, { at: new Date((r['Start Time'] ?? '').replace(' ', 'T') + 'Z') })) // Netflix times are UTC
+      .map((r) =>
+        Object.assign({}, r, { at: new Date((r['Start Time'] ?? '').replace(' ', 'T') + 'Z') }),
+      ) // Netflix times are UTC
       .filter((r) => r.at.getFullYear() === year)
     if (!rows.length) return []
 
@@ -20,10 +22,24 @@ export const netflix: Vendor = {
     // shortcut: show = text before the first ':', so movies with a colon in the name get cut; fine for a top-5 list.
     const shows = rows.map((r) => (r.Title ?? '').split(':')[0]?.trim() ?? '')
     return [
-      { kind: 'stat', title: 'Hours watched', value: Math.round(hours), detail: `${rows.length.toLocaleString()} viewing sessions` },
+      {
+        kind: 'stat',
+        title: 'Hours watched',
+        value: Math.round(hours),
+        detail: `${rows.length.toLocaleString()} viewing sessions`,
+      },
       ranking('Top shows', shows, 'sessions'),
-      { kind: 'stat', title: 'Late-night sessions', value: lateNight(rows.map((r) => r.at)), detail: 'Started between midnight and 4am' },
-      { kind: 'stat', title: 'Favorite device', value: mostCommon(rows.map((r) => r['Device Type'] ?? '')) },
+      {
+        kind: 'stat',
+        title: 'Late-night sessions',
+        value: lateNight(rows.map((r) => r.at)),
+        detail: 'Started between midnight and 4am',
+      },
+      {
+        kind: 'stat',
+        title: 'Favorite device',
+        value: mostCommon(rows.map((r) => r['Device Type'] ?? '')),
+      },
     ]
   },
 }

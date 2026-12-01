@@ -1,8 +1,19 @@
 // Only currencyCode() in ingest/csv.ts makes one, so a slide's currency can't throw when it renders.
 export type CurrencyCode = string & { readonly brand: 'CurrencyCode' }
 export type StatFormat = Omit<Intl.NumberFormatOptions, 'currency'> & { currency?: CurrencyCode }
-export type StatSlide = { kind: 'stat'; title: string; value: number | string; format?: StatFormat; detail?: string }
-export type RankingSlide = { kind: 'ranking'; title: string; items: { label: string; count: number }[]; unit: string }
+export type StatSlide = {
+  kind: 'stat'
+  title: string
+  value: number | string
+  format?: StatFormat
+  detail?: string
+}
+export type RankingSlide = {
+  kind: 'ranking'
+  title: string
+  items: { label: string; count: number }[]
+  unit: string
+}
 export type Slide = StatSlide | RankingSlide
 
 // Call handlers as map[kind](item) with kind passed separately, so TypeScript pairs them without a cast.

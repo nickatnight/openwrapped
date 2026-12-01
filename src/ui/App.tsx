@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+
 import { year } from '../domain'
 import { vendors } from '../vendors'
 import { DropZone } from './DropZone'
@@ -23,9 +24,15 @@ export default function App() {
       <section className="hero">
         <div className="hero-copy">
           <h1>Your {year}, wrapped.</h1>
-          <p className="lede">Turn your data exports into story slides and a video you can share.</p>
+          <p className="lede">
+            Turn your data exports into story slides and a video you can share.
+          </p>
           <DropZone busy={busy} onFiles={addFiles} />
-          {error && <p role="alert" className="callout callout-error">{error}</p>}
+          {error && (
+            <p role="alert" className="callout callout-error">
+              {error}
+            </p>
+          )}
           <p className="privacy">Read in your browser. Nothing is uploaded.</p>
           <div className="chips">
             <span>Works with</span>

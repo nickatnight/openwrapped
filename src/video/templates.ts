@@ -40,7 +40,12 @@ export const templates: [Template, ...Template[]] = [
     accent: '#db2777',
     background(ctx, t, w, h) {
       const a = t * 0.3
-      const g = ctx.createLinearGradient(w / 2 - Math.cos(a) * w, h / 2 - Math.sin(a) * h, w / 2 + Math.cos(a) * w, h / 2 + Math.sin(a) * h)
+      const g = ctx.createLinearGradient(
+        w / 2 - Math.cos(a) * w,
+        h / 2 - Math.sin(a) * h,
+        w / 2 + Math.cos(a) * w,
+        h / 2 + Math.sin(a) * h,
+      )
       g.addColorStop(0, '#2b0b6e')
       g.addColorStop(0.5, '#6d28d9')
       g.addColorStop(1, '#db2777')
@@ -173,7 +178,11 @@ export const templates: [Template, ...Template[]] = [
         ctx.beginPath()
         ctx.moveTo(0, h)
         for (let x = 0; x <= w + 20 * s; x += 20 * s) {
-          ctx.lineTo(x, base + Math.sin(x / ((260 - i * 50) * s) + t * (0.8 + i * 0.5) + i * 2) * (22 - i * 4) * s)
+          ctx.lineTo(
+            x,
+            base +
+              Math.sin(x / ((260 - i * 50) * s) + t * (0.8 + i * 0.5) + i * 2) * (22 - i * 4) * s,
+          )
         }
         ctx.lineTo(w, h)
         ctx.fill()

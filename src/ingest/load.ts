@@ -1,4 +1,5 @@
 import { strFromU8, unzipSync } from 'fflate'
+
 import type { Vendor } from '../domain'
 
 export type Loaded = { vendor: Vendor; files: Record<string, string> }
@@ -10,7 +11,8 @@ export async function load(dropped: File[], vendors: Vendor[]): Promise<Loaded[]
   for (const file of dropped) {
     // shortcut: whole ZIP is read into memory; move to streaming unzip in a Worker if multi-GB exports matter.
     const bytes = new Uint8Array(await file.arrayBuffer())
-    if (file.name.toLowerCase().endsWith('.zip')) Object.assign(entries, unzipSync(bytes, { filter: (f) => wanted(f.name) }))
+    if (file.name.toLowerCase().endsWith('.zip'))
+      Object.assign(entries, unzipSync(bytes, { filter: (f) => wanted(f.name) }))
     else entries[file.name] = bytes
   }
   return vendors

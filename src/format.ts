@@ -4,8 +4,13 @@ export function formatStat(slide: StatSlide, progress = 1, locale?: string): str
   if (typeof slide.value === 'string') return slide.value
   const final = new Intl.NumberFormat(locale, slide.format)
   if (progress >= 1) return final.format(slide.value)
-  const digits = final.formatToParts(slide.value).find((p) => p.type === 'fraction')?.value.length ?? 0
-  const counting = new Intl.NumberFormat(locale, { ...slide.format, minimumFractionDigits: digits, maximumFractionDigits: digits })
+  const digits =
+    final.formatToParts(slide.value).find((p) => p.type === 'fraction')?.value.length ?? 0
+  const counting = new Intl.NumberFormat(locale, {
+    ...slide.format,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  })
   return counting.format(slide.value * Math.max(0, progress))
 }
 

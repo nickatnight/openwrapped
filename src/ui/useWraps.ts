@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+
 import type { Slide, Vendor } from '../domain'
 import { errorMessage } from '../errorMessage'
 import { load, type Loaded } from '../ingest/load'
@@ -15,7 +16,8 @@ export function useWraps(vendors: Vendor[], year: number) {
     setError('')
     try {
       const found = await load(files, vendors)
-      if (!found.length) setError("Didn't find a supported export in that file. Check the export steps below.")
+      if (!found.length)
+        setError("Didn't find a supported export in that file. Check the export steps below.")
       setLoaded(found)
     } catch (e) {
       setError(`Couldn't read that file: ${errorMessage(e)}`)

@@ -1,8 +1,10 @@
-import { StrictMode, type ReactNode } from 'react'
-import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/fredoka/wght.css'
-import { count } from '../analytics'
 import '../index.css'
+
+import { type ReactNode, StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+
+import { count } from '../analytics'
 import { Layout, type Page } from './Layout'
 
 export function mount(page: Page, content: ReactNode) {

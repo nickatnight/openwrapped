@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+
 import { analyticsOn } from '../analytics'
 import { year } from '../domain'
 import { vendorNames as names } from '../vendors/names'
@@ -11,8 +12,8 @@ const faq = (analyticsOn: boolean): [string, ReactNode][] => [
   [
     'What is OpenWrapped?',
     <p>
-      A web page that turns your {and} data exports into story slides about your {year}, and a video you can save and post. You drop the files on
-      the page and the slides appear right below.
+      A web page that turns your {and} data exports into story slides about your {year}, and a video
+      you can save and post. You drop the files on the page and the slides appear right below.
     </p>,
   ],
   [
@@ -31,56 +32,65 @@ const faq = (analyticsOn: boolean): [string, ReactNode][] => [
   [
     'How do I get my data?',
     <p>
-      Ask the service for a copy of your data. It emails you a download link when the file is ready. The steps for each service are under{' '}
-      <a href={`${base}#how`}>Get your data</a>. Drop the ZIP as it arrives. You don't need to unzip it.
+      Ask the service for a copy of your data. It emails you a download link when the file is ready.
+      The steps for each service are under <a href={`${base}#how`}>Get your data</a>. Drop the ZIP
+      as it arrives. You don't need to unzip it.
     </p>,
   ],
   [
     'Are my files uploaded anywhere?',
     <>
       <p>
-        No. Your browser reads the files in this tab and builds the slides and the video there. Nothing is sent to a server, and nothing is kept
-        after you close the tab.
+        No. Your browser reads the files in this tab and builds the slides and the video there.
+        Nothing is sent to a server, and nothing is kept after you close the tab.
       </p>
       <p>
         The page's security policy also tells your browser to block connections to other servers
-        {analyticsOn ? ", except Umami's page counter, which never gets your files or anything read from them." : '.'}
+        {analyticsOn
+          ? ", except Umami's page counter, which never gets your files or anything read from them."
+          : '.'}
       </p>
     </>,
   ],
   [
     `Why only ${year}?`,
     <p>
-      OpenWrapped makes one wrap, for {year}. Your export holds your whole history, and the slides count only what happened in {year}.
+      OpenWrapped makes one wrap, for {year}. Your export holds your whole history, and the slides
+      count only what happened in {year}.
     </p>,
   ],
   [
     'Which browsers can make the video?',
     <p>
-      The slides work in any current browser. Saving the MP4 needs a browser that can encode video itself, which a recent Chrome, Edge or Safari
-      can. A soundtrack also needs AAC or Opus audio encoding. If your browser can't do either, the page tells you when you try to save.
+      The slides work in any current browser. Saving the MP4 needs a browser that can encode video
+      itself, which a recent Chrome, Edge or Safari can. A soundtrack also needs AAC or Opus audio
+      encoding. If your browser can't do either, the page tells you when you try to save.
     </p>,
   ],
   [
     'What does the analytics collect?',
     analyticsOn ? (
       <p>
-        Page counts, with Umami Cloud: the page you opened and its title, the page you came from, your browser, operating system, device type,
-        screen size, language and approximate location (country, region and city). It counts page views from one browser as one visitor for about a month, using a hash of your IP
-        address and browser. It sets no cookies and doesn't store your IP address. It never gets your files, what's in them, their names, or which services
-        you used. The{' '}
-        <a href={`${base}privacy.html`}>privacy page</a> has the details and a box to opt out.
+        Page counts, with Umami Cloud: the page you opened and its title, the page you came from,
+        your browser, operating system, device type, screen size, language and approximate location
+        (country, region and city). It counts page views from one browser as one visitor for about a
+        month, using a hash of your IP address and browser. It sets no cookies and doesn't store
+        your IP address. It never gets your files, what's in them, their names, or which services
+        you used. The <a href={`${base}privacy.html`}>privacy page</a> has the details and a box to
+        opt out.
       </p>
     ) : (
       <p>
-        Nothing. The site doesn't count your visits. The <a href={`${base}privacy.html`}>privacy page</a> lists everything it does with your data.
+        Nothing. The site doesn't count your visits. The{' '}
+        <a href={`${base}privacy.html`}>privacy page</a> lists everything it does with your data.
       </p>
     ),
   ],
   [
     'Is it free, and who makes it?',
     <p>
-      It's free and open source under the MIT license. It's an independent project, not affiliated with {or}.
+      It's free and open source under the MIT license. It's an independent project, not affiliated
+      with {or}.
     </p>,
   ],
 ]

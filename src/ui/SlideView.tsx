@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+
 import type { ByKind, Slide } from '../domain'
 import { formatStat, rankingLines, topLabel } from '../format'
 
@@ -10,7 +11,9 @@ const slideViews: SlideViews = {
     // Short figures ("2", "412", "1,234") get the big size; longer ones ("$1,195.70", "Apple TV") would not fit a card.
     return (
       <>
-        <p className="value" data-short={value.length <= 5 || undefined}>{value}</p>
+        <p className="value" data-short={value.length <= 5 || undefined}>
+          {value}
+        </p>
         {s.detail && <p className="detail">{s.detail}</p>}
       </>
     )

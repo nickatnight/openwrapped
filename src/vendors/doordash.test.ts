@@ -1,6 +1,7 @@
 // Synthetic rows under the real consumer_order_details.csv headers; value formats (dates, money) are unverified.
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
+
 import { load } from '../ingest/load'
 import { doordash } from './doordash'
 import { headline } from './fixtures'

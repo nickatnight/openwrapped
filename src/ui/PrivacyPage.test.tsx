@@ -1,16 +1,27 @@
 // @vitest-environment jsdom
-import axe from 'axe-core'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import axe from 'axe-core'
 import { afterEach, expect, test, vi } from 'vitest'
+
 import { Layout } from './Layout'
 import { PrivacyPage } from './PrivacyPage'
 
-const page = () => render(<Layout page="privacy"><PrivacyPage /></Layout>)
+const page = () =>
+  render(
+    <Layout page="privacy">
+      <PrivacyPage />
+    </Layout>,
+  )
 const toggle = () => screen.getByRole<HTMLInputElement>('checkbox', { name: /count my visits/i })
 const headings = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-const setDoNotTrack = (value: string | null) => Object.defineProperty(navigator, 'doNotTrack', { value, configurable: true })
-const setGlobalPrivacyControl = (value: boolean | undefined) => Object.defineProperty(navigator, 'globalPrivacyControl', { value, configurable: true })
-const violations = async () => (await axe.run(document.body)).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+const setDoNotTrack = (value: string | null) =>
+  Object.defineProperty(navigator, 'doNotTrack', { value, configurable: true })
+const setGlobalPrivacyControl = (value: boolean | undefined) =>
+  Object.defineProperty(navigator, 'globalPrivacyControl', { value, configurable: true })
+const violations = async () =>
+  (await axe.run(document.body)).violations.map(
+    (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+  )
 
 afterEach(() => {
   cleanup()
@@ -23,25 +34,47 @@ afterEach(() => {
 
 test('the privacy page names its date and how to reach a person', () => {
   page()
-  expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual(['Privacy'])
+  expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
+    'Privacy',
+  ])
   expect(screen.getByText(/last updated/i).textContent).toMatch(/1 December 2026/)
-  for (const a of screen.getAllByRole('link', { name: 'support@openwrapped.com' })) expect(a.getAttribute('href')).toBe('mailto:support@openwrapped.com')
+  for (const a of screen.getAllByRole('link', { name: 'support@openwrapped.com' }))
+    expect(a.getAttribute('href')).toBe('mailto:support@openwrapped.com')
 })
 
 test('with page counting on, the page explains Umami and offers an opt-out', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   page()
-  expect(headings()).toEqual(['Who runs OpenWrapped', 'Your files', 'Analytics', 'Storage on your device', 'Your choices', 'Contact'])
-  expect(screen.getByRole('link', { name: /umami's privacy policy/i }).getAttribute('href')).toBe('https://umami.is/privacy')
-  expect(screen.getByText(/your country, region and city, worked out from your IP address/)).toBeTruthy()
-  expect(screen.getByText(/page views from one browser count as one visitor for about a month/)).toBeTruthy()
+  expect(headings()).toEqual([
+    'Who runs OpenWrapped',
+    'Your files',
+    'Analytics',
+    'Storage on your device',
+    'Your choices',
+    'Contact',
+  ])
+  expect(screen.getByRole('link', { name: /umami's privacy policy/i }).getAttribute('href')).toBe(
+    'https://umami.is/privacy',
+  )
+  expect(
+    screen.getByText(/your country, region and city, worked out from your IP address/),
+  ).toBeTruthy()
+  expect(
+    screen.getByText(/page views from one browser count as one visitor for about a month/),
+  ).toBeTruthy()
   expect(toggle().checked).toBe(true)
 })
 
 test('without a website ID the page says nothing is counted and offers no switch', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   page()
-  expect(headings()).toEqual(['Who runs OpenWrapped', 'Your files', 'Analytics', 'Storage on your device', 'Contact'])
+  expect(headings()).toEqual([
+    'Who runs OpenWrapped',
+    'Your files',
+    'Analytics',
+    'Storage on your device',
+    'Contact',
+  ])
   expect(screen.queryByRole('checkbox')).toBeNull()
   expect(screen.queryByText(/umami/i)).toBeNull()
 })
@@ -68,7 +101,9 @@ test('a browser that sends Do Not Track is told it is never counted', () => {
   setDoNotTrack('1')
   page()
   expect(screen.queryByRole('checkbox')).toBeNull()
-  expect(screen.getByText(/do not track or global privacy control\), so your visits are never counted/i)).toBeTruthy()
+  expect(
+    screen.getByText(/do not track or global privacy control\), so your visits are never counted/i),
+  ).toBeTruthy()
 })
 
 test('a browser that sends Global Privacy Control is told it is never counted', () => {
@@ -76,7 +111,9 @@ test('a browser that sends Global Privacy Control is told it is never counted', 
   setGlobalPrivacyControl(true)
   page()
   expect(screen.queryByRole('checkbox')).toBeNull()
-  expect(screen.getByText(/do not track or global privacy control\), so your visits are never counted/i)).toBeTruthy()
+  expect(
+    screen.getByText(/do not track or global privacy control\), so your visits are never counted/i),
+  ).toBeTruthy()
 })
 
 test('when the browser refuses to save the opt-out, the page says it will not last', () => {

@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
-import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { defineConfig, loadEnv } from 'vite'
+
 import { cspFor } from './src/csp'
 
 // The CSP is build-only because dev HMR needs a websocket.
@@ -15,7 +16,11 @@ export default defineConfig(({ mode }) => {
         name: 'csp',
         apply: 'build',
         transformIndexHtml: () => [
-          { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: csp }, injectTo: 'head-prepend' },
+          {
+            tag: 'meta',
+            attrs: { 'http-equiv': 'Content-Security-Policy', content: csp },
+            injectTo: 'head-prepend',
+          },
         ],
       },
     ],
