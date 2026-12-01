@@ -896,3 +896,28 @@ test('a value too long to fit still leaves the chart no negative sizes', () => {
       for (const n of c.slice(3).flat()) expect(Number(n)).toBeGreaterThanOrEqual(0)
   }
 })
+
+test.each(formats)(
+  'in $name a one-item list keeps its lead line clear below the label',
+  (format) => {
+    const single = buildScenes('DoorDash', 2026, [
+      {
+        kind: 'ranking',
+        title: 'Top restaurants',
+        unit: 'orders',
+        lead: 'Where did you order from most?',
+        items: [{ label: 'Taqueria Uno', count: 9 }],
+      },
+    ])
+    const list = single[1]!
+    const { ctx, calls } = recordingCtx()
+    createRenderer(single, format)(ctx, list.start + list.leadIn * 0.6)
+    const [label, ...lead] = textsWithSize(calls)
+    expect(label!.text).toBe('TOP RESTAURANTS')
+    // Each line's box spans 0.36 em above and below its middle.
+    const labelBottom = label!.y + label!.size * 0.36
+    const leadTop = lead[0]!.y - lead[0]!.size * 0.36
+    expect(leadTop).toBeGreaterThan(labelBottom)
+    expect(outside(format, calls)).toEqual([])
+  },
+)

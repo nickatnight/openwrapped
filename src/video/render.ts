@@ -213,8 +213,9 @@ function drawLabel(ctx: Ctx, frame: Frame, text: string, y: number) {
   ctx.restore()
 }
 
-// The lead line is the lead-in's one idea: large, balanced, centred on the frame, then it lifts away.
-function drawLead(ctx: Ctx, frame: Frame, lead: string) {
+// The lead line is the lead-in's one idea: large, balanced, centred on the frame, then it lifts away. In a short
+// composition the label sits near the middle, so the lead never starts above a gap below it.
+function drawLead(ctx: Ctx, frame: Frame, lead: string, labelY: number) {
   const { pair, w, h, unit, safeW, sceneTime, revealTime, fadeOut } = frame
   if (revealTime >= 0.3) return
   let size = 112 * unit
@@ -228,7 +229,9 @@ function drawLead(ctx: Ctx, frame: Frame, lead: string) {
   const away = ease(revealTime / 0.3)
   ctx.globalAlpha = ease(sceneTime / 0.5) * (1 - away) * fadeOut
   ctx.fillStyle = pair.text
-  const top = h / 2 - ((lines.length - 1) * size * 1.15) / 2 - away * 40 * unit
+  const clearOfLabel = labelY + (18 + 44) * unit + size * 0.36
+  const top =
+    Math.max(h / 2 - ((lines.length - 1) * size * 1.15) / 2, clearOfLabel) - away * 40 * unit
   lines.forEach((l, i) => ctx.fillText(l, w / 2, top + i * size * 1.15, safeW))
 }
 
@@ -489,7 +492,7 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   ]) as [number, number, number, number, number]
 
   drawLabel(ctx, frame, s.title, labelY)
-  if (s.lead) drawLead(ctx, frame, s.lead)
+  if (s.lead) drawLead(ctx, frame, s.lead, labelY)
   if (revealTime <= 0) return
   if (s.funFact) {
     ctx.globalAlpha = ease(revealTime / 0.4) * fadeOut
@@ -532,7 +535,7 @@ function drawTopList(ctx: Ctx, s: RankingSlide, frame: Frame) {
   const listH = s.items.length * pitch - (pitch - pillH)
   const [labelY, listY] = stack(h / 2, gap, [labelH, listH]) as [number, number]
   drawLabel(ctx, frame, s.title, labelY)
-  if (s.lead) drawLead(ctx, frame, s.lead)
+  if (s.lead) drawLead(ctx, frame, s.lead, labelY)
 
   const pillW = Math.min(safeW / settlePeak, 960 * unit)
   const size = Math.min((portrait ? 46 : 42) * unit, pillH * 0.42)
