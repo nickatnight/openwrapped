@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
       },
     ],
     test: {
-      coverage: { provider: 'v8', reporter: ['text', 'lcov'], include: ['src/**'], exclude: ['src/**/*.test.*'] },
+      coverage: { provider: 'v8', reporter: ['text', 'lcov'], include: ['src/**'] },
     },
   }
 })
