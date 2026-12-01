@@ -21,10 +21,7 @@ export function VideoStudio({
   const duration = totalDuration(scenes)
   const [format, setFormat] = useState(formats[0])
   const [error, setError] = useState('')
-  const render = useMemo(
-    () => createRenderer(scenes, format, { vendor, year }),
-    [scenes, format, vendor, year],
-  )
+  const render = useMemo(() => createRenderer(scenes, format), [scenes, format])
   const soundtrack = useSoundtrack(setError)
   const { canvas, playing, toggle, pause } = usePlayback(render, duration, soundtrack.play)
   const { progress, start } = useExport(setError)

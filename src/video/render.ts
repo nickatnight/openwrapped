@@ -1,4 +1,4 @@
-import type { ByKind, RankingSlide, Slide } from '../domain'
+import type { ByKind, RankingSlide, Slide, StatSlide } from '../domain'
 import { formatStat, rankingLines, topLabel } from '../format'
 import type { Format } from './formats'
 import { type Pair, pairFor, theme } from './theme'
@@ -10,10 +10,14 @@ export type Render = (ctx: Ctx, t: number) => void
 type Frame = {
   pair: Pair
   w: number
+  h: number
   unit: number
-  maxW: number
+  /** Scene content stays inside a 10% margin on every side, clear of social app chrome. */
+  safeW: number
+  safeH: number
   sceneTime: number
   fadeOut: number
+  maxW: number
   headlineY: number
   titleY: number
   footerY: number
@@ -25,12 +29,9 @@ type SceneRenderers = {
 }
 
 const sceneRenderers: SceneRenderers = {
-  stat: (ctx, s, frame) => {
-    const headline = layoutHeadline(ctx, frame, formatStat(s), (p) => formatStat(s, p))
-    drawHeadline(ctx, frame, headline)
-    if (s.detail) drawDetail(ctx, frame, s.detail, headline.belowY)
-  },
+  stat: drawStat,
   ranking: (ctx, s, frame) => {
+    drawTitle(ctx, frame, s.title, frame.titleY)
     const headline = layoutHeadline(ctx, frame, topLabel(s))
     drawHeadline(ctx, frame, headline)
     drawBars(ctx, frame, s, headline.belowY)
@@ -49,6 +50,9 @@ const ease = (x: number) => 1 - (1 - clamp(x)) ** 3
 const overshoot = 1.70158
 const easeOutBack = (x: number) =>
   1 + (overshoot + 1) * (clamp(x) - 1) ** 3 + overshoot * (clamp(x) - 1) ** 2
+// The design's spring pop, 0.8 → 1.05 → 1, as two eased legs.
+const pop = (x: number) =>
+  x < 0.6 ? 0.8 + 0.25 * ease(x / 0.6) : 1.05 - 0.05 * ease((x - 0.6) / 0.4)
 
 function wrapText(ctx: Ctx, text: string, maxW: number) {
   const lines: string[] = []
@@ -59,6 +63,17 @@ function wrapText(ctx: Ctx, text: string, maxW: number) {
     else lines.push(word)
   }
   return lines
+}
+
+/** Centres for blocks of the given heights stacked around cy; a 0 height takes no room and no gap. */
+function stack(cy: number, gap: number, heights: number[]) {
+  const shown = heights.filter((x) => x > 0)
+  let y = cy - (shown.reduce((a, b) => a + b, 0) + gap * (shown.length - 1)) / 2
+  return heights.map((x) => {
+    if (!x) return y
+    y += x + gap
+    return y - gap - x / 2
+  })
 }
 
 function headlineYFor(kind: Slide['kind'], w: number, h: number) {
@@ -85,15 +100,10 @@ function drawBackground(ctx: Ctx, { bg, text }: Pair, t: number, w: number, h: n
   }
 }
 
-export function createRenderer(
-  scenes: Scenes,
-  { w, h }: Format,
-  { vendor, year }: { vendor: string; year: number },
-): Render {
+export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
   const unit = Math.min(w, h) / 1080
-  const maxW = w * 0.84
+  const maxW = w * 0.8
   const footerY = h - 100 * unit
-  const footer = `OpenWrapped · ${vendor} ${year}`
   return (ctx, t) => {
     const s = sceneAt(scenes, t)
     const i = scenes.indexOf(s)
@@ -111,34 +121,25 @@ export function createRenderer(
     }
     ctx.restore()
 
-    const fadeOut = clamp((s.duration - sceneTime) / 0.3)
     const headlineY = headlineYFor(s.kind, w, h)
     const frame = {
       pair,
       w,
+      h,
       unit,
-      maxW,
+      safeW: w * 0.8,
+      safeH: h * 0.8,
       sceneTime,
-      fadeOut,
+      fadeOut: clamp((s.duration - sceneTime) / 0.3),
+      maxW,
       headlineY,
       titleY: headlineY - h * 0.15,
       footerY,
     }
-    drawAccent(ctx, frame, s.kind === 'ranking' ? 0.45 : 0.9)
     drawProgressBars(ctx, scenes, t, pair.text, w, unit)
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-
-    const slide = ease(sceneTime / 0.5)
-    ctx.globalAlpha = slide * fadeOut
-    ctx.fillStyle = pair.text
-    ctx.font = `600 ${52 * unit}px ${body}`
-    ctx.fillText(s.title, w / 2 - (1 - slide) * 160 * unit, frame.titleY, maxW)
-
     renderScene(s.kind, ctx, s, frame)
-    const isClosing = s === scenes.at(-1)
-    const leadsIntoClosing = s === scenes.at(-2)
-    if (!isClosing) drawFooter(ctx, frame, footer, leadsIntoClosing)
     ctx.globalAlpha = 1
   }
 }
@@ -166,6 +167,130 @@ function drawProgressBars(
   })
 }
 
+/** Small text in the body face, rising into place as the scene starts. */
+function drawTitle(
+  ctx: Ctx,
+  { pair, w, unit, safeW, sceneTime, fadeOut }: Frame,
+  text: string,
+  y: number,
+) {
+  const rise = ease(sceneTime / 0.5)
+  ctx.globalAlpha = rise * fadeOut
+  ctx.fillStyle = pair.text
+  ctx.font = `600 ${52 * unit}px ${body}`
+  ctx.fillText(text, w / 2, y + (1 - rise) * 24 * unit, safeW)
+}
+
+type CardLayout = { size: number; lines: string[]; w: number; h: number; boxH: number }
+
+/**
+ * The biggest type for `text` whose card, tilted and at the pop's 1.05 peak, fits the safe width and `maxBoxH`.
+ * boxH is the tilted card's upright height, which is what the layout stacks.
+ */
+function fitCard(
+  ctx: Ctx,
+  frame: Frame,
+  text: string,
+  maxSize: number,
+  maxBoxH: number,
+  tilt: number,
+) {
+  const [sin, cos] = [Math.abs(Math.sin(tilt)), Math.cos(tilt)]
+  for (let size = maxSize * frame.unit; ; size *= 0.92) {
+    ctx.font = `700 ${size}px ${display}`
+    const pad = size * 0.3
+    const lines = wrapText(ctx, text, frame.safeW * 0.85 - 2 * pad)
+    const textW = Math.max(...lines.map((l) => ctx.measureText(l).width))
+    const h = lines.length * size * 1.05 + 1.6 * pad
+    const w = Math.max(textW + 2 * pad, h * 1.3)
+    const boxW = (w * cos + h * sin) * 1.05
+    const boxH = (h * cos + w * sin) * 1.05
+    if ((lines.length <= 2 && boxW <= frame.safeW && boxH <= maxBoxH) || !(size >= 40 * frame.unit))
+      return { size, lines, w, h, boxH }
+  }
+}
+
+/** A tilted accent card with soft shadow, popping in, with `lines` of display type on it. */
+function drawCard(
+  ctx: Ctx,
+  { pair, w: frameW, unit, sceneTime, fadeOut }: Frame,
+  { size, lines, w, h }: CardLayout,
+  y: number,
+  tilt: number,
+) {
+  const p = clamp((sceneTime - 0.1) / 0.6)
+  if (p <= 0) return
+  ctx.save()
+  ctx.translate(frameW / 2, y)
+  ctx.rotate(tilt)
+  ctx.scale(pop(p), pop(p))
+  ctx.globalAlpha = ease(p / 0.25) * fadeOut
+  ctx.shadowColor = 'rgba(27,16,48,0.28)'
+  ctx.shadowBlur = 48 * unit
+  ctx.shadowOffsetY = 20 * unit
+  ctx.fillStyle = pair.accent
+  ctx.beginPath()
+  ctx.roundRect(-w / 2, -h / 2, w, h, Math.min(theme.radius.card * unit, h / 2))
+  ctx.fill()
+  ctx.shadowColor = 'transparent'
+  ctx.fillStyle = pair.onAccent
+  ctx.font = `700 ${size}px ${display}`
+  lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * size * 1.05, w))
+  ctx.restore()
+}
+
+/** A pill of body text: `fill` behind, `ink` on it, centred on (x, y). Returns its width. */
+function drawPill(
+  ctx: Ctx,
+  unit: number,
+  text: string,
+  x: number,
+  y: number,
+  fill: string,
+  ink: string,
+) {
+  ctx.font = `700 ${32 * unit}px ${body}`
+  const w = ctx.measureText(text).width + 56 * unit
+  ctx.fillStyle = fill
+  ctx.beginPath()
+  ctx.roundRect(x - w / 2, y - 32 * unit, w, 64 * unit, 32 * unit)
+  ctx.fill()
+  ctx.fillStyle = ink
+  ctx.fillText(text, x, y)
+  return w
+}
+
+// A big number fills the frame; a fun fact is a smaller card under its own pill, tilted the other way.
+function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
+  const { pair, w, h, unit, safeW, safeH, sceneTime, fadeOut } = frame
+  const [titleH, detailH, badgeH, gap] = [52 * unit, 40 * unit, 64 * unit, 44 * unit]
+  const tilt = ((s.fact ? 4 : -3) * Math.PI) / 180
+  const fixed = titleH + (s.detail ? detailH + gap : 0) + (s.fact ? badgeH + gap : 0) + gap
+  const card = fitCard(ctx, frame, formatStat(s), s.fact ? 150 : 360, safeH - fixed, tilt)
+  const [badgeY, titleY, cardY, detailY] = stack(h / 2, gap, [
+    s.fact ? badgeH : 0,
+    titleH,
+    card.boxH,
+    s.detail ? detailH : 0,
+  ]) as [number, number, number, number]
+
+  if (s.fact) {
+    ctx.globalAlpha = ease(sceneTime / 0.4) * fadeOut
+    drawPill(ctx, unit, 'Fun fact', w / 2, badgeY, pair.text, pair.bg)
+  }
+  drawTitle(ctx, frame, s.title, titleY)
+  // Fit the final value, not the counting one, so the card doesn't change size while counting.
+  const counting =
+    card.lines.length === 1 ? [formatStat(s, ease((sceneTime - 0.3) / 1.2))] : card.lines
+  drawCard(ctx, frame, { ...card, lines: counting }, cardY, tilt)
+  if (s.detail) {
+    ctx.globalAlpha = ease((sceneTime - 0.9) / 0.4) * fadeOut
+    ctx.fillStyle = pair.text
+    ctx.font = `500 ${40 * unit}px ${body}`
+    ctx.fillText(s.detail, w / 2, detailY, safeW)
+  }
+}
+
 function fitHeadline(ctx: Ctx, text: string, maxW: number, maxH: number, unit: number) {
   for (let size = 200 * unit; ; size *= 0.9) {
     ctx.font = `700 ${size}px ${display}`
@@ -178,58 +303,13 @@ function fitHeadline(ctx: Ctx, text: string, maxW: number, maxH: number, unit: n
   }
 }
 
-function drawFooter(
-  ctx: Ctx,
-  { pair, w, unit, maxW, fadeOut, footerY }: Frame,
-  text: string,
-  fadesWithScene: boolean,
-) {
-  ctx.globalAlpha = fadesWithScene ? fadeOut : 1
-  ctx.fillStyle = pair.text
-  ctx.font = `600 ${30 * unit}px ${body}`
-  ctx.fillText(text, w / 2, footerY, maxW)
-}
-
-function drawAccent(
-  ctx: Ctx,
-  { pair, w, unit, sceneTime, fadeOut, headlineY: cy, titleY, footerY }: Frame,
-  duration: number,
-) {
-  const e = (sceneTime - 0.25) / duration
-  if (e <= 0 || e >= 1) return
-  // The outer ticks stop short of the progress bars and the footer, and the ring passes behind the title band.
-  const room = Math.min(cy - 70 * unit, footerY - 40 * unit - cy) / 1.35
-  const r = 120 * unit + (room - 120 * unit) * ease(e)
-  const cx = w / 2
-  ctx.save()
-  ctx.beginPath()
-  ctx.rect(0, 0, w, titleY - 40 * unit)
-  ctx.rect(0, titleY + 40 * unit, w, footerY)
-  ctx.clip()
-  ctx.strokeStyle = pair.text
-  ctx.globalAlpha = (1 - e) * 0.7 * fadeOut
-  ctx.lineWidth = (4 + 14 * (1 - e)) * unit
-  ctx.beginPath()
-  ctx.arc(cx, cy, r, 0, Math.PI * 2)
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2
-    ctx.moveTo(cx + Math.cos(a) * r * 1.15, cy + Math.sin(a) * r * 1.15)
-    ctx.lineTo(cx + Math.cos(a) * r * 1.35, cy + Math.sin(a) * r * 1.35)
-  }
-  ctx.stroke()
-  ctx.restore()
-}
-
 function layoutHeadline(
   ctx: Ctx,
-  { unit, maxW, sceneTime, headlineY, titleY }: Frame,
+  { unit, maxW, headlineY, titleY }: Frame,
   finalValue: string,
-  countUp?: (p: number) => string,
 ): HeadlineLayout {
   const heightClearOfTitle = 2 * (headlineY - titleY - 40 * unit)
-  // Fit the final value, not the counting one, so the size doesn't change while counting.
-  const { size, lines: fitted } = fitHeadline(ctx, finalValue, maxW, heightClearOfTitle, unit)
-  const lines = countUp && fitted.length === 1 ? [countUp(ease((sceneTime - 0.3) / 1.2))] : fitted
+  const { size, lines } = fitHeadline(ctx, finalValue, maxW, heightClearOfTitle, unit)
   const top = headlineY - (lines.length - 1) * size * 0.55
   return { size, lines, belowY: top + (lines.length - 0.5) * size * 1.1 + 50 * unit }
 }
@@ -249,18 +329,6 @@ function drawHeadline(
   ctx.globalAlpha = ease(pop / 0.5) * fadeOut
   lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * size * 1.1, maxW))
   ctx.restore()
-}
-
-function drawDetail(
-  ctx: Ctx,
-  { pair, w, unit, maxW, sceneTime, fadeOut }: Frame,
-  detail: string,
-  y: number,
-) {
-  ctx.fillStyle = pair.text
-  ctx.font = `500 ${40 * unit}px ${body}`
-  ctx.globalAlpha = ease((sceneTime - 0.9) / 0.4) * fadeOut * 0.9
-  ctx.fillText(detail, w / 2, y, maxW)
 }
 
 function drawBars(
@@ -283,8 +351,6 @@ function drawBars(
     const grow = ease((sceneTime - 0.7 - i * 0.12) / 0.7)
     const alpha = clamp(grow * 3) * fadeOut
     const top = y - 20 * unit + i * pitch
-    // A dark glass track with a faint light tint: visible on black and on the Sunset sun alike, and dark enough
-    // under white labels wherever the bar has not reached.
     ctx.globalAlpha = alpha
     ctx.fillStyle = 'rgba(0,0,0,0.55)'
     ctx.beginPath()
