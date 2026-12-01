@@ -1,8 +1,8 @@
-import type { ByKind, RankingSlide, Slide, StatSlide } from '../domain'
+import type { ByKind, RankingSlide, StatSlide } from '../domain'
 import { formatStat } from '../format'
 import type { Format } from './formats'
 import { type Pair, pairFor, theme } from './theme'
-import { type Scene, sceneAt, type Scenes } from './timeline'
+import { type Intro, type Outro, type Scene, sceneAt, type Scenes } from './timeline'
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Render = (ctx: Ctx, t: number) => void
@@ -20,15 +20,17 @@ type Frame = {
 }
 
 type SceneRenderers = {
-  [K in Slide['kind']]: (ctx: Ctx, scene: ByKind<Scene>[K], frame: Frame) => void
+  [K in Scene['kind']]: (ctx: Ctx, scene: ByKind<Scene>[K], frame: Frame) => void
 }
 
 const sceneRenderers: SceneRenderers = {
+  intro: drawIntro,
   stat: drawStat,
   ranking: drawTopList,
+  outro: drawOutro,
 }
 
-const renderScene = <K extends Slide['kind']>(
+const renderScene = <K extends Scene['kind']>(
   kind: K,
   ctx: Ctx,
   scene: ByKind<Scene>[K],
@@ -92,11 +94,13 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
     const i = scenes.indexOf(s)
     const pair = pairFor(i)
     const sceneTime = t - s.start
+    const isLast = i === scenes.length - 1
     ctx.save()
-    drawBackground(ctx, pair, t, w, h)
+    // The share card settles: its blobs stop once its content is in, so the last frames match the saved image.
+    drawBackground(ctx, pair, isLast ? Math.min(t, s.start + 1) : t, w, h)
     // The next colour grows from the bottom edge, ease-in, so it is still small while this scene's text fades.
     const wipe = clamp((sceneTime - s.duration + wipeTime) / wipeTime) ** 2
-    if (wipe > 0 && i < scenes.length - 1) {
+    if (wipe > 0 && !isLast) {
       ctx.beginPath()
       ctx.arc(w / 2, h, wipe * Math.hypot(w / 2, h), 0, Math.PI * 2)
       ctx.clip()
@@ -112,9 +116,9 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
       safeW: w * 0.8,
       safeH: h * 0.8,
       sceneTime,
-      fadeOut: clamp((s.duration - sceneTime) / 0.3),
+      fadeOut: isLast ? 1 : clamp((s.duration - sceneTime) / 0.3),
     }
-    drawProgressBars(ctx, scenes, t, pair.text, w, unit)
+    drawProgress(ctx, scenes.length, i, pair.text, frame)
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     renderScene(s.kind, ctx, s, frame)
@@ -122,40 +126,40 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
   }
 }
 
-function drawProgressBars(
+/** One dot per scene near the top edge, the current scene drawn as a longer pill. */
+function drawProgress(
   ctx: Ctx,
-  scenes: Scenes,
-  t: number,
+  count: number,
+  current: number,
   color: string,
-  w: number,
-  unit: number,
+  { w, h, unit }: Frame,
 ) {
-  const gap = 8 * unit
-  const barW = (w - 80 * unit - gap * (scenes.length - 1)) / scenes.length
-  scenes.forEach((sc, i) => {
-    const x = 40 * unit + i * (barW + gap)
-    ctx.globalAlpha = 1
-    ctx.fillStyle = 'rgba(0,0,0,0.35)'
-    ctx.fillRect(x, 40 * unit, barW, 6 * unit)
-    ctx.fillStyle = color
-    ctx.globalAlpha = 0.3
-    ctx.fillRect(x, 40 * unit, barW, 6 * unit)
-    ctx.globalAlpha = 1
-    ctx.fillRect(x, 40 * unit, barW * clamp((t - sc.start) / sc.duration), 6 * unit)
-  })
+  const [dot, long, gap] = [14 * unit, 44 * unit, 12 * unit]
+  let x = w / 2 - (dot * (count - 1) + long + gap * (count - 1)) / 2
+  ctx.fillStyle = color
+  for (let i = 0; i < count; i++) {
+    const width = i === current ? long : dot
+    ctx.globalAlpha = i === current ? 1 : 0.4
+    ctx.beginPath()
+    ctx.roundRect(x, h * 0.05 - dot / 2, width, dot, dot / 2)
+    ctx.fill()
+    x += width + gap
+  }
+  ctx.globalAlpha = 1
 }
 
-/** Small text in the body face, rising into place as the scene starts. */
+/** A line of text, small and in the body face unless `font` says otherwise, rising into place as the scene starts. */
 function drawTitle(
   ctx: Ctx,
   { pair, w, unit, safeW, sceneTime, fadeOut }: Frame,
   text: string,
   y: number,
+  font = `600 ${52 * unit}px ${body}`,
 ) {
   const rise = ease(sceneTime / 0.5)
   ctx.globalAlpha = rise * fadeOut
   ctx.fillStyle = pair.text
-  ctx.font = `600 ${52 * unit}px ${body}`
+  ctx.font = font
   ctx.fillText(text, w / 2, y + (1 - rise) * 24 * unit, safeW)
 }
 
@@ -238,11 +242,87 @@ function drawPill(
   return w
 }
 
+const degrees = (d: number) => (d * Math.PI) / 180
+
+function drawIntro(ctx: Ctx, s: Intro, frame: Frame) {
+  const { h, unit, safeH } = frame
+  const [titleH, gap] = [110 * unit, 48 * unit]
+  const card = fitCard(ctx, frame, s.value, 220, safeH - titleH - gap, degrees(3))
+  const [titleY, cardY] = stack(h / 2, gap, [titleH, card.boxH]) as [number, number]
+  drawTitle(ctx, frame, s.title, titleY, `700 ${titleH}px ${display}`)
+  drawCard(ctx, frame, card, cardY, degrees(3))
+}
+
+// Static from 1 s on, so the last frame works as the share image.
+function drawOutro(ctx: Ctx, s: Outro, frame: Frame) {
+  const { pair, w, h, unit, safeW, safeH, sceneTime } = frame
+  const [headingH, titleH, pillH, rowGap, gap] = [
+    88 * unit,
+    44 * unit,
+    64 * unit,
+    16 * unit,
+    40 * unit,
+  ]
+
+  ctx.font = `700 ${32 * unit}px ${body}`
+  const pad = 56 * unit
+  const tops = s.tops.map((label) => {
+    const text = truncate(ctx, label, safeW * 0.8 - pad)
+    return { text, w: ctx.measureText(text).width + pad }
+  })
+  const rows: (typeof tops)[] = []
+  for (const top of tops) {
+    const row = rows.at(-1)
+    const used = row?.reduce((sum, t) => sum + t.w + rowGap, 0) ?? Infinity
+    if (row && used + top.w <= safeW) row.push(top)
+    else rows.push([top])
+  }
+  const topsH = rows.length ? rows.length * (pillH + rowGap) - rowGap : 0
+
+  const tilt = degrees(-2)
+  const value = s.stat ? formatStat(s.stat) : ''
+  const fixed = headingH + pillH + topsH + (s.stat ? titleH + gap : 0) + 4 * gap
+  const card = s.stat ? fitCard(ctx, frame, value, 220, safeH - fixed, tilt) : undefined
+  const [headingY, titleY, cardY, topsY, linkY] = stack(h / 2, gap, [
+    headingH,
+    s.stat ? titleH : 0,
+    card?.boxH ?? 0,
+    topsH,
+    pillH,
+  ]) as [number, number, number, number, number]
+
+  drawTitle(ctx, frame, s.title, headingY, `700 ${headingH}px ${display}`)
+  if (s.stat && card) {
+    drawTitle(ctx, frame, s.stat.title, titleY, `600 ${titleH}px ${body}`)
+    drawCard(ctx, frame, card, cardY, tilt)
+  }
+  let j = 0
+  rows.forEach((row, r) => {
+    const rowW = row.reduce((sum, t) => sum + t.w, 0) + rowGap * (row.length - 1)
+    let x = w / 2 - rowW / 2
+    for (const top of row) {
+      ctx.globalAlpha = ease((sceneTime - 0.4 - j++ * 0.08) / 0.3)
+      drawPill(
+        ctx,
+        unit,
+        top.text,
+        x + top.w / 2,
+        topsY - topsH / 2 + r * (pillH + rowGap) + pillH / 2,
+        tintFor(pair),
+        pair.text,
+      )
+      x += top.w + rowGap
+    }
+  })
+  ctx.globalAlpha = ease((sceneTime - 0.6) / 0.3)
+  drawPill(ctx, unit, 'openwrapped.com', w / 2, linkY, pair.text, pair.bg)
+}
+
 // A big number fills the frame; a fun fact is a smaller card under its own pill, tilted the other way.
 function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   const { pair, w, h, unit, safeW, safeH, sceneTime, fadeOut } = frame
   const [titleH, detailH, badgeH, gap] = [52 * unit, 40 * unit, 64 * unit, 44 * unit]
-  const tilt = ((s.fact ? 4 : -3) * Math.PI) / 180
+  const tilt = degrees(s.fact ? 4 : -3)
   const fixed = titleH + (s.detail ? detailH + gap : 0) + (s.fact ? badgeH + gap : 0) + gap
   const card = fitCard(ctx, frame, formatStat(s), s.fact ? 150 : 360, safeH - fixed, tilt)
   const [badgeY, titleY, cardY, detailY] = stack(h / 2, gap, [

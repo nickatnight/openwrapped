@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import { formats } from './formats'
 import { createRenderer, type Ctx } from './render'
-import { buildScenes, type Scenes } from './timeline'
+import { buildScenes, type Scenes, totalDuration } from './timeline'
 
 function recordingCtx() {
   const calls: unknown[][] = []
@@ -411,4 +411,82 @@ test('a label too long for its pill is cut short with an ellipsis', () => {
   const labels = texts().filter((x) => String(x).startsWith('Golden Wok'))
   expect(labels).toHaveLength(5)
   for (const label of labels) expect(String(label)).toMatch(/\u2026$/)
+})
+
+const share = buildScenes('DoorDash', 2026, [
+  { kind: 'stat', title: 'Busiest month', value: 'March', fact: true },
+  { kind: 'stat', title: 'Orders placed', value: 128, detail: '342 items' },
+  {
+    kind: 'ranking',
+    title: 'Top restaurants',
+    unit: 'orders',
+    items: ['Taqueria Uno', 'Golden Wok', 'Pizza Palace', 'Sushi Go'].map((label, i) => ({
+      label,
+      count: 9 - i,
+    })),
+  },
+])
+const end = totalDuration(share)
+
+test('the intro shows the year above the vendor name on a tilted card', () => {
+  const { ctx, calls, texts } = recordingCtx()
+  createRenderer(share, formats[0])(ctx, 2)
+  expect(texts()).toEqual(['Your 2026', 'DoorDash'])
+  // The intro is on pink, whose accent is butter.
+  expect(card(calls, butter).texts).toEqual(['DoorDash'])
+  expect(card(calls, butter).degrees).not.toBe(0)
+})
+
+test('the outro shows the wrap, its headline stat, top 3 and where to get one', () => {
+  const { ctx, texts } = recordingCtx()
+  createRenderer(share, formats[0])(ctx, end)
+  expect(texts()).toEqual([
+    'DoorDash 2026',
+    'Orders placed',
+    '128',
+    'Taqueria Uno',
+    'Golden Wok',
+    'Pizza Palace',
+    'openwrapped.com',
+  ])
+})
+
+test.each(formats)(
+  'in $name the outro holds still for its last 0.5 s, as a share image',
+  (format) => {
+    const draw = createRenderer(share, format)
+    const a = recordingCtx()
+    const b = recordingCtx()
+    draw(a.ctx, end - 0.5)
+    draw(b.ctx, end - 0.01)
+    expect(a.calls).toEqual(b.calls)
+  },
+)
+
+test('the progress indicator draws a dot per scene, the current one as a longer pill', () => {
+  const widthsAt = (t: number) => {
+    const { ctx, calls } = recordingCtx()
+    createRenderer(share, formats[0])(ctx, t)
+    return (
+      calls
+        // Progress marks are the only roundRects shorter than 20 px at 1080.
+        .filter((c) => c[0] === 'roundRect' && Number(c[4]) < 20)
+        .map((c) => Number(c[3]))
+    )
+  }
+  for (const [i, s] of share.entries()) {
+    const widths = widthsAt(s.start + 1)
+    expect(widths).toHaveLength(share.length)
+    expect(widths.indexOf(Math.max(...widths))).toBe(i)
+    expect(new Set(widths.filter((_, j) => j !== i)).size).toBe(1)
+  }
+})
+
+test.each(formats)('in $name every scene of the video stays inside the safe area', (format) => {
+  const draw = createRenderer(share, format)
+  for (let t = 0; t < end; t += 0.1) {
+    const { ctx, calls } = recordingCtx()
+    draw(ctx, t)
+    expect(outside(format, calls), `at ${t.toFixed(1)} s`).toEqual([])
+  }
 })
