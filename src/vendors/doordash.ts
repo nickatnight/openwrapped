@@ -2,9 +2,11 @@ import type { Vendor } from '../domain'
 import { csv, currencyCode, num } from '../ingest/csv'
 import { busiestMonth, funFacts, monthBlocks, ranking } from '../ingest/stats'
 
+const toMilliseconds = (s: string) => s.replace(/(\.\d{3})\d+$/, '$1')
+
 // CREATED_AT is UTC with no zone and nine fraction digits, e.g. "2026-06-14 18:30:00.500000000" (format checked against a real export). Anything else is left to Date.
 const parseTime = (s = '') => {
-  const utc = new Date(`${s.replace(' ', 'T').replace(/(\.\d{3})\d+$/, '$1')}Z`)
+  const utc = new Date(`${toMilliseconds(s.replace(' ', 'T'))}Z`)
   return Number.isNaN(utc.getTime()) ? new Date(s) : utc
 }
 
