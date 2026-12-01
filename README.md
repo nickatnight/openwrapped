@@ -12,7 +12,7 @@ Wrapped-style recaps, as story slides and an MP4 video, made from your own data 
 
 ## Privacy
 
-The app parses your files in the browser and never uploads them. The production build's Content Security Policy lets pages load only the site's own files and connect only to Umami Cloud's page-view endpoint. Umami counting runs only when a Umami website ID is set at build time, and skips visitors who send Do Not Track or Global Privacy Control or who opt out. Read the full policy at [openwrapped.com/privacy.html](https://openwrapped.com/privacy.html).
+The app parses your files in the browser and never uploads them. The production build's Content Security Policy lets pages load only the site's own files and connect only to Umami Cloud's page-view endpoint, or nowhere at all when no Umami website ID is set at build time. Page-view counting skips visitors who send Do Not Track or Global Privacy Control or who opt out. Read the full policy at [openwrapped.com/privacy.html](https://openwrapped.com/privacy.html).
 
 ## Develop
 
@@ -23,13 +23,14 @@ pnpm install
 pnpm dev        # Vite dev server
 pnpm test       # Vitest
 pnpm lint       # Biome, then a check for TypeScript suppression comments
+pnpm format     # apply Biome formatting and safe fixes
 pnpm exec tsc   # type check
 pnpm build      # type check, then build to dist/
 ```
 
 ## Contributing
 
-To add a vendor, write a parser in `src/vendors/`, register it in `src/vendors/index.ts`, and add a test against a fixture in `src/vendors/fixtures.ts`.
+To add a vendor, write a parser in `src/vendors/`, register it in `src/vendors/index.ts`, add its name to `src/vendors/names.ts`, and add a test against a fixture in `src/vendors/fixtures.ts`.
 The quality bar for every change is in [CONSTRAINTS.md](CONSTRAINTS.md).
 
 ## License
