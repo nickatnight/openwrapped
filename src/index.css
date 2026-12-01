@@ -133,6 +133,13 @@ main {
   justify-content: space-between;
   gap: var(--s2);
   padding-block: var(--s3);
+  /* Room for the corner ribbon, needed only where the page margin is narrower than it. */
+  --fork-room: 9.25rem;
+  padding-right: clamp(
+    clamp(16px, 5vw, 64px),
+    calc(var(--fork-room) + 600px - 50vw),
+    var(--fork-room)
+  );
   font-weight: 600;
 }
 .wordmark {
@@ -157,6 +164,53 @@ main {
 .footer-links {
   margin-top: var(--s3);
   font-weight: 600;
+}
+
+/* A clipped corner box, so the rotated band adds no scrollbar; only the band takes clicks. */
+.fork-me {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  width: 13em;
+  height: 13em;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+}
+.fork-me a {
+  position: absolute;
+  top: 4.9em;
+  right: 4.9em;
+  width: 26em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding-block: 0.5em;
+  background: var(--c2);
+  color: var(--c2-ink);
+  line-height: 1;
+  box-shadow: 0 2px 8px rgb(27 16 48 / 0.3);
+  transform: translate(50%, -50%) rotate(45deg);
+  pointer-events: auto;
+}
+.fork-me svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+@media (max-width: 599px) {
+  .fork-me {
+    font-size: 0.6875rem;
+  }
+  /* The nav keeps its own row under the wordmark, below the ribbon's reach. */
+  .site-header {
+    --fork-room: 4rem;
+  }
+  .site-header nav {
+    flex-basis: 100%;
+  }
 }
 
 :is(.slides > *, .fan > *):nth-child(4n + 1) {
