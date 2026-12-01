@@ -225,7 +225,8 @@ type ChartLayout = {
   heights: number[]
   labels: boolean
   h: number
-  peak: number
+  /** The one column lit in the text colour. */
+  lit: number
   presence: boolean
   perRow: number
 }
@@ -247,13 +248,15 @@ function layoutChart({ unit, safeW }: Frame, blocks: Blocks, maxH: number): Char
   const pitch = Math.min(64 * unit, (safeW * 0.9) / perRow, maxH / (rows + 1))
   const labels = pitch >= 40 * unit && (!presence || rows === 1)
   const h = (rows + (labels ? 1 : 0)) * pitch
-  return { pitch, rows, heights, labels, h, peak, presence, perRow }
+  const flagged = blocks.findIndex((b) => b.highlight)
+  const lit = flagged >= 0 ? flagged : blocks.findIndex((b) => b.count === peak)
+  return { pitch, rows, heights, labels, h, lit, presence, perRow }
 }
 
 function drawChart(ctx: Ctx, frame: Frame, blocks: Blocks, layout: ChartLayout, cy: number) {
   const { pair, w, unit, revealTime, fadeOut } = frame
   if (revealTime <= 0) return
-  const { pitch, rows, heights, labels, h, peak, presence, perRow } = layout
+  const { pitch, rows, heights, labels, h, lit: litColumn, presence, perRow } = layout
   const side = pitch * 0.82
   const left = w / 2 - (perRow * pitch) / 2 + (pitch - side) / 2
   const floor = cy - h / 2 + rows * pitch - (pitch - side) / 2
@@ -278,7 +281,7 @@ function drawChart(ctx: Ctx, frame: Frame, blocks: Blocks, layout: ChartLayout, 
     } else {
       const grown = Math.ceil((heights[i] ?? 0) * ease((revealTime - 0.5 - i * stagger) / 0.4))
       for (let row = 0; row < grown; row++)
-        square(x, row, b.count === peak ? pair.text : chartTint, shown)
+        square(x, row, i === litColumn ? pair.text : chartTint, shown)
     }
     if (labels) {
       ctx.globalAlpha = shown
@@ -533,5 +536,4 @@ function drawTopList(ctx: Ctx, s: RankingSlide, frame: Frame) {
     ctx.fillText(countText, pillW / 2 - pad, 0)
     ctx.restore()
   })
-  ctx.textAlign = 'center'
 }

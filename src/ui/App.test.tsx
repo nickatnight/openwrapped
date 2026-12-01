@@ -350,7 +350,6 @@ test('Save image downloads the share card as a PNG at the chosen size', async ()
     const stub: Record<string, unknown> = {
       fillText: (text: string) => frame.texts.push(text),
       measureText: (text: string) => ({ width: text.length * 10 }),
-      createRadialGradient: () => ({ addColorStop: () => {} }),
     }
     return new Proxy(stub, { get: (t, k: string) => t[k] ?? (() => {}), set: () => true }) as never
   })

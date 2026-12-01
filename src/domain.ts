@@ -8,7 +8,8 @@ export type StatSlide = {
   format?: StatFormat
   detail?: string
   lead?: string
-  blocks?: { label: string; count: number }[]
+  /** highlight marks the one column a chart lights; without it the first peak is lit. */
+  blocks?: { label: string; count: number; highlight?: true }[]
   funFact?: true
 }
 export type RankingSlide = {

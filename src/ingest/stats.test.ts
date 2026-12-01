@@ -2,6 +2,8 @@ import { expect, test } from 'vitest'
 
 import {
   busiestDay,
+  busiestMonth,
+  funFacts,
   longestStreak,
   monthBlocks,
   mostCommon,
@@ -94,4 +96,17 @@ test('streakBlocks shows only the last 28 days of a longer streak, then its 2 qu
   const days = Array.from({ length: 60 }, (_, i) => at(1, 10 + i))
   const blocks = streakBlocks(days)
   expect(blocks.map((b) => b.count)).toEqual([...Array(28).fill(1), 0, 0])
+})
+
+test('busiestMonth gives a tie to the earlier month, whatever the order', () => {
+  expect(busiestMonth([at(9, 1), at(9, 2), at(4, 1), at(4, 2)])).toBe('April')
+  expect(busiestMonth([])).toBe('')
+})
+
+test("the busiest day's chart highlights the card's weekday when it ties for the peak", () => {
+  // Sunday 17 May has 3 rides; Tuesdays 5 and 12 May have 3 between them, so the two weekdays tie.
+  const dates = [at(5, 17, 9), at(5, 17, 12), at(5, 17, 20), at(5, 5), at(5, 12), at(5, 12, 18)]
+  const [busiest] = funFacts(dates, 'rides')
+  expect(busiest?.blocks?.filter((b) => b.highlight).map((b) => b.label)).toEqual(['S'])
+  expect(busiest?.blocks?.[6]).toMatchObject({ count: 3, highlight: true })
 })

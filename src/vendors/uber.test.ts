@@ -224,7 +224,12 @@ test('uber adds a busiest day and a streak of rides only once each reaches 3', (
   })
   expect(fact(s, 'Busiest day')).toHaveProperty(
     'blocks',
-    [1, 0, 0, 0, 0, 1, 3].map((count, i) => ({ label: 'MTWTFSS'[i], count })),
+    // Sunday is the card's weekday and the peak, so it is the column the chart lights.
+    [1, 0, 0, 0, 0, 1, 3].map((count, i) => ({
+      label: 'MTWTFSS'[i],
+      count,
+      ...(i === 6 && { highlight: true }),
+    })),
   )
   expect(fact(s, 'Longest streak')).toMatchObject({
     value: '3 days',

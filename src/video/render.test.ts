@@ -696,3 +696,31 @@ test.each(formats)(
     for (const sq of squares(calls)) expect(Number(sq.side)).toBeGreaterThanOrEqual(24)
   },
 )
+
+test('a column chart highlights one column: the flagged one, else the first peak', () => {
+  const week = (counts: number[], flag?: number) =>
+    counts.map((count, i) => ({
+      label: 'MTWTFSS'[i]!,
+      count,
+      ...(i === flag && { highlight: true as const }),
+    }))
+  const highlighted = (counts: number[], flag?: number) => {
+    const sc = buildScenes('Uber', 2026, [
+      {
+        kind: 'stat',
+        title: 'Busiest day',
+        value: 'Sunday',
+        blocks: week(counts, flag),
+        funFact: true,
+      },
+    ])
+    const { ctx, calls } = recordingCtx()
+    createRenderer(sc, formats[0])(ctx, into(sc, 1, 2.5))
+    // Columns with no squares draw nothing, so this is the index among Monday, Tuesday and Sunday.
+    const xs = [...new Set(squares(calls).map((sq) => sq.x))].sort((a, b) => a - b)
+    const lit = squares(calls).filter((sq) => sq.fill === pairFor(1).text)
+    return [...new Set(lit.map((sq) => xs.indexOf(sq.x)))]
+  }
+  expect(highlighted([1, 3, 0, 0, 0, 0, 3], 6)).toEqual([2])
+  expect(highlighted([1, 3, 0, 0, 0, 0, 3])).toEqual([1])
+})
