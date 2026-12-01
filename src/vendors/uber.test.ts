@@ -239,10 +239,8 @@ test('uber adds a busiest day and a streak of rides only once each reaches 3', (
   })
   expect(fact(s, 'Longest streak')).toHaveProperty(
     'blocks',
-    [14, 15, 16, 17, 18, 19, 20].map((day, i) => ({
-      label: String(day),
-      count: i >= 2 && i <= 4 ? 1 : 0,
-    })),
+    // Thursday 14 to Wednesday 20 May.
+    [...'TFSSMTW'].map((label, i) => ({ label, count: i >= 2 && i <= 4 ? 1 : 0 })),
   )
   expect(fact(s, 'Late-night rides')).toMatchObject({ funFact: true })
   expect(fact(s, 'Rides taken')).not.toHaveProperty('funFact')

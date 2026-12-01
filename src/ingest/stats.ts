@@ -79,7 +79,7 @@ export function streakBlocks(dates: Date[]): Blocks {
   const quietBefore = shown < length ? 0 : 2
   const start = first + length - shown - quietBefore
   return Array.from({ length: quietBefore + shown + 2 }, (_, i) => ({
-    label: String(new Date((start + i) * 864e5).getUTCDate()),
+    label: 'MTWTFSS'[(new Date((start + i) * 864e5).getUTCDay() + 6) % 7] ?? '',
     count: i >= quietBefore && i < quietBefore + shown ? 1 : 0,
   }))
 }

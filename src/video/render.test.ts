@@ -352,7 +352,10 @@ test('a fun fact gets a "Fun fact" pill and a smaller card than a big number', (
 })
 
 test('a top list draws its title, then a pill per item with rank, label and count', () => {
-  expect(textAt(into(scenes, 2, 2))).toEqual([
+  // The square frame keeps the base pill size, so the fake 0.6 em widths leave the labels whole.
+  const { ctx, texts } = recordingCtx()
+  createRenderer(scenes, formats[1]!)(ctx, into(scenes, 2, 2))
+  expect(texts()).toEqual([
     'TOP SHOWS',
     '1',
     'Stranger Things',
@@ -802,4 +805,55 @@ test('every text on the share image is fully opaque', () => {
   createRenderer(share, formats[0])(ctx, end)
   expect(texts().length).toBeGreaterThan(0)
   expect(alphas).toEqual(texts().map(() => 1))
+})
+
+/** Each fillText with its font size and y, in drawing order. */
+const textsWithSize = (calls: unknown[][]) => {
+  let size = 10
+  return calls.flatMap((c) => {
+    if (c[0] === 'font') size = parseFloat(String(c[1]).match(/([0-9.]+)px/)?.[1] ?? '10')
+    return c[0] === 'fillText' ? [{ text: String(c[1]), size, y: Number(c[3]) }] : []
+  })
+}
+
+test.each(formats)(
+  'in $name the lead line carries the screen: large, centred and without a lone last word',
+  (format) => {
+    const month = counted[1]!
+    const { ctx, calls } = recordingCtx()
+    createRenderer(counted, format)(ctx, month.start + month.leadIn * 0.6)
+    const lines = textsWithSize(calls).slice(1)
+    expect(lines.map((l) => l.text).join(' ')).toBe('When did you order the most?')
+    for (const line of lines) expect(line.size).toBeGreaterThanOrEqual(96)
+    const middle = (lines[0]!.y + lines.at(-1)!.y) / 2
+    expect(Math.abs(middle - format.h / 2)).toBeLessThan(1)
+    expect(lines.at(-1)!.text.split(' ').length).toBeGreaterThan(1)
+  },
+)
+
+test.each(formats)("in $name a fun fact's value stays the scene's biggest text", (format) => {
+  const day = statScenes.find((s) => s.title === 'Busiest day')!
+  const { ctx, calls } = recordingCtx()
+  createRenderer(statScenes, format)(ctx, day.start + day.leadIn + 2.5)
+  const value = textsWithSize(calls).filter((t) => /Wednesday|September/.test(t.text))
+  expect(value.length).toBeGreaterThan(0)
+  for (const line of value) expect(line.size).toBeGreaterThanOrEqual(96)
+})
+
+test('a portrait top list sets its pills larger than a square one', () => {
+  const pillText = (format: (typeof formats)[number]) => {
+    const { ctx, calls } = recordingCtx()
+    createRenderer(fiveShows, format)(ctx, into(fiveShows, 1, 2))
+    return textsWithSize(calls).find((t) => t.text === 'Wednesday')!.size
+  }
+  expect(pillText(formats[0])).toBeGreaterThanOrEqual(46)
+  expect(pillText(formats[0])).toBeGreaterThan(pillText(formats[1]!))
+})
+
+test("the wipe covers the outgoing scene's content rather than sitting under it", () => {
+  const { ctx, calls } = recordingCtx()
+  render(ctx, scenes[0].duration - 0.15)
+  const lastText = calls.map((c) => c[0]).lastIndexOf('fillText')
+  const wipe = calls.findIndex((c) => c[0] === 'fillStyle' && c[1] === lavender)
+  expect(wipe).toBeGreaterThan(lastText)
 })

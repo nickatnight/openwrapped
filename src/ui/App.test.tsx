@@ -347,11 +347,19 @@ function stubCanvas() {
   ) {
     const texts = drawn.get(this) ?? []
     drawn.set(this, texts)
+    let alpha = 1
     const stub: Record<string, unknown> = {
-      fillText: (text: string) => texts.push(text),
+      // Only text a viewer can see: drawn at 85% opacity or more.
+      fillText: (text: string) => alpha >= 0.85 && texts.push(text),
       measureText: (text: string) => ({ width: text.length * 10 }),
     }
-    return new Proxy(stub, { get: (t, k: string) => t[k] ?? (() => {}), set: () => true }) as never
+    return new Proxy(stub, {
+      get: (t, k: string) => t[k] ?? (() => {}),
+      set: (_, k: string, v: unknown) => {
+        if (k === 'globalAlpha') alpha = Number(v)
+        return true
+      },
+    }) as never
   })
   return drawn
 }
@@ -375,7 +383,10 @@ test('the preview waits for the video fonts before it draws', async () => {
     await new Promise((r) => setTimeout(r, 20))
     expect(drawn.size).toBe(0)
     release()
-    await waitFor(() => expect(drawn.size).toBe(1))
+    // Paused at the start, the preview shows the settled intro rather than its blank first frame.
+    await waitFor(() =>
+      expect([...drawn.values()][0]).toEqual(expect.arrayContaining(['Your 2026', 'Netflix'])),
+    )
   } finally {
     vi.restoreAllMocks()
     Reflect.deleteProperty(document, 'fonts')

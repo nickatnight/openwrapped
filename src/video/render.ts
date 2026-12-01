@@ -64,6 +64,18 @@ function wrapText(ctx: Ctx, text: string, maxW: number) {
   return lines
 }
 
+/** wrapText's line count at the narrowest width that keeps it, so the lines come out even and no last word stands alone. */
+function balance(ctx: Ctx, text: string, maxW: number) {
+  const count = wrapText(ctx, text, maxW).length
+  let [narrow, wide] = [0, maxW]
+  for (let k = 0; k < 12; k++) {
+    const mid = (narrow + wide) / 2
+    if (wrapText(ctx, text, mid).length > count) narrow = mid
+    else wide = mid
+  }
+  return wrapText(ctx, text, wide)
+}
+
 /** Centres for blocks stacked around cy; an undefined height is a block the scene leaves out. */
 function stack(cy: number, gap: number, heights: (number | undefined)[]) {
   const shown = heights.filter((x) => x !== undefined)
@@ -120,15 +132,6 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
     ctx.save()
     drawBackground(ctx, i, sceneTime, w, h)
     ctx.restore()
-    ctx.save()
-    const wipe = clamp((sceneTime - s.duration + wipeTime) / wipeTime) ** 2
-    if (wipe > 0 && !isLast) {
-      ctx.beginPath()
-      ctx.arc(w / 2, h, wipe * Math.hypot(w / 2, h), 0, Math.PI * 2)
-      ctx.clip()
-      drawBackground(ctx, i + 1, sceneTime - s.duration, w, h)
-    }
-    ctx.restore()
 
     const frame = {
       pair,
@@ -141,11 +144,21 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
       revealTime: sceneTime - s.leadIn,
       fadeOut: isLast ? 1 : clamp((s.duration - sceneTime) / 0.3),
     }
-    drawProgress(ctx, scenes, i, t, frame)
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     renderScene(s.kind, ctx, s, frame)
     ctx.globalAlpha = 1
+    // The next colour grows over this scene's fading content, so the change reads as one clean wipe.
+    const wipe = clamp((sceneTime - s.duration + wipeTime) / wipeTime) ** 2
+    if (wipe > 0 && !isLast) {
+      ctx.save()
+      ctx.beginPath()
+      ctx.arc(w / 2, h, wipe * Math.hypot(w / 2, h), 0, Math.PI * 2)
+      ctx.clip()
+      drawBackground(ctx, i + 1, sceneTime - s.duration, w, h)
+      ctx.restore()
+    }
+    drawProgress(ctx, scenes, i, t, frame)
   }
 }
 
@@ -200,21 +213,22 @@ function drawLabel(ctx: Ctx, frame: Frame, text: string, y: number) {
   ctx.restore()
 }
 
-function drawLead(ctx: Ctx, frame: Frame, lead: string, y: number) {
-  const { pair, w, unit, safeW, sceneTime, revealTime, fadeOut } = frame
+// The lead line is the lead-in's one idea: large, balanced, centred on the frame, then it lifts away.
+function drawLead(ctx: Ctx, frame: Frame, lead: string) {
+  const { pair, w, h, unit, safeW, sceneTime, revealTime, fadeOut } = frame
   if (revealTime >= 0.3) return
-  let size = 64 * unit
-  ctx.font = `700 ${size}px ${display}`
-  let lines = wrapText(ctx, lead, safeW)
-  while (lines.length > 3 && size > 36 * unit) {
-    size *= 0.9
+  let size = 112 * unit
+  let lines: string[]
+  for (;;) {
     ctx.font = `700 ${size}px ${display}`
-    lines = wrapText(ctx, lead, safeW)
+    lines = balance(ctx, lead, safeW)
+    if (lines.length <= 3 || size <= 64 * unit) break
+    size = Math.max(64 * unit, size * 0.92)
   }
   const away = ease(revealTime / 0.3)
   ctx.globalAlpha = ease(sceneTime / 0.5) * (1 - away) * fadeOut
   ctx.fillStyle = pair.text
-  const top = y - ((lines.length - 1) * size * 1.15) / 2 - away * 40 * unit
+  const top = h / 2 - ((lines.length - 1) * size * 1.15) / 2 - away * 40 * unit
   lines.forEach((l, i) => ctx.fillText(l, w / 2, top + i * size * 1.15, safeW))
 }
 
@@ -307,7 +321,7 @@ function fitCard(
   for (let size = maxSize * frame.unit; ; size *= 0.92) {
     ctx.font = `700 ${size}px ${display}`
     const pad = size * 0.3
-    const lines = wrapText(ctx, text, frame.safeW * 0.85 - 2 * pad)
+    const lines = wrapText(ctx, text, frame.safeW * 0.9 - 2 * pad)
     const textW = Math.max(...lines.map((l) => ctx.measureText(l).width))
     const h = lines.length * size * 1.05 + 1.6 * pad
     const w = Math.max(textW + 2 * pad, h * 1.3)
@@ -445,18 +459,22 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   const tilt = degrees(s.funFact ? 4 : -3)
   const fixed = labelH + (s.detail ? detailH + gap : 0) + (s.funFact ? badgeH + gap : 0) + gap
   const blocks = s.blocks?.length ? s.blocks : undefined
-  const chart =
-    blocks && layoutChart(frame, blocks, Math.min(9 * 64 * unit, (safeH - fixed) * 0.45))
-  const chartH = chart ? chart.h + gap : 0
-  const cornerRoom = 2 * 80 * unit
+  // The value is the scene's idea, so the card is sized first, leaving a chart only the room for 3 rows
+  // and labels; the chart then takes whatever the card leaves.
+  const chartRoom = blocks ? 4 * 44 * unit + gap : 0
+  // A big number keeps room above and below so its edge lines miss the corner cards.
+  const cornerRoom = s.funFact ? 0 : 2 * 80 * unit
   const card = fitCard(
     ctx,
     frame,
     formatStat(s),
     s.funFact ? 150 : 360,
-    safeH - fixed - chartH - cornerRoom,
+    safeH - fixed - chartRoom - cornerRoom,
     tilt,
   )
+  const chart =
+    blocks &&
+    layoutChart(frame, blocks, Math.min(9 * 64 * unit, safeH - fixed - card.boundsH - gap))
   const [badgeY, labelY, cardY, chartY, detailY] = stack(h / 2, gap, [
     s.funFact ? badgeH : undefined,
     labelH,
@@ -466,7 +484,7 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   ]) as [number, number, number, number, number]
 
   drawLabel(ctx, frame, s.title, labelY)
-  if (s.lead) drawLead(ctx, frame, s.lead, cardY)
+  if (s.lead) drawLead(ctx, frame, s.lead)
   if (revealTime <= 0) return
   if (s.funFact) {
     ctx.globalAlpha = ease(revealTime / 0.4) * fadeOut
@@ -497,16 +515,19 @@ const tintFor = ({ text }: Pair) =>
 function drawTopList(ctx: Ctx, s: RankingSlide, frame: Frame) {
   const { pair, w, h, unit, safeW, safeH, revealTime, fadeOut } = frame
   const [labelH, gap] = [36 * unit, 44 * unit]
-  const pitch = Math.min(128 * unit, (safeH - labelH - gap) / s.items.length)
+  // A tall frame has room for taller pills and larger type. The type grows less than the pills so a name
+  // still has room beside its count.
+  const portrait = h > w
+  const pitch = Math.min((portrait ? 176 : 128) * unit, (safeH - labelH - gap) / s.items.length)
   const pillH = pitch * 0.8
   const listH = s.items.length * pitch - (pitch - pillH)
   const [labelY, listY] = stack(h / 2, gap, [labelH, listH]) as [number, number]
   drawLabel(ctx, frame, s.title, labelY)
-  if (s.lead) drawLead(ctx, frame, s.lead, listY)
+  if (s.lead) drawLead(ctx, frame, s.lead)
 
   const pillW = Math.min(safeW / settlePeak, 960 * unit)
-  const pad = pillH * 0.45
-  const size = Math.min(42 * unit, pillH * 0.42)
+  const size = Math.min((portrait ? 46 : 42) * unit, pillH * 0.42)
+  const pad = Math.min(pillH * 0.45, size * 1.1)
   s.items.forEach(({ label, count }, i) => {
     const p = clamp((revealTime - 0.35 - i * stagger) / 0.5)
     if (p <= 0) return

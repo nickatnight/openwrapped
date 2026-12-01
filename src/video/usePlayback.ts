@@ -5,7 +5,13 @@ import type { Render } from './render'
 
 type PlayAudio = ((from: number, duration: number) => AudioScheduledSourceNode) | null
 
-export function usePlayback(render: Render, duration: number, playAudio: PlayAudio) {
+/** poster is the time shown while paused at the start: a settled frame instead of the intro's blank first one. */
+export function usePlayback(
+  render: Render,
+  duration: number,
+  playAudio: PlayAudio,
+  poster: number,
+) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const time = useRef(0)
   const [playing, setPlaying] = useState(false)
@@ -21,11 +27,11 @@ export function usePlayback(render: Render, duration: number, playAudio: PlayAud
   useEffect(() => {
     if (playing) return
     let live = true
-    void loadFonts().then(() => live && draw(time.current))
+    void loadFonts().then(() => live && draw(time.current || poster))
     return () => {
       live = false
     }
-  }, [playing, draw])
+  }, [playing, draw, poster])
 
   useEffect(() => {
     if (!playing) return

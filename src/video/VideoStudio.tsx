@@ -23,7 +23,12 @@ export function VideoStudio({
   const [error, setError] = useState('')
   const render = useMemo(() => createRenderer(scenes, format), [scenes, format])
   const soundtrack = useSoundtrack(setError)
-  const { canvas, playing, toggle, pause } = usePlayback(render, duration, soundtrack.play)
+  const { canvas, playing, toggle, pause } = usePlayback(
+    render,
+    duration,
+    soundtrack.play,
+    scenes[0].duration / 2,
+  )
   const { progress, saving, start, saveImage } = useExport(setError)
   const name = `${vendor}-${year}-wrapped`.toLowerCase()
 

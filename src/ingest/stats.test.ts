@@ -81,14 +81,15 @@ test('weekdayBlocks counts events per weekday, Monday first', () => {
 
 test('streakBlocks marks the longest streak with 2 quiet days either side', () => {
   const blocks = streakBlocks([at(4, 29), at(4, 30), at(4, 30, 20), at(5, 1), at(5, 9)])
+  // 27 April 2026 is a Monday.
   expect(blocks).toEqual([
-    { label: '27', count: 0 },
-    { label: '28', count: 0 },
-    { label: '29', count: 1 },
-    { label: '30', count: 1 },
-    { label: '1', count: 1 },
-    { label: '2', count: 0 },
-    { label: '3', count: 0 },
+    { label: 'M', count: 0 },
+    { label: 'T', count: 0 },
+    { label: 'W', count: 1 },
+    { label: 'T', count: 1 },
+    { label: 'F', count: 1 },
+    { label: 'S', count: 0 },
+    { label: 'S', count: 0 },
   ])
   expect(streakBlocks([])).toEqual([])
 })
