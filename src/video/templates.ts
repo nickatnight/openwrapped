@@ -66,12 +66,49 @@ export const templates: [Template, ...Template[]] = [
     fg: '#ffffff',
     muted: '#facc15',
     background(ctx, t, w, h) {
+      const s = Math.min(w, h) / 1080
+      const sx = w * (0.9 + 0.03 * Math.sin(t * 0.8))
+      const sy = h * 0.08
+      const sr = Math.min(w, h) * 0.25
       ctx.fillStyle = '#0a0a0a'
       ctx.fillRect(0, 0, w, h)
-      ctx.fillStyle = '#facc15'
+
+      // A dot grid ripples outward from the sun.
+      ctx.fillStyle = '#ffffff'
+      const gap = 90 * s
+      for (let x = gap / 2; x < w; x += gap) {
+        for (let y = gap / 2; y < h; y += gap) {
+          const wave = Math.max(0, Math.sin(Math.hypot(x - sx, y - sy) / (160 * s) - t * 3))
+          const size = (4 + 8 * wave) * s
+          ctx.globalAlpha = 0.12 + 0.28 * wave
+          ctx.fillRect(x - size / 2, y - size / 2, size, size)
+        }
+      }
+
+      // The sun pulses and sends out a ring every two seconds.
+      ctx.globalAlpha = 1
+      ctx.fillStyle = ctx.strokeStyle = '#facc15'
       ctx.beginPath()
-      ctx.arc(w * (0.9 + 0.03 * Math.sin(t * 0.8)), h * 0.08, Math.min(w, h) * 0.25, 0, Math.PI * 2)
+      ctx.arc(sx, sy, sr * (1 + 0.05 * Math.sin(t * 2.4)), 0, Math.PI * 2)
       ctx.fill()
+      const ring = (t / 2) % 1
+      ctx.globalAlpha = 1 - ring
+      ctx.lineWidth = 10 * s
+      ctx.beginPath()
+      ctx.arc(sx, sy, sr * (1.1 + ring * 0.9), 0, Math.PI * 2)
+      ctx.stroke()
+
+      // A ticker band scrolls along the bottom edge.
+      const band = 64 * s
+      ctx.globalAlpha = 1
+      ctx.fillRect(0, h - band, w, band)
+      ctx.fillStyle = '#0a0a0a'
+      ctx.font = `700 ${34 * s}px ui-monospace, Menlo, monospace`
+      ctx.textAlign = 'left'
+      ctx.textBaseline = 'middle'
+      const tile = 'WRAPPED ★ '
+      const tileW = ctx.measureText(tile).width
+      for (let x = -((t * 120 * s) % tileW); x < w; x += tileW) ctx.fillText(tile, x, h - band / 2)
     },
   },
   {
