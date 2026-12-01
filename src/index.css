@@ -133,7 +133,6 @@ main {
   justify-content: space-between;
   gap: var(--s2);
   padding-block: var(--s3);
-  /* Room for the corner ribbon, needed only where the page margin is narrower than it. */
   --fork-room: 9.25rem;
   padding-right: clamp(
     clamp(16px, 5vw, 64px),
@@ -166,7 +165,6 @@ main {
   font-weight: 600;
 }
 
-/* A clipped corner box, so the rotated band adds no scrollbar; only the band takes clicks. */
 .fork-me {
   position: absolute;
   top: 0;
@@ -204,7 +202,6 @@ main {
   .fork-me {
     font-size: 0.6875rem;
   }
-  /* The nav keeps its own row under the wordmark, below the ribbon's reach. */
   .site-header {
     --fork-room: 4rem;
   }
