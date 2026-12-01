@@ -191,6 +191,7 @@ main {
   padding-block: 0.5em;
   background: var(--c2);
   color: var(--c2-ink);
+  text-decoration: none;
   line-height: 1;
   box-shadow: 0 2px 8px rgb(27 16 48 / 0.3);
   transform: translate(50%, -50%) rotate(45deg);
