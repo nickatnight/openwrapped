@@ -10,7 +10,6 @@ export type Render = (ctx: Ctx, t: number) => void
 type Frame = {
   tpl: Template
   w: number
-  h: number
   unit: number
   maxW: number
   sceneTime: number
@@ -73,7 +72,7 @@ export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format, 
     const sceneTime = t - s.start
     const fadeOut = clamp((s.duration - sceneTime) / 0.3)
     const headlineY = headlineYFor(s.kind, w, h)
-    const frame = { tpl, w, h, unit, maxW, sceneTime, fadeOut, headlineY, titleY: headlineY - h * 0.15, footerY }
+    const frame = { tpl, w, unit, maxW, sceneTime, fadeOut, headlineY, titleY: headlineY - h * 0.15, footerY }
     drawAccent(ctx, frame, s.kind === 'ranking' ? 0.45 : 0.9)
     drawProgressBars(ctx, scenes, t, tpl.fg, w, unit)
     ctx.textAlign = 'center'
