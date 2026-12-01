@@ -100,7 +100,6 @@ a:hover,
 a[aria-current='page'] {
   text-decoration: underline 3px;
 }
-/* Weight, not colour, sets prose links apart from body text (WCAG 1.4.1). */
 main a {
   font-weight: 600;
 }
