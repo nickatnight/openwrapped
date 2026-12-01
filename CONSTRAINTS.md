@@ -1,6 +1,6 @@
 # Constraints
 
-Last reviewed: 2026-12-01 (job 004-uber-csv-uploads refreshed the measured rows; job 003-privacy-faq-pages: Umami floor amendment (approved by the user, spec Change 2), axe row for the FAQ and privacy pages, analytics layer rule, sizes)
+Last reviewed: 2026-12-01 (job 005-animated-video-templates refreshed the JS size and test count; job 004-uber-csv-uploads refreshed the measured rows; job 003-privacy-faq-pages: Umami floor amendment (approved by the user, spec Change 2), axe row for the FAQ and privacy pages, analytics layer rule, sizes)
 
 Read this before writing code. Do not weaken it to make a change pass.
 
@@ -30,12 +30,12 @@ Why architecture as a lint rule: dependency direction (UI → video → domain/i
 
 ## Measured, not yet enforced
 
-| Metric | Today (after jobs 004 and 003; main @ 1285ec7 in brackets) | Direction |
+| Metric | Today (after job 005; main @ 6031d97 in brackets) | Direction |
 |---|---|---|
-| JS bundle, gzip | 147.1 kB across the index page's bundled chunks (146.1 kB); FAQ and privacy pages 71.1 kB and 71.2 kB (no such pages). Plus the vendored Umami tracker (`public/umami.js`, 4.5 kB), loaded async when counting is on: the owner chose analytics, so it is outside the 2 kB rule | must not grow by more than 2 kB without a reason in the PR |
-| CSS bundle, gzip | 4.2 kB (3.9 kB) | report in the PR when it changes |
+| JS bundle, gzip | 149.0 kB across the index page's bundled chunks (147.1 kB): job 005 added 1.85 kB, all in the index chunk, which leaves 150 to 185 B under the 2 kB rule for the next change to it. Moving `VideoStudio` behind a dynamic import would take the video code out of this total. FAQ and privacy pages 71.1 kB and 71.2 kB (unchanged). Plus the vendored Umami tracker (`public/umami.js`, 4.5 kB), loaded async when counting is on: the owner chose analytics, so it is outside the 2 kB rule | must not grow by more than 2 kB without a reason in the PR |
+| CSS bundle, gzip | 4.2 kB (4.2 kB, unchanged) | report in the PR when it changes |
 | Display font | one self-hosted variable family, latin subset 29.7 kB woff2, `font-display: swap` | no remote fonts (CSP); a second family needs a reason in the PR |
-| Test count | 82 (49) | must not fall |
+| Test count | 115 (82) | must not fall |
 
 ## Not enforced (and why)
 
