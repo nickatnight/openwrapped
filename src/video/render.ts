@@ -35,7 +35,7 @@ function wrapText(ctx: Ctx, text: string, maxW: number) {
   return lines
 }
 
-export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format): Render {
+export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format, { vendor, year }: { vendor: string; year: number }): Render {
   const unit = Math.min(w, h) / 1080
   const maxW = w * 0.84
   return (ctx, t) => {
@@ -59,6 +59,14 @@ export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format):
     ctx.fillText(s.title, w / 2 - (1 - slide) * 160 * unit, cy - h * 0.15, maxW)
 
     renderScene(s.kind, ctx, s, frame)
+
+    // The closing scene already says OpenWrapped, so the footer leaves with the scene before it.
+    if (s !== scenes.at(-1)) {
+      ctx.globalAlpha = s === scenes.at(-2) ? fadeOut : 1
+      ctx.fillStyle = tpl.muted
+      ctx.font = `600 ${30 * unit}px ${tpl.font}`
+      ctx.fillText(`OpenWrapped · ${vendor} ${year}`, w / 2, h - 100 * unit, maxW)
+    }
     ctx.globalAlpha = 1
   }
 }

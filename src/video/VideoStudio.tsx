@@ -14,7 +14,7 @@ export function VideoStudio({ vendor, year, slides }: { vendor: string; year: nu
   const [template, setTemplate] = useState(templates[0])
   const [format, setFormat] = useState(formats[0])
   const [error, setError] = useState('')
-  const render = useMemo(() => createRenderer(scenes, template, format), [scenes, template, format])
+  const render = useMemo(() => createRenderer(scenes, template, format, { vendor, year }), [scenes, template, format, vendor, year])
   const soundtrack = useSoundtrack(setError)
   const { canvas, playing, toggle, pause } = usePlayback(render, duration, soundtrack.play)
   const { progress, start } = useExport(setError)

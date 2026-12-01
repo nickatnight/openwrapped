@@ -34,7 +34,8 @@ const scenes = buildScenes('Netflix', 2026, [
   { kind: 'stat', title: 'Hours watched', value: 110, detail: '3 viewing sessions' },
   { kind: 'ranking', title: 'Top shows', unit: 'sessions', items: [{ label: 'Stranger Things', count: 2 }, { label: 'The Bear', count: 1 }] },
 ])
-const render = createRenderer(scenes, templates[0], formats[0])
+const brand = { vendor: 'Netflix', year: 2026 }
+const render = createRenderer(scenes, templates[0], formats[0], brand)
 const textAt = (t: number) => {
   const { ctx, texts } = recordingCtx()
   render(ctx, t)
@@ -42,11 +43,16 @@ const textAt = (t: number) => {
 }
 
 test('a stat scene draws its title, counted-up value and detail', () => {
-  expect(textAt(2.5 + 3)).toEqual(['Hours watched', '110', '3 viewing sessions'])
+  expect(textAt(2.5 + 3)).toEqual(['Hours watched', '110', '3 viewing sessions', 'OpenWrapped · Netflix 2026'])
 })
 
 test('a ranking scene draws the top item and the numbered list', () => {
-  expect(textAt(6 + 3)).toEqual(['Top shows', 'Stranger Things', '1. Stranger Things (2 sessions)', '2. The Bear (1 sessions)'])
+  expect(textAt(6 + 3)).toEqual(['Top shows', 'Stranger Things', '1. Stranger Things (2 sessions)', '2. The Bear (1 sessions)', 'OpenWrapped · Netflix 2026'])
+})
+
+test('the footer wordmark shows on data scenes but not on the closing scene', () => {
+  expect(textAt(0.5)).toContain('OpenWrapped · Netflix 2026')
+  expect(textAt(9.5 + 1.2)).toEqual(['Get yours at', 'OpenWrapped', 'Made in your browser, from your own data'])
 })
 
 test('a stat scene shows a partly counted value mid-count', () => {
@@ -57,7 +63,7 @@ test('a stat scene shows a partly counted value mid-count', () => {
 
 test('a scene draws an entry accent behind the value early on, gone by its middle', () => {
   // A blank background, so every stroke comes from the scene itself.
-  const draw = createRenderer(scenes, { ...templates[0], background: () => {} }, formats[0])
+  const draw = createRenderer(scenes, { ...templates[0], background: () => {} }, formats[0], brand)
   const strokesAt = (t: number) => {
     const { ctx, calls } = recordingCtx()
     draw(ctx, t)
@@ -72,7 +78,7 @@ test('a ranking scene draws bars proportional to the counts, labelled with the l
     { kind: 'ranking', title: 'Top shows', unit: 'sessions', items: [{ label: 'Dark', count: 4 }, { label: 'Arcane', count: 2 }, { label: 'Ozark', count: 1 }] },
   ])
   const { ctx, calls, texts } = recordingCtx()
-  createRenderer(ranked, { ...templates[0], background: () => {} }, formats[0])(ctx, 2.5 + 3)
+  createRenderer(ranked, { ...templates[0], background: () => {} }, formats[0], brand)(ctx, 2.5 + 3)
   const widths = calls.filter((c) => c[0] === 'roundRect').map((c) => Number(c[3]))
   const full = Math.max(...widths)
   expect(widths).toEqual(expect.arrayContaining([full, full / 2, full / 4]))
@@ -81,7 +87,7 @@ test('a ranking scene draws bars proportional to the counts, labelled with the l
 
 describe.each(templates)('$name template', (tpl) => {
   test.each(formats)('draws the same calls for the same t in $name', (format) => {
-    const draw = createRenderer(scenes, tpl, format)
+    const draw = createRenderer(scenes, tpl, format, brand)
     const a = recordingCtx()
     const b = recordingCtx()
     draw(a.ctx, 7.3)
