@@ -47,7 +47,9 @@ export const totalDuration = (scenes: Scenes) => scenes.reduce((sum, s) => sum +
 export const sceneAt = (scenes: Scenes, t: number) =>
   scenes.filter((s) => s.start <= t).at(-1) ?? scenes[0]
 
-export const outTime = 0.3
+export const sceneExitSeconds = 0.3
+// On the exact edge of the exit, float error already starts the wipe.
+const floatMarginSeconds = 0.1
 
 export const cardTimes = (scenes: Scenes) =>
   scenes.map((scene, i) => ({
@@ -55,5 +57,5 @@ export const cardTimes = (scenes: Scenes) =>
     t:
       i === scenes.length - 1
         ? totalDuration(scenes)
-        : scene.start + scene.duration - outTime - 0.1,
+        : scene.start + scene.duration - sceneExitSeconds - floatMarginSeconds,
   }))
