@@ -30,7 +30,7 @@ pnpm build      # type check, then build to dist/
 
 ## Contributing
 
-To add a vendor, write a parser in `src/vendors/`, register it in `src/vendors/index.ts`, add its name to `src/vendors/names.ts`, and add a test against a fixture in `src/vendors/fixtures.ts`.
+To add a vendor, write a parser in `src/vendors/`, register it in `src/vendors/index.ts`, and add its name to `src/vendors/names.ts` and to the meta description in `index.html`. Add a fixture test like `src/vendors/doordash.test.ts`; shared fixtures live in `src/vendors/fixtures.ts`.
 The quality bar for every change is in [CONSTRAINTS.md](CONSTRAINTS.md).
 
 ## License
