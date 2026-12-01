@@ -93,11 +93,16 @@ h3 {
 
 a {
   color: inherit;
+  text-decoration: none;
   text-underline-offset: 0.2em;
 }
 a:hover,
 a[aria-current='page'] {
-  text-decoration-thickness: 3px;
+  text-decoration: underline 3px;
+}
+/* Weight, not colour, sets prose links apart from body text (WCAG 1.4.1). */
+main a {
+  font-weight: 600;
 }
 
 :focus-visible {
@@ -136,7 +141,6 @@ main {
   font-size: 1.5rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-  text-decoration: none;
 }
 .site-header nav,
 .footer-links {
