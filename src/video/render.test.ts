@@ -1,23 +1,33 @@
-import { expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import { formats } from './formats'
 import { createRenderer, type Ctx } from './render'
 import { templates } from './templates'
 import { buildScenes } from './timeline'
 
+/** A fake 2D context that logs every method call and property write with its arguments. */
 function recordingCtx() {
-  const texts: string[] = []
-  const ctx = {
-    font: '10px sans-serif',
-    fillStyle: '',
-    globalAlpha: 1,
-    textAlign: 'start',
-    textBaseline: 'alphabetic',
-    measureText: (text: string) => ({ width: text.length * 10 }),
-    fillText: (text: string) => void texts.push(text),
-    fillRect: () => {},
-    createLinearGradient: () => ({ addColorStop: () => {} }),
-  }
-  return { ctx: ctx as unknown as Ctx, texts }
+  const calls: unknown[][] = []
+  const props: Record<string, unknown> = { font: '10px sans-serif', globalAlpha: 1 }
+  const gradient = { addColorStop: (...args: unknown[]) => void calls.push(['addColorStop', ...args]) }
+  const ctx = new Proxy(
+    {},
+    {
+      get: (_, key: string) =>
+        key in props
+          ? props[key]
+          : (...args: unknown[]) => {
+              calls.push([key, ...args])
+              return key === 'measureText' ? { width: String(args[0]).length * 10 } : gradient
+            },
+      set: (_, key: string, value: unknown) => {
+        props[key] = value
+        calls.push([key, typeof value === 'object' ? 'gradient' : value])
+        return true
+      },
+    },
+  )
+  const texts = () => calls.filter((c) => c[0] === 'fillText').map((c) => c[1])
+  return { ctx: ctx as Ctx, calls, texts }
 }
 
 const scenes = buildScenes('Netflix', 2026, [
@@ -28,7 +38,7 @@ const render = createRenderer(scenes, templates[0], formats[0])
 const textAt = (t: number) => {
   const { ctx, texts } = recordingCtx()
   render(ctx, t)
-  return texts
+  return texts()
 }
 
 test('a stat scene draws its title, counted-up value and detail', () => {
@@ -43,4 +53,25 @@ test('a stat scene shows a partly counted value mid-count', () => {
   const value = Number(textAt(2.5 + 0.9)[1])
   expect(value).toBeGreaterThan(0)
   expect(value).toBeLessThan(110)
+})
+
+describe.each(templates)('$name template', (tpl) => {
+  test.each(formats)('draws the same calls for the same t in $name', (format) => {
+    const draw = createRenderer(scenes, tpl, format)
+    const a = recordingCtx()
+    const b = recordingCtx()
+    draw(a.ctx, 7.3)
+    draw(b.ctx, 7.3)
+    expect(a.calls.length).toBeGreaterThan(0)
+    expect(a.calls).toEqual(b.calls)
+  })
+
+  test('its background moves within a scene', () => {
+    const { w, h } = formats[0]
+    const a = recordingCtx()
+    const b = recordingCtx()
+    tpl.background(a.ctx, 3, w, h)
+    tpl.background(b.ctx, 3.5, w, h)
+    expect(a.calls).not.toEqual(b.calls)
+  })
 })
