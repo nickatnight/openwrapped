@@ -69,10 +69,11 @@ function highlightPeak(blocks: Blocks, preferred?: number): Blocks {
 export const monthBlocks = (dates: Date[]) =>
   highlightPeak(lettered('JFMAMJJASOND', (d) => d.getMonth(), dates))
 
+const weekdayLetters = 'MTWTFSS'
 const weekdayOf = (d: Date) => (d.getDay() + 6) % 7
 
 export const weekdayBlocks = (dates: Date[], busiestDate?: Date) =>
-  highlightPeak(lettered('MTWTFSS', weekdayOf, dates), busiestDate && weekdayOf(busiestDate))
+  highlightPeak(lettered(weekdayLetters, weekdayOf, dates), busiestDate && weekdayOf(busiestDate))
 
 const streakShown = 28
 
@@ -83,7 +84,7 @@ export function streakBlocks(dates: Date[]): Blocks {
   const quietBefore = shown < length ? 0 : 2
   const start = first + length - shown - quietBefore
   return Array.from({ length: quietBefore + shown + 2 }, (_, i) => ({
-    label: 'MTWTFSS'[(new Date((start + i) * 864e5).getUTCDay() + 6) % 7] ?? '',
+    label: weekdayLetters[(new Date((start + i) * 864e5).getUTCDay() + 6) % 7] ?? '',
     count: i >= quietBefore && i < quietBefore + shown ? 1 : 0,
   }))
 }
