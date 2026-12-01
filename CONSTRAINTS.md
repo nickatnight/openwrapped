@@ -41,7 +41,7 @@ Why architecture as a lint rule: dependency direction (UI → video → domain/i
 
 ## Not enforced (and why)
 
-- Coverage: no coverage tool installed; tests are written per new pure function instead (see spec). Revisit with `@vitest/coverage-v8` when the codebase grows.
+- Coverage: measured, not enforced. CI runs `pnpm test --coverage` (`@vitest/coverage-v8`, every file under `src/` except tests) and uploads `coverage/lcov.info` to Codecov on every pull request and on `main`. No threshold fails CI, and a failed upload doesn't either. Tests are still written per new pure function (see spec).
 - Performance budgets (Lighthouse): no Lighthouse run in CI yet; the JS and CSS sizes above are the proxy. Add a Lighthouse row when the site has a deploy to measure.
 
 ## Exceptions
