@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { loadFonts } from './fonts'
 import type { Render } from './render'
 
 type PlayAudio = ((from: number, duration: number) => AudioScheduledSourceNode) | null
@@ -18,7 +19,12 @@ export function usePlayback(render: Render, duration: number, playAudio: PlayAud
   )
 
   useEffect(() => {
-    if (!playing) draw(time.current)
+    if (playing) return
+    let live = true
+    void loadFonts().then(() => live && draw(time.current))
+    return () => {
+      live = false
+    }
   }, [playing, draw])
 
   useEffect(() => {

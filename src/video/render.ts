@@ -67,7 +67,7 @@ function headlineYFor(kind: Slide['kind'], w: number, h: number) {
 }
 
 const wipeTime = 0.3
-const font = theme.fonts.display
+const { display, body } = theme.fonts
 
 // Blobs tint toward the opposite of the text colour, so they can only raise text contrast.
 function drawBackground(ctx: Ctx, { bg, text }: Pair, t: number, w: number, h: number) {
@@ -132,7 +132,7 @@ export function createRenderer(
     const slide = ease(sceneTime / 0.5)
     ctx.globalAlpha = slide * fadeOut
     ctx.fillStyle = pair.text
-    ctx.font = `600 ${52 * unit}px ${font}`
+    ctx.font = `600 ${52 * unit}px ${body}`
     ctx.fillText(s.title, w / 2 - (1 - slide) * 160 * unit, frame.titleY, maxW)
 
     renderScene(s.kind, ctx, s, frame)
@@ -168,7 +168,7 @@ function drawProgressBars(
 
 function fitHeadline(ctx: Ctx, text: string, maxW: number, maxH: number, unit: number) {
   for (let size = 200 * unit; ; size *= 0.9) {
-    ctx.font = `800 ${size}px ${font}`
+    ctx.font = `700 ${size}px ${display}`
     const lines = wrapText(ctx, text, maxW)
     const fits =
       lines.length <= 2 &&
@@ -186,7 +186,7 @@ function drawFooter(
 ) {
   ctx.globalAlpha = fadesWithScene ? fadeOut : 1
   ctx.fillStyle = pair.text
-  ctx.font = `600 ${30 * unit}px ${font}`
+  ctx.font = `600 ${30 * unit}px ${body}`
   ctx.fillText(text, w / 2, footerY, maxW)
 }
 
@@ -245,7 +245,7 @@ function drawHeadline(
   ctx.save()
   ctx.translate(w / 2, headlineY)
   ctx.scale(k, k)
-  ctx.font = `800 ${size}px ${font}`
+  ctx.font = `700 ${size}px ${display}`
   ctx.globalAlpha = ease(pop / 0.5) * fadeOut
   lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * size * 1.1, maxW))
   ctx.restore()
@@ -258,7 +258,7 @@ function drawDetail(
   y: number,
 ) {
   ctx.fillStyle = pair.text
-  ctx.font = `500 ${40 * unit}px ${font}`
+  ctx.font = `500 ${40 * unit}px ${body}`
   ctx.globalAlpha = ease((sceneTime - 0.9) / 0.4) * fadeOut * 0.9
   ctx.fillText(detail, w / 2, y, maxW)
 }
@@ -277,7 +277,7 @@ function drawBars(
   const barH = pitch * 0.78
   const x = w / 2 - barsW / 2
   ctx.textAlign = 'left'
-  ctx.font = `600 ${Math.min(40 * unit, barH * 0.5)}px ${font}`
+  ctx.font = `600 ${Math.min(40 * unit, barH * 0.5)}px ${body}`
   const lines = rankingLines(s)
   s.items.forEach(({ count }, i) => {
     const grow = ease((sceneTime - 0.7 - i * 0.12) / 0.7)

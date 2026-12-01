@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import { errorMessage } from '../errorMessage'
 import { exportMp4, type ExportOptions } from './encode'
+import { loadFonts } from './fonts'
 
 export function useExport(setError: (message: string) => void) {
   const [progress, setProgress] = useState<number | null>(null)
@@ -10,6 +11,7 @@ export function useExport(setError: (message: string) => void) {
     setError('')
     setProgress(0)
     try {
+      await loadFonts()
       downloadBlob(await exportMp4({ ...options, onProgress: setProgress }), filename)
     } catch (e) {
       setError(`Export failed: ${errorMessage(e)}`)

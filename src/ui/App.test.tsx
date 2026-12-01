@@ -294,3 +294,24 @@ test('the video studio offers a size but no template to pick', async () => {
   expect(screen.getByRole('combobox', { name: 'Size' })).toBeTruthy()
   expect(screen.queryByRole('combobox', { name: /template/i })).toBeNull()
 })
+
+test('export waits for the video fonts before it starts', async () => {
+  let fontsLoaded = () => {}
+  const pending = new Promise<void>((resolve) => (fontsLoaded = resolve))
+  Object.defineProperty(document, 'fonts', { value: { load: () => pending }, configurable: true })
+  try {
+    render(<App />)
+    fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+      target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+    })
+    await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+    fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
+    // jsdom has no VideoEncoder, so a started export fails at once with a readable error.
+    await new Promise((r) => setTimeout(r, 20))
+    expect(screen.queryByRole('alert')).toBeNull()
+    fontsLoaded()
+    expect((await screen.findByRole('alert')).textContent).toMatch(/can't encode video/)
+  } finally {
+    Reflect.deleteProperty(document, 'fonts')
+  }
+})
