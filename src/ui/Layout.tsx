@@ -13,15 +13,21 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
       {label}
     </a>
   )
+  const wordmark = (
+    <>
+      <img src={`${base}favicon.svg`} alt="" width="32" height="32" />
+      OpenWrapped
+    </>
+  )
   return (
     <>
       <header className="site-header">
         {/* On the home page a link would reload it and drop any wraps already made. */}
         {page === 'home' ? (
-          <span className="wordmark">OpenWrapped</span>
+          <span className="wordmark">{wordmark}</span>
         ) : (
           <a className="wordmark" href={base}>
-            OpenWrapped
+            {wordmark}
           </a>
         )}
         <nav aria-label="Site">
