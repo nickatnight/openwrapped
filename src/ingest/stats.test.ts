@@ -112,3 +112,20 @@ test("the busiest day's chart highlights the card's weekday when it ties for the
   expect(busiest?.blocks?.filter((b) => b.highlight).map((b) => b.label)).toEqual(['S'])
   expect(busiest?.blocks?.[6]).toMatchObject({ count: 3, highlight: true })
 })
+
+test("the busiest day's chart flags nothing when the card's weekday is not the weekday peak", () => {
+  // Three rides on Sunday 17 May; four Tuesdays with one ride each make Tuesday the busiest weekday.
+  const dates = [
+    at(5, 17, 9),
+    at(5, 17, 12),
+    at(5, 17, 20),
+    at(5, 5),
+    at(5, 12),
+    at(5, 19),
+    at(5, 26),
+  ]
+  const [busiest] = funFacts(dates, 'rides')
+  expect(busiest?.value).toBe('Sunday, May 17')
+  expect(busiest?.blocks?.some((b) => b.highlight)).toBe(false)
+  expect(busiest?.blocks?.map((b) => b.count)).toEqual([0, 4, 0, 0, 0, 0, 3])
+})

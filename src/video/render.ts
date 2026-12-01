@@ -324,7 +324,7 @@ function fitCard(
   for (let size = maxSize * frame.unit; ; size *= 0.92) {
     ctx.font = `700 ${size}px ${display}`
     const pad = size * 0.3
-    const lines = wrapText(ctx, text.slice(0, maxChars), frame.safeW * 0.9 - 2 * pad)
+    const lines = balance(ctx, text.slice(0, maxChars), frame.safeW * 0.9 - 2 * pad)
     const textW = Math.max(...lines.map((l) => ctx.measureText(l).width))
     const h = lines.length * size * 1.05 + 1.6 * pad
     const w = Math.max(textW + 2 * pad, h * 1.3)

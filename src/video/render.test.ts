@@ -10,6 +10,7 @@ function recordingCtx() {
   let props: Record<string, unknown> = { font: '10px sans-serif', globalAlpha: 1 }
   const saved: (typeof props)[] = []
   const alphas: number[] = []
+  let measured = 0
   const ctx = new Proxy(
     {},
     {
@@ -24,8 +25,11 @@ function recordingCtx() {
               if (key === 'fillText') alphas.push(Number(props.globalAlpha))
               const size = parseFloat(String(props.font).match(/([0-9.]+)px/)?.[1] ?? '10')
               const spacing = parseFloat(String(props.letterSpacing ?? '0')) || 0
-              if (key === 'measureText')
+              if (key === 'measureText') {
+                // A real measureText costs time in proportion to the text, so tests can bound the work.
+                measured += String(args[0]).length
                 return { width: String(args[0]).length * (size * 0.6 + spacing) }
+              }
             },
       set: (_, key: string, value: unknown) => {
         props[key] = value
@@ -35,7 +39,7 @@ function recordingCtx() {
     },
   )
   const texts = () => calls.filter((c) => c[0] === 'fillText').map((c) => c[1])
-  return { ctx: ctx as Ctx, calls, texts, alphas }
+  return { ctx: ctx as Ctx, calls, texts, alphas, measured: () => measured }
 }
 
 const scenes = buildScenes('Netflix', 2026, [
@@ -146,11 +150,15 @@ test.each(formats)(
       for (const t of times) {
         const a = recordingCtx()
         const b = recordingCtx()
+        const fresh = recordingCtx()
         draw(a.ctx, t)
         draw(recordingCtx().ctx, t + 1.7)
         draw(b.ctx, t)
+        // A renderer that has drawn nothing yet must agree too, so state kept between calls can't hide.
+        createRenderer(video, format)(fresh.ctx, t)
         expect(a.calls.length).toBeGreaterThan(0)
         expect(a.calls, `at ${t.toFixed(2)} s`).toEqual(b.calls)
+        expect(b.calls, `at ${t.toFixed(2)} s`).toEqual(fresh.calls)
       }
     }
   },
@@ -685,7 +693,7 @@ test.each(formats)(
     const scene = long[1]!
     const draw = createRenderer(long, format)
     const accent = pairFor(1).accent
-    const { ctx, calls } = recordingCtx()
+    const { ctx, calls, texts } = recordingCtx()
     draw(ctx, scene.start + scene.duration - 0.31)
     let alpha = 1
     let style: unknown
@@ -697,6 +705,9 @@ test.each(formats)(
     })
     expect(lit).toHaveLength(60)
     for (const sq of squares(calls)) expect(Number(sq.side)).toBeGreaterThanOrEqual(24)
+    // A chart wrapped over several rows drops its day labels, and stays inside the safe area.
+    expect(texts().filter((t) => /^\d+$/.test(String(t)))).toEqual([])
+    expect(outside(format, calls)).toEqual([])
   },
 )
 
@@ -824,7 +835,8 @@ test.each(formats)(
     createRenderer(counted, format)(ctx, month.start + month.leadIn * 0.6)
     const lines = textsWithSize(calls).slice(1)
     expect(lines.map((l) => l.text).join(' ')).toBe('When did you order the most?')
-    for (const line of lines) expect(line.size).toBeGreaterThanOrEqual(96)
+    // A short lead keeps the full 112 px, or at most one shrink step.
+    for (const line of lines) expect(line.size).toBeGreaterThanOrEqual(112 * 0.92)
     const middle = (lines[0]!.y + lines.at(-1)!.y) / 2
     expect(Math.abs(middle - format.h / 2)).toBeLessThan(1)
     expect(lines.at(-1)!.text.split(' ').length).toBeGreaterThan(1)
@@ -835,9 +847,13 @@ test.each(formats)("in $name a fun fact's value stays the scene's biggest text",
   const day = statScenes.find((s) => s.title === 'Busiest day')!
   const { ctx, calls } = recordingCtx()
   createRenderer(statScenes, format)(ctx, day.start + day.leadIn + 2.5)
-  const value = textsWithSize(calls).filter((t) => /Wednesday|September/.test(t.text))
+  const all = textsWithSize(calls)
+  const onCard = card(calls, pairFor(statScenes.indexOf(day)).accent).texts
+  const value = all.filter((t) => onCard.includes(t.text))
   expect(value.length).toBeGreaterThan(0)
   for (const line of value) expect(line.size).toBeGreaterThanOrEqual(96)
+  const others = all.filter((t) => !value.includes(t)).map((t) => t.size)
+  expect(Math.max(...others)).toBeLessThan(Math.min(...value.map((t) => t.size)))
 })
 
 test('a portrait top list sets its pills larger than a square one', () => {
@@ -870,9 +886,11 @@ test('a huge label from a bad file is cut short quickly instead of stalling the 
   ])
   const started = performance.now()
   for (const s of huge.slice(1, -1)) {
-    const { ctx, texts } = recordingCtx()
+    const { ctx, texts, measured } = recordingCtx()
     createRenderer(huge, formats[0])(ctx, s.start + s.leadIn + 2)
     expect(texts().length).toBeGreaterThan(0)
+    // Cutting a 220k-character label a character at a time would measure billions of characters.
+    expect(measured()).toBeLessThan(1_000_000)
   }
   expect(performance.now() - started).toBeLessThan(1000)
 })
@@ -921,3 +939,36 @@ test.each(formats)(
     expect(outside(format, calls)).toEqual([])
   },
 )
+
+test('a longer lead shrinks from 112 px until it fits in 3 lines', () => {
+  const leads = buildScenes('DoorDash', 2026, [
+    {
+      kind: 'stat',
+      title: 'Spent on food',
+      value: 1234,
+      lead: 'How much did all that food cost you this year?',
+    },
+  ])
+  const scene = leads[1]!
+  const { ctx, calls } = recordingCtx()
+  createRenderer(leads, formats[1]!)(ctx, scene.start + scene.leadIn * 0.6)
+  const lead = textsWithSize(calls).slice(1)
+  expect(lead.length).toBeLessThanOrEqual(3)
+  expect(lead[0]!.size).toBeLessThan(112)
+  expect(lead[0]!.size).toBeGreaterThanOrEqual(64)
+})
+
+test('a lead too long for 3 lines stops shrinking at 64 px', () => {
+  const leads = buildScenes('DoorDash', 2026, [
+    {
+      kind: 'stat',
+      title: 'Spent on food',
+      value: 1234,
+      lead: 'So how much of your hard-earned money went on food this year, before the fees, the tax and the tip?',
+    },
+  ])
+  const scene = leads[1]!
+  const { ctx, calls } = recordingCtx()
+  createRenderer(leads, formats[1]!)(ctx, scene.start + scene.leadIn * 0.6)
+  for (const line of textsWithSize(calls).slice(1)) expect(line.size).toBe(64)
+})

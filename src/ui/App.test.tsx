@@ -295,17 +295,18 @@ test('the video studio offers a size but no template to pick', async () => {
   expect(screen.queryByRole('combobox', { name: /template/i })).toBeNull()
 })
 
-test('export waits for the video fonts before it starts', async () => {
-  let fontsLoaded = () => {}
-  const pending = new Promise<void>((resolve) => (fontsLoaded = resolve))
-  Object.defineProperty(document, 'fonts', { value: { load: () => pending }, configurable: true })
+test('export waits for the fonts that cover its text before it starts', async () => {
+  const { release: fontsLoaded, asked } = holdFonts()
   try {
     render(<App />)
     fireEvent.change(screen.getByLabelText(/drop export zips/i), {
-      target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+      target: { files: [new File([accentedCsv], 'ViewingActivity.csv')] },
     })
     await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
-    fireEvent.click(await screen.findByRole('button', { name: 'Export MP4' }))
+    const exportButton = await screen.findByRole('button', { name: 'Export MP4' })
+    const before = asked.length
+    fireEvent.click(exportButton)
+    asksForDrawnText(asked.slice(before))
     expect(screen.getByRole('button', { name: 'Save image' })).toHaveProperty('disabled', true)
     // jsdom has no VideoEncoder, so a started export fails at once with a readable error.
     await new Promise((r) => setTimeout(r, 20))
@@ -364,24 +365,38 @@ function stubCanvas() {
   return drawn
 }
 
+/** Holds document.fonts.load until released, recording the text each call asks to cover. */
 function holdFonts() {
   let release = () => {}
   const pending = new Promise<void>((resolve) => (release = resolve))
-  Object.defineProperty(document, 'fonts', { value: { load: () => pending }, configurable: true })
-  return release
+  const asked: string[] = []
+  const load = (_font: string, text = '') => {
+    asked.push(text)
+    return pending
+  }
+  Object.defineProperty(document, 'fonts', { value: { load }, configurable: true })
+  return { release, asked }
 }
 
-test('the preview waits for the video fonts before it draws', async () => {
+// A show whose name needs the latin-ext subsets, so a load without the drawn text would miss them.
+const accentedCsv = `${netflixCsv}Sam,2026-03-04 20:00:00,00:30:00,,Łódź Nights: Season 1: One,,iPhone,00:30:00,00:30:00,US (United States)\n`
+const asksForDrawnText = (asked: string[]) => {
+  expect(asked.length).toBeGreaterThan(0)
+  for (const text of asked) expect(text).toContain('Ł')
+}
+
+test('the preview waits for the fonts that cover its text before it draws', async () => {
   const drawn = stubCanvas()
-  const release = holdFonts()
+  const { release, asked } = holdFonts()
   try {
     render(<App />)
     fireEvent.change(screen.getByLabelText(/drop export zips/i), {
-      target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+      target: { files: [new File([accentedCsv], 'ViewingActivity.csv')] },
     })
     await screen.findByRole('combobox', { name: 'Size' })
     await new Promise((r) => setTimeout(r, 20))
     expect(drawn.size).toBe(0)
+    asksForDrawnText(asked)
     release()
     // Paused at the start, the preview shows the settled intro rather than its blank first frame.
     await waitFor(() =>
@@ -393,7 +408,7 @@ test('the preview waits for the video fonts before it draws', async () => {
   }
 })
 
-test('Save image waits for the fonts, then downloads the share card as a PNG at the chosen size', async () => {
+test('Save image waits for the fonts that cover its text, then downloads the share card as a PNG at the chosen size', async () => {
   // downloadBlob revokes its URL a second later; fake timers let the test run that before restoring URL.
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
   const drawn = stubCanvas()
@@ -413,17 +428,19 @@ test('Save image waits for the fonts, then downloads the share card as a PNG at 
   })
   URL.createObjectURL = () => 'blob:share'
   URL.revokeObjectURL = () => {}
-  const release = holdFonts()
+  const { release, asked } = holdFonts()
   try {
     render(<App />)
     fireEvent.change(screen.getByLabelText(/drop export zips/i), {
-      target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+      target: { files: [new File([accentedCsv], 'ViewingActivity.csv')] },
     })
     await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
     fireEvent.change(await screen.findByRole('combobox', { name: 'Size' }), {
       target: { value: '1:1 (Feed)' },
     })
+    const before = asked.length
     fireEvent.click(screen.getByRole('button', { name: 'Save image' }))
+    asksForDrawnText(asked.slice(before))
     await new Promise((r) => setTimeout(r, 20))
     expect(saved).toEqual([])
     release()
