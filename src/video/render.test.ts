@@ -1,9 +1,14 @@
-import { expect, test } from 'vitest'
+import { assert, expect, test } from 'vitest'
 
 import { formats } from './formats'
 import { type Ctx, cornerCardSize, createRenderer, progressBarHeight } from './render'
 import { pairFor } from './theme'
 import { buildScenes, type Scenes, totalDuration } from './timeline'
+
+function defined<T>(x: T | null | undefined): T {
+  assert(x != null)
+  return x
+}
 
 function recordingCtx() {
   const calls: unknown[][] = []
@@ -55,7 +60,7 @@ const scenes = buildScenes('Netflix', 2026, [
   },
 ])
 const render = createRenderer(scenes, formats[0])
-const into = (sc: Scenes, i: number, sceneTime: number) => sc[i]!.start + sceneTime
+const into = (sc: Scenes, i: number, sceneTime: number) => defined(sc[i]).start + sceneTime
 const textAt = (t: number) => {
   const { ctx, texts } = recordingCtx()
   render(ctx, t)
@@ -246,7 +251,7 @@ const statScenes = buildScenes('Netflix', 2026, [
     value: 'Wednesday, September 30',
     detail: '12 orders',
     lead: 'Which day had the most orders of all, by a long way, all year?',
-    blocks: [3, 9, 12, 4, 2, 7, 1].map((count, i) => ({ label: 'MTWTFSS'[i]!, count })),
+    blocks: [3, 9, 12, 4, 2, 7, 1].map((count, i) => ({ label: defined('MTWTFSS'[i]), count })),
     funFact: true,
   },
   {
@@ -255,7 +260,7 @@ const statScenes = buildScenes('Netflix', 2026, [
     value: 'March',
     lead: 'When did you order the most?',
     blocks: [5, 2, 40, 9, 0, 1, 3, 3, 8, 12, 20, 6].map((count, i) => ({
-      label: 'JFMAMJJASOND'[i]!,
+      label: defined('JFMAMJJASOND'[i]),
       count,
     })),
     funFact: true,
@@ -362,7 +367,7 @@ test('a fun fact gets a "Fun fact" pill and a smaller card than a big number', (
 test('a top list draws its title, then a pill per item with rank, label and count', () => {
   // The square frame keeps the base pill size, so the fake 0.6 em widths leave the labels whole.
   const { ctx, texts } = recordingCtx()
-  createRenderer(scenes, formats[1]!)(ctx, into(scenes, 2, 2))
+  createRenderer(scenes, defined(formats[1]))(ctx, into(scenes, 2, 2))
   expect(texts()).toEqual([
     'TOP SHOWS',
     '1',
@@ -403,7 +408,7 @@ test('pills appear one after another, 80 ms apart', () => {
     }
     return NaN
   })
-  const gaps = firstSeen.slice(1).map((ms, i) => ms - firstSeen[i]!)
+  const gaps = firstSeen.slice(1).map((ms, i) => ms - defined(firstSeen[i]))
   for (const gap of gaps) expect(Math.abs(gap - 80)).toBeLessThanOrEqual(4)
 })
 
@@ -421,7 +426,7 @@ const longList = buildScenes('DoorDash', 2026, [
 
 test.each(formats)('in $name a five-item top list stays inside the safe area', (format) => {
   const draw = createRenderer(longList, format)
-  const { start, duration } = longList[1]!
+  const { start, duration } = defined(longList[1])
   for (let t = start; t < start + duration; t += 0.05) {
     const { ctx, calls } = recordingCtx()
     draw(ctx, t)
@@ -431,7 +436,7 @@ test.each(formats)('in $name a five-item top list stays inside the safe area', (
 
 test('a label too long for its pill is cut short with an ellipsis', () => {
   const { ctx, texts } = recordingCtx()
-  createRenderer(longList, formats[1]!)(ctx, into(longList, 1, 2))
+  createRenderer(longList, defined(formats[1]))(ctx, into(longList, 1, 2))
   const labels = texts().filter((x) => String(x).startsWith('Golden Wok'))
   expect(labels).toHaveLength(5)
   for (const label of labels) expect(String(label)).toMatch(/\u2026$/)
@@ -503,7 +508,7 @@ const counted = buildScenes('DoorDash', 2026, [
     value: 'March',
     lead: 'When did you order the most?',
     blocks: [1, 0, 4, 2, 0, 0, 0, 0, 0, 0, 0, 1].map((count, i) => ({
-      label: 'JFMAMJJASOND'[i]!,
+      label: defined('JFMAMJJASOND'[i]),
       count,
     })),
     funFact: true,
@@ -516,7 +521,7 @@ const counted = buildScenes('DoorDash', 2026, [
     funFact: true,
   },
 ])
-const month = counted[1]!
+const month = defined(counted[1])
 
 test('during the lead-in only the label and the lead line show', () => {
   const { ctx, texts, calls } = recordingCtx()
@@ -551,7 +556,7 @@ test('in the reveal the value pops and the month chart stacks a square per order
 })
 
 test('a streak lights its days up one by one in the accent, between quiet days', () => {
-  const streak = counted[2]!
+  const streak = defined(counted[2])
   const litAt = (sceneTime: number) => {
     const { ctx, calls } = recordingCtx()
     createRenderer(counted, formats[0])(ctx, into(counted, 2, sceneTime))
@@ -577,12 +582,12 @@ test('progress is a thin bar per scene, past ones full and the current one filli
       return isProgress(c) ? [{ alpha, width: Number(c[3]) }] : []
     })
   }
-  const current = share[2]!
+  const current = defined(share[2])
   const bars = fillsAt(current.start + current.duration / 2)
   const tracks = bars.filter((b) => b.alpha < 1)
   const filled = bars.filter((b) => b.alpha === 1).map((b) => b.width)
   expect(tracks).toHaveLength(share.length)
-  const full = tracks[0]!.width
+  const full = defined(tracks[0]).width
   expect(filled.slice(0, 2)).toEqual([full, full])
   expect(filled[2]).toBeCloseTo(full / 2, 0)
   expect(filled).toHaveLength(3)
@@ -644,8 +649,8 @@ test('the corner card slides in, then holds still, tilted no more than 8 degrees
 function overlaps(P: [number, number][], Q: [number, number][]) {
   for (const poly of [P, Q])
     for (let i = 0; i < 4; i++) {
-      const [x0, y0] = poly[i]!
-      const [x1, y1] = poly[(i + 1) % 4]!
+      const [x0, y0] = defined(poly[i])
+      const [x1, y1] = defined(poly[(i + 1) % 4])
       const [nx, ny] = [y0 - y1, x1 - x0]
       const span = (pts: [number, number][]) => pts.map(([x, y]) => x * nx + y * ny)
       if (
@@ -690,7 +695,7 @@ test.each(formats)(
         funFact: true,
       },
     ])
-    const scene = long[1]!
+    const scene = defined(long[1])
     const draw = createRenderer(long, format)
     const accent = pairFor(1).accent
     const { ctx, calls, texts } = recordingCtx()
@@ -714,7 +719,7 @@ test.each(formats)(
 test('a column chart highlights one column: the flagged one, else the first peak', () => {
   const week = (counts: number[], flag?: number) =>
     counts.map((count, i) => ({
-      label: 'MTWTFSS'[i]!,
+      label: defined('MTWTFSS'[i]),
       count,
       ...(i === flag && { highlight: true as const }),
     }))
@@ -753,7 +758,7 @@ const listed = buildScenes('Netflix', 2026, [
 ])
 
 test("during a top list's lead-in only its label and lead show, and pills come after it", () => {
-  const list = listed[1]!
+  const list = defined(listed[1])
   const at = (sceneTime: number) => {
     const { ctx, calls, texts } = recordingCtx()
     createRenderer(listed, formats[0])(ctx, list.start + sceneTime)
@@ -777,7 +782,7 @@ const columns = (calls: unknown[][]) => {
 }
 
 test.each(formats)('in $name a month column never stacks more than 8 squares', (format) => {
-  const month = statScenes.find((s) => s.title === 'Busiest month')!
+  const month = defined(statScenes.find((s) => s.title === 'Busiest month'))
   const { ctx, calls } = recordingCtx()
   createRenderer(statScenes, format)(ctx, month.start + month.leadIn + 2.5)
   const heights = [...columns(calls).values()]
@@ -788,14 +793,14 @@ test.each(formats)('in $name a month column never stacks more than 8 squares', (
 
 test('chart columns and streak days fill in 80 ms apart', () => {
   const firstSeen = (scene: number, count: (calls: unknown[][]) => number, n: number) => {
-    const s = counted[scene]!
+    const s = defined(counted[scene])
     const seen: number[] = []
     for (let ms = 0; ms < 2500 && seen.length < n; ms += 2) {
       const { ctx, calls } = recordingCtx()
       createRenderer(counted, formats[0])(ctx, s.start + s.leadIn + ms / 1000)
       while (seen.length < Math.min(n, count(calls))) seen.push(ms)
     }
-    return seen.slice(1).map((ms, i) => ms - seen[i]!)
+    return seen.slice(1).map((ms, i) => ms - defined(seen[i]))
   }
   // The month chart's columns are Jan, Mar, Apr and Dec, staggered 80 ms per position; the streak lights 3 days.
   const columnGaps = firstSeen(1, (calls) => columns(calls).size, 4)
@@ -805,9 +810,9 @@ test('chart columns and streak days fill in 80 ms apart', () => {
     3,
   )
   const expected = [2 * 80, 80, 8 * 80, 80, 80]
-  ;[...columnGaps, ...dayGaps].forEach((gap, k) =>
-    expect(Math.abs(gap - expected[k]!)).toBeLessThanOrEqual(4),
-  )
+  ;[...columnGaps, ...dayGaps].forEach((gap, k) => {
+    expect(Math.abs(gap - defined(expected[k]))).toBeLessThanOrEqual(4)
+  })
   expect([...columnGaps, ...dayGaps]).toHaveLength(5)
 })
 
@@ -830,21 +835,21 @@ const textsWithSize = (calls: unknown[][]) => {
 test.each(formats)(
   'in $name the lead line carries the screen: large, centred and without a lone last word',
   (format) => {
-    const month = counted[1]!
+    const month = defined(counted[1])
     const { ctx, calls } = recordingCtx()
     createRenderer(counted, format)(ctx, month.start + month.leadIn * 0.6)
     const lines = textsWithSize(calls).slice(1)
     expect(lines.map((l) => l.text).join(' ')).toBe('When did you order the most?')
     // A short lead keeps the full 112 px, or at most one shrink step.
     for (const line of lines) expect(line.size).toBeGreaterThanOrEqual(112 * 0.92)
-    const middle = (lines[0]!.y + lines.at(-1)!.y) / 2
+    const middle = (defined(lines[0]).y + defined(lines.at(-1)).y) / 2
     expect(Math.abs(middle - format.h / 2)).toBeLessThan(1)
-    expect(lines.at(-1)!.text.split(' ').length).toBeGreaterThan(1)
+    expect(defined(lines.at(-1)).text.split(' ').length).toBeGreaterThan(1)
   },
 )
 
 test.each(formats)("in $name a fun fact's value stays the scene's biggest text", (format) => {
-  const day = statScenes.find((s) => s.title === 'Busiest day')!
+  const day = defined(statScenes.find((s) => s.title === 'Busiest day'))
   const { ctx, calls } = recordingCtx()
   createRenderer(statScenes, format)(ctx, day.start + day.leadIn + 2.5)
   const all = textsWithSize(calls)
@@ -860,10 +865,10 @@ test('a portrait top list sets its pills larger than a square one', () => {
   const pillText = (format: (typeof formats)[number]) => {
     const { ctx, calls } = recordingCtx()
     createRenderer(fiveShows, format)(ctx, into(fiveShows, 1, 2))
-    return textsWithSize(calls).find((t) => t.text === 'Wednesday')!.size
+    return defined(textsWithSize(calls).find((t) => t.text === 'Wednesday')).size
   }
   expect(pillText(formats[0])).toBeGreaterThanOrEqual(46)
-  expect(pillText(formats[0])).toBeGreaterThan(pillText(formats[1]!))
+  expect(pillText(formats[0])).toBeGreaterThan(pillText(defined(formats[1])))
 })
 
 test("the wipe covers the outgoing scene's content rather than sitting under it", () => {
@@ -902,7 +907,7 @@ test('a value too long to fit still leaves the chart no negative sizes', () => {
       title: 'Busiest day',
       value: Array.from({ length: 40 }, (_, i) => `Word${i}`).join(' '),
       detail: 'a detail line',
-      blocks: [3, 9, 12, 4, 2, 7, 1].map((count, i) => ({ label: 'MTWTFSS'[i]!, count })),
+      blocks: [3, 9, 12, 4, 2, 7, 1].map((count, i) => ({ label: defined('MTWTFSS'[i]), count })),
       funFact: true,
     },
   ])
@@ -927,14 +932,14 @@ test.each(formats)(
         items: [{ label: 'Taqueria Uno', count: 9 }],
       },
     ])
-    const list = single[1]!
+    const list = defined(single[1])
     const { ctx, calls } = recordingCtx()
     createRenderer(single, format)(ctx, list.start + list.leadIn * 0.6)
     const [label, ...lead] = textsWithSize(calls)
-    expect(label!.text).toBe('TOP RESTAURANTS')
+    expect(defined(label).text).toBe('TOP RESTAURANTS')
     // Each line's box spans 0.36 em above and below its middle.
-    const labelBottom = label!.y + label!.size * 0.36
-    const leadTop = lead[0]!.y - lead[0]!.size * 0.36
+    const labelBottom = defined(label).y + defined(label).size * 0.36
+    const leadTop = defined(lead[0]).y - defined(lead[0]).size * 0.36
     expect(leadTop).toBeGreaterThan(labelBottom)
     expect(outside(format, calls)).toEqual([])
   },
@@ -949,13 +954,13 @@ test('a longer lead shrinks from 112 px until it fits in 3 lines', () => {
       lead: 'How much did all that food cost you this year?',
     },
   ])
-  const scene = leads[1]!
+  const scene = defined(leads[1])
   const { ctx, calls } = recordingCtx()
-  createRenderer(leads, formats[1]!)(ctx, scene.start + scene.leadIn * 0.6)
+  createRenderer(leads, defined(formats[1]))(ctx, scene.start + scene.leadIn * 0.6)
   const lead = textsWithSize(calls).slice(1)
   expect(lead.length).toBeLessThanOrEqual(3)
-  expect(lead[0]!.size).toBeLessThan(112)
-  expect(lead[0]!.size).toBeGreaterThanOrEqual(64)
+  expect(defined(lead[0]).size).toBeLessThan(112)
+  expect(defined(lead[0]).size).toBeGreaterThanOrEqual(64)
 })
 
 test('a lead too long for 3 lines stops shrinking at 64 px', () => {
@@ -967,8 +972,8 @@ test('a lead too long for 3 lines stops shrinking at 64 px', () => {
       lead: 'So how much of your hard-earned money went on food this year, before the fees, the tax and the tip?',
     },
   ])
-  const scene = leads[1]!
+  const scene = defined(leads[1])
   const { ctx, calls } = recordingCtx()
-  createRenderer(leads, formats[1]!)(ctx, scene.start + scene.leadIn * 0.6)
+  createRenderer(leads, defined(formats[1]))(ctx, scene.start + scene.leadIn * 0.6)
   for (const line of textsWithSize(calls).slice(1)) expect(line.size).toBe(64)
 })

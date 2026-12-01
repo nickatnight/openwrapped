@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
 import { netflixCsv } from '../vendors/fixtures'
 import App from './App'
@@ -24,7 +24,8 @@ test('a studio that fails to load says so and keeps the wrap on the page', async
   expect((await screen.findByRole('alert')).textContent).toMatch(
     /video tools couldn't load.*reload/i,
   )
-  const section = heading.closest('section')!
+  const section = heading.closest('section')
+  assert(section)
   expect(within(section).getAllByRole('article').length).toBeGreaterThan(0)
   expect(screen.getByRole('heading', { level: 1 })).toBeTruthy()
 })

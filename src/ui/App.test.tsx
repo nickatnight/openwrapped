@@ -304,7 +304,9 @@ test('the video studio offers a size but no template to pick', async () => {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
-  document.querySelector('details')!.open = true
+  const details = document.querySelector('details')
+  assert(details)
+  details.open = true
   expect(await screen.findByRole('combobox', { name: 'Size' })).toBeTruthy()
   expect(screen.queryByRole('combobox', { name: /template/i })).toBeNull()
 })
@@ -459,7 +461,8 @@ test('Save image waits for the fonts that cover its text, then downloads the sha
     expect(saved).toEqual([])
     release()
     await waitFor(() => expect(saved.map((s) => s.name)).toEqual(['netflix-2026-wrapped.png']))
-    const image = saved[0]!.canvas!
+    const image = saved[0]?.canvas
+    assert(image)
     expect([image.width, image.height]).toEqual([1080, 1080])
     expect(drawn.get(image)).toEqual(expect.arrayContaining(['Netflix 2026', 'openwrapped.com']))
   } finally {

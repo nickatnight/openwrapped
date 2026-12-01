@@ -48,6 +48,6 @@ test('sceneText covers what the video draws: names, labels in capitals, formatte
     { kind: 'ranking', title: 'Top cities', unit: 'rides', items: [{ label: 'Łódź', count: 3 }] },
   ])
   const text = sceneText(scenes)
-  for (const ch of ['Ł', 'ó', 'ź', 'Ó', 'Ź', '€', 'U', 'openwrapped.com'.at(0)!])
+  for (const ch of ['Ł', 'ó', 'ź', 'Ó', 'Ź', '€', 'U', 'openwrapped.com'.charAt(0)])
     expect(text).toContain(ch)
 })

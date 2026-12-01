@@ -232,7 +232,9 @@ function drawLead(ctx: Ctx, frame: Frame, lead: string, labelY: number) {
   const clearOfLabel = labelY + (18 + 44) * unit + size * 0.36
   const top =
     Math.max(h / 2 - ((lines.length - 1) * size * 1.15) / 2, clearOfLabel) - away * 40 * unit
-  lines.forEach((l, i) => ctx.fillText(l, w / 2, top + i * size * 1.15, safeW))
+  lines.forEach((l, i) => {
+    ctx.fillText(l, w / 2, top + i * size * 1.15, safeW)
+  })
 }
 
 type Blocks = NonNullable<StatSlide['blocks']>
@@ -359,7 +361,9 @@ function drawCard(
   ctx.shadowColor = 'transparent'
   ctx.fillStyle = pair.onAccent
   ctx.font = `700 ${size}px ${display}`
-  lines.forEach((l, i) => ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * size * 1.05, w))
+  lines.forEach((l, i) => {
+    ctx.fillText(l, 0, (i - (lines.length - 1) / 2) * size * 1.05, w)
+  })
   ctx.restore()
 }
 
