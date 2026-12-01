@@ -1,6 +1,6 @@
 # Constraints
 
-Last reviewed: 2026-12-01 (job 005-animated-video-templates refreshed the JS size and test count; job 004-uber-csv-uploads refreshed the measured rows; job 003-privacy-faq-pages: Umami floor amendment (approved by the user, spec Change 2), axe row for the FAQ and privacy pages, analytics layer rule, sizes)
+Last reviewed: 2026-12-01 (job 005-animated-video-templates refreshed the JS size and test count; job 004-uber-csv-uploads refreshed the measured rows; job 003-privacy-faq-pages: Umami floor amendment (approved by the user, spec Change 2), axe row for the FAQ and privacy pages, analytics layer rule, sizes; job 006-ci-lint-test-deploy: CI runs the every-commit rows; job 007-codecov-coverage-upload: coverage measured in CI and reported by Codecov)
 
 Read this before writing code. Do not weaken it to make a change pass.
 
@@ -26,6 +26,8 @@ Read this before writing code. Do not weaken it to make a change pass.
 | Architecture | `src/domain.ts`, `src/format.ts`, `src/errorMessage.ts`, `src/ingest/**`, `src/vendors/**` import nothing from `react`, `src/ui/**` or `src/video/**`. `src/domain.ts`, `src/format.ts`, `src/errorMessage.ts` and `src/ingest/**` also import nothing from `src/vendors/**` (the vendor list is passed in). `src/video/**` imports nothing from `src/ui/**`. `src/analytics.ts` and `src/csp.ts` import nothing from `react`, `src/ui/**`, `src/video/**` or `src/vendors/**`. | `no-restricted-imports` in `eslint.config.js` (`pnpm lint`) | every commit |
 | Trust boundary | Data parsed from user files is shape-checked or guarded before use; no `!` or `as T` on it without a guard | review | review |
 
+The commands behind the "every commit" rows (`pnpm exec tsc`, `pnpm lint`, `pnpm test`, `pnpm build`) also run in CI (`.github/workflows/ci.yml`) on every pull request and on `main`, after `pnpm install --frozen-lockfile` on Node 24. CI runs the tests as `pnpm test --coverage` and then uploads the report to Codecov (see Coverage below). Runs on `main` are serialized: one running, at most one pending, and a newer run replaces the pending one, so the newest commit is always checked. A run on `main` deploys only when all of them pass. The Chrome contrast checks stay manual.
+
 Why architecture as a lint rule: dependency direction (UI → video → domain/ingest, never back) is the SOLID property this repo most needs to keep, and ESLint already ships the rule, so it costs no new tool.
 
 ## Measured, not yet enforced
@@ -39,7 +41,7 @@ Why architecture as a lint rule: dependency direction (UI → video → domain/i
 
 ## Not enforced (and why)
 
-- Coverage: no coverage tool installed; tests are written per new pure function instead (see spec). Revisit with `@vitest/coverage-v8` when the codebase grows.
+- Coverage: measured, not enforced. CI runs `pnpm test --coverage` (`@vitest/coverage-v8`, every file under `src/` except tests) and uploads `coverage/lcov.info` to Codecov on every pull request and on `main`. No threshold fails CI, and a failed upload doesn't either. Tests are still written per new pure function (see spec).
 - Performance budgets (Lighthouse): no Lighthouse run in CI yet; the JS and CSS sizes above are the proxy. Add a Lighthouse row when the site has a deploy to measure.
 
 ## Exceptions

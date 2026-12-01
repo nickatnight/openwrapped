@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { cspFor } from './src/csp'
@@ -18,5 +19,8 @@ export default defineConfig(({ mode }) => {
         ],
       },
     ],
+    test: {
+      coverage: { provider: 'v8', reporter: ['text', 'lcov'], include: ['src/**'] },
+    },
   }
 })
