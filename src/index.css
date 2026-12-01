@@ -22,7 +22,10 @@
 
   --radius-s: 12px;
   --radius-m: 20px;
-  --radius-l: 28px;
+  /* Cards: very large radii, eased down on small screens where 48px would eat the content. */
+  --radius-l: 48px;
+  /* A soft lavender glow under the primary action. */
+  --glow: 0 10px 28px -8px rgb(106 72 240 / 0.6);
   --shadow: 0 12px 32px rgb(27 16 48 / 0.16);
   --s1: 0.5rem;
   --s2: 1rem;
@@ -51,6 +54,12 @@
     --error-ink: #ffb4a1;
     --focus: #8fb0ff;
     --shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+  }
+}
+
+@media (max-width: 599px) {
+  :root {
+    --radius-l: 28px;
   }
 }
 
@@ -228,6 +237,7 @@ main {
   border-radius: 999px;
   background: var(--ink);
   color: var(--bg);
+  box-shadow: var(--glow);
   font-weight: 700;
   transition: transform 200ms var(--ease-back);
 }
@@ -784,6 +794,7 @@ summary:hover {
 .button.primary {
   background: var(--ink);
   color: var(--bg);
+  box-shadow: var(--glow);
 }
 .button.secondary {
   background: var(--raised);
