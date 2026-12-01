@@ -7,8 +7,7 @@ const faces = [
   theme.fonts.label(16),
 ]
 
+// A face that fails to load, or a browser without document.fonts, leaves the fallback stack rather than block export.
 export async function loadFonts() {
-  try {
-    await Promise.all(faces.map((f) => document.fonts.load(f)))
-  } catch {}
+  await Promise.allSettled(faces.map((f) => document.fonts?.load(f)))
 }

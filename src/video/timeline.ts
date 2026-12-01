@@ -7,14 +7,18 @@ export type Scene = (Slide | Intro | Outro) & { start: number; duration: number;
 export type Scenes = [Scene, ...Scene[]]
 
 const { motion } = theme
-const revealMs = (s: Slide | Intro | Outro) =>
-  s.kind === 'intro'
-    ? motion.introMs
-    : s.kind === 'outro'
-      ? motion.outroMs
-      : s.kind === 'ranking'
-        ? motion.listMs + motion.listPillMs * s.items.length
-        : motion.statMs
+function revealMs(s: Slide | Intro | Outro) {
+  switch (s.kind) {
+    case 'intro':
+      return motion.introMs
+    case 'stat':
+      return motion.statMs
+    case 'ranking':
+      return motion.listMs + motion.listPillMs * s.items.length
+    case 'outro':
+      return motion.outroMs
+  }
+}
 
 export function buildScenes(vendor: string, year: number, slides: Slide[]): Scenes {
   let startMs = 0

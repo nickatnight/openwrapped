@@ -209,32 +209,40 @@ function drawLead(ctx: Ctx, frame: Frame, lead: string, y: number) {
 }
 
 type Blocks = NonNullable<StatSlide['blocks']>
-type ChartLayout = { pitch: number; rows: number; heights: number[]; labels: boolean; h: number }
+type ChartLayout = {
+  pitch: number
+  rows: number
+  heights: number[]
+  labels: boolean
+  h: number
+  peak: number
+  presence: boolean
+}
 
 const chartTint = 'rgba(27,16,48,0.2)'
-const isPresence = (blocks: Blocks) => blocks.every((b) => b.count <= 1)
 
 function layoutChart({ unit, safeW }: Frame, blocks: Blocks, maxH: number): ChartLayout {
   const peak = Math.max(...blocks.map((b) => b.count))
+  // Counts of only 0 and 1 (a streak, or one order a month) read as days lit or not, in a single row.
+  const presence = peak <= 1
   const maxRows = Math.min(8, Math.max(3, Math.floor(maxH / (44 * unit)) - 1))
   const scale = Math.min(1, maxRows / peak)
   const heights = blocks.map((b) =>
-    isPresence(blocks) ? 1 : b.count > 0 ? Math.max(1, Math.round(b.count * scale)) : 0,
+    presence ? 1 : b.count > 0 ? Math.max(1, Math.round(b.count * scale)) : 0,
   )
   const rows = Math.max(1, ...heights)
   const pitch = Math.min(64 * unit, (safeW * 0.9) / blocks.length, maxH / (rows + 1))
   const labels = pitch >= 40 * unit
-  return { pitch, rows, heights, labels, h: (rows + (labels ? 1 : 0)) * pitch }
+  return { pitch, rows, heights, labels, h: (rows + (labels ? 1 : 0)) * pitch, peak, presence }
 }
 
 function drawChart(ctx: Ctx, frame: Frame, blocks: Blocks, layout: ChartLayout, cy: number) {
   const { pair, w, unit, revealTime, fadeOut } = frame
   if (revealTime <= 0) return
-  const { pitch, rows, heights, labels, h } = layout
+  const { pitch, rows, heights, labels, h, peak, presence } = layout
   const side = pitch * 0.82
   const left = w / 2 - (blocks.length * pitch) / 2 + (pitch - side) / 2
   const floor = cy - h / 2 + rows * pitch - (pitch - side) / 2
-  const peak = Math.max(...blocks.map((b) => b.count))
   const shown = ease(revealTime / 0.3) * fadeOut
   const square = (x: number, row: number, fill: string, alpha: number) => {
     ctx.globalAlpha = alpha
@@ -246,7 +254,7 @@ function drawChart(ctx: Ctx, frame: Frame, blocks: Blocks, layout: ChartLayout, 
   let lit = 0
   blocks.forEach((b, i) => {
     const x = left + i * pitch
-    if (isPresence(blocks)) {
+    if (presence) {
       square(x, 0, chartTint, shown)
       const p = b.count > 0 ? clamp((revealTime - 0.5 - lit++ * stagger) / 0.2) : 0
       if (p > 0) square(x, 0, pair.accent, ease(p) * fadeOut)
