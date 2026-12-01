@@ -60,8 +60,27 @@ export const templates: [Template, ...Template[]] = [
       ctx.fillStyle = shade
       ctx.fillRect(0, h * 0.7, w, h * 0.3)
 
-      ctx.fillStyle = '#ffffff'
+      // A synthwave floor: lines run to a vanishing point and rows scroll toward the viewer.
       const s = Math.min(w, h) / 1080
+      const horizon = h * 0.72
+      const floor = ctx.createLinearGradient(0, horizon, 0, h)
+      floor.addColorStop(0, 'rgba(244,114,182,0)')
+      floor.addColorStop(1, 'rgba(244,114,182,0.4)')
+      ctx.strokeStyle = floor
+      ctx.lineWidth = 2 * s
+      ctx.beginPath()
+      for (let i = -10; i <= 10; i++) {
+        ctx.moveTo(w / 2 + i * w * 0.03, horizon)
+        ctx.lineTo(w / 2 + i * w * 0.15, h)
+      }
+      for (let i = 0; i < 8; i++) {
+        const y = horizon + (h - horizon) * ((i + ((t * 0.6) % 1)) / 8) ** 2
+        ctx.moveTo(0, y)
+        ctx.lineTo(w, y)
+      }
+      ctx.stroke()
+
+      ctx.fillStyle = '#ffffff'
       for (let i = 0; i < 40; i++) {
         const x = hash01(i + 100) * w
         const y = (((hash01(i + 200) * h - t * (12 + hash01(i + 300) * 24) * s) % h) + h) % h
@@ -82,7 +101,8 @@ export const templates: [Template, ...Template[]] = [
     background(ctx, t, w, h) {
       const s = Math.min(w, h) / 1080
       const sx = w * (0.9 + 0.03 * Math.sin(t * 0.8))
-      const sy = h * 0.08
+      // In square and wide frames the sun hangs from the top edge, clear of the raised ranking title.
+      const sy = h * (h > w ? 0.08 : -0.06)
       const sr = Math.min(w, h) * 0.25
       ctx.fillStyle = '#0a0a0a'
       ctx.fillRect(0, 0, w, h)
@@ -107,7 +127,7 @@ export const templates: [Template, ...Template[]] = [
       ctx.globalAlpha = 1 - ring
       ctx.lineWidth = 10 * s
       ctx.beginPath()
-      ctx.arc(sx, sy, sr * (1.1 + ring * 0.9), 0, Math.PI * 2)
+      ctx.arc(sx, sy, sr * (1.1 + ring * 0.4), 0, Math.PI * 2)
       ctx.stroke()
 
       const band = 64 * s
@@ -148,7 +168,7 @@ export const templates: [Template, ...Template[]] = [
       ctx.fill()
 
       ;['#cd3034', '#7e1d6b', '#1e1b4b'].forEach((color, i) => {
-        const base = h - (190 - i * 60) * s
+        const base = h - (200 - i * 33) * s
         ctx.fillStyle = color
         ctx.beginPath()
         ctx.moveTo(0, h)

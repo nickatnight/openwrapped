@@ -74,7 +74,7 @@ export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format, 
     const fadeOut = clamp((s.duration - sceneTime) / 0.3)
     const headlineY = headlineYFor(s.kind, w, h)
     const frame = { tpl, w, h, unit, maxW, sceneTime, fadeOut, headlineY, titleY: headlineY - h * 0.15, footerY }
-    drawAccent(ctx, frame)
+    drawAccent(ctx, frame, s.kind === 'ranking' ? 0.45 : 0.9)
     drawProgressBars(ctx, scenes, t, tpl.fg, w, unit)
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
@@ -96,9 +96,12 @@ export function createRenderer(scenes: Scenes, tpl: Template, { w, h }: Format, 
 function drawProgressBars(ctx: Ctx, scenes: Scenes, t: number, color: string, w: number, unit: number) {
   const gap = 8 * unit
   const barW = (w - 80 * unit - gap * (scenes.length - 1)) / scenes.length
-  ctx.fillStyle = color
   scenes.forEach((sc, i) => {
     const x = 40 * unit + i * (barW + gap)
+    ctx.globalAlpha = 1
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'
+    ctx.fillRect(x, 40 * unit, barW, 6 * unit)
+    ctx.fillStyle = color
     ctx.globalAlpha = 0.3
     ctx.fillRect(x, 40 * unit, barW, 6 * unit)
     ctx.globalAlpha = 1
@@ -122,11 +125,18 @@ function drawFooter(ctx: Ctx, { tpl, w, unit, maxW, fadeOut, footerY }: Frame, t
   ctx.fillText(text, w / 2, footerY, maxW)
 }
 
-function drawAccent(ctx: Ctx, { tpl, w, unit, sceneTime, fadeOut, headlineY: cy }: Frame) {
-  const e = (sceneTime - 0.25) / 0.9
+function drawAccent(ctx: Ctx, { tpl, w, unit, sceneTime, fadeOut, headlineY: cy, titleY, footerY }: Frame, duration: number) {
+  const e = (sceneTime - 0.25) / duration
   if (e <= 0 || e >= 1) return
-  const r = (120 + ease(e) * 420) * unit
+  // The outer ticks stop short of the progress bars and the footer, and the ring passes behind the title band.
+  const room = Math.min(cy - 70 * unit, footerY - 40 * unit - cy) / 1.35
+  const r = 120 * unit + (room - 120 * unit) * ease(e)
   const cx = w / 2
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(0, 0, w, titleY - 40 * unit)
+  ctx.rect(0, titleY + 40 * unit, w, footerY)
+  ctx.clip()
   ctx.strokeStyle = tpl.muted
   ctx.globalAlpha = (1 - e) * 0.7 * fadeOut
   ctx.lineWidth = (4 + 14 * (1 - e)) * unit
@@ -138,6 +148,7 @@ function drawAccent(ctx: Ctx, { tpl, w, unit, sceneTime, fadeOut, headlineY: cy 
     ctx.lineTo(cx + Math.cos(a) * r * 1.35, cy + Math.sin(a) * r * 1.35)
   }
   ctx.stroke()
+  ctx.restore()
 }
 
 function layoutHeadline(
