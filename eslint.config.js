@@ -25,7 +25,6 @@ export default defineConfig([
   {
     plugins: { 'simple-import-sort': simpleImportSort },
     rules: {
-      // Plugin defaults, but react and react-dom (incl. subpaths and `import type`) lead the packages group.
       'simple-import-sort/imports': [
         'error',
         {
