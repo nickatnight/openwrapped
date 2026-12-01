@@ -1,6 +1,6 @@
 import type { Slide, Vendor } from '../domain'
 import { csv, currencyCode, num } from '../ingest/csv'
-import { lateNight, ranking } from '../ingest/stats'
+import { funFacts, lateNight, ranking } from '../ingest/stats'
 
 type Row = Record<string, string>
 
@@ -52,7 +52,12 @@ function rideSlides(rows: Row[], year: number): Slide[] {
       title: 'Late-night rides',
       value: lateNight(rides.map((r) => r.at)),
       detail: 'Started between midnight and 4am',
+      fact: true,
     },
+    ...funFacts(
+      rides.map((r) => r.at),
+      'rides',
+    ),
   ]
 }
 
@@ -72,6 +77,10 @@ function eatsSlides(rows: Row[], year: number): Slide[] {
       value: orders.length,
       detail: `${money(spent, orders[0]?.Currency)} on Eats`,
     },
+    ...funFacts(
+      orders.map((r) => parseLocal(r.Request_Time_Local)),
+      'orders',
+    ),
   ]
 }
 

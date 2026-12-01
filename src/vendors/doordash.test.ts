@@ -1,4 +1,4 @@
-// Synthetic rows under the real consumer_order_details.csv headers; value formats (dates, money) are unverified.
+// Synthetic rows under the real consumer_order_details.csv headers. CREATED_AT follows the verified format; money formats are unverified.
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
 
@@ -33,4 +33,26 @@ test('only the order file is read out of the DoorDash ZIP', async () => {
   })
   const loaded = await load([new File([zip], 'doordash_data_archive.zip')], [doordash])
   expect(loaded.map((l) => Object.keys(l.files))).toEqual([['consumer_order_details.csv']])
+})
+
+test('doordash reads CREATED_AT with fractional seconds as UTC and finds the busiest day', () => {
+  const header = orders.split('\n')[0]
+  const row = (store: string, at: string) =>
+    `"Taco","Mains","${store}","5.00","1","5.00","${at}","${at}","A"`
+  const day = [
+    row('Taco Spot', '2026-06-14 12:00:00.250000000'),
+    row('Pho House', '2026-06-14 18:30:00.500000000'),
+  ]
+  const wrap = (rows: string[]) =>
+    doordash.wrap({ 'consumer_order_details.csv': [header, ...rows].join('\n') }, 2026)
+  expect(headline(wrap(day), 'Orders placed')).toBe('2')
+  expect(wrap(day).find((x) => x.title === 'Busiest day')).toBeUndefined()
+
+  const s = wrap([...day, row('Old Slice', '2026-06-14 23:59:59.750000000')])
+  expect(s.find((x) => x.title === 'Busiest day')).toMatchObject({
+    value: 'Sunday, June 14',
+    detail: '3 orders',
+    fact: true,
+  })
+  expect(s.find((x) => x.title === 'Busiest month')).toMatchObject({ fact: true })
 })

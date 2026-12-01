@@ -7,6 +7,8 @@ export type StatSlide = {
   value: number | string
   format?: StatFormat
   detail?: string
+  /** A surprising one-off rather than a total; the video gives it its own look. */
+  fact?: true
 }
 export type RankingSlide = {
   kind: 'ranking'
