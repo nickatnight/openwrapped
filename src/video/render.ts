@@ -2,7 +2,7 @@ import type { ByKind, RankingSlide, StatSlide } from '../domain'
 import { formatStat } from '../format'
 import type { Format } from './formats'
 import { type Pair, pairBefore, pairFor, theme } from './theme'
-import { type Intro, type Outro, type Scene, type Scenes, sceneAt } from './timeline'
+import { type Intro, type Outro, outTime, type Scene, type Scenes, sceneAt } from './timeline'
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Render = (ctx: Ctx, t: number) => void
@@ -82,7 +82,6 @@ function stack(cy: number, gap: number, heights: (number | undefined)[]) {
   })
 }
 
-const wipeTime = 0.3
 export const cornerCardSize = 420
 export const progressBarHeight = 6
 /** Half a text line's box, in ems: the box spans this far above and below the line's middle. */
@@ -138,13 +137,13 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
       safeH: h * 0.8,
       sceneTime,
       revealTime: sceneTime - s.leadIn,
-      fadeOut: isLast ? 1 : clamp((s.duration - sceneTime) / 0.3),
+      fadeOut: isLast ? 1 : clamp((s.duration - sceneTime) / outTime),
     }
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     renderScene(s.kind, ctx, s, frame)
     ctx.globalAlpha = 1
-    const wipe = clamp((sceneTime - s.duration + wipeTime) / wipeTime) ** 2
+    const wipe = clamp((sceneTime - s.duration + outTime) / outTime) ** 2
     if (wipe > 0 && !isLast) {
       ctx.save()
       ctx.beginPath()

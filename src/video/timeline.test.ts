@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
 import type { Slide } from '../domain'
-import { buildScenes, sceneAt, totalDuration } from './timeline'
+import { buildScenes, cardTimes, sceneAt, totalDuration } from './timeline'
 
 test('scenes are laid end to end, each lasting what its kind needs', () => {
   const scenes = buildScenes('Uber', 2026, [
@@ -59,4 +59,12 @@ test('the outro falls back to the first stat, and to no tops without a ranking',
     stat: undefined,
     tops: [],
   })
+})
+
+test('each card is taken 0.1 s before its scene fades out, and the share card at the very end', () => {
+  const scenes = buildScenes('Uber', 2026, [
+    { kind: 'stat', title: 'Rides', value: 110 },
+    { kind: 'ranking', title: 'Top cities', unit: 'rides', items: [{ label: 'A', count: 2 }] },
+  ])
+  expect(cardTimes(scenes).map((t) => t.toFixed(2))).toEqual(['3.10', '6.60', '8.90', '14.30'])
 })

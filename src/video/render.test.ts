@@ -9,7 +9,7 @@ import {
   progressBarHeight,
 } from './render'
 import { pairFor } from './theme'
-import { buildScenes, type Scenes, totalDuration } from './timeline'
+import { buildScenes, cardTimes, type Scenes, totalDuration } from './timeline'
 
 function defined<T>(x: T | null | undefined): T {
   assert(x != null)
@@ -966,4 +966,51 @@ test('a lead too long for 3 lines stops shrinking at 64 px', () => {
   const { ctx, calls } = recordingCtx()
   createRenderer(leads, defined(formats[1]))(ctx, scene.start + scene.leadIn * 0.6)
   for (const line of textsWithSize(calls).slice(1)) expect(line.size).toBe(64)
+})
+
+test.each(formats)('in $name every card frame shows its scene settled, with no wipe', (format) => {
+  const restaurants = ['Taqueria Uno', 'Golden Wok', 'Pizza Palace', 'Sushi Go', 'Pho Ha']
+  const cards = buildScenes('DoorDash', 2026, [
+    {
+      kind: 'stat',
+      title: 'Orders placed',
+      value: 128,
+      detail: '342 items',
+      lead: 'How many?',
+      blocks: [1, 9, 4, 2, 7, 3, 5, 8, 6, 2, 1, 4].map((count, i) => ({ label: `${i}`, count })),
+    },
+    {
+      kind: 'stat',
+      title: 'Busiest day',
+      value: 'Sunday',
+      funFact: true,
+      blocks: [3, 1, 1, 2, 1, 2, 5].map((count, i) => ({ label: `${i}`, count })),
+    },
+    {
+      kind: 'ranking',
+      title: 'Top restaurants',
+      unit: 'orders',
+      lead: 'Where from?',
+      items: restaurants.map((label, i) => ({ label, count: 9 - i })),
+    },
+  ])
+  const expected = [
+    ['Your 2026', 'DoorDash'],
+    ['ORDERS PLACED', '128', '342 items'],
+    ['BUSIEST DAY', 'Fun fact', 'Sunday'],
+    ['TOP RESTAURANTS', ...restaurants, '9 orders', '5 orders'],
+    ['DoorDash 2026', 'ORDERS PLACED', '128', 'openwrapped.com'],
+  ]
+  const draw = createRenderer(cards, format)
+  const times = cardTimes(cards)
+  expect(times).toHaveLength(expected.length)
+  times.forEach((t, i) => {
+    const { ctx, calls, texts, alphas } = recordingCtx()
+    draw(ctx, t)
+    expect(texts(), `card ${i}`).toEqual(expect.arrayContaining(defined(expected[i])))
+    expect(texts().join(' '), `card ${i}`).not.toMatch(/How many|Where from/)
+    for (const a of alphas) expect(a, `card ${i}`).toBeCloseTo(1, 6)
+    const fills = calls.filter((c) => c[0] === 'fillStyle').map((c) => c[1])
+    if (i < times.length - 1) expect(fills, `card ${i}`).not.toContain(pairFor(i + 1).bg)
+  })
 })
