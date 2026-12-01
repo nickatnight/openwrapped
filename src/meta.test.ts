@@ -44,6 +44,7 @@ test.each(pages)(
     expect(page.og('type')).toBe('website')
     expect(page.og('site_name')).toBe('OpenWrapped')
     expect(page.og('title')).toBe(page.title)
+    expect(page.og('title')).not.toBe(page.og('site_name'))
     expect(page.description).toBeTruthy()
     expect(page.og('description')).toBe(page.description)
     expect(page.og('url')).toBe(url)
@@ -52,6 +53,7 @@ test.each(pages)(
     expect(page.og('image:height')).toBe('630')
     expect(page.og('image:alt')).toBeTruthy()
     expect(page.twitter('card')).toBe('summary_large_image')
+    expect(page.twitter('image:alt')).toBe(page.og('image:alt'))
   },
 )
 
