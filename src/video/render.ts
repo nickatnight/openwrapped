@@ -68,7 +68,7 @@ function stack(cy: number, gap: number, heights: number[]) {
 }
 
 const wipeTime = 0.3
-const { display, body, label: mono } = theme.fonts
+const { display, body, label } = theme.fonts
 const stagger = theme.motion.staggerMs / 1000
 
 function drawBackground(ctx: Ctx, i: number, sceneTime: number, w: number, h: number) {
@@ -175,7 +175,7 @@ function drawTitle(
 function drawLabel(ctx: Ctx, frame: Frame, text: string, y: number) {
   const size = 36 * frame.unit
   ctx.letterSpacing = `${size * 0.16}px`
-  drawTitle(ctx, frame, text.toUpperCase(), y, `500 ${size}px ${mono}`)
+  drawTitle(ctx, frame, text.toUpperCase(), y, label(size))
   ctx.letterSpacing = '0px'
 }
 
@@ -247,7 +247,7 @@ function drawChart(ctx: Ctx, frame: Frame, blocks: Blocks, layout: ChartLayout, 
     if (labels) {
       ctx.globalAlpha = shown
       ctx.fillStyle = pair.text
-      ctx.font = `500 ${Math.min(30 * unit, pitch * 0.6)}px ${mono}`
+      ctx.font = label(Math.min(30 * unit, pitch * 0.6))
       ctx.fillText(b.label, x + side / 2, floor + pitch / 2 + (pitch - side) / 2)
     }
   })

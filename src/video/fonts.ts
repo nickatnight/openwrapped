@@ -4,7 +4,7 @@ import { theme } from './theme'
 const faces = [
   `700 16px ${theme.fonts.display}`,
   `500 16px ${theme.fonts.body}`,
-  `500 16px ${theme.fonts.label}`,
+  theme.fonts.label(16),
 ]
 
 export async function loadFonts() {

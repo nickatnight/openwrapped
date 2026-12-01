@@ -11,7 +11,8 @@ export const theme = {
   fonts: {
     display: "'Fredoka Variable', ui-rounded, sans-serif",
     body: "'DM Sans Variable', system-ui, sans-serif",
-    label: "'DM Mono', ui-monospace, monospace",
+    // Only weight 500 is bundled (src/ui/mount.tsx), so the token carries it rather than leave it to callers.
+    label: (px: number) => `500 ${px}px 'DM Mono', ui-monospace, monospace`,
   },
   radius: { card: 48, pill: 999 },
   motion: {
