@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import axe from 'axe-core'
-import { strToU8, unzipSync, zipSync } from 'fflate'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
 import { vendors } from '../vendors'
@@ -486,13 +486,15 @@ test('the preview waits for the fonts that cover its text before it draws', asyn
 test('Download cards waits for the fonts, then saves every scene as a settled PNG at the chosen size in one zip', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
   const drawn = stubCanvas()
-  const pngs: { size: number[]; texts: string[] }[] = []
+  // Each stand-in PNG's bytes are an id that leads back to what was drawn for it.
+  const drawnFor = new Map<string, { size: number[]; texts: string[] }>()
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
     this: HTMLCanvasElement,
     done,
   ) {
-    pngs.push({ size: [this.width, this.height], texts: drawn.get(this)?.splice(0) ?? [] })
-    done(new Blob([`png ${pngs.length - 1}`], { type: 'image/png' }))
+    const id = `card ${drawnFor.size}`
+    drawnFor.set(id, { size: [this.width, this.height], texts: drawn.get(this)?.splice(0) ?? [] })
+    done(new Blob([id], { type: 'image/png' }))
   })
   const saved: { name: string; blob: Blob }[] = []
   const blobs: Blob[] = []
@@ -540,7 +542,7 @@ test('Download cards waits for the fonts, then saves every scene as a settled PN
       '06-share.png',
     ])
     const cards = entries.map(([, bytes]) => {
-      const png = pngs[Number(new TextDecoder().decode(bytes).slice(4))]
+      const png = drawnFor.get(strFromU8(bytes))
       assert(png)
       return png
     })
