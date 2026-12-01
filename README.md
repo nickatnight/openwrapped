@@ -1,6 +1,10 @@
 # OpenWrapped
 
-[![CI](https://github.com/nickatnight/openwrapped/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nickatnight/openwrapped/actions/workflows/ci.yml) [![codecov](https://codecov.io/gh/nickatnight/openwrapped/branch/main/graph/badge.svg)](https://codecov.io/gh/nickatnight/openwrapped) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+<p align="center">
+  <a href="https://github.com/nickatnight/openwrapped/actions/workflows/ci.yml"><img src="https://github.com/nickatnight/openwrapped/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://codecov.io/gh/nickatnight/openwrapped"><img src="https://codecov.io/gh/nickatnight/openwrapped/branch/main/graph/badge.svg" alt="codecov"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+</p>
 
 Wrapped-style recaps, as story slides and an MP4 video, made from your own data exports. Your browser reads the files and uploads nothing. Try it at [openwrapped.com](https://openwrapped.com).
 
