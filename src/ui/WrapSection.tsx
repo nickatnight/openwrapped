@@ -42,18 +42,16 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
       {!wrap.error && !wrap.slides.length && (
         <p className="callout">No activity found for {year}.</p>
       )}
-      <div className="slides">
+      {/* The canvas has no text for assistive tech, so the stats stay here as text. */}
+      <div className="visually-hidden">
         {wrap.slides.map((s) => (
           <SlideView key={slideKey(s)} slide={s} />
         ))}
       </div>
       {wrap.slides.length > 0 && (
-        <details>
-          <summary>Make a video</summary>
-          <Suspense fallback={<p className="callout">Loading the video studio…</p>}>
-            <VideoStudio vendor={wrap.name} year={year} slides={wrap.slides} />
-          </Suspense>
-        </details>
+        <Suspense fallback={<p className="callout">Loading the video studio…</p>}>
+          <VideoStudio vendor={wrap.name} year={year} slides={wrap.slides} />
+        </Suspense>
       )}
     </section>
   )

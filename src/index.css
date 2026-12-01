@@ -227,19 +227,19 @@ main {
   }
 }
 
-:is(.slides > *, .fan > *):nth-child(4n + 1) {
+.fan > *:nth-child(4n + 1) {
   --card: var(--c1);
   --card-ink: var(--c1-ink);
 }
-:is(.slides > *, .fan > *):nth-child(4n + 2) {
+.fan > *:nth-child(4n + 2) {
   --card: var(--c2);
   --card-ink: var(--c2-ink);
 }
-:is(.slides > *, .fan > *):nth-child(4n + 3) {
+.fan > *:nth-child(4n + 3) {
   --card: var(--c3);
   --card-ink: var(--c3-ink);
 }
-:is(.slides > *, .fan > *):nth-child(4n + 4) {
+.fan > *:nth-child(4n + 4) {
   --card: var(--c4);
   --card-ink: var(--c4-ink);
 }
@@ -521,12 +521,6 @@ main {
   margin: 0 0 var(--s3);
 }
 
-.slides {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: var(--s2);
-}
-
 .slide {
   display: flex;
   flex-direction: column;
@@ -565,31 +559,6 @@ main {
   font-weight: 500;
 }
 
-.slides .slide {
-  animation: rise 550ms var(--ease-back) both;
-  transition:
-    transform 200ms var(--ease-back),
-    box-shadow 200ms var(--ease-out);
-}
-.slides .slide:hover {
-  transform: translateY(-4px) rotate(-1deg);
-  box-shadow: var(--shadow);
-}
-.slides .slide:nth-child(2) {
-  animation-delay: 60ms;
-}
-.slides .slide:nth-child(3) {
-  animation-delay: 120ms;
-}
-.slides .slide:nth-child(4) {
-  animation-delay: 180ms;
-}
-.slides .slide:nth-child(5) {
-  animation-delay: 240ms;
-}
-.slides .slide:nth-child(n + 6) {
-  animation-delay: 300ms;
-}
 @keyframes rise {
   from {
     opacity: 0;
@@ -818,39 +787,6 @@ main {
   .site-footer .footer-mark {
     color: var(--c4);
   }
-}
-
-details {
-  margin-top: var(--s3);
-}
-summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.7rem 1.3rem;
-  border-radius: 999px;
-  background: var(--surface);
-  font-weight: 700;
-  cursor: pointer;
-  list-style: none;
-  transition: transform 200ms var(--ease-back);
-}
-summary::-webkit-details-marker {
-  display: none;
-}
-summary::before {
-  content: '';
-  width: 0.6em;
-  height: 0.7em;
-  background: currentColor;
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-  transition: rotate 200ms var(--ease-out);
-}
-details[open] > summary::before {
-  rotate: 90deg;
-}
-summary:hover {
-  transform: translateY(-2px);
 }
 
 .video {

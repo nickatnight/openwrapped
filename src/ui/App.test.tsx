@@ -70,6 +70,27 @@ test('dropping a Netflix export shows its wrap', async () => {
   ])
 })
 
+test('a wrap shows its video studio with no click, and its stats only as text for screen readers', async () => {
+  render(<App />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  const netflix = await sectionNamed('Netflix 2026')
+  expect(await within(netflix).findByRole('button', { name: 'Export MP4' })).toBeTruthy()
+  expect(within(netflix).getByLabelText('Netflix 2026 video preview')).toBeTruthy()
+  expect(within(netflix).queryByText('Make a video')).toBeNull()
+  expect(netflix.querySelector('details')).toBeNull()
+  const stats = within(netflix).getAllByRole('article')
+  expect(stats.map((a) => within(a).getByRole('heading', { level: 3 }).textContent)).toEqual([
+    'Hours watched',
+    'Top shows',
+    'Late-night sessions',
+    'Favorite device',
+  ])
+  // jsdom has no layout, so "not visible" is the visually-hidden class the page's CSS clips.
+  for (const a of stats) expect(a.closest('.visually-hidden')).toBeTruthy()
+})
+
 test('the page brings the results into view after a load', async () => {
   render(<App />)
   expect(scrolledTo).toEqual([])
@@ -265,9 +286,7 @@ test('the page has no axe violations before and after a drop', async () => {
     'section',
   )
   assert(netflix)
-  const details = netflix.querySelector('details')
-  assert(details)
-  details.open = true
+  await within(netflix).findByRole('combobox', { name: 'Size' })
   expect(screen.getByRole('alert')).toBeTruthy()
   expect(await violations()).toEqual([])
 })
@@ -341,9 +360,6 @@ test('the video studio offers a size but no template to pick', async () => {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
-  const details = document.querySelector('details')
-  assert(details)
-  details.open = true
   expect(await screen.findByRole('combobox', { name: 'Size' })).toBeTruthy()
   expect(screen.queryByRole('combobox', { name: /template/i })).toBeNull()
 })
@@ -577,7 +593,7 @@ test('looking up a GitHub handle shows a GitHub wrap', async () => {
       .getAllByRole('heading', { level: 3 })
       .map((h) => h.textContent),
   ).toEqual(['Commits', 'Pull requests', 'Top repos', 'Late-night commits', 'Longest streak'])
-  expect(within(github).getByText('Make a video')).toBeTruthy()
+  expect(await within(github).findByRole('button', { name: 'Export MP4' })).toBeTruthy()
 })
 
 test('an invalid handle says why under the field and asks GitHub nothing', () => {
@@ -754,7 +770,9 @@ test('a handle with no public activity in the year shows an empty GitHub wrap an
   lookUp('octocat')
   const github = await sectionNamed('GitHub 2026')
   expect(within(github).getByText('No activity found for 2026.')).toBeTruthy()
-  expect(within(github).queryByText('Make a video')).toBeNull()
+  await new Promise((r) => setTimeout(r, 20))
+  expect(within(github).queryByLabelText(/video preview/)).toBeNull()
+  expect(within(github).queryByText(/video studio/)).toBeNull()
 })
 
 test('a file dropped after a lookup keeps the GitHub wrap', async () => {
