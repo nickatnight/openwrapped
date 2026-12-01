@@ -9,12 +9,19 @@ const faces = [
   theme.fonts.label(16),
 ]
 
-export function sceneText(scenes: Scenes) {
-  const values = scenes.map((s) => (s.kind === 'stat' ? formatStat(s) : ''))
+export function glyphsDrawn(scenes: Scenes) {
+  const values = scenes.map((s) => {
+    if (s.kind === 'stat') return formatStat(s)
+    if (s.kind === 'outro' && s.stat) return formatStat(s.stat)
+    return ''
+  })
   const text = `${JSON.stringify(scenes)}${values.join('')}Fun fact openwrapped.com \u2026`
   return [...new Set(text + text.toUpperCase())].join('')
 }
 
-export async function loadFonts(text = ' ') {
+export async function loadFonts(text: string) {
   await Promise.allSettled(faces.map((f) => document.fonts?.load(f, text)))
 }
+
+/** Starts each face's base download before the studio knows what it will draw. */
+export const warmFonts = () => loadFonts(' ')

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 
 import type { Slide } from '../domain'
-import { sceneText } from './fonts'
+import { glyphsDrawn } from './fonts'
 import { formats } from './formats'
 import { createRenderer } from './render'
 import { buildScenes, totalDuration } from './timeline'
@@ -24,7 +24,7 @@ export function VideoStudio({
   const [error, setError] = useState('')
   const render = useMemo(() => createRenderer(scenes, format), [scenes, format])
   const soundtrack = useSoundtrack(setError)
-  const fontText = useMemo(() => sceneText(scenes), [scenes])
+  const fontText = useMemo(() => glyphsDrawn(scenes), [scenes])
   const { canvas, playing, toggle, pause } = usePlayback(render, duration, soundtrack.play, {
     poster: scenes[0].duration / 2,
     fontText,

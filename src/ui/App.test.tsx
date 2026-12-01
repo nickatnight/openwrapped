@@ -440,7 +440,8 @@ test('the preview waits for the fonts that cover its text before it draws', asyn
     await screen.findByRole('combobox', { name: 'Size' })
     await new Promise((r) => setTimeout(r, 20))
     expect(drawn.size).toBe(0)
-    asksForDrawnText(asked.filter((text) => text.trim()))
+    const notWarmUp = asked.filter((text) => text.trim())
+    asksForDrawnText(notWarmUp)
     release()
     await waitFor(() =>
       expect([...drawn.values()][0]).toEqual(expect.arrayContaining(['Your 2026', 'Netflix'])),
