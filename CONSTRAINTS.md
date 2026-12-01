@@ -1,6 +1,6 @@
 # Constraints
 
-Last reviewed: 2026-12-01 (job 004-uber-csv-uploads refreshed the measured rows; job 003-privacy-faq-pages: Umami floor amendment (approved by the user, spec Change 2), axe row for the FAQ and privacy pages, analytics layer rule, sizes)
+Last reviewed: 2026-12-01 (job 004-uber-csv-uploads refreshed the measured rows; job 003-privacy-faq-pages: Umami floor amendment (approved by the user, spec Change 2), axe row for the FAQ and privacy pages, analytics layer rule, sizes; job 006-ci-lint-test-deploy: CI runs the every-commit rows)
 
 Read this before writing code. Do not weaken it to make a change pass.
 
@@ -25,6 +25,8 @@ Read this before writing code. Do not weaken it to make a change pass.
 | Accessibility (pages) | Zero axe violations, all rules on, on the FAQ page (page counting on and off) and on the privacy page with page counting on (box ticked and unticked) and off. The index page's check renders it inside `Layout`, as shipped. Contrast as above | `axe-core` in `src/ui/FaqPage.test.tsx` and `src/ui/PrivacyPage.test.tsx` (`pnpm test`); contrast in Chrome | every commit; contrast on UI changes |
 | Architecture | `src/domain.ts`, `src/format.ts`, `src/errorMessage.ts`, `src/ingest/**`, `src/vendors/**` import nothing from `react`, `src/ui/**` or `src/video/**`. `src/domain.ts`, `src/format.ts`, `src/errorMessage.ts` and `src/ingest/**` also import nothing from `src/vendors/**` (the vendor list is passed in). `src/video/**` imports nothing from `src/ui/**`. `src/analytics.ts` and `src/csp.ts` import nothing from `react`, `src/ui/**`, `src/video/**` or `src/vendors/**`. | `no-restricted-imports` in `eslint.config.js` (`pnpm lint`) | every commit |
 | Trust boundary | Data parsed from user files is shape-checked or guarded before use; no `!` or `as T` on it without a guard | review | review |
+
+The commands behind the "every commit" rows (`pnpm exec tsc`, `pnpm lint`, `pnpm test`, `pnpm build`) also run in CI (`.github/workflows/ci.yml`) on every pull request and every push to `main`, after `pnpm install --frozen-lockfile` on Node 24. A push to `main` deploys only when all of them pass. The Chrome contrast checks stay manual.
 
 Why architecture as a lint rule: dependency direction (UI → video → domain/ingest, never back) is the SOLID property this repo most needs to keep, and ESLint already ships the rule, so it costs no new tool.
 
