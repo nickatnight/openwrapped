@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import axe from 'axe-core'
 import { cleanup, render, screen, within } from '@testing-library/react'
+import axe from 'axe-core'
 import { afterEach, expect, test, vi } from 'vitest'
+
 import { vendors } from '../vendors'
 import { FaqPage } from './FaqPage'
 import { Layout } from './Layout'

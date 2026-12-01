@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+
 import type { RankingSlide } from './domain'
 import { formatStat, rankingLines, topLabel } from './format'
 import { currencyCode } from './ingest/csv'

@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+
 import { mostCommon } from './stats'
 
 test('mostCommon picks the most frequent item, or empty for no items', () => {

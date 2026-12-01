@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+
 import { buildScenes, sceneAt, totalDuration } from './timeline'
 
 test('scenes are laid end to end with intro and outro', () => {

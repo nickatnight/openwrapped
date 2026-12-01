@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+
 import { analyticsOn } from '../analytics'
 import { year } from '../domain'
 import { vendorNames as names } from '../vendors/names'

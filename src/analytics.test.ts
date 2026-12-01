@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
+
 import { count, optedOut, trySaveOptOut, validId } from './analytics'
 
 const ID = '00000000-0000-4000-8000-000000000000'

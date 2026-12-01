@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import axe from 'axe-core'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import axe from 'axe-core'
 import { afterEach, expect, test, vi } from 'vitest'
+
 import { Layout } from './Layout'
 import { PrivacyPage } from './PrivacyPage'
 

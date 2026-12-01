@@ -1,4 +1,5 @@
 import Papa from 'papaparse'
+
 import type { Slide } from '../domain'
 import { formatStat, topLabel } from '../format'
 

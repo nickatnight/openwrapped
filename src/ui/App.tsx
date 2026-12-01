@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+
 import { year } from '../domain'
 import { vendors } from '../vendors'
 import { DropZone } from './DropZone'

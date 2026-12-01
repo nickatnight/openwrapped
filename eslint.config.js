@@ -1,5 +1,6 @@
-import reactHooks from 'eslint-plugin-react-hooks'
 import { defineConfig } from 'eslint/config'
+import reactHooks from 'eslint-plugin-react-hooks'
+import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import tseslint from 'typescript-eslint'
 
 const noImports = (...patterns) => ({ 'no-restricted-imports': ['error', { patterns }] })
@@ -21,6 +22,25 @@ export default defineConfig([
   { ignores: ['dist', 'coverage', 'public/umami.js'] },
   tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,
+  {
+    plugins: { 'simple-import-sort': simpleImportSort },
+    rules: {
+      // Plugin defaults, but react and react-dom (incl. subpaths and `import type`) lead the packages group.
+      'simple-import-sort/imports': [
+        'error',
+        {
+          groups: [
+            ['^\\u0000'],
+            ['^node:'],
+            ['^react(-dom)?(/|$|\\u0000)', '^@?\\w'],
+            ['^'],
+            ['^\\.'],
+          ],
+        },
+      ],
+      'simple-import-sort/exports': 'error',
+    },
+  },
   {
     files: ['src/domain.ts', 'src/format.ts', 'src/errorMessage.ts', 'src/ingest/**'],
     rules: noImports(react, ui, video, vendors),

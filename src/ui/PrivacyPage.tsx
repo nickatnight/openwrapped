@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
+
 import { analyticsOn, optedOut, privacySignal, trySaveOptOut } from '../analytics'
 import { vendorNames } from '../vendors/names'
 

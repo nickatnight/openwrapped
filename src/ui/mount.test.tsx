@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+
 import { mount } from './mount'
 
 const trackers = () => document.querySelectorAll('script[data-website-id]')

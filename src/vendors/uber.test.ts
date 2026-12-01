@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+
 import type { Slide } from '../domain'
 import { headline, uberEats, uberEatsCsv, uberTrips, uberTripsCsv } from './fixtures'
 import { uber } from './uber'

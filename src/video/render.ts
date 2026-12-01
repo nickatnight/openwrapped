@@ -2,7 +2,7 @@ import type { ByKind, Slide } from '../domain'
 import { formatStat, rankingLines, topLabel } from '../format'
 import type { Format } from './formats'
 import type { Template } from './templates'
-import { sceneAt, type Scene, type Scenes } from './timeline'
+import { type Scene, sceneAt, type Scenes } from './timeline'
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Render = (ctx: Ctx, t: number) => void

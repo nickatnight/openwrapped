@@ -8,6 +8,7 @@ import {
   Output,
   QUALITY_HIGH,
 } from 'mediabunny'
+
 import { playAudio } from './audio'
 import type { Format } from './formats'
 import type { Render } from './render'

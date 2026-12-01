@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+
 import type { ByKind, Slide } from '../domain'
 import { formatStat, rankingLines, topLabel } from '../format'
 

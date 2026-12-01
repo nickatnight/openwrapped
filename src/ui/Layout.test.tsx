@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
+
 import { Layout } from './Layout'
 
 // The build uses base './' (relative links for sub-path hosting); tests run with '/'.

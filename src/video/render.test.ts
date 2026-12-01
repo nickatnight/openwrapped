@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest'
+
 import { formats } from './formats'
 import { createRenderer, type Ctx } from './render'
 import { templates } from './templates'

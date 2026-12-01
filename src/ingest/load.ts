@@ -1,4 +1,5 @@
 import { strFromU8, unzipSync } from 'fflate'
+
 import type { Vendor } from '../domain'
 
 export type Loaded = { vendor: Vendor; files: Record<string, string> }
