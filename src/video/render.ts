@@ -61,7 +61,7 @@ function wrapText(ctx: Ctx, text: string, maxW: number) {
   return lines
 }
 
-function balance(ctx: Ctx, text: string, maxW: number) {
+function balancedLines(ctx: Ctx, text: string, maxW: number) {
   const count = wrapText(ctx, text, maxW).length
   let [narrow, wide] = [0, maxW]
   for (let k = 0; k < 12; k++) {
@@ -85,6 +85,8 @@ function stack(cy: number, gap: number, heights: (number | undefined)[]) {
 const wipeTime = 0.3
 export const cornerCardSize = 420
 export const progressBarHeight = 6
+/** Half a text line's box, in ems: the box spans this far above and below the line's middle. */
+export const lineHalfHeight = 0.36
 const { display, body, label: labelFont } = theme.fonts
 const stagger = theme.motion.staggerMs / 1000
 
@@ -213,14 +215,14 @@ function drawLead(ctx: Ctx, frame: Frame, lead: string, labelY: number) {
   let lines: string[]
   for (;;) {
     ctx.font = `700 ${size}px ${display}`
-    lines = balance(ctx, lead, safeW)
+    lines = balancedLines(ctx, lead, safeW)
     if (lines.length <= 3 || size <= 64 * unit) break
     size = Math.max(64 * unit, size * 0.92)
   }
   const away = ease(revealTime / 0.3)
   ctx.globalAlpha = ease(sceneTime / 0.5) * (1 - away) * fadeOut
   ctx.fillStyle = pair.text
-  const clearOfLabel = labelY + (18 + 44) * unit + size * 0.36
+  const clearOfLabel = labelY + (18 + 44) * unit + size * lineHalfHeight
   const top =
     Math.max(h / 2 - ((lines.length - 1) * size * 1.15) / 2, clearOfLabel) - away * 40 * unit
   lines.forEach((l, i) => {
@@ -235,35 +237,39 @@ type ChartLayout = {
   heights: number[]
   labels: boolean
   h: number
-  lit: number
-  presence: boolean
+  litColumn: number
+  onOffRow: boolean
   perRow: number
 }
 
 const chartTint = 'rgba(27,16,48,0.2)'
+const chartMinRows = 3
+const chartMinPitch = 44
+const onOffRowMax = 16
+const lightUpTime = 1.5
 
 function layoutChart({ unit, safeW }: Frame, blocks: Blocks, maxH: number): ChartLayout {
   const peak = Math.max(...blocks.map((b) => b.count))
-  const presence = peak <= 1
-  const maxRows = Math.min(8, Math.max(3, Math.floor(maxH / (44 * unit)) - 1))
+  const onOffRow = peak <= 1
+  const maxRows = Math.min(8, Math.max(chartMinRows, Math.floor(maxH / (chartMinPitch * unit)) - 1))
   const scale = Math.min(1, maxRows / peak)
   const heights = blocks.map((b) =>
-    presence ? 1 : b.count > 0 ? Math.max(1, Math.round(b.count * scale)) : 0,
+    onOffRow ? 1 : b.count > 0 ? Math.max(1, Math.round(b.count * scale)) : 0,
   )
-  const perRow = presence ? Math.min(blocks.length, 16) : blocks.length
-  const rows = presence ? Math.ceil(blocks.length / perRow) : Math.max(1, ...heights)
+  const perRow = onOffRow ? Math.min(blocks.length, onOffRowMax) : blocks.length
+  const rows = onOffRow ? Math.ceil(blocks.length / perRow) : Math.max(1, ...heights)
   const pitch = Math.min(64 * unit, (safeW * 0.9) / perRow, maxH / (rows + 1))
-  const labels = pitch >= 40 * unit && (!presence || rows === 1)
+  const labels = pitch >= 40 * unit && (!onOffRow || rows === 1)
   const h = (rows + (labels ? 1 : 0)) * pitch
   const flagged = blocks.findIndex((b) => b.highlight)
-  const lit = flagged >= 0 ? flagged : blocks.findIndex((b) => b.count === peak)
-  return { pitch, rows, heights, labels, h, lit, presence, perRow }
+  const litColumn = flagged >= 0 ? flagged : blocks.findIndex((b) => b.count === peak)
+  return { pitch, rows, heights, labels, h, litColumn, onOffRow, perRow }
 }
 
 function drawChart(ctx: Ctx, frame: Frame, blocks: Blocks, layout: ChartLayout, cy: number) {
   const { pair, w, unit, revealTime, fadeOut } = frame
   if (revealTime <= 0) return
-  const { pitch, rows, heights, labels, h, lit: litColumn, presence, perRow } = layout
+  const { pitch, rows, heights, labels, h, litColumn, onOffRow, perRow } = layout
   const side = pitch * 0.82
   const left = w / 2 - (perRow * pitch) / 2 + (pitch - side) / 2
   const floor = cy - h / 2 + rows * pitch - (pitch - side) / 2
@@ -275,11 +281,11 @@ function drawChart(ctx: Ctx, frame: Frame, blocks: Blocks, layout: ChartLayout, 
     ctx.roundRect(x, floor - (row + 1) * pitch + (pitch - side), side, side, side * 0.2)
     ctx.fill()
   }
-  const step = Math.min(stagger, 1.5 / blocks.filter((b) => b.count > 0).length)
+  const step = Math.min(stagger, lightUpTime / blocks.filter((b) => b.count > 0).length)
   let lit = 0
   blocks.forEach((b, i) => {
     const x = left + (i % perRow) * pitch
-    if (presence) {
+    if (onOffRow) {
       const row = rows - 1 - Math.floor(i / perRow)
       square(x, row, chartTint, shown)
       const p = b.count > 0 ? clamp((revealTime - 0.5 - lit++ * step) / 0.2) : 0
@@ -312,7 +318,7 @@ function fitCard(
   for (let size = maxSize * frame.unit; ; size *= 0.92) {
     ctx.font = `700 ${size}px ${display}`
     const pad = size * 0.3
-    const lines = balance(ctx, text.slice(0, maxChars), frame.safeW * 0.9 - 2 * pad)
+    const lines = balancedLines(ctx, text.slice(0, maxChars), frame.safeW * 0.9 - 2 * pad)
     const textW = Math.max(...lines.map((l) => ctx.measureText(l).width))
     const h = lines.length * size * 1.05 + 1.6 * pad
     const w = Math.max(textW + 2 * pad, h * 1.3)
@@ -452,7 +458,8 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   const tilt = degrees(s.funFact ? 4 : -3)
   const fixed = labelH + (s.detail ? detailH + gap : 0) + (s.funFact ? badgeH + gap : 0) + gap
   const blocks = s.blocks?.length ? s.blocks : undefined
-  const chartRoom = blocks ? 4 * 44 * unit + gap : 0
+  // The card is sized first and leaves the chart room for its fewest rows plus a row of labels.
+  const chartRoom = blocks ? (chartMinRows + 1) * chartMinPitch * unit + gap : 0
   const cornerRoom = s.funFact ? 0 : 2 * 80 * unit
   const card = fitCard(
     ctx,

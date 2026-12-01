@@ -1,7 +1,13 @@
 import { assert, expect, test } from 'vitest'
 
 import { formats } from './formats'
-import { type Ctx, cornerCardSize, createRenderer, progressBarHeight } from './render'
+import {
+  type Ctx,
+  cornerCardSize,
+  createRenderer,
+  lineHalfHeight,
+  progressBarHeight,
+} from './render'
 import { pairFor } from './theme'
 import { buildScenes, type Scenes, totalDuration } from './timeline'
 
@@ -207,7 +213,7 @@ function placed(calls: unknown[][]) {
         Number(args[3] ?? Infinity),
       )
       const x0 = align === 'center' ? q - width / 2 : align === 'right' ? q - width : q
-      const [top, bottom] = [r - size * 0.36, r + size * 0.36]
+      const [top, bottom] = [r - size * lineHalfHeight, r + size * lineHalfHeight]
       shapes.push({
         what: String(args[0]),
         points: [at(x0, top), at(x0 + width, top), at(x0 + width, bottom), at(x0, bottom)],
@@ -921,8 +927,8 @@ test.each(formats)(
     createRenderer(single, format)(ctx, list.start + list.leadIn * 0.6)
     const [label, ...lead] = textsWithSize(calls)
     expect(defined(label).text).toBe('TOP RESTAURANTS')
-    const labelBottom = defined(label).y + defined(label).size * 0.36
-    const leadTop = defined(lead[0]).y - defined(lead[0]).size * 0.36
+    const labelBottom = defined(label).y + defined(label).size * lineHalfHeight
+    const leadTop = defined(lead[0]).y - defined(lead[0]).size * lineHalfHeight
     expect(leadTop).toBeGreaterThan(labelBottom)
     expect(outside(format, calls)).toEqual([])
   },
