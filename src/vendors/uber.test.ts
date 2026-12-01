@@ -220,7 +220,7 @@ test('uber adds a busiest day and a streak of rides only once each reaches 3', (
   expect(fact(s, 'Busiest day')).toMatchObject({
     value: 'Sunday, May 17',
     detail: '3 rides',
-    fact: true,
+    funFact: true,
   })
   expect(fact(s, 'Busiest day')).toHaveProperty(
     'blocks',
@@ -229,7 +229,7 @@ test('uber adds a busiest day and a streak of rides only once each reaches 3', (
   expect(fact(s, 'Longest streak')).toMatchObject({
     value: '3 days',
     detail: 'of rides in a row',
-    fact: true,
+    funFact: true,
   })
   expect(fact(s, 'Longest streak')).toHaveProperty(
     'blocks',
@@ -238,8 +238,8 @@ test('uber adds a busiest day and a streak of rides only once each reaches 3', (
       count: i >= 2 && i <= 4 ? 1 : 0,
     })),
   )
-  expect(fact(s, 'Late-night rides')).toMatchObject({ fact: true })
-  expect(fact(s, 'Rides taken')).not.toHaveProperty('fact')
+  expect(fact(s, 'Late-night rides')).toMatchObject({ funFact: true })
+  expect(fact(s, 'Rides taken')).not.toHaveProperty('funFact')
 })
 
 test('uber adds a busiest day of Eats orders once it reaches 3', () => {

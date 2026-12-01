@@ -62,7 +62,7 @@ function rideSlides(rows: Row[], year: number): Slide[] {
       value: lateNight(rides.map((r) => r.at)),
       detail: 'Started between midnight and 4am',
       lead: 'Any rides after midnight?',
-      fact: true,
+      funFact: true,
     },
     ...funFacts(
       rides.map((r) => r.at),

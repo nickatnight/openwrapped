@@ -51,9 +51,9 @@ test('doordash reads CREATED_AT with fractional seconds as UTC and finds the bus
   expect(s.find((x) => x.title === 'Busiest day')).toMatchObject({
     value: 'Sunday, June 14',
     detail: '3 orders',
-    fact: true,
+    funFact: true,
   })
-  expect(s.find((x) => x.title === 'Busiest month')).toMatchObject({ fact: true })
+  expect(s.find((x) => x.title === 'Busiest month')).toMatchObject({ funFact: true })
 })
 
 test('doordash leads into every slide and charts orders by month', () => {

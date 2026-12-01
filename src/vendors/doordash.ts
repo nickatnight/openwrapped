@@ -67,7 +67,7 @@ export const doordash: Vendor = {
         value: busiestMonth([...orders.values()].map((r) => r.at)),
         lead: 'When did you order the most?',
         blocks: monthBlocks([...orders.values()].map((r) => r.at)),
-        fact: true,
+        funFact: true,
       },
       ...funFacts(
         [...orders.values()].map((r) => r.at),

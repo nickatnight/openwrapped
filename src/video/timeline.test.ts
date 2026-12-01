@@ -24,7 +24,7 @@ test('a lead line adds a 1.5 s lead-in before the reveal', () => {
   const items = ['A', 'B', 'C', 'D', 'E'].map((label) => ({ label, count: 1 }))
   const scenes = buildScenes('Uber', 2026, [
     { kind: 'stat', title: 'Rides', value: 110, lead: "Let's count your rides." },
-    { kind: 'stat', title: 'Busiest day', value: 'Sunday', fact: true, lead: 'Which day?' },
+    { kind: 'stat', title: 'Busiest day', value: 'Sunday', funFact: true, lead: 'Which day?' },
     { kind: 'ranking', title: 'Top cities', unit: 'rides', items, lead: 'Where to?' },
   ])
   expect(scenes.slice(1, -1).map((s) => [s.duration, s.leadIn])).toEqual([

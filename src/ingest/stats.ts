@@ -85,7 +85,7 @@ export function funFacts(dates: Date[], unit: string): StatSlide[] {
       detail: `${busiest.count} ${unit}`,
       lead: `Which day had the most ${unit}?`,
       blocks: weekdayBlocks(dates),
-      fact: true,
+      funFact: true,
     })
   if (streak >= factMin)
     facts.push({
@@ -95,7 +95,7 @@ export function funFacts(dates: Date[], unit: string): StatSlide[] {
       detail: `of ${unit} in a row`,
       lead: 'How many days in a row?',
       blocks: streakBlocks(dates),
-      fact: true,
+      funFact: true,
     })
   return facts
 }

@@ -9,7 +9,7 @@ export type StatSlide = {
   detail?: string
   lead?: string
   blocks?: { label: string; count: number }[]
-  fact?: true
+  funFact?: true
 }
 export type RankingSlide = {
   kind: 'ranking'

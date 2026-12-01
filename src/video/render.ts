@@ -402,8 +402,8 @@ function drawOutro(ctx: Ctx, s: Outro, frame: Frame) {
 function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   const { pair, w, h, unit, safeW, safeH, reveal, fadeOut } = frame
   const [labelH, detailH, badgeH, gap] = [36 * unit, 40 * unit, 64 * unit, 44 * unit]
-  const tilt = degrees(s.fact ? 4 : -3)
-  const fixed = labelH + (s.detail ? detailH + gap : 0) + (s.fact ? badgeH + gap : 0) + gap
+  const tilt = degrees(s.funFact ? 4 : -3)
+  const fixed = labelH + (s.detail ? detailH + gap : 0) + (s.funFact ? badgeH + gap : 0) + gap
   const blocks = s.blocks?.length ? s.blocks : undefined
   const chart =
     blocks && layoutChart(frame, blocks, Math.min(9 * 64 * unit, (safeH - fixed) * 0.45))
@@ -413,12 +413,12 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
     ctx,
     frame,
     formatStat(s),
-    s.fact ? 150 : 360,
+    s.funFact ? 150 : 360,
     safeH - fixed - chartH - cornerRoom,
     tilt,
   )
   const [badgeY, labelY, cardY, chartY, detailY] = stack(h / 2, gap, [
-    s.fact ? badgeH : 0,
+    s.funFact ? badgeH : 0,
     labelH,
     card.boxH,
     chart?.h ?? 0,
@@ -428,7 +428,7 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   drawLabel(ctx, frame, s.title, labelY)
   if (s.lead) drawLead(ctx, frame, s.lead, cardY)
   if (reveal <= 0) return
-  if (s.fact) {
+  if (s.funFact) {
     ctx.globalAlpha = ease(reveal / 0.4) * fadeOut
     drawPill(ctx, unit, 'Fun fact', w / 2, badgeY, pair.text, pair.bg)
   }

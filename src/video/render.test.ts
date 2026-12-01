@@ -237,7 +237,7 @@ const statScenes = buildScenes('Netflix', 2026, [
     detail: '12 orders',
     lead: 'Which day had the most orders of all, by a long way, all year?',
     blocks: [3, 9, 12, 4, 2, 7, 1].map((count, i) => ({ label: 'MTWTFSS'[i]!, count })),
-    fact: true,
+    funFact: true,
   },
   {
     kind: 'stat',
@@ -248,7 +248,7 @@ const statScenes = buildScenes('Netflix', 2026, [
       label: 'JFMAMJJASOND'[i]!,
       count,
     })),
-    fact: true,
+    funFact: true,
   },
   {
     kind: 'stat',
@@ -259,7 +259,7 @@ const statScenes = buildScenes('Netflix', 2026, [
       label: String((i % 30) + 1),
       count: i >= 2 && i < 33 ? 1 : 0,
     })),
-    fact: true,
+    funFact: true,
   },
   { kind: 'stat', title: 'Favorite device', value: 'Living Room Streaming Stick 4K Max Edition' },
   {
@@ -333,7 +333,7 @@ test('the key card pops in from 0.8, past full size, and settles at 1', () => {
 
 test('a fun fact gets a "Fun fact" pill and a smaller card than a big number', () => {
   const value = { kind: 'stat', title: 'Busiest day', value: 12 } as const
-  const both = buildScenes('Uber', 2026, [value, { ...value, fact: true }])
+  const both = buildScenes('Uber', 2026, [value, { ...value, funFact: true }])
   const draw = createRenderer(both, formats[0])
   const at = (t: number) => {
     const { ctx, calls, texts } = recordingCtx()
@@ -423,7 +423,7 @@ test('a label too long for its pill is cut short with an ellipsis', () => {
 })
 
 const share = buildScenes('DoorDash', 2026, [
-  { kind: 'stat', title: 'Busiest month', value: 'March', fact: true },
+  { kind: 'stat', title: 'Busiest month', value: 'March', funFact: true },
   { kind: 'stat', title: 'Orders placed', value: 128, detail: '342 items' },
   {
     kind: 'ranking',
@@ -491,14 +491,14 @@ const counted = buildScenes('DoorDash', 2026, [
       label: 'JFMAMJJASOND'[i]!,
       count,
     })),
-    fact: true,
+    funFact: true,
   },
   {
     kind: 'stat',
     title: 'Longest streak',
     value: '3 days',
     blocks: [0, 0, 1, 1, 1, 0, 0].map((count, i) => ({ label: String(20 + i), count })),
-    fact: true,
+    funFact: true,
   },
 ])
 const month = counted[1]!

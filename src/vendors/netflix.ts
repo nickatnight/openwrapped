@@ -36,7 +36,7 @@ export const netflix: Vendor = {
         value: lateNight(rows.map((r) => r.at)),
         detail: 'Started between midnight and 4am',
         lead: 'Any late nights?',
-        fact: true,
+        funFact: true,
       },
       {
         kind: 'stat',
