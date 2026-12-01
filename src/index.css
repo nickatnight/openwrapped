@@ -1,30 +1,29 @@
 :root {
   color-scheme: light dark;
-  --bg: #f7f5f0;
-  --surface: #ebe8e1;
+  --bg: #fff4f6;
+  --surface: #fbe3ea;
   --raised: #ffffff;
-  --line: #7d776c;
-  --ink: #161412;
-  --muted: #5c574f;
+  --line: #8a7385;
+  --ink: #1b1030;
+  --muted: #5f4b66;
   --error-bg: #ffe1d8;
   --error-ink: #8f1d05;
   --focus: #1f4fe0;
 
-  --c1: #ff5b3a;
-  --c1-ink: #161412;
-  --c2: #c8f04b;
-  --c2-ink: #161412;
-  --c3: #1f4fe0;
-  --c3-ink: #ffffff;
-  --c4: #ff8cc6;
-  --c4-ink: #161412;
-  --c5: #ffc83d;
-  --c5-ink: #161412;
+  /* The candy palette. The video's lavender (#7c5cfa) carries white at 4.4:1, under AA for small text, so cards use a deeper shade. */
+  --c1: #f0658a;
+  --c1-ink: #1b1030;
+  --c2: #6a48f0;
+  --c2-ink: #ffffff;
+  --c3: #ffd84d;
+  --c3-ink: #1b1030;
+  --c4: #6ff2b0;
+  --c4-ink: #1b1030;
 
   --radius-s: 12px;
   --radius-m: 20px;
   --radius-l: 28px;
-  --shadow: 0 12px 32px rgb(22 20 18 / 0.14);
+  --shadow: 0 12px 32px rgb(27 16 48 / 0.16);
   --s1: 0.5rem;
   --s2: 1rem;
   --s3: 1.5rem;
@@ -32,7 +31,7 @@
   --s5: 3rem;
   --s6: 5rem;
   --font-display: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'DM Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
 
@@ -42,12 +41,12 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #141312;
-    --surface: #211f1c;
-    --raised: #2a2724;
-    --line: #857f74;
-    --ink: #f5f2ec;
-    --muted: #a8a298;
+    --bg: #1b1030;
+    --surface: #2a1c45;
+    --raised: #36275a;
+    --line: #9a8ab0;
+    --ink: #fff4f6;
+    --muted: #c3b5d6;
     --error-bg: #3a1a12;
     --error-ink: #ffb4a1;
     --focus: #8fb0ff;
@@ -142,25 +141,21 @@ main {
   font-weight: 600;
 }
 
-:is(.slides > *, .fan > *):nth-child(5n + 1) {
+:is(.slides > *, .fan > *):nth-child(4n + 1) {
   --card: var(--c1);
   --card-ink: var(--c1-ink);
 }
-:is(.slides > *, .fan > *):nth-child(5n + 2) {
+:is(.slides > *, .fan > *):nth-child(4n + 2) {
   --card: var(--c2);
   --card-ink: var(--c2-ink);
 }
-:is(.slides > *, .fan > *):nth-child(5n + 3) {
+:is(.slides > *, .fan > *):nth-child(4n + 3) {
   --card: var(--c3);
   --card-ink: var(--c3-ink);
 }
-:is(.slides > *, .fan > *):nth-child(5n + 4) {
+:is(.slides > *, .fan > *):nth-child(4n + 4) {
   --card: var(--c4);
   --card-ink: var(--c4-ink);
-}
-:is(.slides > *, .fan > *):nth-child(5n + 5) {
-  --card: var(--c5);
-  --card-ink: var(--c5-ink);
 }
 
 .hero {
@@ -674,7 +669,7 @@ main {
     color: var(--ink);
   }
   .site-footer .footer-mark {
-    color: var(--c2);
+    color: var(--c4);
   }
 }
 
