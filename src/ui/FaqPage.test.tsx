@@ -97,6 +97,22 @@ test('the analytics answer names Umami only when page counting is on', () => {
   expect(screen.queryByText(/umami/i)).toBeNull()
 })
 
+test('the analytics answer says a guide visit is counted by its path, as the privacy page does, only when counting is on', () => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
+  render(<FaqPage />)
+  const counted = answerTo('What does the analytics collect?')
+  expect(counted.textContent).toMatch(
+    /A how-to guide counts like any page, so opening one records its path, such as \/how-to\/uber\/ for the Uber guide\./,
+  )
+  expect(within(counted).getByText('/how-to/uber/').tagName).toBe('CODE')
+  expect(counted.textContent).not.toMatch(/which services you used/)
+
+  cleanup()
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
+  render(<FaqPage />)
+  expect(answerTo('What does the analytics collect?').textContent).not.toMatch(/how-to|path/)
+})
+
 test('the GitHub answer says only public activity counts and why commits can differ from the graph', () => {
   render(<FaqPage />)
   const answer = answerTo('How does the GitHub wrap work?').textContent

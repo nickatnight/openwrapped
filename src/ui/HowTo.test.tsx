@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { FaqPage } from './FaqPage'
 import { HowToDoorDash } from './HowToDoorDash'
 import { HowToNetflix } from './HowToNetflix'
 import { HowToUber } from './HowToUber'
@@ -19,6 +20,7 @@ test.each<[string, () => ReactNode]>([
   ['the Netflix guide', () => <HowToNetflix />],
   ['the Uber guide', () => <HowToUber />],
   ['the privacy page', () => <PrivacyPage />],
+  ['the FAQ', () => <FaqPage />],
 ])(
   'on %s no code is directly followed by punctuation, which a line could start with',
   (_, page) => {
