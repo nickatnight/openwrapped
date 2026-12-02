@@ -253,7 +253,6 @@ export const gitlabProjects = [
   { id: 13284652, name: 'git', path_with_namespace: 'gitlab-org/git' },
 ]
 
-// Trimmed from hn.algolia.com search_by_date answers for a public account, 2026-12-02.
 export const hnPage = (hits: unknown[], nbHits = hits.length) => ({
   exhaustive: { nbHits: true, typo: true },
   exhaustiveNbHits: true,

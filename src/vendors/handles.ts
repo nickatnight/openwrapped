@@ -24,7 +24,6 @@ export function parseGitlabHandle(raw: string): GitlabHandle | undefined {
     : undefined
 }
 
-// Case is kept: HN usernames, and HN Search's author_ tag, are case-sensitive.
 export function parseHackerNewsHandle(raw: string): HackerNewsHandle | undefined {
   const handle = typed(raw)
   return hackerNewsPattern.test(handle) ? (handle as HackerNewsHandle) : undefined

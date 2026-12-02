@@ -160,12 +160,11 @@ const handle = (raw: string) => {
   return h
 }
 
-// Unix seconds of a time on the test's clock (TZ=UTC unless a test changes it).
 const secondsAt = (local: string) => new Date(local).getTime() / 1000
 
-const yearStart = 1767225600 // 2026-01-01T00:00:00Z
-const yearEnd = 1798761600 // 2027-01-01T00:00:00Z
-const december = 1796083200 // 2026-12-01T00:00:00Z
+const yearStart = 1767225600
+const yearEnd = 1798761600
+const december = 1796083200
 
 const fullPage = (newest: number, hit: (t: number) => unknown, nbHits = 9000) =>
   hnPage(
@@ -500,7 +499,6 @@ test("every URL a lookup requests is allowed by the build's connect-src", async 
     hn({ stories: [hnPage([])], comments: [hnPage([])], ever: hnPage([], 0) }),
   ]
   const sources = (/connect-src ([^;]*)/.exec(cspFor(undefined).join('; '))?.[1] ?? '').split(' ')
-  // CSP path rules: a source ending in / matches as a prefix, any other must equal the path; the query is ignored.
   const allowed = (url: string) => {
     const bare = url.split('?')[0] ?? url
     return sources.some((s) => (s.endsWith('/') ? bare.startsWith(s) : bare === s))

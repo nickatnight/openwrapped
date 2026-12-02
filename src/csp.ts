@@ -9,7 +9,6 @@ const githubGetOnlyPaths = [
 // The one prefix (trailing /): GitLab puts the user id mid-path.
 const gitlabUserPaths = 'https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/'
 
-// Hacker News Search (run by Algolia): the one read-only path a Hacker News lookup uses.
 const hackerNewsSearchPath = 'https://hn.algolia.com/api/v1/search_by_date'
 
 // blob: workers are mediabunny's own encoder helpers; they inherit this CSP, so connect-src binds them too.

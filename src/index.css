@@ -354,7 +354,6 @@ main {
 .handle-sources label {
   white-space: nowrap;
 }
-/* Three sources fit on one line at 320 px only with tighter padding. */
 @media (max-width: 399px) {
   .handle-sources label {
     padding-inline: 0.6rem;

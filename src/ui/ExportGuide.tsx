@@ -4,7 +4,6 @@ import { handleSources } from '../vendors/handles'
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' })
 
-/** The names as an English list, each source with a guide linked to it. */
 export function GuideLinks({ vendors }: { vendors: { name: string; guide?: Vendor['guide'] }[] }) {
   const links = new Map(
     vendors.map((v) => [

@@ -4,7 +4,6 @@ import type { HackerNewsHandle } from './handles'
 
 type Story = { at: Date; title: string; points: number }
 
-/** The counts are HN Search's exact totals; the lists hold the posts read, which may be fewer. */
 export type Activity = {
   stories: Story[]
   comments: Date[]
@@ -82,7 +81,6 @@ export function hackerNewsSlides({
 const api = 'https://hn.algolia.com/api/v1/search_by_date'
 // HN Search returns at most 1000 hits a query, whatever the page, so older posts are read by moving the time window.
 const perPage = 1000
-// HN Search allows 10,000 requests an hour per IP; a lookup makes at most 10 (3 when the year is empty).
 const maxPages = 5
 
 const unreadable = () => new Error("Hacker News search sent an answer this page can't read.")
@@ -153,7 +151,6 @@ export async function fetchHackerNews(
   }
 
   const start = Date.UTC(year, 0, 1) / 1000
-  // shortcut: posts sharing the oldest second of a full page but left off it are skipped; the counts stay exact. Read with <= and drop repeats by objectID if timing slides look short.
   async function stream<T extends { at: Date }>(
     tag: 'story' | 'comment',
     attributes: string,
