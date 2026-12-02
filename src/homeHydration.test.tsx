@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import hydrate from '@astrojs/react/client.js'
 import { act, fireEvent, screen } from '@testing-library/react'
 import axe from 'axe-core'
-import { assert, expect, inject, test, vi } from 'vitest'
+import { assert, expect, inject, onTestFinished, test, vi } from 'vitest'
 
 import App from './ui/App'
 
@@ -19,6 +19,9 @@ test('the built home page hydrates its pre-rendered app without a mismatch or ax
   const heading = screen.getByRole('heading', { level: 1 })
   expect(await violations()).toEqual([])
   Element.prototype.scrollIntoView = () => {}
+  onTestFinished(() => {
+    delete (Element.prototype as Partial<Element>).scrollIntoView
+  })
   const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
 
   await act(async () => hydrate(island)(App, {}, {}, { client: 'load' }))
