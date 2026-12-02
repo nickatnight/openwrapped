@@ -150,7 +150,7 @@ All approved by the user on 2026-12-01 in job 010.
 ## Measured, not yet enforced
 
 Sizes are gzip at zlib's default level, summed over each page's module scripts and their static imports
-(the walk `src/builtSite.test.ts` does). Measured 2026-12-01 in job 021. On the same files, Vite's build report
+(the walk in `src/modulePreload.ts`, which also gives each page a `modulepreload` for every chunk it imports). Measured 2026-12-01 in job 021. On the same files, Vite's build report
 said 89.1 kB for the index page where this method says 88.3 kB; Astro prints no gzip sizes.
 
 - JS: 87.3 kB across the index page's chunks, 67.7 kB of it React and React DOM. It was 88.3 kB before Astro,
@@ -163,16 +163,18 @@ said 89.1 kB for the index page where this method says 88.3 kB; Astro prints no 
     The owner chose analytics, so it is outside the 2 kB rule.
   - Direction: must not grow by more than 2 kB without a reason in the PR.
     Report the lazy `VideoStudio` chunk in the PR when it changes.
-- CSS: 4.72 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
-  The rules match the pre-Astro build's (4.71 kB by this method); only the asset URLs changed.
+- CSS: 4.77 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
+  The pre-Astro build's was 4.71 kB by this method. Astro added two rules: `#root:empty` holds the home page's
+  static footer below the fold until the app mounts, and `@media (scripting: none)` hides the opt-out without JS.
   Direction: report in the PR when it changes.
-- Fonts: three self-hosted families, `font-display: swap`, latin downloads.
+- Fonts: three self-hosted families, `font-display: swap`, latin downloads. Every page preloads the latin Fredoka
+  and DM Sans files, because its text is static HTML and would otherwise paint in the fallback and shift on swap.
   - Fredoka: display, variable, 29.7 kB woff2.
   - DM Sans: body and small video text, variable, 36.9 kB.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 306. Direction: must not fall.
+- Test count: 332. Direction: must not fall.
 
 ## Not enforced (and why)
 
