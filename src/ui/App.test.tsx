@@ -457,7 +457,7 @@ test('Download cards pauses the preview, keeps the studio controls disabled unti
       screen.getByRole('button', { name: 'Export MP4' }),
       play,
       screen.getByRole('combobox', { name: 'Size' }),
-      screen.getByLabelText(/^Soundtrack/),
+      screen.getByLabelText('Choose audio'),
     ]
     fireEvent.click(download)
     expect(controls.map((c) => c.hasAttribute('disabled'))).toEqual(controls.map(() => true))

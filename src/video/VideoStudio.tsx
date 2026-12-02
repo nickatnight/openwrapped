@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 
 import type { Slide } from '../domain'
 import { glyphsDrawn } from './fonts'
@@ -42,7 +42,9 @@ export function VideoStudio({
   const [format, setFormat] = useState(formats[0])
   const [error, setError] = useState('')
   const render = useMemo(() => createRenderer(scenes, format), [scenes, format])
-  const soundtrack = useSoundtrack(setError)
+  const soundtrack = useSoundtrack(setError, duration)
+  const removeOrUseDefaultButton = useRef<HTMLButtonElement>(null)
+  const soundtrackNow = useId()
   const fontText = useMemo(() => glyphsDrawn(scenes), [scenes])
   const { canvas, playing, toggle, pause } = usePlayback(render, duration, soundtrack.play, {
     posterTime: scenes[0].duration / 2,
@@ -59,7 +61,7 @@ export function VideoStudio({
 
   function onExport() {
     pause()
-    void start({ render, duration, format, audio: soundtrack.audio?.buffer ?? null }, `${name}.mp4`)
+    void start({ render, duration, format, audio: soundtrack.exportAudio }, `${name}.mp4`)
   }
 
   const exporting = progress !== null
@@ -82,7 +84,12 @@ export function VideoStudio({
           <button type="button" className="button secondary" onClick={onSaveCards} disabled={busy}>
             {saving ? 'Making cards…' : 'Download cards'}
           </button>
-          <button type="button" className="button primary" onClick={onExport} disabled={busy}>
+          <button
+            type="button"
+            className="button primary"
+            onClick={onExport}
+            disabled={busy || soundtrack.loading}
+          >
             {exporting ? 'Exporting…' : 'Export MP4'}
           </button>
         </div>
@@ -104,27 +111,52 @@ export function VideoStudio({
             ))}
           </select>
         </label>
-        <label className="field file">
-          <span>Soundtrack (optional)</span>
-          <input
-            className="visually-hidden"
-            type="file"
-            accept="audio/*"
-            onChange={(e) => soundtrack.load(e.target.files?.[0])}
-            disabled={busy}
-          />
-          <span className="button secondary">Choose audio</span>
-        </label>
-        {soundtrack.audio && (
-          <button
-            type="button"
-            className="button secondary"
-            onClick={soundtrack.remove}
-            disabled={busy}
-          >
-            Remove {soundtrack.audio.name}
-          </button>
-        )}
+        <fieldset className="field soundtrack" aria-describedby={soundtrackNow}>
+          <legend>Soundtrack</legend>
+          <p id={soundtrackNow} className="soundtrack-now" role="status">
+            {soundtrack.name ?? 'None. The video is silent.'}
+          </p>
+          <div className="actions">
+            <label className="file">
+              <input
+                className="visually-hidden"
+                type="file"
+                accept="audio/*"
+                onChange={(e) => {
+                  void soundtrack.load(e.target.files?.[0])
+                  e.target.value = ''
+                }}
+                disabled={busy}
+              />
+              <span className="button secondary">Choose audio</span>
+            </label>
+            {(soundtrack.name || soundtrack.canPickDefault) && (
+              <button
+                ref={removeOrUseDefaultButton}
+                type="button"
+                className="button secondary"
+                onClick={soundtrack.name ? soundtrack.remove : soundtrack.pickDefault}
+                aria-label={soundtrack.name ? `Remove ${soundtrack.name}` : undefined}
+                disabled={busy}
+              >
+                {soundtrack.name ? 'Remove' : 'Use default beat'}
+              </button>
+            )}
+            {soundtrack.name && soundtrack.canPickDefault && (
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => {
+                  soundtrack.pickDefault()
+                  removeOrUseDefaultButton.current?.focus()
+                }}
+                disabled={busy}
+              >
+                Use default beat
+              </button>
+            )}
+          </div>
+        </fieldset>
       </div>
     </div>
   )
