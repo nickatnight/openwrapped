@@ -53,7 +53,7 @@ export function useWraps(vendors: Vendor[], year: number) {
           return {
             name: vendor.name,
             slides: vendor.wrap(files, year),
-            profiles: profiles?.[1] && profiles,
+            profiles: profiles && profiles.length > 1 ? profiles : undefined,
           }
         } catch (e) {
           return { name: vendor.name, slides: [], error: errorMessage(e) }
