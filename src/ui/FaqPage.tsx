@@ -15,9 +15,10 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     q: 'What is OpenWrapped?',
     a: (
       <p>
-        A web page that turns your {and} data exports, or your public GitHub activity, into a video
-        about your {year} that you can save and post, and its cards as PNG images. You drop the
-        files on the page, or type your GitHub handle, and the video appears right below.
+        A web page that turns your {and} data exports, or your public GitHub or GitLab activity,
+        into a video about your {year} that you can save and post, and its cards as PNG images. You
+        drop the files on the page, or type your GitHub or GitLab handle, and the video appears
+        right below.
       </p>
     ),
   },
@@ -70,20 +71,43 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     ),
   },
   {
+    q: 'How does the GitLab wrap work?',
+    a: (
+      <>
+        <p>
+          Pick GitLab under the drop zone and type your username. Your browser asks GitLab's public
+          API about your {year}: pushes, merge requests and issues you opened, and the names of the
+          projects you worked on. Only gitlab.com accounts work, not self-managed GitLab. There's no
+          sign-in and no token, so only public activity counts, and a private profile shows none.
+        </p>
+        <p>
+          Commits are counted from your pushes, so the count holds every commit a push carried,
+          including ones others wrote that you merged or rebased in. With 500 or more pushes in the
+          year, the cards come from your latest 500 pushes.
+        </p>
+        <p>
+          GitLab limits how much signed-out visitors can ask from one IP address each hour. A lookup
+          takes 5 requests for most people and up to 14 for a very busy year. If you hit the limit,
+          try again later.
+        </p>
+      </>
+    ),
+  },
+  {
     q: 'Are my files uploaded anywhere?',
     a: (
       <>
         <p>
           No. Your browser reads the files in this tab and builds the video and its cards there.
           Nothing from your files is sent to a server, and nothing is kept after you close the tab.
-          A GitHub lookup sends the handle you type to GitHub, which sees your IP address and that
-          the request came from OpenWrapped, as with any site that uses its API.
+          A GitHub or GitLab lookup sends the handle you type to that site alone, which sees your IP
+          address and that the request came from OpenWrapped, as with any site that uses its API.
         </p>
         <p>
           The page's security policy also tells your browser to block connections to other servers
           {analyticsOn
-            ? ", except GitHub's API and Umami's page counter, which never get your files or anything read from them."
-            : ", except GitHub's API, which never gets your files or anything read from them."}
+            ? ", except GitHub's and GitLab's APIs and Umami's page counter, which never get your files or anything read from them."
+            : ", except GitHub's and GitLab's APIs, which never get your files or anything read from them."}
         </p>
       </>
     ),

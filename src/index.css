@@ -13,13 +13,9 @@
   --lavender-deep: #6a48f0;
 
   --c1: #f0658a;
-  --c1-ink: #1b1030;
   --c2: var(--lavender-deep);
   --c2-ink: #ffffff;
-  --c3: #ffd84d;
-  --c3-ink: #1b1030;
   --c4: #6ff2b0;
-  --c4-ink: #1b1030;
 
   --radius-s: 12px;
   --radius-m: 20px;
@@ -227,23 +223,6 @@ main {
   }
 }
 
-.fan > *:nth-child(4n + 1) {
-  --card: var(--c1);
-  --card-ink: var(--c1-ink);
-}
-.fan > *:nth-child(4n + 2) {
-  --card: var(--c2);
-  --card-ink: var(--c2-ink);
-}
-.fan > *:nth-child(4n + 3) {
-  --card: var(--c3);
-  --card-ink: var(--c3-ink);
-}
-.fan > *:nth-child(4n + 4) {
-  --card: var(--c4);
-  --card-ink: var(--c4-ink);
-}
-
 .hero {
   display: grid;
   gap: var(--s5);
@@ -340,8 +319,66 @@ main {
 .handle label {
   font-weight: 700;
 }
+.handle fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* Floated, the legend lays out as a flex item, so the picker sits beside it on one line. */
+.handle legend {
+  float: left;
+  padding: 0;
+  font-weight: 700;
+}
+.handle-sources {
+  display: inline-flex;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--surface);
+}
+.handle-sources label {
+  position: relative;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+.handle-sources label:has(:checked) {
+  background: var(--ink);
+  color: var(--bg);
+}
+.handle:not([aria-busy='true']) .handle-sources label:not(:has(:checked)):hover {
+  background: var(--raised);
+}
+.handle-sources label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.handle[aria-busy='true'] .handle-sources label {
+  cursor: progress;
+}
+.handle[aria-busy='true'] .handle-sources label:not(:has(:checked)) {
+  color: var(--muted);
+}
+/* Forced colors drop the fill, and the radio is hidden, so the picked source needs a system colour. */
+@media (forced-colors: active) {
+  .handle-sources label:has(:checked) {
+    forced-color-adjust: none;
+    background: SelectedItem;
+    color: SelectedItemText;
+    outline-color: Highlight;
+  }
+}
 .handle-row {
   display: flex;
+  flex-basis: 100%;
   gap: var(--s1);
 }
 .handle input {
@@ -454,77 +491,68 @@ main {
   text-align: center;
 }
 .fan {
-  position: relative;
-  height: clamp(250px, 64vw, 400px);
-  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  padding-block: var(--s2) var(--s5);
 }
-.fan .slide {
-  position: absolute;
-  top: 8%;
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  width: min(46%, 230px);
-  aspect-ratio: 4 / 5;
-  padding: 1.1em;
-  font-size: clamp(0.625rem, 3.6cqi, 1rem);
+.fan img {
+  position: relative;
+  grid-area: 1 / 1;
+  width: min(44%, 216px);
+  height: auto;
+  border-radius: 8% / calc(8% * 9 / 16);
   box-shadow: var(--shadow);
   transition:
     translate 350ms var(--ease-back),
     rotate 350ms var(--ease-back);
   animation: deal 650ms var(--ease-back) both;
 }
-.fan .slide h3 {
-  font-size: 0.9em;
+/* Browsers draw this only on an image that failed to load: a flat card instead of the broken-image icon. */
+.fan img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
 }
-.fan .slide .value {
-  font-size: 2.6em;
-  line-height: 1;
-}
-.fan .slide .detail {
-  margin-top: auto;
-  font-size: 0.85em;
-}
-.fan .slide .value[data-short] {
-  font-size: 3.5em;
-}
-.fan .slide:nth-child(1) {
-  translate: -100% 6%;
+.fan img:nth-child(1) {
+  background: #7c5cfa;
+  translate: -50% 6%;
   rotate: -10deg;
   animation-delay: 80ms;
 }
-.fan .slide:nth-child(2) {
-  translate: -50% -2%;
+.fan img.front {
+  background: #ffd84d;
+  translate: 0 -2%;
   rotate: 2deg;
   z-index: 1;
   animation-delay: 160ms;
 }
-.fan .slide:nth-child(3) {
-  translate: 0% 8%;
+.fan img:nth-child(3) {
+  background: #6ff2b0;
+  translate: 50% 8%;
   rotate: 11deg;
   animation-delay: 240ms;
-  align-items: flex-end;
-  text-align: right;
 }
-.fan .slide:not(:nth-child(2)) > * {
-  max-width: 48%;
-}
-.fan:hover .slide:nth-child(1) {
-  translate: -110% 2%;
-  rotate: -15deg;
-}
-.fan:hover .slide:nth-child(2) {
-  translate: -50% -8%;
-  rotate: 0deg;
-}
-.fan:hover .slide:nth-child(3) {
-  translate: 10% 4%;
-  rotate: 16deg;
+@media (hover: hover) and (pointer: fine) and (min-width: 600px) {
+  .fan:hover img:nth-child(1) {
+    translate: -60% 2%;
+    rotate: -15deg;
+  }
+  .fan:hover img.front {
+    translate: 0 -8%;
+    rotate: 0deg;
+  }
+  .fan:hover img:nth-child(3) {
+    translate: 60% 4%;
+    rotate: 16deg;
+  }
 }
 @keyframes deal {
   from {
     opacity: 0;
-    translate: -50% 40%;
+    translate: 0 40%;
     rotate: 0deg;
   }
 }
@@ -542,42 +570,8 @@ main {
   margin: 0 0 var(--s3);
 }
 
-.slide {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s1);
-  min-height: 200px;
-  padding: var(--s3);
-  border-radius: var(--radius-l);
-  background: var(--card);
-  color: var(--card-ink);
-}
-.slide h3 {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-.slide .value {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 1.75rem + 1.5vw, 3rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  hyphens: auto;
-  text-wrap: balance;
-}
-.slide .value[data-short] {
-  font-size: clamp(3.5rem, 2.5rem + 4vw, 5.5rem);
-}
 .slide .detail {
-  margin: auto 0 0;
-  padding-top: var(--s1);
   white-space: pre-line;
-  font-size: 0.9375rem;
-  font-weight: 500;
 }
 
 @keyframes rise {

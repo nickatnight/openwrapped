@@ -112,8 +112,8 @@ export function PrivacyPage() {
           <p>
             The page's security policy tells your browser to block connections to other servers
             {counting
-              ? ", except GitHub's API and Umami's page counter, and no code on the page sends either of them your files, their names, what's in them, or which services you used."
-              : ", except GitHub's API, and no code on the page sends it your files, their names or what's in them."}
+              ? ", except GitHub's and GitLab's APIs and Umami's page counter, and no code on the page sends any of them your files, their names, what's in them, or which services you used."
+              : ", except GitHub's and GitLab's APIs, and no code on the page sends them your files, their names or what's in them."}
           </p>
         </>
       ),
@@ -134,6 +134,25 @@ export function PrivacyPage() {
           </p>
           <p>
             OpenWrapped doesn't store or count the handle. Your browser may remember what you type
+            in forms, as on any site.
+          </p>
+        </>
+      ),
+    },
+    {
+      heading: 'GitLab lookups',
+      body: (
+        <>
+          <p>
+            If you pick GitLab and type a username, your browser asks GitLab's public API
+            (gitlab.com) for that account and its public activity in {year}. The requests carry only
+            the username, the number GitLab gives the account, and the year: no files, nothing read
+            from them, and no cookies or sign-in. GitLab sees your IP address and that the request
+            came from OpenWrapped, as with any site that uses its API. Read{' '}
+            <a href="https://about.gitlab.com/privacy/">GitLab's privacy statement</a>.
+          </p>
+          <p>
+            OpenWrapped doesn't store or count the username. Your browser may remember what you type
             in forms, as on any site.
           </p>
         </>

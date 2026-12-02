@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import type { Slide, Vendor } from '../domain'
 import { errorMessage } from '../errorMessage'
 import { type Loaded, load } from '../ingest/load'
-import { fetchGithub, type Handle } from '../vendors/github'
+import type { Lookup } from '../vendors/handles'
 
 export type Wrap = { name: string; slides: Slide[]; error?: string }
 
@@ -11,7 +11,7 @@ export const unsupportedFile = "Didn't find a supported export in that file."
 
 export function useWraps(vendors: Vendor[], year: number) {
   const [loaded, setLoaded] = useState<Loaded[]>([])
-  const [github, setGithub] = useState<Wrap>()
+  const [handleWraps, setHandleWraps] = useState(() => new Map<string, Wrap>())
   const [fileError, setFileError] = useState('')
   const [lookupError, setLookupError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -33,11 +33,12 @@ export function useWraps(vendors: Vendor[], year: number) {
     setBusy(false)
   }
 
-  async function addHandle(handle: Handle) {
+  async function addHandle(name: string, lookup: Lookup) {
     setLookingUp(true)
     setLookupError('')
     try {
-      setGithub({ name: 'GitHub', slides: await fetchGithub(handle, year, fetch) })
+      const slides = await lookup(year, fetch)
+      setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides }))
     } catch (e) {
       setLookupError(errorMessage(e))
     }
@@ -55,7 +56,7 @@ export function useWraps(vendors: Vendor[], year: number) {
       }),
     [loaded, year],
   )
-  const wraps = useMemo(() => (github ? [...fileWraps, github] : fileWraps), [fileWraps, github])
+  const wraps = useMemo(() => [...fileWraps, ...handleWraps.values()], [fileWraps, handleWraps])
 
   return { wraps, fileError, lookupError, busy, lookingUp, addFiles, addHandle }
 }

@@ -9,21 +9,28 @@ Read this before writing code. Do not weaken it to make a change pass.
 - No new suppression comments: `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error`, `biome-ignore`.
 - No unimplemented stubs: `throw new Error('Not implemented')`, or an empty `catch {}` that swallows an error the user should see.
 - No skipped (`.skip`, `.todo`) or deleted tests without a reason in the commit message.
-- No network calls from app code except these two:
+- No network calls from app code except these three:
   - Umami Cloud page views, only when a valid `VITE_UMAMI_WEBSITE_ID` is set at build and the visitor has not opted out
     or set Do Not Track or Global Privacy Control.
   - GitHub's public REST API (`https://api.github.com`), only after the user submits a GitHub handle, sending only the
     handle and the year.
-- Never sent to GitHub or analytics:
-  - Dropped files, parsed data and other vendors' results never go to GitHub.
-  - File contents, file names, parsed data, vendor names and the GitHub handle never go to analytics.
-- Beyond `'self'`, the build CSP allows only the three read-only GitHub API paths a lookup uses and the Umami Cloud endpoint:
+  - GitLab's public REST API (`https://gitlab.com/api/v4/users`), only after the user submits a GitLab username, sending
+    only the username (or the numeric user id GitLab returns for it) and the year, with no credentials.
+- Never sent to GitHub, GitLab or analytics:
+  - Dropped files, parsed data and other vendors' results never go to GitHub or GitLab.
+  - File contents, file names, parsed data, vendor names, the GitHub handle and the GitLab username never go to analytics.
+- Beyond `'self'`, the build CSP allows only the three read-only GitHub API paths a lookup uses, GitLab's users path and
+  the one prefix under it (see Amendments), and the Umami Cloud endpoint:
   - With a valid Umami ID:
-    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gateway.umami.is/api/send`
-  - Without a valid Umami ID, only the three GitHub paths:
-    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues`
+    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/ https://gateway.umami.is/api/send`
+  - Without a valid Umami ID, only the GitHub and GitLab paths:
+    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/`
   - Paths are exact, with no trailing `/`, because a source ending in `/` matches every path under it.
+    The one exception is the prefix `https://gitlab.com/api/v4/users/`, because GitLab puts the user id mid-path.
+    `src/csp.test.ts` checks that it stays the only one.
   - GitHub defines only GET on the three paths, so code on the page can't post to GitHub's write endpoints.
+  - GitLab's write endpoints under the prefix need a signed-in token or session. Every request to gitlab.com sends
+    no credentials (`credentials: 'omit'`) and the page holds no token, so they can't act for anyone.
   - The Umami path is the one endpoint the tracker posts to.
   - The tracker is vendored, so `script-src` allows no host but `'self'`. Its `data-domains` limits counting to openwrapped.com.
   - The CSP is a `<meta>` that Astro writes from `security.csp` in `astro.config.ts`, which passes it every directive
@@ -84,7 +91,7 @@ Read this before writing code. Do not weaken it to make a change pass.
 
 - `pnpm test`: all pass. `pnpm build` (`tsc && astro build`): succeeds.
 - Every build environment targets Vite's default, `baseline-widely-available`, not Astro's `esnext`, so CSS keeps
-  its prefixes and fallbacks (`astro.config.ts`). `src/builtSite.test.ts` checks one prefix.
+  its prefixes and fallbacks (`astro.config.ts`). `src/builtSite.test.ts` checks one fallback.
 - `pnpm test` first runs three real `astro build`s into a temp dir (Vitest global setup `src/builtSite.setup.ts`),
   with and without an Umami ID and under `NODE_ENV=test`, for the tests that read the built pages.
 - Page JS caps, gzip as defined under "Measured, not yet enforced", checked by `src/builtSite.test.ts`:
@@ -166,6 +173,11 @@ All approved by the user on 2026-12-01 in job 010.
   including `connect-src` exactly as listed above. `style-src` may likewise carry the sha256 hashes Astro generates for
   its own inline island style (`astro-island,astro-slot,astro-static-slot{display:contents}`), besides `'self'`.
 
+- Job 024, approved by the owner on 2026-12-01: `connect-src` adds `https://gitlab.com/api/v4/users`
+  (user lookup) and the prefix `https://gitlab.com/api/v4/users/` (a user's events and contributed projects), the one
+  prefix in the policy, because GitLab puts the user id mid-path. Requests to gitlab.com send no credentials
+  (`credentials: 'omit'`), so the write endpoints under the prefix can't act for anyone.
+
 ## Measured, not yet enforced
 
 Sizes are gzip at zlib's default level, one file at a time, summed over each page's module scripts, its islands'
@@ -174,14 +186,22 @@ for every chunk it imports.
 
 Measured 2026-12-01 in job 021. On the same files, Vite's build report said 89.1 kB for the index page
 where this method says 88.3 kB; Astro prints no gzip sizes.
+Measured again 2026-12-02 in job 024, for the index page JS, the lazy lookup chunks, CSS and the test count.
+The index page JS, CSS and test count were measured again on 2026-12-02, after job 023 was merged with main (jobs 022
+and 024).
 
-- JS: 89.0 kB across the index page's chunks, 68.7 kB of it React, React DOM and Astro's React renderer, plus 2.0 kB
-  of Astro's inline island loader in the HTML: 91.0 kB in all. It was 88.3 kB before Astro, when the header, footer
+- JS: 88.609 kB across the index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML:
+  90.666 kB in all, 0.434 kB under the 91.1 kB cap. Main before job 023 measured 88.721 + 2.057 kB; job 023's guide
+  links in place of the export cards took off 0.112 kB. Job 021 measured 91.0 kB, 68.7 kB of it React, React DOM and
+  Astro's React renderer. Job 024 moved the GitHub fetcher behind `import()`, beside the new GitLab one, and the
+  index page came out 0.2 kB smaller. Job 022's image hero cards took off another 0.018 kB. Before Astro it was 88.3 kB, when the header, footer
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
   (87.3 kB): the inline loader, and 1.7 kB of chunks for the renderer and React split across more files. In return the
   app's HTML is rendered at build time and hydrated. The 91.1 kB cap is under "Tests and build".
   - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.4 kB, and a 0.7 kB `fonts` chunk fetched beside it.
     Both load only after a drop or a lookup.
+  - Lazy, behind `import()` in `src/vendors/handles.ts`: the `github` (1.690 kB) and `gitlab` (1.783 kB) lookup
+    chunks. Each loads on the first lookup for its source.
   - FAQ page 0.5 kB (the page-count script), privacy page 1.0 kB (page count plus opt-out). Both were about 71 kB with React.
     Each how-to guide (DoorDash, Netflix, Uber) is 0.5 kB, the page-count script only (job 023).
     Their 2 kB cap is under "Tests and build".
@@ -189,21 +209,29 @@ where this method says 88.3 kB; Astro prints no gzip sizes.
     The owner chose analytics, so it is outside the 2 kB rule.
   - Direction: must not grow by more than 2 kB without a reason in the PR.
     Report the lazy `VideoStudio` chunk in the PR when it changes.
-- Job 023, measured 2026-12-01 by the same walk: index page 88.8 kB of chunks plus 2.1 kB inline, 90.9 kB in all;
-  `main` measured the same way the same day gave 88.9 kB plus 2.1 kB. Dropping the export cards saved 0.1 kB.
-- CSS: 4.87 kB in job 023 (measured 2026-12-02), up from 4.76 kB: linked works-with pills with an arrow, subheadings and ordered lists in
-  the guide pages, wrapping file paths and file names, underlined guide links in step 1, less the export cards' rules. Before that, 4.76 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
+- CSS: 4.818 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the handle form and its
+  GitHub/GitLab source picker, the stitched corner ribbon). Job 023 added 0.104 kB to main's 4.714 kB: linked
+  works-with pills with an arrow, subheadings and ordered lists in the guide pages, wrapping file paths and file names,
+  underlined guide links in step 1, less the export cards' rules.
   The pre-Astro build's was 4.71 kB by this method. Job 021 added one `@media (scripting: none)` block, which hides
-  the opt-out without JS.
+  the opt-out without JS, for 4.76 kB. Job 024's source picker and its forced-colors rules added 0.19 kB.
+  Job 022 cut it by 0.237 kB, by deleting the HTML-card rules of the hero fan and the `.slide` look.
   Direction: report in the PR when it changes.
+- Hero sample cards (job 022): three 432x768 WebP frames from the video renderer in `public/samples/`,
+  8.6, 12.0 and 9.5 kB, 30.2 kB in all, fetched by the home page only. They replaced HTML cards, and the index
+  page's JS did not grow (it fell by 0.018 kB; the JS line above has the total). They are pictures, so their DM Mono
+  labels download no font. Remake them after a card design change, with the steps in the commit that added them.
+  Direction: report in the PR when they change.
 - Fonts: three self-hosted families, `font-display: swap`, latin downloads. Every page preloads the latin Fredoka
   and DM Sans files, because its text is static HTML and would otherwise paint in the fallback and shift on swap.
   - Fredoka: display, variable, 29.7 kB woff2.
   - DM Sans: body and small video text, variable, 36.9 kB.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
-    but the file downloads only when the video studio draws or exports.
+    but the file downloads only when the video studio draws or exports, never for the home page's sample cards.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 426 (job 023; was 340). Job 023 deleted names.test.ts once vendorNames became the registry's own names, so it could no longer fail. Direction: must not fall.
+- Test count: 508 (job 023 merged with main; main had 423). Job 023 deleted names.test.ts once vendorNames and
+  sourceNames became the registry's and the handle sources' own names, so its tests could no longer fail.
+  Direction: must not fall.
 
 ## Not enforced (and why)
 

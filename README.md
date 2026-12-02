@@ -6,7 +6,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
 </p>
 
-Wrapped-style recaps, as an MP4 video and PNG cards, made from your own data exports or a GitHub handle. Your browser reads your files and never uploads them. Try it at [openwrapped.com](https://openwrapped.com).
+Wrapped-style recaps, as an MP4 video and PNG cards, made from your own data exports or a GitHub or GitLab handle. Your browser reads your files and never uploads them. Try it at [openwrapped.com](https://openwrapped.com).
 
 ## Supported sources
 
@@ -14,6 +14,7 @@ Wrapped-style recaps, as an MP4 video and PNG cards, made from your own data exp
 - Uber: rides and Uber Eats orders, either or both, from your data download.
 - DoorDash: orders from your copy of your data.
 - GitHub: no export. Type a handle to see a year of public commits, pull requests and issues.
+- GitLab (gitlab.com): no export. Pick GitLab and type a username to see a year of public pushes, merge requests and issues.
 
 Each file-based source has a guide that says how to request the export, which file to drop, and what the wrap reads
 from it: [Netflix](https://openwrapped.com/how-to/netflix/), [Uber](https://openwrapped.com/how-to/uber/) and
@@ -21,7 +22,7 @@ from it: [Netflix](https://openwrapped.com/how-to/netflix/), [Uber](https://open
 
 ## Privacy
 
-The app parses your files in the browser and never uploads them. A GitHub lookup sends only the handle and the year to GitHub's user, commit and issue search endpoints, and GitHub sees your IP address, as with any site that uses its API. The production build's Content Security Policy lets pages load only the site's own files and connect only to those three search paths, plus Umami Cloud's page-view endpoint when an Umami website ID is set at build time. Page-view counting skips visitors who send Do Not Track or Global Privacy Control or who opt out. Read the full policy at [openwrapped.com/privacy/](https://openwrapped.com/privacy/).
+The app parses your files in the browser and never uploads them. A GitHub lookup sends only the handle and the year to GitHub's user, commit and issue search endpoints, and GitHub sees your IP address, as with any site that uses its API. A GitLab lookup sends only the username, the account number GitLab returns for it, and the year to gitlab.com's users API (`/api/v4/users`, then the user's events and contributed projects), with no cookies, and GitLab sees your IP address ([GitLab's privacy statement](https://about.gitlab.com/privacy/)). The production build's Content Security Policy lets pages load only the site's own files and connect only to those three GitHub search paths and GitLab's users API, plus Umami Cloud's page-view endpoint when an Umami website ID is set at build time. Page-view counting skips visitors who send Do Not Track or Global Privacy Control or who opt out. Read the full policy at [openwrapped.com/privacy/](https://openwrapped.com/privacy/).
 
 ## Develop
 

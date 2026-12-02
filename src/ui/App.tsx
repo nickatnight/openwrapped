@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 
 import { year } from '../domain'
 import { vendors } from '../vendors'
+import { handleSources } from '../vendors/handles'
 import { DropZone } from './DropZone'
 import { ExportGuide } from './ExportGuide'
 import { HandleForm } from './HandleForm'
@@ -35,10 +36,10 @@ export default function App() {
               {fileError}
             </p>
           )}
-          <HandleForm busy={lookingUp} lookupError={lookupError} onHandle={addHandle} />
+          <HandleForm busy={lookingUp} lookupError={lookupError} onLookup={addHandle} />
           <p className="privacy">
-            Files are read in your browser and never uploaded. A GitHub lookup sends only your
-            handle to GitHub.
+            Files are read in your browser and never uploaded. A GitHub or GitLab lookup sends only
+            your handle, to that site alone.
           </p>
           <div className="chips">
             <span>Works with</span>
@@ -50,7 +51,9 @@ export default function App() {
                   </a>
                 </li>
               ))}
-              <li>GitHub</li>
+              {handleSources.map((s) => (
+                <li key={s.name}>{s.name}</li>
+              ))}
             </ul>
           </div>
         </div>
