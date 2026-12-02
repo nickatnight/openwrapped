@@ -264,7 +264,7 @@ test('every Uber slide opens with a lead line', () => {
   expect(s.filter((slide) => !slide.lead).map((slide) => slide.title)).toEqual([])
 })
 
-test('uber shows fares in the currency of the first completed ride of the year in the file', () => {
+test('uber shows fares in the currency of the first completed ride of the year listed in the file, not the earliest', () => {
   const trips = uberTrips([
     {
       status: 'completed',
@@ -286,9 +286,9 @@ test('uber shows fares in the currency of the first completed ride of the year i
     },
     {
       status: 'completed',
-      begintrip_timestamp_local: '2026-01-06 10:00:00',
+      begintrip_timestamp_local: '2026-01-03 10:00:00',
       original_fare_local: '10.00',
-      currency_code: 'USD',
+      currency_code: 'EUR',
     },
   ])
   const fares = detail(uber.wrap({ 'rider_lifetime_trips-0.csv': trips }, 2026), 'Rides taken')
@@ -296,7 +296,7 @@ test('uber shows fares in the currency of the first completed ride of the year i
   expect(fares).not.toMatch(/€|EUR/)
 })
 
-test('uber shows Eats spending in the currency of the first completed order of the year in the file', () => {
+test('uber shows Eats spending in the currency of the first completed order of the year listed in the file, not the earliest', () => {
   const orders = uberEats([
     {
       Order_Status: 'completed',
@@ -318,6 +318,13 @@ test('uber shows Eats spending in the currency of the first completed order of t
       Order_Price: '30.00',
       Currency: 'USD',
       Order_UUID: 'a',
+    },
+    {
+      Order_Status: 'completed',
+      Request_Time_Local: '2026-01-03 19:00:00',
+      Order_Price: '12.00',
+      Currency: 'EUR',
+      Order_UUID: 'b',
     },
   ])
   const spent = detail(uber.wrap({ 'eats_order_details-0.csv': orders }, 2026), 'Uber Eats orders')
