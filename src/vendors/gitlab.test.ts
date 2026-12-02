@@ -54,15 +54,16 @@ test('a username that only looks like a suffix elsewhere is accepted', () => {
   expect(parseHandle('name.gitx')).toBe('name.gitx')
 })
 
-const at = (iso: string) => new Date(iso)
+// A wall-clock time in the viewer's zone, so the tests hold in any TZ.
+const at = (local: string) => new Date(local)
 
 const activity = (overrides: Partial<Activity> = {}): Activity => ({
   pushes: [
-    { at: at('2026-03-02T01:30:00Z'), project: 1, commits: 3 },
-    { at: at('2026-03-03T10:00:00Z'), project: 1, commits: 1 },
-    { at: at('2026-03-04T10:00:00Z'), project: 1, commits: 2 },
-    { at: at('2026-03-04T11:00:00Z'), project: 2, commits: 1 },
-    { at: at('2026-03-04T12:00:00Z'), project: 1, commits: 1 },
+    { at: at('2026-03-02T01:30:00'), project: 1, commits: 3 },
+    { at: at('2026-03-03T10:00:00'), project: 1, commits: 1 },
+    { at: at('2026-03-04T10:00:00'), project: 1, commits: 2 },
+    { at: at('2026-03-04T11:00:00'), project: 2, commits: 1 },
+    { at: at('2026-03-04T12:00:00'), project: 1, commits: 1 },
   ],
   projectNames: new Map([
     [1, 'gitlab-org/gitlab'],
@@ -102,13 +103,6 @@ test('the busiest month lights its column and late-night pushes is a fun fact', 
   expect(slides.find((s) => s.title === 'Late-night pushes')).toMatchObject({ funFact: true })
 })
 
-test('push times are read on the viewer clock, so the same push is late-night only where it is after midnight', () => {
-  const slides = gitlabSlides(
-    activity({ pushes: [{ at: at('2026-03-02T09:30:00+08:00'), project: 1, commits: 1 }] }),
-  )
-  expect(slides.find((s) => s.title === 'Late-night pushes')).toMatchObject({ value: 1 })
-})
-
 test('a project GitLab gave no name for is left out of the ranking but still counted', () => {
   const slides = gitlabSlides(activity({ projectNames: new Map([[2, 'gitlab-org/gitaly']]) }))
   expect(summary(slides).slice(0, 3)).toEqual([
@@ -128,8 +122,8 @@ test('pushes that carried no commits count as nothing and set no times', () => {
   const slides = gitlabSlides(
     activity({
       pushes: [
-        { at: at('2026-03-02T01:30:00Z'), project: 1, commits: 0 },
-        { at: at('2026-05-02T10:00:00Z'), project: 2, commits: 2 },
+        { at: at('2026-03-02T01:30:00'), project: 1, commits: 0 },
+        { at: at('2026-05-02T10:00:00'), project: 2, commits: 2 },
       ],
     }),
   )
@@ -209,6 +203,9 @@ const handle = (raw: string) => {
 
 type Pages = unknown[][]
 
+// GitLab's created_at (UTC) for a wall-clock time in the viewer's zone.
+const utcOf = (local: string) => new Date(local).toISOString()
+
 const fullPage = (n = 100) =>
   Array.from({ length: n }, (_, i) =>
     gitlabPush(`2026-05-${String((i % 28) + 1).padStart(2, '0')}T12:00:00.000Z`, 278964, 1),
@@ -227,10 +224,10 @@ const gitlab = ({
   user = gitlabUser as unknown,
   pushes = [
     [
-      gitlabPush('2026-03-02T01:30:00.000Z', 278964, 3),
-      gitlabBranchDeleted('2026-03-02T01:40:00.000Z'),
-      gitlabPush('2026-03-03T10:00:00.000Z', 2009901, 1),
-      gitlabPush('2026-04-03T10:00:00.000Z', 99999999, 4),
+      gitlabPush(utcOf('2026-03-02T01:30:00'), 278964, 3),
+      gitlabBranchDeleted(utcOf('2026-03-02T01:40:00')),
+      gitlabPush(utcOf('2026-03-03T10:00:00'), 2009901, 1),
+      gitlabPush(utcOf('2026-04-03T10:00:00'), 99999999, 4),
     ],
   ] as Pages,
   mergeRequests = [[gitlabOpened('MergeRequest', '2026-12-01T21:50:25.059Z')]] as Pages,
@@ -266,6 +263,14 @@ test("a lookup asks for the user, the year's pushes, merge requests and issues, 
     ['Busiest month', 'March', undefined],
     ['Late-night pushes', 1, 'Made between midnight and 4am'],
   ])
+})
+
+test("push times arrive in UTC and are read on the viewer's clock", async () => {
+  const { get } = gitlab({
+    pushes: [[gitlabPush(utcOf('2026-03-02T01:30:00')), gitlabPush(utcOf('2026-03-02T13:30:00'))]],
+  })
+  const slides = await fetchGitlab(handle('stanhu'), 2026, get)
+  expect(slides.find((s) => s.title === 'Late-night pushes')).toMatchObject({ value: 1 })
 })
 
 test('every request sends no credentials, skips the cache, refuses redirects and has a deadline', async () => {
