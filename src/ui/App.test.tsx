@@ -940,6 +940,8 @@ test('the handle form offers GitHub and GitLab as radios in one group, GitHub fi
     ['GitHub', true],
     ['GitLab', false],
   ])
+  // Arrow keys move between native radios only when they share a name.
+  expect(new Set(radios.map((r) => r.getAttribute('name')))).toEqual(new Set(['source']))
   expect(within(group).getByLabelText('GitHub handle').getAttribute('placeholder')).toBe('octocat')
   expect(within(group).getByRole('button', { name: 'Look up' })).toBeTruthy()
 })
