@@ -1,5 +1,6 @@
 import { assert, expect, test, vi } from 'vitest'
 
+import { cspFor } from '../csp'
 import type { Slide } from '../domain'
 import { hnComment, hnPage, hnStory } from './fixtures'
 import { type Activity, fetchHackerNews, hackerNewsSlides } from './hackernews'
@@ -490,4 +491,23 @@ test('a failing stream stops the other: its request in flight is cancelled and n
   await new Promise((resolve) => setTimeout(resolve, 0))
   expect(commentCalls(calls)).toHaveLength(1)
   expect(calls.every((c) => c.init.signal?.aborted)).toBe(true)
+})
+
+test("every URL a lookup requests is allowed by the build's connect-src", async () => {
+  const many = Array.from({ length: 3 }, (_, i) => fullPage(december - i * 1000 * 600, hnComment))
+  const lookups = [
+    hn({ comments: many }),
+    hn({ stories: [hnPage([])], comments: [hnPage([])], ever: hnPage([], 0) }),
+  ]
+  const sources = (/connect-src ([^;]*)/.exec(cspFor(undefined).join('; '))?.[1] ?? '').split(' ')
+  // CSP path rules: a source ending in / matches as a prefix, any other must equal the path; the query is ignored.
+  const allowed = (url: string) => {
+    const bare = url.split('?')[0] ?? url
+    return sources.some((s) => (s.endsWith('/') ? bare.startsWith(s) : bare === s))
+  }
+  for (const { get, calls } of lookups) {
+    await fetchHackerNews(handle('tptacek'), 2026, get).catch(() => undefined)
+    expect(calls.length).toBeGreaterThan(0)
+    expect(calls.map((c) => c.url).filter((u) => !allowed(u))).toEqual([])
+  }
 })

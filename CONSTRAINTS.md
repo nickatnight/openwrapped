@@ -9,28 +9,33 @@ Read this before writing code. Do not weaken it to make a change pass.
 - No new suppression comments: `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error`, `biome-ignore`.
 - No unimplemented stubs: `throw new Error('Not implemented')`, or an empty `catch {}` that swallows an error the user should see.
 - No skipped (`.skip`, `.todo`) or deleted tests without a reason in the commit message.
-- No network calls from app code except these three:
+- No network calls from app code except these four:
   - Umami Cloud page views, only when a valid `VITE_UMAMI_WEBSITE_ID` is set at build and the visitor has not opted out
     or set Do Not Track or Global Privacy Control.
   - GitHub's public REST API (`https://api.github.com`), only after the user submits a GitHub handle, sending only the
     handle and the year.
   - GitLab's public REST API (`https://gitlab.com/api/v4/users`), only after the user submits a GitLab username, sending
     only the username (or the numeric user id GitLab returns for it) and the year, with no credentials.
-- Never sent to GitHub, GitLab or analytics:
-  - Dropped files, parsed data and other vendors' results never go to GitHub or GitLab.
-  - File contents, file names, parsed data, vendor names, the GitHub handle and the GitLab username never go to analytics.
+  - Hacker News Search, run by Algolia (`https://hn.algolia.com/api/v1/search_by_date`), only after the user submits a
+    Hacker News username, sending only the username and the year's bounds, with no credentials.
+- Never sent to GitHub, GitLab, Hacker News Search or analytics:
+  - Dropped files, parsed data and other vendors' results never go to GitHub, GitLab or Hacker News Search.
+  - File contents, file names, parsed data, vendor names, the GitHub handle, the GitLab username and the Hacker News
+    username never go to analytics.
 - Beyond `'self'`, the build CSP allows only the three read-only GitHub API paths a lookup uses, GitLab's users path and
-  the one prefix under it (see Amendments), and the Umami Cloud endpoint:
+  the one prefix under it, the one Hacker News Search path (see Amendments), and the Umami Cloud endpoint:
   - With a valid Umami ID:
-    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/ https://gateway.umami.is/api/send`
-  - Without a valid Umami ID, only the GitHub and GitLab paths:
-    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/`
+    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/ https://hn.algolia.com/api/v1/search_by_date https://gateway.umami.is/api/send`
+  - Without a valid Umami ID, only the GitHub, GitLab and Hacker News Search paths:
+    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/ https://hn.algolia.com/api/v1/search_by_date`
   - Paths are exact, with no trailing `/`, because a source ending in `/` matches every path under it.
     The one exception is the prefix `https://gitlab.com/api/v4/users/`, because GitLab puts the user id mid-path.
     `src/csp.test.ts` checks that it stays the only one.
   - GitHub defines only GET on the three paths, so code on the page can't post to GitHub's write endpoints.
   - GitLab's write endpoints under the prefix need a signed-in token or session. Every request to gitlab.com sends
     no credentials (`credentials: 'omit'`) and the page holds no token, so they can't act for anyone.
+  - The Hacker News Search path is a read-only search endpoint that needs no key. Every request to it sends no
+    credentials (`credentials: 'omit'`).
   - The Umami path is the one endpoint the tracker posts to.
   - The tracker is vendored, so `script-src` allows no host but `'self'`. Its `data-domains` limits counting to openwrapped.com.
   - The CSP is a `<meta>` that Astro writes from `security.csp` in `astro.config.ts`, which passes it every directive
@@ -180,6 +185,10 @@ All approved by the user on 2026-12-01 in job 010.
   (user lookup) and the prefix `https://gitlab.com/api/v4/users/` (a user's events and contributed projects), the one
   prefix in the policy, because GitLab puts the user id mid-path. Requests to gitlab.com send no credentials
   (`credentials: 'omit'`), so the write endpoints under the prefix can't act for anyone.
+
+- Job 027, approved by the owner on 2026-12-02: `connect-src` adds `https://hn.algolia.com/api/v1/search_by_date`, the
+  one Hacker News Search (Algolia) path a Hacker News lookup uses, exact. Requests send only the username and the
+  year's bounds, with no credentials.
 
 ## Measured, not yet enforced
 
