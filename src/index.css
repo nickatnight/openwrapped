@@ -437,7 +437,7 @@ main {
   rotate: -10deg;
   animation-delay: 80ms;
 }
-.fan img:nth-child(2) {
+.fan img.front {
   translate: 0 -2%;
   rotate: 2deg;
   z-index: 1;
@@ -452,7 +452,7 @@ main {
   translate: -60% 2%;
   rotate: -15deg;
 }
-.fan:hover img:nth-child(2) {
+.fan:hover img.front {
   translate: 0 -8%;
   rotate: 0deg;
 }

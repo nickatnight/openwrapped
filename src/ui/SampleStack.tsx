@@ -1,4 +1,5 @@
 const cards = ['rides-taken', 'top-restaurants', 'late-night-sessions']
+const front = 'top-restaurants'
 
 export function SampleStack() {
   return (
@@ -7,6 +8,7 @@ export function SampleStack() {
         {cards.map((name) => (
           <img
             key={name}
+            className={name === front ? 'front' : undefined}
             src={`/samples/${name}.webp`}
             alt=""
             width={432}
