@@ -190,10 +190,10 @@ for every chunk it imports.
 Measured 2026-12-01 in job 021. On the same files, Vite's build report said 89.1 kB for the index page
 where this method says 88.3 kB; Astro prints no gzip sizes.
 Measured again 2026-12-02 in job 024, for the index page JS, the lazy lookup chunks, CSS and the test count.
-Job 028 (2026-12-02) measured only the `VideoStudio` chunk and the test count.
 The index page JS, CSS and test count were measured again on 2026-12-02, after job 023 was merged with main (jobs 022
 and 024), and again on 2026-12-02 in job 025, after its round 1 review fixes and after its rework moved the file
 reader behind `import()` and parsed a Netflix export once per drop.
+Job 028 (2026-12-02) measured only the `VideoStudio` chunk and the test count.
 
 - JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 84.854 kB across the
   index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 86.911 kB in all, 4.189 kB under

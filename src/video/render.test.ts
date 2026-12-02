@@ -552,9 +552,9 @@ test.each(formats)(
   "in $name the footer pill takes the next scene's colours once the wipe passes its middle",
   (format) => {
     const [before, after] = [pairFor(0), pairFor(1)].map((p) => ({ pill: p.text, text: p.bg }))
-    const end = scenes[0].duration
+    const sceneEnd = scenes[0].duration
     let wipedShortOfPill = 0
-    for (let t = end - 0.4; t < end; t += 0.01) {
+    for (let t = sceneEnd - 0.4; t < sceneEnd; t += 0.01) {
       const { ctx, calls } = recordingCtx()
       createRenderer(scenes, format)(ctx, t)
       const shapes = placed(calls)
