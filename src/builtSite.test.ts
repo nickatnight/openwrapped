@@ -126,9 +126,12 @@ describe.each([
     }
   })
 
-  test.each(pages)('%s has no inline script or style that its CSP does not hash', (file) => {
+  test.each(pages)('%s inlines only the island loader, and its CSP hashes it', (file) => {
     const doc = parse(dir, file)
     const { script, style } = policy(dir, file)
+    const island = doc.querySelector('astro-island') !== null
+    expect(doc.querySelectorAll('script:not([src])')).toHaveLength(island ? 2 : 0)
+    expect(doc.querySelectorAll('style')).toHaveLength(island ? 1 : 0)
     for (const el of doc.querySelectorAll('script:not([src])'))
       expect(script).toContain(sha256(el.textContent ?? ''))
     for (const el of doc.querySelectorAll('style'))
