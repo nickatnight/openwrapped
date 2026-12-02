@@ -45,7 +45,9 @@ export function HowToNetflix() {
         <p>
           From {file} it reads each viewing session's title, start time, duration and device.
           Sessions Netflix marks as supplemental video, such as trailers and previews, are skipped.
-          The wrap doesn't split the file by profile, so every profile in it counts.
+          Every profile in the file counts. When two or more profiles watched in {year}, the wrap
+          also shows who watched most and each profile's favorite show, and you can pick one profile
+          for its own wrap and video.
         </p>
         <ul>
           <li>Hours watched, and how many viewing sessions.</li>
