@@ -41,7 +41,7 @@ function CanvasTextAlternative({ id, slides }: { id: string; slides: Slide[] }) 
 export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
   const statsId = useId()
   const [picked, setPicked] = useState<Wrap>()
-  const shown = picked && wrap.profiles?.includes(picked) ? picked : wrap
+  const shown = wrap.profiles?.find((profile) => profile === picked) ?? wrap
   return (
     <section className="wrap">
       <h2>
