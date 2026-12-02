@@ -275,3 +275,112 @@ export const hnComment = (created_at_i: number, objectID = `${created_at_i}`) =>
   created_at_i,
   objectID,
 })
+
+// Trimmed from public.api.bsky.app's getAuthorFeed for bsky.app (2026-12-02).
+export const bskyDid = 'did:plc:z72i7hdynmk6r22z27h6tvur'
+
+const bskyAuthor = (labels: unknown[] = []) => ({
+  did: bskyDid,
+  handle: 'bsky.app',
+  displayName: 'Bluesky',
+  labels,
+})
+
+export const bskyOptOut = {
+  src: bskyDid,
+  uri: `at://${bskyDid}/app.bsky.actor.profile/self`,
+  cid: 'bafyreiaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  val: '!no-unauthenticated',
+  cts: '1970-01-01T00:00:00.000Z',
+}
+
+const bskyReplyRef = {
+  parent: {
+    cid: 'bafyreicukrrriqobyd7rnkyheos3afuubvwrqddmhvjjkxu4bpt6bz2jnq',
+    uri: `at://${bskyDid}/app.bsky.feed.post/3n2opitysuc2j`,
+  },
+  root: {
+    cid: 'bafyreihjpuz225u5djer7b6oqj5aszoqcblsjogyzlkr2ipw65cz3sk45m',
+    uri: `at://${bskyDid}/app.bsky.feed.post/3n2opitxdyc2j`,
+  },
+}
+
+const bskyTag = (tag: string) => ({
+  features: [{ $type: 'app.bsky.richtext.facet#tag', tag }],
+  index: { byteEnd: 317, byteStart: 309 },
+})
+
+const bskyMention = {
+  $type: 'app.bsky.richtext.facet',
+  features: [{ $type: 'app.bsky.richtext.facet#mention', did: 'did:plc:bbbbbbbbbbbbbbbbbbbbbbbb' }],
+  index: { byteEnd: 31, byteStart: 15 },
+}
+
+export const bskyPost = (
+  createdAt: string,
+  {
+    text = "That's just science 👇",
+    likeCount = 7997 as unknown,
+    repostCount = 515 as unknown,
+    reply = false,
+    tags = [] as string[],
+    labels = [] as unknown[],
+  } = {},
+) => ({
+  post: {
+    uri: `at://${bskyDid}/app.bsky.feed.post/3n3fbpqxoj227`,
+    author: bskyAuthor(labels),
+    record: {
+      $type: 'app.bsky.feed.post',
+      createdAt,
+      text,
+      ...(reply && { reply: bskyReplyRef }),
+      facets: [bskyMention, ...tags.map(bskyTag)],
+      langs: ['en'],
+    },
+    replyCount: 82,
+    repostCount,
+    likeCount,
+    indexedAt: '2026-11-28T17:58:10.343Z',
+    labels: [],
+  },
+})
+
+// Someone else's post, as the account's repost of it or, with reason left off, as a stray item.
+export const bskyRepost = (createdAt: string, { reason = true } = {}) => ({
+  post: {
+    uri: 'at://did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/app.bsky.feed.post/3aaaaaaaaaaaa',
+    author: {
+      did: 'did:plc:aaaaaaaaaaaaaaaaaaaaaaaa',
+      handle: 'someone.example.com',
+      displayName: 'Someone',
+      labels: [{ ...bskyOptOut, src: 'did:plc:aaaaaaaaaaaaaaaaaaaaaaaa' }],
+    },
+    record: {
+      $type: 'app.bsky.feed.post',
+      createdAt,
+      text: 'a post by another account',
+      facets: [bskyTag('SciComm')],
+      langs: ['en'],
+    },
+    replyCount: 3,
+    repostCount: 7,
+    likeCount: 42,
+    indexedAt: '2026-12-01T18:00:00.000Z',
+    labels: [],
+  },
+  ...(reason && {
+    reason: {
+      $type: 'app.bsky.feed.defs#reasonRepost',
+      by: bskyAuthor(),
+      indexedAt: '2026-12-01T18:58:53.653Z',
+    },
+  }),
+})
+
+export const bskyPage = (feed: unknown[], cursor?: string) => ({
+  feed,
+  ...(cursor !== undefined && { cursor }),
+})
+
+export const bskyNotFound = { error: 'InvalidRequest', message: 'Profile not found' }

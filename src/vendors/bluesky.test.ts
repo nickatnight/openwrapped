@@ -1,7 +1,8 @@
-import { expect, test } from 'vitest'
+import { assert, expect, test, vi } from 'vitest'
 
 import type { Slide } from '../domain'
-import { type Activity, blueskySlides } from './bluesky'
+import { type Activity, blueskySlides, fetchBluesky } from './bluesky'
+import { bskyNotFound, bskyOptOut, bskyPage, bskyPost, bskyRepost } from './fixtures'
 import { parseBlueskyHandle as parseHandle } from './handles'
 
 test('a handle is a domain name, so a custom domain is accepted', () => {
@@ -204,4 +205,396 @@ test('a capped read says the counts are at least, and what the other slides cove
 
 test('a year with no posts or replies gives no slides', () => {
   expect(blueskySlides({ posts: [], capped: false })).toEqual([])
+})
+
+type Reply = { status: number; body?: unknown; raw?: string } | 'offline'
+
+function stubFetch(answer: (url: URL, call: number) => Reply) {
+  const calls: { url: string; init: RequestInit }[] = []
+  const get = async (url: string, init: RequestInit) => {
+    calls.push({ url, init })
+    const reply = answer(new URL(url), calls.length - 1)
+    if (reply === 'offline') throw new TypeError('Failed to fetch')
+    return new Response(reply.raw ?? JSON.stringify(reply.body ?? {}), { status: reply.status })
+  }
+  return { get, calls }
+}
+
+// Serves the pages in order, each with a cursor to the next one but the last.
+const feed = (...pages: unknown[][]) =>
+  stubFetch((_, call) => ({
+    status: 200,
+    body: bskyPage(pages[call] ?? [], call < pages.length - 1 ? `cursor-${call + 1}` : undefined),
+  }))
+
+const handle = (raw: string) => {
+  const h = parseHandle(raw)
+  assert(h)
+  return h
+}
+
+const api = 'https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed'
+const firstPage = `${api}?actor=bsky.app&filter=posts_with_replies&limit=100`
+
+const oneYear = [
+  bskyRepost('2026-12-01T18:43:50.940Z'),
+  bskyPost('2026-11-28T17:58:10.156Z', { tags: ['Bluesky'] }),
+  bskyPost('2026-11-19T21:39:02.924Z', { reply: true, likeCount: 1504, repostCount: 74 }),
+  bskyPost('2026-11-19T18:33:36.813Z', {
+    text: 'v1.138 is live!',
+    likeCount: 2901,
+    repostCount: 381,
+  }),
+  bskyPost('2026-03-04T02:00:00.000Z', { likeCount: 0, repostCount: 0, tags: ['bluesky', 'art'] }),
+  bskyPost('2025-12-31T23:59:59.999Z', { likeCount: 99999 }),
+]
+
+test("a lookup reads the account's own posts and replies for the year from one feed page", async () => {
+  const { get, calls } = feed(oneYear)
+  const slides = await fetchBluesky(handle('bsky.app'), 2026, get)
+  expect(calls.map((c) => c.url)).toEqual([firstPage])
+  expect(summary(slides)).toEqual([
+    ['Posts', 3, 'and 1 reply'],
+    ['Likes received', 12402, 'and 970 reposts'],
+    ['Likes on your top post', 7997, "That's just science 👇"],
+    ['Top hashtags', ['#bluesky 2 posts', '#art 1 posts']],
+    ['Busiest month', 'November', undefined],
+    ['Late-night posts', 1, 'Made between midnight and 4am'],
+  ])
+})
+
+test("reposts and other authors' posts are left out, whatever their dates, likes and hashtags", async () => {
+  const { get } = feed([
+    bskyPost('2026-05-01T12:00:00.000Z', { likeCount: 3, repostCount: 0 }),
+    bskyRepost('2026-04-01T12:00:00.000Z'),
+    bskyRepost('2026-03-01T12:00:00.000Z', { reason: false }),
+  ])
+  expect(summary(await fetchBluesky(handle('bsky.app'), 2026, get)).slice(0, 2)).toEqual([
+    ['Posts', 1, 'and 0 replies'],
+    ['Likes received', 3, 'and 0 reposts'],
+  ])
+})
+
+test("another author's opt-out label on a repost doesn't stop the account's wrap", async () => {
+  const { get } = feed([
+    bskyRepost('2026-06-01T12:00:00.000Z'),
+    bskyPost('2026-05-01T12:00:00.000Z'),
+  ])
+  await expect(fetchBluesky(handle('bsky.app'), 2026, get)).resolves.not.toEqual([])
+})
+
+test("the year runs from the viewer's midnight on Jan 1 to the next, and paging stops there", async () => {
+  const tz = process.env.TZ
+  process.env.TZ = 'America/Los_Angeles'
+  try {
+    const { get, calls } = feed(
+      [
+        bskyPost('2027-01-01T08:30:00.000Z', { likeCount: 1 }), // 00:30 on Jan 1, 2027 in LA
+        bskyPost('2027-01-01T05:00:00.000Z', { likeCount: 10 }), // 21:00 on Dec 31
+        bskyPost('2026-01-01T08:30:00.000Z', { likeCount: 100 }), // 00:30 on Jan 1
+        bskyPost('2026-01-01T07:30:00.000Z', { likeCount: 1000 }), // 23:30 on Dec 31, 2025
+      ],
+      [bskyPost('2025-06-01T12:00:00.000Z')],
+    )
+    const slides = await fetchBluesky(handle('bsky.app'), 2026, get)
+    expect(calls).toHaveLength(1)
+    expect(slides.find((s) => s.title === 'Likes received')).toMatchObject({ value: 110 })
+    expect(slides.find((s) => s.title === 'Late-night posts')).toMatchObject({ value: 1 })
+  } finally {
+    if (tz === undefined) delete process.env.TZ
+    else process.env.TZ = tz
+  }
+})
+
+test('paging sends back the cursor Bluesky gave, and stops at the first page that reaches the year before', async () => {
+  const { get, calls } = feed(
+    [bskyPost('2026-11-01T12:00:00.000Z'), bskyRepost('2025-01-01T12:00:00.000Z')],
+    [bskyPost('2026-06-01T12:00:00.000Z'), bskyPost('2025-12-30T12:00:00.000Z')],
+    [bskyPost('2025-06-01T12:00:00.000Z')],
+  )
+  const slides = await fetchBluesky(handle('bsky.app'), 2026, get)
+  expect(calls.map((c) => c.url)).toEqual([firstPage, `${firstPage}&cursor=cursor-1`])
+  expect(summary(slides)[0]).toEqual(['Posts', 2, 'and 0 replies'])
+})
+
+test('paging stops when Bluesky sends no cursor', async () => {
+  const { get, calls } = feed(
+    [bskyPost('2026-11-01T12:00:00.000Z')],
+    [bskyPost('2026-10-01T12:00:00.000Z')],
+  )
+  expect(summary(await fetchBluesky(handle('bsky.app'), 2026, get))[0]).toEqual([
+    'Posts',
+    2,
+    'and 0 replies',
+  ])
+  expect(calls).toHaveLength(2)
+})
+
+test('a cursor is URL-encoded, so it carries no parameter of its own', async () => {
+  const { get, calls } = stubFetch((_, call) => ({
+    status: 200,
+    body: bskyPage(
+      [bskyPost('2026-11-01T12:00:00.000Z')],
+      call ? undefined : '2026-10-16T03:11:35.998Z&actor=x',
+    ),
+  }))
+  await fetchBluesky(handle('bsky.app'), 2026, get)
+  expect(new URL(calls[1]?.url ?? '').searchParams.getAll('actor')).toEqual(['bsky.app'])
+  expect(new URL(calls[1]?.url ?? '').searchParams.get('cursor')).toBe(
+    '2026-10-16T03:11:35.998Z&actor=x',
+  )
+})
+
+test('a busy year reads at most 20 pages, one at a time, and says the counts are at least', async () => {
+  let inFlight = 0
+  let most = 0
+  const pages = Array.from({ length: 25 }, (_, i) => [
+    bskyPost(new Date(Date.UTC(2026, 11, 20 - i * 0.5)).toISOString(), {
+      likeCount: 1,
+      repostCount: 0,
+    }),
+  ])
+  const served = feed(...pages)
+  const get = async (url: string, init: RequestInit) => {
+    most = Math.max(most, ++inFlight)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    inFlight--
+    return served.get(url, init)
+  }
+  const slides = await fetchBluesky(handle('bsky.app'), 2026, get)
+  expect(served.calls).toHaveLength(20)
+  expect(most).toBe(1)
+  expect(summary(slides).slice(0, 2)).toEqual([
+    ['Posts', 20, 'and 0 replies, at least'],
+    ['Likes received', 20, 'and 0 reposts, at least'],
+  ])
+  expect(slides.find((s) => s.title === 'Busiest month')).toMatchObject({
+    detail: 'In your latest 20 posts',
+  })
+})
+
+test('a 20th page with no cursor is a whole year, not a capped one', async () => {
+  const pages = Array.from({ length: 20 }, (_, i) => [
+    bskyPost(new Date(Date.UTC(2026, 11, 20 - i)).toISOString(), { likeCount: 1, repostCount: 0 }),
+  ])
+  const { get } = feed(...pages)
+  expect(summary(await fetchBluesky(handle('bsky.app'), 2026, get))[0]).toEqual([
+    'Posts',
+    20,
+    'and 0 replies',
+  ])
+})
+
+test('every request sends no credentials, skips the cache, refuses redirects and has a deadline', async () => {
+  const { get, calls } = feed(
+    [bskyPost('2026-11-01T12:00:00.000Z')],
+    [bskyPost('2026-10-01T12:00:00.000Z')],
+  )
+  await fetchBluesky(handle('bsky.app'), 2026, get)
+  expect(calls).toHaveLength(2)
+  for (const { init } of calls) {
+    expect(init).toMatchObject({ credentials: 'omit', cache: 'no-store', redirect: 'error' })
+    expect(init.method ?? 'GET').toBe('GET')
+    expect(init.body).toBeUndefined()
+    expect(init.headers).toBeUndefined()
+    expect(init.signal).toBeInstanceOf(AbortSignal)
+  }
+})
+
+test('every URL a lookup requests is the feed path, carrying only the handle, filter, limit and cursor', async () => {
+  const pages = Array.from({ length: 25 }, (_, i) => [
+    bskyPost(new Date(Date.UTC(2026, 11, 20 - i)).toISOString()),
+  ])
+  const { get, calls } = feed(...pages)
+  await fetchBluesky(handle('@Bsky.App'), 2026, get)
+  const allowed: Record<string, RegExp> = {
+    actor: /^bsky\.app$/,
+    filter: /^posts_with_replies$/,
+    limit: /^100$/,
+    cursor: /^cursor-\d+$/,
+  }
+  expect(calls).toHaveLength(20)
+  for (const { url } of calls) {
+    const u = new URL(url)
+    expect(`${u.origin}${u.pathname}`).toBe(api)
+    expect(u.hash).toBe('')
+    for (const [key, value] of u.searchParams) {
+      expect(Object.keys(allowed)).toContain(key)
+      expect(value).toMatch(allowed[key] ?? /^$/)
+    }
+  }
+})
+
+test('an unknown handle is reported by name', async () => {
+  const { get } = stubFetch(() => ({ status: 400, body: bskyNotFound }))
+  await expect(fetchBluesky(handle('nobody.bsky.social'), 2026, get)).rejects.toThrow(
+    'No Bluesky account named nobody.bsky.social.',
+  )
+})
+
+test('an account with no posts or replies in the year is told so', async () => {
+  const { get } = feed([
+    bskyRepost('2026-06-01T12:00:00.000Z'),
+    bskyPost('2025-06-01T12:00:00.000Z'),
+  ])
+  await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
+    'No Bluesky posts or replies by bsky.app in 2026.',
+  )
+})
+
+test('an account with nothing in its feed is told it has no posts', async () => {
+  const { get } = feed([])
+  await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
+    'No Bluesky posts or replies by bsky.app in 2026.',
+  )
+})
+
+test('an account labelled !no-unauthenticated gets no wrap, and no further page is read', async () => {
+  const { get, calls } = feed(
+    [bskyPost('2026-11-01T12:00:00.000Z', { labels: [bskyOptOut] })],
+    [bskyPost('2026-10-01T12:00:00.000Z', { labels: [bskyOptOut] })],
+  )
+  await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
+    "bsky.app asked Bluesky not to show their posts to signed-out viewers, so there's no wrap for them.",
+  )
+  expect(calls).toHaveLength(1)
+})
+
+test('the opt-out label is honoured when it shows only on the reposter, with no post of their own read', async () => {
+  const repost = bskyRepost('2026-11-01T12:00:00.000Z')
+  const { get } = feed([
+    { ...repost, reason: { ...repost.reason, by: { ...repost.reason?.by, labels: [bskyOptOut] } } },
+  ])
+  await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
+    'asked Bluesky not to show their posts to signed-out viewers',
+  )
+})
+
+test.each([
+  [
+    429,
+    { error: 'RateLimitExceeded' },
+    "Bluesky's limit for lookups was hit. Try again in a few minutes.",
+  ],
+  [
+    400,
+    { error: 'InvalidRequest', message: 'Invalid app.bsky.feed.getAuthorFeed params' },
+    'Bluesky answered 400.',
+  ],
+  [400, '<html>Bad Request</html>', 'Bluesky answered 400.'],
+  [502, { error: 'UpstreamFailure' }, 'Bluesky answered 502.'],
+])('a %i (%j) is reported', async (status, body, message) => {
+  const { get } = stubFetch(() =>
+    typeof body === 'string' ? { status, raw: body } : { status, body },
+  )
+  await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(message)
+})
+
+test('a network failure says Bluesky could not be reached', async () => {
+  const { get } = stubFetch(() => 'offline')
+  await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
+    "Couldn't reach Bluesky.",
+  )
+})
+
+test('an answer that is not JSON is reported as unreadable, not as a parser error', async () => {
+  const { get } = stubFetch(() => ({ status: 200, raw: '<html>Error</html>' }))
+  await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
+    "Bluesky sent an answer this page can't read.",
+  )
+})
+
+const own = bskyPost('2026-11-01T12:00:00.000Z')
+const withPost = (post: Record<string, unknown>) => ({ post: { ...own.post, ...post } })
+const withRecord = (record: Record<string, unknown>) =>
+  withPost({ record: { ...own.post.record, ...record } })
+
+test.each([
+  ['a page that is not an object', [own]],
+  ['a page whose feed is not a list', { feed: {} }],
+  ['a cursor that is not text', { feed: [own], cursor: 5 }],
+  ['an item that is not an object', bskyPage([null])],
+  ['an item without a post', bskyPage([{}])],
+  ['a post without an author', bskyPage([withPost({ author: undefined })])],
+  ['an author without a DID', bskyPage([withPost({ author: { handle: 'bsky.app', labels: [] } })])],
+  [
+    'labels that are not a list',
+    bskyPage([withPost({ author: { ...own.post.author, labels: {} } })]),
+  ],
+  [
+    'a repost without its reposter',
+    bskyPage([{ ...bskyRepost('2026-11-01T12:00:00.000Z'), reason: {} }]),
+  ],
+  ['a post without a record', bskyPage([withPost({ record: undefined })])],
+  ['a post without text', bskyPage([withRecord({ text: undefined })])],
+  ['a post with no date', bskyPage([withRecord({ createdAt: undefined })])],
+  ['a post with a date that is not ISO', bskyPage([withRecord({ createdAt: 'yesterday' })])],
+  ['a post with an impossible date', bskyPage([withRecord({ createdAt: '2026-13-45T99:00:00Z' })])],
+  ['a post with a date as a number', bskyPage([withRecord({ createdAt: 1796083200000 })])],
+  ['facets that are not a list', bskyPage([withRecord({ facets: {} })])],
+  ['a facet whose features are not a list', bskyPage([withRecord({ facets: [{ features: {} }] })])],
+  [
+    'a hashtag with no text',
+    bskyPage([withRecord({ facets: [{ features: [{ $type: 'app.bsky.richtext.facet#tag' }] }] })]),
+  ],
+  ['a like count in text', bskyPage([withPost({ likeCount: '12' })])],
+  ['a negative repost count', bskyPage([withPost({ repostCount: -1 })])],
+])('%s is reported as an answer the page cannot read', async (_, body) => {
+  const { get } = stubFetch(() => ({ status: 200, body }))
+  await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
+    "Bluesky sent an answer this page can't read.",
+  )
+})
+
+test('a post with no like or repost counts counts them as none', async () => {
+  const { get } = feed([
+    withPost({ likeCount: undefined, repostCount: undefined }),
+    bskyPost('2026-10-01T12:00:00.000Z', { likeCount: 2, repostCount: 0 }),
+  ])
+  expect(summary(await fetchBluesky(handle('bsky.app'), 2026, get)).slice(0, 2)).toEqual([
+    ['Posts', 2, 'and 0 replies'],
+    ['Likes received', 2, 'and 0 reposts'],
+  ])
+})
+
+test('a request Bluesky never answers gives up after 15 seconds and says it could not be reached', async () => {
+  vi.useFakeTimers()
+  try {
+    const calls: RequestInit[] = []
+    const hangs = (_: string, init: RequestInit) => {
+      calls.push(init)
+      return new Promise<Response>((_, reject) => {
+        init.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+      })
+    }
+    const lookup = expect(fetchBluesky(handle('bsky.app'), 2026, hangs)).rejects.toThrow(
+      "Couldn't reach Bluesky.",
+    )
+    await vi.advanceTimersByTimeAsync(14_999)
+    expect(calls[0]?.signal?.aborted).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+    await lookup
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test('an answer whose body stalls past 15 seconds says Bluesky could not be reached', async () => {
+  vi.useFakeTimers()
+  try {
+    const stallsBody = async (_: string, init: RequestInit) =>
+      new Response(
+        new ReadableStream({
+          start: (body) =>
+            init.signal?.addEventListener('abort', () => body.error(init.signal?.reason)),
+        }),
+      )
+    const lookup = expect(fetchBluesky(handle('bsky.app'), 2026, stallsBody)).rejects.toThrow(
+      "Couldn't reach Bluesky.",
+    )
+    await vi.advanceTimersByTimeAsync(15_000)
+    await lookup
+  } finally {
+    vi.useRealTimers()
+  }
 })
