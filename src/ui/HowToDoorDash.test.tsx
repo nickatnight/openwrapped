@@ -68,10 +68,14 @@ test("the guide links to the drop zone, the privacy page and DoorDash's own inst
     ['home page', base],
     ['privacy page', `${base}privacy/`],
     [
-      "DoorDash's own instructions",
+      "DoorDash's help article",
       'https://help.doordash.com/en-us/consumers/article/i-want-to-delete-my-personal-information-data-from-doordash',
     ],
+    ["DoorDash's privacy policy", 'https://about.doordash.com/en-us/privacy'],
   ])
+  expect(section('Make your wrap').textContent).toMatch(
+    /help article for the web steps, or "How do I access my data\?" in DoorDash's privacy policy for the app steps/,
+  )
 })
 
 test('the DoorDash guide has no axe violations inside the site layout', async () => {

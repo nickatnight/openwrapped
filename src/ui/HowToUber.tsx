@@ -100,10 +100,13 @@ export function HowToUber() {
         </p>
       </Section>
 
-      <MakeYourWrap
-        source="Uber"
-        help="https://help.uber.com/riders/article/whats-in-your-data-download?nodeId=3d476006-87a4-4404-ac1e-216825414e05"
-      />
+      <MakeYourWrap>
+        If Uber moves its menus, follow{' '}
+        <a href="https://help.uber.com/riders/article/whats-in-your-data-download?nodeId=3d476006-87a4-4404-ac1e-216825414e05">
+          Uber's own instructions
+        </a>
+        .
+      </MakeYourWrap>
     </main>
   )
 }

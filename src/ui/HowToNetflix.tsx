@@ -86,7 +86,10 @@ export function HowToNetflix() {
         </p>
       </Section>
 
-      <MakeYourWrap source="Netflix" help="https://help.netflix.com/en/node/100624" />
+      <MakeYourWrap>
+        If Netflix moves its menus, follow{' '}
+        <a href="https://help.netflix.com/en/node/100624">Netflix's own instructions</a>.
+      </MakeYourWrap>
     </main>
   )
 }

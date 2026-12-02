@@ -79,10 +79,15 @@ export function HowToDoorDash() {
         </p>
       </Section>
 
-      <MakeYourWrap
-        source="DoorDash"
-        help="https://help.doordash.com/en-us/consumers/article/i-want-to-delete-my-personal-information-data-from-doordash"
-      />
+      <MakeYourWrap>
+        If DoorDash moves its menus, see{' '}
+        <a href="https://help.doordash.com/en-us/consumers/article/i-want-to-delete-my-personal-information-data-from-doordash">
+          DoorDash's help article
+        </a>{' '}
+        for the web steps, or "How do I access my data?" in{' '}
+        <a href="https://about.doordash.com/en-us/privacy">DoorDash's privacy policy</a> for the app
+        steps.
+      </MakeYourWrap>
     </main>
   )
 }
