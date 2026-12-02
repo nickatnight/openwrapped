@@ -3,12 +3,15 @@ import type { Slide, Vendor } from '../domain'
 export type GithubHandle = string & { readonly brand: 'GithubHandle' }
 export type GitlabHandle = string & { readonly brand: 'GitlabHandle' }
 export type HackerNewsHandle = string & { readonly brand: 'HackerNewsHandle' }
+export type BlueskyHandle = string & { readonly brand: 'BlueskyHandle' }
 
 const githubPattern = /^[a-z\d](?:-?[a-z\d]){0,38}$/i
 // Gitlab::PathRegex::NAMESPACE_FORMAT_REGEX: no leading '-', no trailing '.', and no '.git' or '.atom' suffix.
 const gitlabPattern = /^(?:[a-z\d_.][a-z\d_.-]*[a-z\d_-]|[a-z\d_])$/i
 const gitlabSuffix = /\.(?:git|atom)$/
 const hackerNewsPattern = /^[a-z\d_-]{2,15}$/i
+// atproto handle syntax: dot-separated segments of 1 to 63 letters, digits and inner hyphens; the last starts with a letter.
+const blueskyPattern = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z](?:[a-z\d-]{0,61}[a-z\d])?$/
 
 const typed = (raw: string) => raw.trim().replace(/^@/, '')
 
@@ -27,6 +30,11 @@ export function parseGitlabHandle(raw: string): GitlabHandle | undefined {
 export function parseHackerNewsHandle(raw: string): HackerNewsHandle | undefined {
   const handle = typed(raw)
   return hackerNewsPattern.test(handle) ? (handle as HackerNewsHandle) : undefined
+}
+
+export function parseBlueskyHandle(raw: string): BlueskyHandle | undefined {
+  const handle = typed(raw).toLowerCase()
+  return handle.length <= 253 && blueskyPattern.test(handle) ? (handle as BlueskyHandle) : undefined
 }
 
 type Get = (url: string, init: RequestInit) => Promise<Response>
