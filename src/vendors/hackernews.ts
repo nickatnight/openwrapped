@@ -4,37 +4,29 @@ import type { HackerNewsHandle } from './handles'
 
 type Story = { at: Date; title: string; points: number }
 
-export type Activity = {
-  stories: Story[]
-  comments: Date[]
-  storyCount: number
-  commentCount: number
-}
+type Stream<T> = { read: T[]; total: number }
+
+export type Activity = { stories: Stream<Story>; comments: Stream<Date> }
 
 const counted = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
 
-export function hackerNewsSlides({
-  stories,
-  comments,
-  storyCount,
-  commentCount,
-}: Activity): Slide[] {
-  const dates = [...stories.map((s) => s.at), ...comments]
-  const posts = storyCount + commentCount
+export function hackerNewsSlides({ stories, comments }: Activity): Slide[] {
+  const dates = [...stories.read.map((s) => s.at), ...comments.read]
+  const posts = stories.total + comments.total
   const read = `${dates.length} of your ${posts} posts`
   const note = dates.length < posts ? `, in ${read}` : ''
-  const points = stories.reduce((sum, s) => sum + s.points, 0)
-  const top = stories.reduce<Story | undefined>(
+  const points = stories.read.reduce((sum, s) => sum + s.points, 0)
+  const top = stories.read.reduce<Story | undefined>(
     (a, s) => (s.points > (a?.points ?? 0) ? s : a),
     undefined,
   )
-  const storied: Slide[] = storyCount
+  const storied: Slide[] = stories.total
     ? [
         {
           kind: 'stat',
           title: 'Stories',
-          value: storyCount,
-          detail: `for ${stories.length < storyCount ? 'at least ' : ''}${counted(points, 'point')} in all`,
+          value: stories.total,
+          detail: `for ${stories.read.length < stories.total ? 'at least ' : ''}${counted(points, 'point')} in all`,
           lead: 'How many stories did you submit?',
         },
       ]
@@ -50,8 +42,15 @@ export function hackerNewsSlides({
         },
       ]
     : []
-  const commented: Slide[] = commentCount
-    ? [{ kind: 'stat', title: 'Comments', value: commentCount, lead: 'How much did you comment?' }]
+  const commented: Slide[] = comments.total
+    ? [
+        {
+          kind: 'stat',
+          title: 'Comments',
+          value: comments.total,
+          lead: 'How much did you comment?',
+        },
+      ]
     : []
   const timed: Slide[] = dates.length
     ? [
@@ -173,7 +172,7 @@ export async function fetchHackerNews(
       if (hits.length < perPage || items.length >= total) break
       before = Math.min(...hits.map((h) => h.at.getTime() / 1000))
     }
-    return { items, total }
+    return { read: items, total }
   }
 
   const [stories, comments] = await Promise.all([
@@ -192,9 +191,7 @@ export async function fetchHackerNews(
     )
   }
   return hackerNewsSlides({
-    stories: stories.items,
-    comments: comments.items.map((c) => c.at),
-    storyCount: stories.total,
-    commentCount: comments.total,
+    stories,
+    comments: { read: comments.read.map((c) => c.at), total: comments.total },
   })
 }

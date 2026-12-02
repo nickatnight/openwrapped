@@ -34,19 +34,20 @@ test.each(['', '   ', '@', '@@pg', 'p g', 'p.g', 'p/g', 'pg,author_dang', 'pg&ta
 
 const at = (local: string) => new Date(local)
 
+const twoStories = [
+  { at: at('2026-03-04T12:00:00'), title: 'Show HN: A wrap for your year', points: 120 },
+  { at: at('2026-03-03T10:00:00'), title: 'Styling Graphviz with CSS', points: 2 },
+]
+const fourComments = [
+  at('2026-03-04T10:00:00'),
+  at('2026-03-04T11:00:00'),
+  at('2026-03-02T01:30:00'),
+  at('2026-05-01T09:00:00'),
+]
+
 const activity = (overrides: Partial<Activity> = {}): Activity => ({
-  stories: [
-    { at: at('2026-03-04T12:00:00'), title: 'Show HN: A wrap for your year', points: 120 },
-    { at: at('2026-03-03T10:00:00'), title: 'Styling Graphviz with CSS', points: 2 },
-  ],
-  comments: [
-    at('2026-03-04T10:00:00'),
-    at('2026-03-04T11:00:00'),
-    at('2026-03-02T01:30:00'),
-    at('2026-05-01T09:00:00'),
-  ],
-  storyCount: 2,
-  commentCount: 4,
+  stories: { read: twoStories, total: 2 },
+  comments: { read: fourComments, total: 4 },
   ...overrides,
 })
 
@@ -80,7 +81,7 @@ test('the busiest month lights its column and the timing slides are fun facts', 
 
 test('one story for one point is counted in the singular', () => {
   const stories = [{ at: at('2026-03-04T12:00:00'), title: 'Ask HN: Anyone?', points: 1 }]
-  expect(hackerNewsSlides(activity({ stories, storyCount: 1 }))[0]).toMatchObject({
+  expect(hackerNewsSlides(activity({ stories: { read: stories, total: 1 } }))[0]).toMatchObject({
     title: 'Stories',
     value: 1,
     detail: 'for 1 point in all',
@@ -88,7 +89,7 @@ test('one story for one point is counted in the singular', () => {
 })
 
 test('a stories-only year still gets the timing slides, from its stories', () => {
-  expect(summary(hackerNewsSlides(activity({ comments: [], commentCount: 0 })))).toEqual([
+  expect(summary(hackerNewsSlides(activity({ comments: { read: [], total: 0 } })))).toEqual([
     ['Stories', 2, 'for 122 points in all'],
     ['Top story', 120, 'Show HN: A wrap for your year'],
     ['Busiest month', 'March', undefined],
@@ -97,7 +98,7 @@ test('a stories-only year still gets the timing slides, from its stories', () =>
 })
 
 test('a comments-only year has no story slides', () => {
-  expect(summary(hackerNewsSlides(activity({ stories: [], storyCount: 0 })))).toEqual([
+  expect(summary(hackerNewsSlides(activity({ stories: { read: [], total: 0 } })))).toEqual([
     ['Comments', 4, undefined],
     ['Busiest month', 'March', undefined],
     ['Late-night posts', 1, 'Made between midnight and 4am'],
@@ -109,13 +110,15 @@ test('stories HN Search has no points for count as none, and with no points at a
     { at: at('2026-03-04T12:00:00'), title: 'A dead story', points: 0 },
     { at: at('2026-03-05T12:00:00'), title: 'Another', points: 0 },
   ]
-  const slides = summary(hackerNewsSlides(activity({ stories })))
+  const slides = summary(hackerNewsSlides(activity({ stories: { read: stories, total: 2 } })))
   expect(slides[0]).toEqual(['Stories', 2, 'for 0 points in all'])
   expect(slides.map(([title]) => title)).not.toContain('Top story')
 })
 
 test('when more stories exist than were read, the points say "at least"', () => {
-  expect(hackerNewsSlides(activity({ storyCount: 6000 }))[0]).toMatchObject({
+  expect(
+    hackerNewsSlides(activity({ stories: { read: twoStories, total: 6000 } }))[0],
+  ).toMatchObject({
     title: 'Stories',
     value: 6000,
     detail: 'for at least 122 points in all',
@@ -123,7 +126,9 @@ test('when more stories exist than were read, the points say "at least"', () => 
 })
 
 test('when more posts exist than were read, the timing slides say how many they cover', () => {
-  const slides = summary(hackerNewsSlides(activity({ commentCount: 9000 })))
+  const slides = summary(
+    hackerNewsSlides(activity({ comments: { read: fourComments, total: 9000 } })),
+  )
   expect(slides).toEqual([
     ['Stories', 2, 'for 122 points in all'],
     ['Top story', 120, 'Show HN: A wrap for your year'],
@@ -136,9 +141,9 @@ test('when more posts exist than were read, the timing slides say how many they 
 })
 
 test('a year with no stories or comments gives no slides', () => {
-  expect(hackerNewsSlides({ stories: [], comments: [], storyCount: 0, commentCount: 0 })).toEqual(
-    [],
-  )
+  expect(
+    hackerNewsSlides({ stories: { read: [], total: 0 }, comments: { read: [], total: 0 } }),
+  ).toEqual([])
 })
 
 type Reply = { status: number; body?: unknown; raw?: string } | 'offline'
