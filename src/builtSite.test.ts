@@ -12,7 +12,8 @@ import { staticImports } from './modulePreload'
 import { optOutIds } from './optOut'
 
 const site = inject('builtSite')
-const pages = ['index.html', 'faq/index.html', 'privacy/index.html']
+const guides = ['how-to/doordash/index.html']
+const pages = ['index.html', 'faq/index.html', 'privacy/index.html', ...guides]
 
 const parse = (dir: string, file: string) =>
   new DOMParser().parseFromString(readFileSync(join(dir, file), 'utf8'), 'text/html')
@@ -174,7 +175,7 @@ test('the home page runs React, with the video studio left out until import()', 
   expect([...scripts.values()].some((code) => /import\(["'`]\.\/VideoStudio/.test(code))).toBe(true)
 })
 
-test.each(['faq/index.html', 'privacy/index.html'])(
+test.each(['faq/index.html', 'privacy/index.html', ...guides])(
   '%s loads no React and under 2 kB of JS',
   (file) => {
     const scripts = staticScripts(site.counted, file)

@@ -1,0 +1,85 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from '@testing-library/react'
+import axe from 'axe-core'
+import { afterEach, expect, test } from 'vitest'
+
+import { HowToDoorDash } from './HowToDoorDash'
+import { Layout } from './Layout'
+
+afterEach(cleanup)
+
+const base = import.meta.env.BASE_URL
+const section = (heading: string) =>
+  screen.getByRole('heading', { level: 2, name: heading }).nextElementSibling as HTMLElement
+
+test('the DoorDash guide has one title and its sections in order', () => {
+  render(<HowToDoorDash />)
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+    'Request your data',
+    'What to drop',
+    'What the wrap reads',
+    'If it goes wrong',
+    'Make your wrap',
+  ])
+})
+
+test('the request steps are ordered lists, for the web and for the app', () => {
+  render(<HowToDoorDash />)
+  const request = section('Request your data')
+  const lists = within(request).getAllByRole('list')
+  expect(lists.map((l) => l.tagName)).toEqual(['OL', 'OL'])
+  for (const list of lists) expect(list.textContent).toMatch(/Request Archive/)
+  expect(request.textContent).toMatch(/emails? you/)
+})
+
+test('the guide names the one file to drop', () => {
+  render(<HowToDoorDash />)
+  expect(section('What to drop').textContent).toContain('consumer_order_details.csv')
+})
+
+test('the guide says how money and time are read, and that nothing is uploaded', () => {
+  render(<HowToDoorDash />)
+  const reads = section('What the wrap reads').textContent
+  expect(reads).toMatch(/before fees, tax and tip/)
+  expect(reads).toMatch(/US dollars/)
+  expect(reads).toMatch(/UTC/)
+  expect(reads).toMatch(/2026/)
+  expect(reads).toMatch(/nothing is uploaded/i)
+})
+
+test('troubleshooting covers the ZIP, an unsupported file and an empty year', () => {
+  render(<HowToDoorDash />)
+  expect(
+    within(section('If it goes wrong'))
+      .getAllByRole('heading', { level: 3 })
+      .map((h) => h.textContent),
+  ).toEqual([
+    'Dropped the ZIP instead of the CSV',
+    `"Didn't find a supported export in that file."`,
+    '"No activity found for 2026."',
+  ])
+})
+
+test("the guide links to the drop zone, the privacy page and DoorDash's own instructions", () => {
+  render(<HowToDoorDash />)
+  const links = within(section('Make your wrap')).getAllByRole('link')
+  expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
+    ['home page', base],
+    ['privacy page', `${base}privacy/`],
+    [
+      "DoorDash's own instructions",
+      'https://help.doordash.com/en-us/consumers/article/i-want-to-delete-my-personal-information-data-from-doordash',
+    ],
+  ])
+})
+
+test('the DoorDash guide has no axe violations inside the site layout', async () => {
+  render(
+    <Layout page="how-to">
+      <HowToDoorDash />
+    </Layout>,
+  )
+  const { violations } = await axe.run(document.body)
+  expect(violations.map((v) => v.id)).toEqual([])
+})
