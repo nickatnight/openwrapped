@@ -422,7 +422,6 @@ main {
   grid-area: 1 / 1;
   width: min(44%, 216px);
   height: auto;
-  /* A circular corner that scales with the 9:16 card, so it stays clear of the frame's progress bars. */
   border-radius: 8% / 4.5%;
   box-shadow: var(--shadow);
   transition:
@@ -438,7 +437,6 @@ main {
   border-radius: inherit;
   background: inherit;
 }
-/* Each frame's ground colour from src/video/theme.ts, shown until the image loads. */
 .fan img:nth-child(1) {
   background: #7c5cfa;
   translate: -50% 6%;
@@ -493,7 +491,6 @@ main {
   margin: 0 0 var(--s3);
 }
 
-/* Overrides .visually-hidden's nowrap, so a ranking's lines stay separate for screen readers. */
 .slide .detail {
   white-space: pre-line;
 }
