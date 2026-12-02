@@ -25,6 +25,7 @@ test('the FAQ has one title and a heading for each question', () => {
     'How do I get my data?',
     'How does the GitHub wrap work?',
     'How does the GitLab wrap work?',
+    'How does the Hacker News wrap work?',
     'Are my files uploaded anywhere?',
     'Why only 2026?',
     'Which browsers can make the video?',
@@ -149,18 +150,45 @@ test('the GitLab answer says only public gitlab.com activity counts, and that pu
   expect(answer).toMatch(/each hour.*up to 14 .*If you hit the limit, try again later/)
 })
 
+test('the Hacker News answer says who runs HN Search, that case matters, what is never read, and links the guide', () => {
+  render(<FaqPage />)
+  const answer = answerTo('How does the Hacker News wrap work?')
+  expect(answer.textContent).toMatch(/Hacker News Search, which Algolia runs/)
+  expect(answer.textContent).toMatch(/same capitals/)
+  expect(answer.textContent).toMatch(/never the text/)
+  expect(answer.textContent).toMatch(/dead and deleted/)
+  expect(answer.textContent).toMatch(/latest 5,000/)
+  expect(answer.textContent).toMatch(/10,000 requests an hour/)
+  expect(
+    within(answer)
+      .getAllByRole('link')
+      .map((a) => [a.textContent, a.getAttribute('href')]),
+  ).toEqual([['Hacker News guide', `${import.meta.env.BASE_URL}how-to/hacker-news/`]])
+})
+
+test('the intro names Hacker News beside GitHub and GitLab', () => {
+  render(<FaqPage />)
+  expect(answerTo('What is OpenWrapped?').textContent).toMatch(
+    /your public GitHub, GitLab or Hacker News activity/,
+  )
+})
+
 test('the uploads answer says a GitHub lookup sends the handle, and the policy allows only what the build allows', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   render(<FaqPage />)
   const counted = answerTo('Are my files uploaded anywhere?').textContent
-  expect(counted).toMatch(/A GitHub or GitLab lookup sends the handle you type to that site alone/)
+  expect(counted).toMatch(
+    /A lookup sends the handle you type to the one service you picked: GitHub, GitLab or Hacker News Search, which Algolia runs\./,
+  )
   expect(counted).toMatch(/sees your IP address and that the request came from OpenWrapped/)
-  expect(counted).toMatch(/except GitHub's and GitLab's APIs and Umami's page counter/)
+  expect(counted).toMatch(
+    /except the GitHub, GitLab and Hacker News Search APIs and Umami's page counter/,
+  )
 
   cleanup()
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   render(<FaqPage />)
   const uncounted = answerTo('Are my files uploaded anywhere?').textContent
-  expect(uncounted).toMatch(/except GitHub's and GitLab's APIs,/)
+  expect(uncounted).toMatch(/except the GitHub, GitLab and Hacker News Search APIs,/)
   expect(uncounted).not.toMatch(/umami/i)
 })

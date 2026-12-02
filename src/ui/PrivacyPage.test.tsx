@@ -60,6 +60,7 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
     'Your files',
     'GitHub lookups',
     'GitLab lookups',
+    'Hacker News lookups',
     'Analytics',
     'Storage on your device',
     'Your choices',
@@ -81,7 +82,7 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
   )
   expect(
     screen.getByText(
-      /except GitHub's and GitLab's APIs and Umami's page counter, and no code on the page sends any of them your files/,
+      /except the GitHub, GitLab and Hacker News Search APIs and Umami's page counter, and no code on the page sends any of them your files/,
     ),
   ).toBeTruthy()
 })
@@ -94,6 +95,7 @@ test('without a website ID the page says nothing is counted and offers no switch
     'Your files',
     'GitHub lookups',
     'GitLab lookups',
+    'Hacker News lookups',
     'Analytics',
     'Storage on your device',
     'Contact',
@@ -198,7 +200,7 @@ test('the privacy page says what a GitHub lookup sends, and that the policy allo
   expect(lookups).toMatch(/sees your IP address and that the request came from OpenWrapped/)
   expect(lookups).toMatch(/OpenWrapped doesn't store or count the handle/)
   expect(lookups).not.toMatch(/it's gone/)
-  expect(screen.getByText(/except GitHub's and GitLab's APIs,/)).toBeTruthy()
+  expect(screen.getByText(/except the GitHub, GitLab and Hacker News Search APIs,/)).toBeTruthy()
 })
 
 test("the privacy page says what a GitLab lookup sends, to whom, and links GitLab's privacy statement", () => {
@@ -223,6 +225,27 @@ test("the privacy page says what a GitLab lookup sends, to whom, and links GitLa
       .getByRole('link', { name: "GitLab's privacy statement" })
       .getAttribute('href'),
   ).toBe('https://about.gitlab.com/privacy/')
+})
+
+test("the privacy page says what a Hacker News lookup sends, that Algolia runs HN Search, and links Algolia's privacy policy", () => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
+  page()
+  const section = screen.getByRole('heading', {
+    level: 2,
+    name: 'Hacker News lookups',
+  }).nextElementSibling
+  assert(section)
+  expect(section.textContent).toMatch(/hn\.algolia\.com/)
+  expect(section.textContent).toMatch(/which Algolia runs/)
+  expect(section.textContent).toMatch(/only the username and the start and end of the year/)
+  expect(section.textContent).toMatch(/no cookies/)
+  expect(section.textContent).toMatch(/Algolia sees your IP address/)
+  expect(section.textContent).toMatch(/OpenWrapped doesn't store or count the username/)
+  expect(
+    within(section as HTMLElement)
+      .getByRole('link', { name: "Algolia's privacy policy" })
+      .getAttribute('href'),
+  ).toBe('https://www.algolia.com/policies/privacy')
 })
 
 test('the footer names GitHub, GitLab and Hacker News among the services OpenWrapped is not affiliated with', () => {

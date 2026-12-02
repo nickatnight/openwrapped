@@ -112,8 +112,8 @@ export function PrivacyPage() {
           <p>
             The page's security policy tells your browser to block connections to other servers
             {counting
-              ? ", except GitHub's and GitLab's APIs and Umami's page counter, and no code on the page sends any of them your files, their names, what's in them, or which services you used."
-              : ", except GitHub's and GitLab's APIs, and no code on the page sends them your files, their names or what's in them."}
+              ? ", except the GitHub, GitLab and Hacker News Search APIs and Umami's page counter, and no code on the page sends any of them your files, their names, what's in them, or which services you used."
+              : ", except the GitHub, GitLab and Hacker News Search APIs, and no code on the page sends them your files, their names or what's in them."}
           </p>
         </>
       ),
@@ -150,6 +150,25 @@ export function PrivacyPage() {
             from them, and no cookies or sign-in. GitLab sees your IP address and that the request
             came from OpenWrapped, as with any site that uses its API. Read{' '}
             <a href="https://about.gitlab.com/privacy/">GitLab's privacy statement</a>.
+          </p>
+          <p>
+            OpenWrapped doesn't store or count the username. Your browser may remember what you type
+            in forms, as on any site.
+          </p>
+        </>
+      ),
+    },
+    {
+      heading: 'Hacker News lookups',
+      body: (
+        <>
+          <p>
+            If you pick Hacker News and type a username, your browser asks Hacker News Search
+            (hn.algolia.com), which Algolia runs for Hacker News, for that username's stories and
+            comments in {year}. The requests carry only the username and the start and end of the
+            year: no files, nothing read from them, and no cookies or sign-in. Algolia sees your IP
+            address and that the request came from OpenWrapped, as with any site that uses its API.
+            Read <a href="https://www.algolia.com/policies/privacy">Algolia's privacy policy</a>.
           </p>
           <p>
             OpenWrapped doesn't store or count the username. Your browser may remember what you type

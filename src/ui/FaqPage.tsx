@@ -16,10 +16,10 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     q: 'What is OpenWrapped?',
     a: (
       <p>
-        A web page that turns your {and} data exports, or your public GitHub or GitLab activity,
-        into a video about your {year} that you can save and post, and its cards as PNG images. You
-        drop the files on the page, or type your GitHub or GitLab handle, and the video appears
-        right below.
+        A web page that turns your {and} data exports, or your public GitHub, GitLab or Hacker News
+        activity, into a video about your {year} that you can save and post, and its cards as PNG
+        images. You drop the files on the page, or type your handle, and the video appears right
+        below.
       </p>
     ),
   },
@@ -95,20 +95,44 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     ),
   },
   {
+    q: 'How does the Hacker News wrap work?',
+    a: (
+      <>
+        <p>
+          Pick Hacker News under the drop zone and type your username, with the same capitals as on
+          your profile. Your browser asks Hacker News Search, which Algolia runs for Hacker News,
+          for your stories and comments in {year}. There's no sign-in. It reads each story's title,
+          points and time, and only the time of each comment, never the text. The{' '}
+          <a href={`${base}how-to/hacker-news/`}>Hacker News guide</a> has the details.
+        </p>
+        <p>
+          The counts are what HN Search has indexed, which leaves out dead and deleted posts, so
+          they can differ a little from your profile. With more than 5,000 stories or comments in
+          the year, the points and the timing cards come from your latest 5,000 of each.
+        </p>
+        <p>
+          HN Search allows 10,000 requests an hour from one IP address, and a lookup takes 2 for
+          most people. If you hit the limit, try again later.
+        </p>
+      </>
+    ),
+  },
+  {
     q: 'Are my files uploaded anywhere?',
     a: (
       <>
         <p>
           No. Your browser reads the files in this tab and builds the video and its cards there.
           Nothing from your files is sent to a server, and nothing is kept after you close the tab.
-          A GitHub or GitLab lookup sends the handle you type to that site alone, which sees your IP
-          address and that the request came from OpenWrapped, as with any site that uses its API.
+          A lookup sends the handle you type to the one service you picked: GitHub, GitLab or Hacker
+          News Search, which Algolia runs. That service sees your IP address and that the request
+          came from OpenWrapped, as with any site that uses its API.
         </p>
         <p>
           The page's security policy also tells your browser to block connections to other servers
           {analyticsOn
-            ? ", except GitHub's and GitLab's APIs and Umami's page counter, which never get your files or anything read from them."
-            : ", except GitHub's and GitLab's APIs, which never get your files or anything read from them."}
+            ? ", except the GitHub, GitLab and Hacker News Search APIs and Umami's page counter, which never get your files or anything read from them."
+            : ', except the GitHub, GitLab and Hacker News Search APIs, which never get your files or anything read from them.'}
         </p>
       </>
     ),
