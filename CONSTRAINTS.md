@@ -203,7 +203,7 @@ where this method says 88.3 kB; Astro prints no gzip sizes.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 420 (job 023; was 340). Job 023 deleted names.test.ts once vendorNames became the registry's own names, so it could no longer fail. Direction: must not fall.
+- Test count: 424 (job 023; was 340). Job 023 deleted names.test.ts once vendorNames became the registry's own names, so it could no longer fail. Direction: must not fall.
 
 ## Not enforced (and why)
 
