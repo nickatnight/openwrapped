@@ -185,16 +185,21 @@ where this method says 88.3 kB; Astro prints no gzip sizes.
     Report the lazy `VideoStudio` chunk in the PR when it changes.
 - CSS: 4.76 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
   The pre-Astro build's was 4.71 kB by this method. Job 021 added one `@media (scripting: none)` block, which hides
-  the opt-out without JS.
+  the opt-out without JS. Job 022 cut it to 4.56 kB by deleting the HTML-card rules of the hero fan.
   Direction: report in the PR when it changes.
+- Hero sample cards (job 022): three 432x768 WebP frames from the video renderer in `public/samples/`,
+  8.6, 12.0 and 9.5 kB, 30.2 kB in all, fetched by the home page only. They replaced HTML cards, and the index
+  page's JS did not grow (90.98 kB with the inline loader, before and after). They are pictures, so their DM Mono
+  labels download no font. Remake them after a card design change, with the steps in the commit that added them.
+  Direction: report in the PR when they change.
 - Fonts: three self-hosted families, `font-display: swap`, latin downloads. Every page preloads the latin Fredoka
   and DM Sans files, because its text is static HTML and would otherwise paint in the fallback and shift on swap.
   - Fredoka: display, variable, 29.7 kB woff2.
   - DM Sans: body and small video text, variable, 36.9 kB.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
-    but the file downloads only when the video studio draws or exports.
+    but the file downloads only when the video studio draws or exports, never for the home page's sample cards.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 340. Direction: must not fall.
+- Test count: 341. Direction: must not fall.
 
 ## Not enforced (and why)
 
