@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 
 import type { ProfileWrap, Slide, Vendor } from '../domain'
 import { errorMessage } from '../errorMessage'
-import { type Loaded, load } from '../ingest/load'
+import type { Loaded } from '../ingest/load'
 import type { Lookup } from '../vendors/handles'
 
 export type Wrap = { name: string; slides: Slide[]; error?: string; profiles?: ProfileWrap[] }
@@ -21,7 +21,13 @@ export function useWraps(vendors: Vendor[], year: number) {
     setBusy(true)
     setFileError('')
     try {
-      const found = await load(files, vendors)
+      // Loaded on the first drop, so the unzip code stays out of the index page.
+      const reader = await import('../ingest/load').catch(() => undefined)
+      if (!reader) {
+        setFileError("The file reader couldn't load. Reload the page to try again.")
+        return
+      }
+      const found = await reader.load(files, vendors)
       if (!found.length)
         setFileError(
           `${unsupportedFile} Pick your service under Works with for its step-by-step guide.`,
@@ -29,8 +35,9 @@ export function useWraps(vendors: Vendor[], year: number) {
       setLoaded(found)
     } catch (e) {
       setFileError(`Couldn't read that file: ${errorMessage(e)}`)
+    } finally {
+      setBusy(false)
     }
-    setBusy(false)
   }
 
   async function addHandle(name: string, lookup: Lookup) {
