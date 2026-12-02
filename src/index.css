@@ -375,6 +375,9 @@ main {
   background: var(--ink);
   color: var(--bg);
 }
+.handle:not([aria-busy='true']) .handle-sources label:not(:has(:checked)):hover {
+  background: var(--raised);
+}
 .handle-sources label:has(:focus-visible) {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -382,8 +385,9 @@ main {
 .handle[aria-busy='true'] .handle-sources label {
   cursor: progress;
 }
+/* Only the text dims, so the focus ring keeps full contrast while a lookup runs. */
 .handle[aria-busy='true'] .handle-sources label:not(:has(:checked)) {
-  opacity: 0.5;
+  color: var(--muted);
 }
 .handle-row {
   display: flex;
