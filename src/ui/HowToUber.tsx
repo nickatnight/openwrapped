@@ -1,8 +1,20 @@
 import { year } from '../domain'
 import { MakeYourWrap, Section } from './HowTo'
 
-const rides = <code>Rider/rider_lifetime_trips-0.csv</code>
-const eats = <code>Eats/eats_order_details-0.csv</code>
+const rides = (
+  <code>
+    Rider/
+    <wbr />
+    rider_lifetime_trips-0.csv
+  </code>
+)
+const eats = (
+  <code>
+    Eats/
+    <wbr />
+    eats_order_details-0.csv
+  </code>
+)
 
 export function HowToUber() {
   return (

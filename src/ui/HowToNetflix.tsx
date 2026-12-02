@@ -30,7 +30,12 @@ export function HowToNetflix() {
 
       <Section heading="What to drop">
         <p>
-          Drop the ZIP as it arrives, or just <code>CONTENT_INTERACTION/ViewingActivity.csv</code>{' '}
+          Drop the ZIP as it arrives, or just{' '}
+          <code>
+            CONTENT_INTERACTION/
+            <wbr />
+            ViewingActivity.csv
+          </code>{' '}
           from inside it.
         </p>
       </Section>
