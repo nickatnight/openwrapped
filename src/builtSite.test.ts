@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { gzipSync } from 'node:zlib'
 
 import { describe, expect, inject, test } from 'vitest'
 
@@ -12,6 +13,27 @@ const pages = ['index.html', 'faq/index.html', 'privacy/index.html']
 
 const parse = (dir: string, file: string) =>
   new DOMParser().parseFromString(readFileSync(join(dir, file), 'utf8'), 'text/html')
+
+/** Every JS file a page loads before any import(): its module scripts and their static imports. */
+function staticScripts(dir: string, file: string) {
+  const seen = new Map<string, string>()
+  const visit = (path: string) => {
+    if (seen.has(path)) return
+    const code = readFileSync(join(dir, path), 'utf8')
+    seen.set(path, code)
+    // Static imports only: `import"./x.js"` and `from"./x.js"`, not `import("./x.js")`.
+    for (const [, spec] of code.matchAll(/(?:\bfrom|\bimport)\s*["'`](\.{1,2}\/[^"'`]+)["'`]/g))
+      visit(join(dirname(path), spec ?? ''))
+  }
+  for (const s of parse(dir, file).querySelectorAll('script[src]'))
+    visit(new URL(s.getAttribute('src') ?? '', 'https://x/').pathname)
+  return seen
+}
+// React's production builds link every error code to this page.
+const hasReact = (scripts: Map<string, string>) =>
+  [...scripts.values()].some((code) => code.includes('https://react.dev/errors/'))
+const gzipKb = (scripts: Map<string, string>) =>
+  [...scripts.values()].reduce((sum, code) => sum + gzipSync(code).length, 0) / 1000
 
 describe.each([
   { build: 'with an Umami ID', dir: site.counted, id: TEST_UMAMI_ID, promise: 'page counts only' },
@@ -57,4 +79,17 @@ test.each([
     `https://openwrapped.com/${to}`,
   )
   expect(doc.querySelector('script')).toBeNull()
+})
+
+test('the home page runs React, with the video studio left out until import()', () => {
+  const scripts = staticScripts(site.counted, 'index.html')
+  expect(hasReact(scripts)).toBe(true)
+  expect([...scripts.keys()].filter((path) => /VideoStudio/.test(path))).toEqual([])
+  expect([...scripts.values()].some((code) => /import\(["'`]\.\/VideoStudio/.test(code))).toBe(true)
+})
+
+test('the FAQ loads no React and under 2 kB of JS', () => {
+  const scripts = staticScripts(site.counted, 'faq/index.html')
+  expect(hasReact(scripts)).toBe(false)
+  expect(gzipKb(scripts)).toBeLessThan(2)
 })
