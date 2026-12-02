@@ -213,6 +213,12 @@ main {
   height: 1.25em;
   filter: drop-shadow(0 1px 1px rgb(27 16 48 / 0.45));
 }
+/* The light theme's shadow is the dark page colour, so it vanishes on the dark page. */
+@media (prefers-color-scheme: dark) {
+  .fork-me a {
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+  }
+}
 @media (max-width: 599px) {
   .fork-me {
     font-size: 0.6875rem;
