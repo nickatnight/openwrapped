@@ -45,7 +45,10 @@ const counted: Section[] = [
           receives:
         </p>
         <ul>
-          <li>the page's path and title</li>
+          <li>
+            the page's path and title, counted like any page's, so opening a how-to guide records
+            that guide's path, such as <code>/how-to/uber/</code>
+          </li>
           <li>the page you came from</li>
           <li>your browser, operating system and device type</li>
           <li>your screen size and language</li>
@@ -150,7 +153,7 @@ export function PrivacyPage() {
           ? 'Your files never leave your browser. The site counts page views, with no cookies.'
           : 'Your files never leave your browser, and nothing on this site tracks you.'}
       </p>
-      <p className="updated">Last updated 1 December 2026</p>
+      <p className="updated">Last updated 2 December 2026</p>
       {sections.map(({ heading, body }) => (
         <div key={heading} className="qa">
           <h2>{heading}</h2>

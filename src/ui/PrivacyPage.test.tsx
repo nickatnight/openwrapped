@@ -47,7 +47,7 @@ test('the privacy page names its date and how to reach a person', () => {
   expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
     'Privacy',
   ])
-  expect(screen.getByText(/last updated/i).textContent).toMatch(/1 December 2026/)
+  expect(screen.getByText(/last updated/i).textContent).toMatch(/2 December 2026/)
   for (const a of screen.getAllByRole('link', { name: 'support@openwrapped.com' }))
     expect(a.getAttribute('href')).toBe('mailto:support@openwrapped.com')
 })
@@ -75,6 +75,10 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
   ).toBeTruthy()
   expect(toggle().checked).toBe(true)
   expect(signal().hidden).toBe(true)
+  // A guide's path names a service, so the page says that path is counted too.
+  expect(screen.getByText(/the page's path and title/).textContent).toMatch(
+    /opening a how-to guide records that guide's path, such as \/how-to\/uber\//,
+  )
 })
 
 test('without a website ID the page says nothing is counted and offers no switch', () => {
@@ -90,6 +94,7 @@ test('without a website ID the page says nothing is counted and offers no switch
   ])
   expect(screen.queryByRole('checkbox')).toBeNull()
   expect(screen.queryByText(/umami/i)).toBeNull()
+  expect(screen.queryByText(/how-to/)).toBeNull()
 })
 
 test('before the script runs, the box shows the state most visitors get: ticked and counted', () => {
