@@ -54,7 +54,6 @@ test('a username that only looks like a suffix elsewhere is accepted', () => {
   expect(parseHandle('name.gitx')).toBe('name.gitx')
 })
 
-// A wall-clock time in the viewer's zone, so the tests hold in any TZ.
 const at = (local: string) => new Date(local)
 
 const activity = (overrides: Partial<Activity> = {}): Activity => ({
@@ -221,7 +220,6 @@ const handle = (raw: string) => {
 
 type Pages = unknown[][]
 
-// GitLab's created_at (UTC) for a wall-clock time in the viewer's zone.
 const utcOf = (local: string) => new Date(local).toISOString()
 
 const fullPage = (n = 100) =>
@@ -290,7 +288,6 @@ test("push times arrive in UTC and are read on the viewer's clock", async () => 
     const { get } = gitlab({
       pushes: [
         [
-          // 01:30 and 02:30 in Los Angeles count; 01:30 UTC is 17:30 the day before there.
           gitlabPush('2026-03-02T09:30:00.000Z'),
           gitlabPush('2026-03-02T10:30:00.000Z'),
           gitlabPush('2026-03-02T01:30:00.000Z'),

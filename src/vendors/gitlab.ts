@@ -132,7 +132,6 @@ function projectOf(project: unknown): [number, string] {
 type Get = (url: string, init: RequestInit) => Promise<Response>
 
 export async function fetchGitlab(handle: GitlabHandle, year: number, get: Get): Promise<Slide[]> {
-  // One signal for the whole lookup: the first failure, or a request past 15 s, cancels every other request.
   const stop = new AbortController()
   const json = async (path: string): Promise<unknown> => {
     stop.signal.throwIfAborted()
@@ -207,7 +206,6 @@ export async function fetchGitlab(handle: GitlabHandle, year: number, get: Get):
       issues: issues.capped,
     },
   })
-  // Pushes that carried no commits, such as branch deletions, make no slide either.
   if (!slides.length)
     throw new Error(
       `No public GitLab activity for ${username} in ${year}. A private profile hides it.`,

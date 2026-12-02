@@ -385,7 +385,6 @@ main {
 .handle[aria-busy='true'] .handle-sources label {
   cursor: progress;
 }
-/* Only the text dims, so the focus ring keeps full contrast while a lookup runs. */
 .handle[aria-busy='true'] .handle-sources label:not(:has(:checked)) {
   color: var(--muted);
 }
