@@ -9,15 +9,13 @@ import { useExport } from './useExport'
 import { usePlayback } from './usePlayback'
 import { useSoundtrack } from './useSoundtrack'
 
-const cardName = (s: Scene, i: number) => {
-  const what =
-    s.kind === 'intro'
-      ? 'intro'
-      : s.kind === 'outro'
-        ? 'share'
-        : s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
-  return `${String(i + 1).padStart(2, '0')}-${what}.png`
+function cardLabel(s: Scene) {
+  if (s.kind === 'intro') return 'intro'
+  if (s.kind === 'outro') return 'share'
+  return s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 }
+
+const cardName = (s: Scene, i: number) => `${String(i + 1).padStart(2, '0')}-${cardLabel(s)}.png`
 
 export function VideoStudio({
   vendor,
