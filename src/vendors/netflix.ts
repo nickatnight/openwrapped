@@ -74,6 +74,8 @@ export const netflix: Vendor = {
     const rows = rowsOf(files, year)
     const slides = slidesOf(rows)
     const profiles = byProfile(rows)
+    // shortcut: the comparison rankings show the top 5 groups, so with 5 named profiles plus blank names (Unknown
+    // profile) the smallest drops off; give rankingOf a size when a real export shows 6 groups.
     if (profiles.length > 1) {
       const hours = profiles.map(([name, profileRows]): [string, number] => [
         name,

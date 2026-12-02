@@ -432,7 +432,13 @@ function drawOutro(ctx: Ctx, s: Outro, frame: Frame) {
     pillH,
   ]) as [number, number, number, number, number]
 
-  drawTitle(ctx, frame, s.title, headingY, `700 ${headingH}px ${display}`)
+  ctx.font = `700 ${headingH}px ${display}`
+  // fillText's maxWidth squeezes the glyphs sideways, so a long profile name shrinks the font instead.
+  const headingSize = Math.max(
+    40 * unit,
+    Math.min(headingH, (headingH * safeW) / ctx.measureText(s.title).width),
+  )
+  drawTitle(ctx, frame, s.title, headingY, `700 ${headingSize}px ${display}`)
   if (s.stat && card) {
     drawLabel(ctx, frame, s.stat.title, titleY)
     drawCard(ctx, frame, card, cardY, tilt)

@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 
-import type { Slide, Vendor } from '../domain'
+import type { ProfileWrap, Slide, Vendor } from '../domain'
 import { errorMessage } from '../errorMessage'
 import { type Loaded, load } from '../ingest/load'
 import type { Lookup } from '../vendors/handles'
 
-export type Wrap = { name: string; slides: Slide[]; error?: string; profiles?: Wrap[] }
+export type Wrap = { name: string; slides: Slide[]; error?: string; profiles?: ProfileWrap[] }
 
 export const unsupportedFile = "Didn't find a supported export in that file."
 

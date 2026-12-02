@@ -1,6 +1,6 @@
 import { lazy, Suspense, useId, useState } from 'react'
 
-import type { Slide } from '../domain'
+import type { ProfileWrap, Slide } from '../domain'
 import type { VideoStudio as Studio } from '../video/VideoStudio'
 import { SlideView } from './SlideView'
 import type { Wrap } from './useWraps'
@@ -42,7 +42,7 @@ function CanvasTextAlternative({ id, slides }: { id: string; slides: Slide[] }) 
 
 export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
   const statsId = useId()
-  const [picked, setPicked] = useState<Wrap>()
+  const [picked, setPicked] = useState<ProfileWrap>()
   const profile = wrap.profiles?.find((p) => p === picked)
   const slides = (profile ?? wrap).slides
   return (

@@ -1014,3 +1014,40 @@ test.each(formats)('in $name every card frame shows its scene settled, with no w
     if (i < times.length - 1) expect(fills, `card ${i}`).not.toContain(pairFor(i + 1).bg)
   })
 })
+
+test.each(formats)(
+  "in $name a long profile name shrinks the end card's heading to fit",
+  (format) => {
+    const long = buildScenes('Netflix · Grandma and Grandpa', 2026, [
+      { kind: 'stat', title: 'Hours watched', value: 12 },
+    ])
+    const { ctx, calls } = recordingCtx()
+    createRenderer(long, format)(ctx, totalDuration(long))
+    const heading = calls.findIndex(
+      (c) => c[0] === 'fillText' && c[1] === 'Netflix · Grandma and Grandpa 2026',
+    )
+    const font = String(
+      calls
+        .slice(0, heading)
+        .filter((c) => c[0] === 'font')
+        .at(-1)?.[1],
+    )
+    const size = parseFloat(font.match(/([0-9.]+)px/)?.[1] ?? 'NaN')
+    // The recording ctx measures a character as 0.6 of the font size. The fit is exact, so allow float error.
+    expect('Netflix · Grandma and Grandpa 2026'.length * size * 0.6).toBeLessThan(
+      format.w * 0.8 + 1,
+    )
+  },
+)
+
+test('a short end card heading keeps its full size', () => {
+  const { ctx, calls } = recordingCtx()
+  createRenderer(scenes, formats[0])(ctx, totalDuration(scenes))
+  const heading = calls.findIndex((c) => c[0] === 'fillText' && c[1] === 'Netflix 2026')
+  expect(
+    calls
+      .slice(0, heading)
+      .filter((c) => c[0] === 'font')
+      .at(-1)?.[1],
+  ).toMatch(/^700 88px /)
+})
