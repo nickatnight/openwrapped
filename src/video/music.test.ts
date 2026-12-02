@@ -52,25 +52,13 @@ test('two fresh builds of the same scenes give the same samples', async () => {
   expect(same).toBe(true)
 })
 
-const eighthNote = 0.25
-const outroStart = scenes.at(-1)?.start ?? 0
-const cardChanges = scenes.slice(1)
-
-const highs = (c: Float32Array) => c.map((s, i) => s - (c[i - 1] ?? 0))
-
-test('a hit marks every card change, on the beat or off it', () => {
-  expect((outroStart / eighthNote) % 1).not.toBe(0)
-  for (const c of composeSoundtrack(scenes).map(highs))
-    for (const { start } of cardChanges) {
-      const sameSpotABeatEarlier = rms(c, start - 0.5, start - 0.45)
-      expect(rms(c, start, start + 0.05)).toBeGreaterThan(1.8 * sameSpotABeatEarlier)
-    }
-})
-
-test('the groove dips just before every card change', () => {
-  for (const c of composeSoundtrack(scenes))
-    for (const { start } of cardChanges) {
-      const sameSpotABeatEarlier = rms(c, start - 0.55, start - 0.5)
-      expect(rms(c, start - 0.05, start)).toBeLessThan(0.5 * sameSpotABeatEarlier)
-    }
+test('the groove plays straight through: after the first 8 s it repeats every 8 s, card changes or not', () => {
+  const fourBars = 8 * sampleRate
+  expect(scenes.some(({ start }) => start > 8 && start < duration)).toBe(true)
+  for (const c of composeSoundtrack(scenes)) {
+    let worst = 0
+    for (let i = fourBars; i + fourBars < c.length; i++)
+      worst = Math.max(worst, Math.abs((c[i] ?? 0) - (c[i + fourBars] ?? 0)))
+    expect(worst).toBeLessThan(1e-6)
+  }
 })

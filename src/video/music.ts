@@ -135,37 +135,6 @@ const padNote = (note: number, cents: number, offset: number, length: number): V
   return (t) => 0.045 * fade(t, length, 0.3, 0.5) * read(padWave, f * t + offset)
 }
 
-const boom: Voice = (t) =>
-  0.2 *
-  Math.min(1, t / 0.003) *
-  Math.exp(-t * 6) *
-  Math.sin(tau * (50 * t + 1.5 * (1 - Math.exp(-t * 25))))
-
-function thumpAndCrash() {
-  const hiss = highpass(seededNoise(1.2 * sampleRate + 1, 0xc4a5)).subarray(1)
-  lowpassInPlace(hiss, 7000)
-  const crash: Voice = (t, i) => 0.1 * Math.min(1, t / 0.002) * Math.exp(-t * 3.5) * (hiss[i] ?? 0)
-  return [clip(0.6, boom), clip(1.2, crash)]
-}
-
-function cardChangeHit(chord: Triad, impact: Float32Array[]): Stereo {
-  const length = 1.2 * sampleRate
-  const out: Stereo = [new Float32Array(length), new Float32Array(length)]
-  for (const sound of impact) place(out, 0, 0, sound)
-  chord.forEach((note, v) => {
-    place(out, 0, (v - 1) * 0.5, clip(0.6, pluck(note + 24)))
-  })
-  return out
-}
-
-function dipBeforeCardChange(out: Stereo, at: number) {
-  const from = at - 0.15
-  const to = at + 0.005
-  for (const c of out)
-    for (let i = Math.max(0, Math.round(from * sampleRate)); i < to * sampleRate; i++)
-      c[i] = (c[i] ?? 0) * (1 - 0.8 * fade(i / sampleRate - from, to - from, 0.04, 0.005))
-}
-
 function mix(out: Stereo, clip: Stereo, atSample: number) {
   for (const ch of [0, 1] as const) {
     const [c, s] = [out[ch], clip[ch]]
@@ -221,30 +190,14 @@ function groove(): Stereo {
   return out
 }
 
-let cachedParts: { loop: Stereo; hits: Stereo[] } | undefined
-
-function sceneIndependentParts() {
-  if (!cachedParts) {
-    const impact = thumpAndCrash()
-    cachedParts = {
-      loop: groove(),
-      hits: progression.map(({ chord }) => cardChangeHit(chord, impact)),
-    }
-  }
-  return cachedParts
-}
+let cachedLoop: Stereo | undefined
 
 export function composeSoundtrack(scenes: Scenes): Stereo {
   const length = Math.ceil(totalDuration(scenes) * sampleRate)
-  const parts = sceneIndependentParts()
+  cachedLoop ??= groove()
   const out: Stereo = [new Float32Array(length), new Float32Array(length)]
   for (let atSample = 0; atSample < length; atSample += loopLength * sampleRate)
-    mix(out, parts.loop, atSample)
-  for (const { start } of scenes) {
-    dipBeforeCardChange(out, start)
-    const hit = parts.hits[Math.floor(start / bar) % progression.length]
-    if (hit) mix(out, hit, Math.round(start * sampleRate))
-  }
+    mix(out, cachedLoop, atSample)
 
   let peak = 0
   for (const c of out) for (const s of c) peak = Math.max(peak, Math.abs(s))
