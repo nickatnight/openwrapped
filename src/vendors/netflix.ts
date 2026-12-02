@@ -16,6 +16,8 @@ const rowsOf = (files: Record<string, string>, year: number) =>
 type Row = ReturnType<typeof rowsOf>[number]
 
 const hoursOf = (rows: Row[]) => rows.reduce((s, r) => s + seconds(r.Duration), 0) / 3600
+// shortcut: a show is the title up to its first ':', so a movie with a colon in its name is cut short; parse the
+// "Show: Season N: Episode" shape when a cut movie title shows up in Top shows or Everyone's favorite.
 const showsOf = (rows: Row[]) => rows.map((r) => (r.Title ?? '').split(':')[0]?.trim() ?? '')
 
 function slidesOf(rows: Row[]): Slide[] {
