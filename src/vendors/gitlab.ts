@@ -7,7 +7,6 @@ export type Activity = {
   projectNames: ReadonlyMap<number, string>
   mergeRequests: number
   issues: number
-  /** Which event streams stopped at the page cap, so their figures are a floor. */
   capped: { pushes: boolean; mergeRequests: boolean; issues: boolean }
 }
 

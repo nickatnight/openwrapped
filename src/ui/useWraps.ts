@@ -9,7 +9,6 @@ export type Wrap = { name: string; slides: Slide[]; error?: string }
 
 export function useWraps(vendors: Vendor[], year: number) {
   const [loaded, setLoaded] = useState<Loaded[]>([])
-  // One wrap per handle source, in the order first looked up; a repeat lookup replaces that source's wrap.
   const [handleWraps, setHandleWraps] = useState<Record<string, Wrap>>({})
   const [fileError, setFileError] = useState('')
   const [lookupError, setLookupError] = useState('')

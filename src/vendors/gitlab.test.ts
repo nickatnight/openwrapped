@@ -103,7 +103,6 @@ test('the busiest month lights its column and late-night pushes is a fun fact', 
 })
 
 test('push times are read on the viewer clock, so the same push is late-night only where it is after midnight', () => {
-  // TZ=UTC in pnpm test: 01:30Z is 1:30am here.
   const slides = gitlabSlides(
     activity({ pushes: [{ at: at('2026-03-02T09:30:00+08:00'), project: 1, commits: 1 }] }),
   )

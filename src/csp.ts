@@ -6,7 +6,7 @@ const githubGetOnlyPaths = [
   'https://api.github.com/search/issues',
 ].join(' ')
 
-// The one prefix (trailing /): GitLab puts the user id mid-path. Lookups send no credentials, so its write endpoints can't act for anyone.
+// The one prefix (trailing /): GitLab puts the user id mid-path.
 const gitlabUserPaths = 'https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/'
 
 // blob: workers are mediabunny's own encoder helpers; they inherit this CSP, so connect-src binds them too.

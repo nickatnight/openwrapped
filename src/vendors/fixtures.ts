@@ -187,7 +187,6 @@ export function headline(slides: Slide[], title: string) {
   return undefined
 }
 
-// GitLab answers recorded from gitlab.com on 2026-12-02 (a public account), trimmed to a few fields per item.
 export const gitlabUser = [
   { id: 64248, username: 'stanhu', state: 'active', web_url: 'https://gitlab.com/stanhu' },
 ]

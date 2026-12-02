@@ -23,10 +23,8 @@ export function parseGitlabHandle(raw: string): GitlabHandle | undefined {
 }
 
 type Get = (url: string, init: RequestInit) => Promise<Response>
-/** A lookup bound to a handle its source has already parsed, so each source keeps its own handle type. */
 export type Lookup = (year: number, get: Get) => Promise<Slide[]>
 
-// The fetchers load on the first lookup, keeping them out of the home page's JS budget.
 const loaded = <T>(module: Promise<T>) =>
   module.catch(() => {
     throw new Error("The lookup couldn't load. Reload the page to try again.")
@@ -34,11 +32,9 @@ const loaded = <T>(module: Promise<T>) =>
 
 export type HandleSource = {
   name: string
-  /** The field's name, also used in "Type your …". */
   label: string
   placeholder: string
   malformed: string
-  /** A lookup for `raw`, or undefined when it isn't a valid handle on this source. */
   parse: (raw: string) => Lookup | undefined
 }
 
