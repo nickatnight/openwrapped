@@ -46,10 +46,14 @@ test('the same scenes give the same samples', () => {
   expect(composeSoundtrack(scenes)).toEqual(composeSoundtrack(scenes))
 })
 
+const eighthNote = 0.25
+const outroStart = scenes.at(-1)?.start ?? 0
+const cardChanges = scenes.slice(1)
+
 test('a hit marks every card change, on the beat or off it', () => {
-  expect(scenes.map((s) => s.start)).toContain(16.4)
+  expect((outroStart / eighthNote) % 1).not.toBe(0)
   const [left, right] = composeSoundtrack(scenes)
-  for (const { start } of scenes.slice(1))
+  for (const { start } of cardChanges)
     for (const c of [left, right])
       expect(rms(c, start, start + 0.05)).toBeGreaterThan(2 * rms(c, start - 0.05, start))
 })
