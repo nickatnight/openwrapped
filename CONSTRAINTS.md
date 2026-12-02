@@ -105,6 +105,7 @@ Read this before writing code. Do not weaken it to make a change pass.
   - `src/ui/HowToDoorDash.test.tsx`, `src/ui/HowToNetflix.test.tsx`, `src/ui/HowToUber.test.tsx`: each how-to guide
     inside `Layout`.
 - jsdom has no layout, so on UI changes check contrast in Chrome, by hand or script: every text pair AA in light and dark, on every page.
+  In the same pass, check that no page scrolls sideways at 320, 340, 360, 375 and 390 px (WCAG 1.4.10 Reflow).
 
 ### Architecture
 

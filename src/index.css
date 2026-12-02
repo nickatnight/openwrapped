@@ -617,6 +617,13 @@ main {
 .how p {
   margin: 0;
 }
+.how p a {
+  text-decoration: underline 2px;
+}
+.how p a:hover,
+.how p a:focus-visible {
+  text-decoration-thickness: 3px;
+}
 
 .steps {
   display: grid;
@@ -685,6 +692,9 @@ main {
 .qa h3:first-child {
   margin-top: 0;
 }
+.qa > div {
+  min-width: 0;
+}
 .qa > div > :last-child {
   margin-bottom: 0;
 }
@@ -706,7 +716,8 @@ main {
 }
 .qa code {
   padding: 0.1em 0.35em;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
   border-radius: 6px;
   background: var(--surface);
   font-size: 0.9em;
