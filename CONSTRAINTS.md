@@ -191,8 +191,8 @@ where this method says 88.3 kB; Astro prints no gzip sizes.
     Report the lazy `VideoStudio` chunk in the PR when it changes.
 - Job 023, measured 2026-12-01 by the same walk: index page 88.8 kB of chunks plus 2.1 kB inline, 90.9 kB in all;
   `main` measured the same way the same day gave 88.9 kB plus 2.1 kB. Dropping the export cards saved 0.1 kB.
-- CSS: 4.86 kB in job 023, up from 4.76 kB: linked works-with pills with an arrow, subheadings and ordered lists in
-  the guide pages, wrapping file paths, underlined guide links in step 1, less the export cards' rules. Before that, 4.76 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
+- CSS: 4.87 kB in job 023 (measured 2026-12-02), up from 4.76 kB: linked works-with pills with an arrow, subheadings and ordered lists in
+  the guide pages, wrapping file paths and file names, underlined guide links in step 1, less the export cards' rules. Before that, 4.76 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
   The pre-Astro build's was 4.71 kB by this method. Job 021 added one `@media (scripting: none)` block, which hides
   the opt-out without JS.
   Direction: report in the PR when it changes.
@@ -203,7 +203,7 @@ where this method says 88.3 kB; Astro prints no gzip sizes.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 414 (job 023; was 340). Direction: must not fall.
+- Test count: 421 (job 023; was 340). Direction: must not fall.
 
 ## Not enforced (and why)
 
