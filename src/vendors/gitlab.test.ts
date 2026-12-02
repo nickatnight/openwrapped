@@ -1,7 +1,14 @@
-import { expect, test } from 'vitest'
+import { assert, expect, test, vi } from 'vitest'
 
 import type { Slide } from '../domain'
-import { type Activity, gitlabSlides, parseHandle } from './gitlab'
+import {
+  gitlabBranchDeleted,
+  gitlabOpened,
+  gitlabProjects,
+  gitlabPush,
+  gitlabUser,
+} from './fixtures'
+import { type Activity, fetchGitlab, gitlabSlides, parseHandle } from './gitlab'
 
 test('a plain username is accepted as typed', () => {
   expect(parseHandle('stanhu')).toBe('stanhu')
@@ -178,4 +185,272 @@ test('pushes without merge requests or issues give no merge request slide', () =
 
 test('a year with no pushes, merge requests or issues gives no slides', () => {
   expect(gitlabSlides(activity({ pushes: [], mergeRequests: 0, issues: 0 }))).toEqual([])
+})
+
+type Reply = { status: number; body?: unknown; raw?: string } | 'offline'
+
+function stubFetch(answer: (url: URL) => Reply) {
+  const calls: { url: string; init: RequestInit }[] = []
+  const get = async (url: string, init: RequestInit) => {
+    calls.push({ url, init })
+    const reply = answer(new URL(url))
+    if (reply === 'offline') throw new TypeError('Failed to fetch')
+    return new Response(reply.raw ?? JSON.stringify(reply.body ?? []), { status: reply.status })
+  }
+  return { get, calls }
+}
+
+const handle = (raw: string) => {
+  const h = parseHandle(raw)
+  assert(h)
+  return h
+}
+
+type Pages = unknown[][]
+
+const fullPage = (n = 100) =>
+  Array.from({ length: n }, (_, i) =>
+    gitlabPush(`2026-05-${String((i % 28) + 1).padStart(2, '0')}T12:00:00.000Z`, 278964, 1),
+  )
+
+const streamOf = (url: URL) =>
+  url.pathname.endsWith('/contributed_projects')
+    ? 'projects'
+    : url.searchParams.get('action') === 'pushed'
+      ? 'pushes'
+      : url.searchParams.get('target_type') === 'merge_request'
+        ? 'mergeRequests'
+        : 'issues'
+
+const gitlab = ({
+  user = gitlabUser as unknown,
+  pushes = [
+    [
+      gitlabPush('2026-03-02T01:30:00.000Z', 278964, 3),
+      gitlabBranchDeleted('2026-03-02T01:40:00.000Z'),
+      gitlabPush('2026-03-03T10:00:00.000Z', 2009901, 1),
+      gitlabPush('2026-04-03T10:00:00.000Z', 99999999, 4),
+    ],
+  ] as Pages,
+  mergeRequests = [[gitlabOpened('MergeRequest', '2026-12-01T21:50:25.059Z')]] as Pages,
+  issues = [
+    [
+      gitlabOpened('Issue', '2026-11-28T13:06:46.364Z'),
+      gitlabOpened('Issue', '2026-11-25T23:02:57.789Z'),
+    ],
+  ] as Pages,
+  projects = [gitlabProjects] as Pages,
+} = {}) =>
+  stubFetch((url) => {
+    if (url.pathname === '/api/v4/users') return { status: 200, body: user }
+    const pages = { pushes, mergeRequests, issues, projects }[streamOf(url)]
+    return { status: 200, body: pages[Number(url.searchParams.get('page')) - 1] ?? [] }
+  })
+
+test("a lookup asks for the user, the year's pushes, merge requests and issues, and project names, nothing else", async () => {
+  const { get, calls } = gitlab()
+  const slides = await fetchGitlab(handle('stanhu'), 2026, get)
+  const events = 'https://gitlab.com/api/v4/users/64248/events?after=2025-12-31&before=2027-01-01'
+  expect(calls.map((c) => c.url).sort()).toEqual([
+    'https://gitlab.com/api/v4/users/64248/contributed_projects?simple=true&per_page=100&page=1',
+    `${events}&action=pushed&per_page=100&page=1`,
+    `${events}&target_type=issue&action=created&per_page=100&page=1`,
+    `${events}&target_type=merge_request&action=created&per_page=100&page=1`,
+    'https://gitlab.com/api/v4/users?username=stanhu',
+  ])
+  expect(summary(slides)).toEqual([
+    ['Commits pushed', 8, 'across 3 projects'],
+    ['Merge requests', 1, 'and 2 issues opened'],
+    ['Top projects', ['gitlab-org/gitlab 3 commits', 'gitlab-org/gitaly 1 commits']],
+    ['Busiest month', 'March', undefined],
+    ['Late-night pushes', 1, 'Made between midnight and 4am'],
+  ])
+})
+
+test('every request sends no credentials, skips the cache, refuses redirects and has a deadline', async () => {
+  const { get, calls } = gitlab()
+  await fetchGitlab(handle('stanhu'), 2026, get)
+  expect(calls).toHaveLength(5)
+  for (const { init } of calls) {
+    expect(init).toMatchObject({ credentials: 'omit', cache: 'no-store', redirect: 'error' })
+    expect(init.signal).toBeInstanceOf(AbortSignal)
+  }
+})
+
+test('events are read with the id GitLab returns, whatever letter case was typed', async () => {
+  const { get, calls } = gitlab()
+  await fetchGitlab(handle('StanHu'), 2026, get)
+  expect(calls[0]?.url).toBe('https://gitlab.com/api/v4/users?username=StanHu')
+  expect(
+    calls.slice(1).every((c) => c.url.startsWith('https://gitlab.com/api/v4/users/64248/')),
+  ).toBe(true)
+})
+
+test('an unknown user says so and asks for no events', async () => {
+  const { get, calls } = gitlab({ user: [] })
+  await expect(fetchGitlab(handle('nobody-here'), 2026, get)).rejects.toThrow(
+    'No GitLab user named nobody-here.',
+  )
+  expect(calls).toHaveLength(1)
+})
+
+test('a year with no public events says a private profile may hide it', async () => {
+  const { get } = gitlab({ pushes: [[]], mergeRequests: [[]], issues: [[]] })
+  await expect(fetchGitlab(handle('StanHu'), 2026, get)).rejects.toThrow(
+    'No public GitLab activity for stanhu in 2026. A private profile hides it.',
+  )
+})
+
+test('a year with only merge requests still makes a wrap', async () => {
+  const { get } = gitlab({ pushes: [[]], issues: [[]] })
+  expect(summary(await fetchGitlab(handle('stanhu'), 2026, get))).toEqual([
+    ['Merge requests', 1, 'and 0 issues opened'],
+  ])
+})
+
+test('pushes stop at the first short page', async () => {
+  const { get, calls } = gitlab({ pushes: [fullPage(), fullPage(50), fullPage()] })
+  await fetchGitlab(handle('stanhu'), 2026, get)
+  expect(calls.filter((c) => c.url.includes('action=pushed'))).toHaveLength(2)
+})
+
+test('a full page is followed by one more request, which may be empty', async () => {
+  const { get, calls } = gitlab({ pushes: [fullPage()] })
+  const slides = await fetchGitlab(handle('stanhu'), 2026, get)
+  expect(calls.filter((c) => c.url.includes('action=pushed'))).toHaveLength(2)
+  expect(slides[0]).toMatchObject({ value: 100, detail: 'across 1 project' })
+})
+
+test('a heavy year reads at most ten pages a stream and says the slides cover the latest 1000 pushes', async () => {
+  const full = Array.from({ length: 12 }, () => fullPage())
+  const opened = Array.from({ length: 12 }, () =>
+    Array.from({ length: 100 }, () => gitlabOpened('MergeRequest', '2026-06-01T10:00:00Z')),
+  )
+  const { get, calls } = gitlab({ pushes: full, mergeRequests: opened, issues: opened })
+  const slides = await fetchGitlab(handle('stanhu'), 2026, get)
+  expect(calls.filter((c) => c.url.includes('action=pushed'))).toHaveLength(10)
+  expect(calls.filter((c) => c.url.includes('target_type=merge_request'))).toHaveLength(10)
+  expect(summary(slides).slice(0, 2)).toEqual([
+    ['Commits pushed', 1000, 'across 1 project, in your latest 1000 pushes'],
+    ['Merge requests', 1000, 'or more, and at least 1000 issues opened'],
+  ])
+})
+
+test('project names are read from at most two pages', async () => {
+  const many = Array.from({ length: 100 }, (_, i) => ({
+    id: i + 1,
+    path_with_namespace: `group/project-${i}`,
+  }))
+  const { get, calls } = gitlab({ projects: [many, many, many] })
+  await fetchGitlab(handle('stanhu'), 2026, get)
+  expect(calls.filter((c) => c.url.includes('contributed_projects'))).toHaveLength(2)
+})
+
+test('every URL a lookup requests is under the users API and carries only the username or id and the year', async () => {
+  const { get, calls } = gitlab({ pushes: Array.from({ length: 12 }, () => fullPage()) })
+  await fetchGitlab(handle('stanhu'), 2026, get)
+  const allowed: Record<string, RegExp> = {
+    username: /^stanhu$/,
+    after: /^2025-12-31$/,
+    before: /^2027-01-01$/,
+    action: /^(pushed|created)$/,
+    target_type: /^(merge_request|issue)$/,
+    simple: /^true$/,
+    per_page: /^100$/,
+    page: /^\d+$/,
+  }
+  for (const { url } of calls) {
+    const u = new URL(url)
+    expect(`${u.origin}${u.pathname}`).toMatch(
+      /^https:\/\/gitlab\.com\/api\/v4\/users(\/64248\/(events|contributed_projects))?$/,
+    )
+    for (const [key, value] of u.searchParams) {
+      expect(Object.keys(allowed)).toContain(key)
+      expect(value).toMatch(allowed[key] ?? /./)
+    }
+  }
+})
+
+test.each([
+  [401, 'GitLab now needs a sign-in for this lookup.'],
+  [429, "GitLab's limit for signed-out lookups was hit. Try again in a minute."],
+  [502, 'GitLab answered 502.'],
+])('a %i on the user lookup is reported and asks for no events', async (status, message) => {
+  const { get, calls } = stubFetch(() => ({ status, body: { message: 'x' } }))
+  await expect(fetchGitlab(handle('stanhu'), 2026, get)).rejects.toThrow(message)
+  expect(calls).toHaveLength(1)
+})
+
+test('a 429 on an event page says the signed-out limit was hit', async () => {
+  const { get } = stubFetch((url) =>
+    url.pathname === '/api/v4/users'
+      ? { status: 200, body: gitlabUser }
+      : { status: 429, body: { message: '429 Too Many Requests' } },
+  )
+  await expect(fetchGitlab(handle('stanhu'), 2026, get)).rejects.toThrow(
+    "GitLab's limit for signed-out lookups was hit. Try again in a minute.",
+  )
+})
+
+test('a network failure says GitLab could not be reached', async () => {
+  const { get } = stubFetch(() => 'offline')
+  await expect(fetchGitlab(handle('stanhu'), 2026, get)).rejects.toThrow("Couldn't reach GitLab.")
+})
+
+test('an answer that is not JSON is reported as unreadable, not as a parser error', async () => {
+  const { get } = stubFetch(() => ({ status: 200, raw: '<html>Sign in</html>' }))
+  await expect(fetchGitlab(handle('stanhu'), 2026, get)).rejects.toThrow(
+    "GitLab sent an answer this page can't read.",
+  )
+})
+
+const push = gitlabPush('2026-03-02T10:00:00.000Z')
+
+test.each([
+  ['a user lookup that is not a list', { username: 'stanhu', id: 64248 }, {}],
+  ['a user that is not an object', ['stanhu'], {}],
+  ['a user without an id', [{ username: 'stanhu' }], {}],
+  ['a user with a fractional id', [{ username: 'stanhu', id: 1.5 }], {}],
+  ['a user lookup that found someone else', [{ username: 'stanhux', id: 1 }], {}],
+  ['an event page that is not a list', gitlabUser, { pushes: [{ message: 'x' }] }],
+  ['a push without push data', gitlabUser, { pushes: [[{ ...push, push_data: null }]] }],
+  [
+    'a push with a negative commit count',
+    gitlabUser,
+    { pushes: [[gitlabPush('2026-03-02T10:00:00Z', 1, -1)]] },
+  ],
+  ['a push without a project', gitlabUser, { pushes: [[{ ...push, project_id: '278964' }]] }],
+  [
+    'a push with an impossible date',
+    gitlabUser,
+    { pushes: [[gitlabPush('2026-99-99T99:99:99Z')]] },
+  ],
+  ['a push without a date', gitlabUser, { pushes: [[{ ...push, created_at: 5 }]] }],
+  ['a merge request that is not an object', gitlabUser, { mergeRequests: [[null]] }],
+  ['a project without a path', gitlabUser, { projects: [[{ id: 278964 }]] }],
+  ['a project without an id', gitlabUser, { projects: [[{ path_with_namespace: 'a/b' }]] }],
+])('%s is reported as an answer the page cannot read', async (_, user, streams) => {
+  const { get } = gitlab({ user, ...(streams as Record<string, Pages>) })
+  await expect(fetchGitlab(handle('stanhu'), 2026, get)).rejects.toThrow(
+    "GitLab sent an answer this page can't read.",
+  )
+})
+
+test('a request GitLab never answers gives up after 15 seconds and says GitLab could not be reached', async () => {
+  const timeout = vi
+    .spyOn(AbortSignal, 'timeout')
+    .mockReturnValue(AbortSignal.abort(new DOMException('timed out', 'TimeoutError')))
+  try {
+    const hangsUntilAborted = (_: string, init: RequestInit) =>
+      new Promise<Response>((_, reject) => {
+        if (init.signal?.aborted) reject(init.signal.reason)
+        init.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+      })
+    await expect(fetchGitlab(handle('stanhu'), 2026, hangsUntilAborted)).rejects.toThrow(
+      "Couldn't reach GitLab.",
+    )
+    expect(timeout).toHaveBeenCalledWith(15_000)
+  } finally {
+    timeout.mockRestore()
+  }
 })

@@ -100,3 +100,111 @@ export function gitlabSlides({
     : []
   return [...pushed, ...opened, ...ranked, ...timed]
 }
+
+const api = 'https://gitlab.com/api/v4/users'
+const perPage = 100
+const maxEventPages = 10
+const maxProjectPages = 2
+
+const unreadable = () => new Error("GitLab sent an answer this page can't read.")
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
+const isCount = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
+
+function listOf(body: unknown) {
+  if (!Array.isArray(body)) throw unreadable()
+  return body
+}
+
+function pushOf(event: unknown): Activity['pushes'][number] {
+  const data = isRecord(event) && isRecord(event.push_data) ? event.push_data : undefined
+  const created = isRecord(event) && typeof event.created_at === 'string' ? event.created_at : ''
+  const at = new Date(/^\d{4}-\d\d-\d\dT/.test(created) ? created : NaN)
+  const project = isRecord(event) ? event.project_id : undefined
+  if (Number.isNaN(at.getTime()) || !isCount(project) || !isCount(data?.commit_count))
+    throw unreadable()
+  return { at, project, commits: data.commit_count }
+}
+
+function openedOf(event: unknown) {
+  if (!isRecord(event)) throw unreadable()
+  return event
+}
+
+function projectOf(project: unknown): [number, string] {
+  if (!isRecord(project) || !isCount(project.id) || typeof project.path_with_namespace !== 'string')
+    throw unreadable()
+  return [project.id, project.path_with_namespace]
+}
+
+type Get = (url: string, init: RequestInit) => Promise<Response>
+
+export async function fetchGitlab(handle: GitlabHandle, year: number, get: Get): Promise<Slide[]> {
+  const json = async (path: string): Promise<unknown> => {
+    let res: Response
+    try {
+      res = await get(`${api}${path}`, {
+        credentials: 'omit',
+        cache: 'no-store',
+        redirect: 'error',
+        signal: AbortSignal.timeout(15_000),
+      })
+    } catch {
+      throw new Error("Couldn't reach GitLab.")
+    }
+    if (res.status === 401) throw new Error('GitLab now needs a sign-in for this lookup.')
+    if (res.status === 429)
+      throw new Error("GitLab's limit for signed-out lookups was hit. Try again in a minute.")
+    if (!res.ok) throw new Error(`GitLab answered ${res.status}.`)
+    try {
+      return await res.json()
+    } catch {
+      throw unreadable()
+    }
+  }
+
+  // GitLab gives no total for a busy account, so pages are read in turn until a short one or the cap.
+  async function paged<T>(path: string, read: (item: unknown) => T, cap: number) {
+    const items: T[] = []
+    for (let page = 1; page <= cap; page++) {
+      const body = listOf(await json(`${path}&per_page=${perPage}&page=${page}`))
+      items.push(...body.map(read))
+      if (body.length < perPage) return { items, capped: false }
+    }
+    return { items, capped: true }
+  }
+
+  const [user]: unknown[] = listOf(await json(`?username=${encodeURIComponent(handle)}`))
+  if (user === undefined) throw new Error(`No GitLab user named ${handle}.`)
+  if (
+    !isRecord(user) ||
+    !isCount(user.id) ||
+    typeof user.username !== 'string' ||
+    user.username.toLowerCase() !== handle.toLowerCase()
+  )
+    throw unreadable()
+  const { id, username } = user
+
+  const events = `/${id}/events?after=${year - 1}-12-31&before=${year + 1}-01-01`
+  const [pushes, mergeRequests, issues, projects] = await Promise.all([
+    paged(`${events}&action=pushed`, pushOf, maxEventPages),
+    paged(`${events}&target_type=merge_request&action=created`, openedOf, maxEventPages),
+    paged(`${events}&target_type=issue&action=created`, openedOf, maxEventPages),
+    paged(`/${id}/contributed_projects?simple=true`, projectOf, maxProjectPages),
+  ])
+  if (!pushes.items.length && !mergeRequests.items.length && !issues.items.length)
+    throw new Error(
+      `No public GitLab activity for ${username} in ${year}. A private profile hides it.`,
+    )
+  return gitlabSlides({
+    pushes: pushes.items,
+    projectNames: new Map(projects.items),
+    mergeRequests: mergeRequests.items.length,
+    issues: issues.items.length,
+    capped: {
+      pushes: pushes.capped,
+      mergeRequests: mergeRequests.capped,
+      issues: issues.capped,
+    },
+  })
+}
