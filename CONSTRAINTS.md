@@ -149,9 +149,11 @@ All approved by the user on 2026-12-01 in job 010.
 
 ## Measured, not yet enforced
 
-Sizes are gzip at zlib's default level, summed over each page's module scripts and their static imports
-(the walk in `src/modulePreload.ts`, which also gives each page a `modulepreload` for every chunk it imports). Measured 2026-12-01 in job 021. On the same files, Vite's build report
-said 89.1 kB for the index page where this method says 88.3 kB; Astro prints no gzip sizes.
+Sizes are gzip at zlib's default level, summed over each page's module scripts and their static imports.
+The walk is in `src/modulePreload.ts`, which also gives each page a `modulepreload` for every chunk it imports.
+
+Measured 2026-12-01 in job 021. On the same files, Vite's build report said 89.1 kB for the index page
+where this method says 88.3 kB; Astro prints no gzip sizes.
 
 - JS: 87.3 kB across the index page's chunks, 67.7 kB of it React and React DOM. It was 88.3 kB before Astro,
   when the header, footer and page counting also ran in React.

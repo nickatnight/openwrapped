@@ -102,7 +102,7 @@ test.each([
   )
   expect(doc.querySelector('script')).toBeNull()
   // Without it the browser asks for /favicon.ico, which 404s.
-  expect(doc.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe('/favicon.svg')
+  expect(doc.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe('favicon.svg')
 })
 
 test('the home page runs React, with the video studio left out until import()', () => {

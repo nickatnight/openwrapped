@@ -38,7 +38,7 @@ const imageAlt = 'OpenWrapped logo and wordmark with the tagline: Your year, wra
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={Astro.url.href} />
-    <meta property="og:image" content={new URL('og.png', Astro.site).href} />
+    <meta property="og:image" content={new URL(`${base}og.png`, Astro.site).href} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={imageAlt} />
