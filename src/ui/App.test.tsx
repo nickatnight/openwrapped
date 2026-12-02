@@ -984,6 +984,26 @@ test('a GitHub lookup then a GitLab lookup shows both wraps', async () => {
   expect(screen.getByRole('heading', { level: 2, name: 'GitHub 2026' })).toBeTruthy()
 })
 
+test('a repeat GitHub lookup after a GitLab one keeps each wrap in the place it first took', async () => {
+  stubGithub({ repo: 'octocat/first' })
+  render(<App />)
+  lookUp('octocat')
+  await screen.findByText('octocat/first')
+  stubGitlab()
+  pickGitlab()
+  lookUp('stanhu', 'GitLab username')
+  await sectionNamed('GitLab 2026')
+  stubGithub({ repo: 'octocat/second' })
+  fireEvent.click(screen.getByRole('radio', { name: 'GitHub' }))
+  lookUp('octocat')
+  await screen.findByText('octocat/second')
+  expect(
+    screen
+      .getAllByRole('heading', { level: 2, name: /^Git(Hub|Lab) 2026$/ })
+      .map((h) => h.textContent),
+  ).toEqual(['GitHub 2026', 'GitLab 2026'])
+})
+
 test('a refused GitLab username says why in GitLab terms and asks nothing', () => {
   const { fetch } = stubGitlab()
   render(<App />)

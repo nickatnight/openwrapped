@@ -9,7 +9,7 @@ export type Wrap = { name: string; slides: Slide[]; error?: string }
 
 export function useWraps(vendors: Vendor[], year: number) {
   const [loaded, setLoaded] = useState<Loaded[]>([])
-  const [handleWraps, setHandleWraps] = useState<Record<string, Wrap>>({})
+  const [handleWraps, setHandleWraps] = useState(new Map<string, Wrap>())
   const [fileError, setFileError] = useState('')
   const [lookupError, setLookupError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -34,7 +34,7 @@ export function useWraps(vendors: Vendor[], year: number) {
     setLookupError('')
     try {
       const slides = await lookup(year, fetch)
-      setHandleWraps((w) => ({ ...w, [name]: { name, slides } }))
+      setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides }))
     } catch (e) {
       setLookupError(errorMessage(e))
     }
@@ -52,10 +52,7 @@ export function useWraps(vendors: Vendor[], year: number) {
       }),
     [loaded, year],
   )
-  const wraps = useMemo(
-    () => [...fileWraps, ...Object.values(handleWraps)],
-    [fileWraps, handleWraps],
-  )
+  const wraps = useMemo(() => [...fileWraps, ...handleWraps.values()], [fileWraps, handleWraps])
 
   return { wraps, fileError, lookupError, busy, lookingUp, addFiles, addHandle }
 }
