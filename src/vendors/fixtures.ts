@@ -186,3 +186,54 @@ export function headline(slides: Slide[], title: string) {
   if (slide?.kind === 'ranking') return topLabel(slide)
   return undefined
 }
+
+export const gitlabUser = [
+  { id: 64248, username: 'stanhu', state: 'active', web_url: 'https://gitlab.com/stanhu' },
+]
+
+export const gitlabPush = (created_at: string, project_id = 278964, commit_count = 2) => ({
+  id: 6490326972,
+  project_id,
+  action_name: 'pushed to',
+  target_id: project_id,
+  target_type: 'Project',
+  author_id: 64248,
+  created_at,
+  push_data: {
+    commit_count,
+    action: 'pushed',
+    ref_type: 'branch',
+    ref: 'main',
+    commit_title: "Merge branch 'renovate/langsmith-0.x-lockfile' into 'main'",
+  },
+  author_username: 'stanhu',
+})
+
+export const gitlabBranchDeleted = (created_at: string, project_id = 2009901) => ({
+  ...gitlabPush(created_at, project_id, 0),
+  action_name: 'deleted',
+  push_data: { commit_count: 0, action: 'removed', ref_type: 'branch', ref: 'mvcc-pushed' },
+})
+
+export const gitlabOpened = (
+  target_type: 'MergeRequest' | 'Issue',
+  created_at: string,
+  project_id = 2009901,
+) => ({
+  id: 6488205277,
+  project_id,
+  action_name: 'opened',
+  target_id: 579341474,
+  target_iid: 9673,
+  target_type,
+  author_id: 64248,
+  target_title: 'mvcc: Let Rails access checks read pushed objects',
+  created_at,
+  author_username: 'stanhu',
+})
+
+export const gitlabProjects = [
+  { id: 278964, name: 'GitLab', path_with_namespace: 'gitlab-org/gitlab' },
+  { id: 2009901, name: 'Gitaly', path_with_namespace: 'gitlab-org/gitaly' },
+  { id: 13284652, name: 'git', path_with_namespace: 'gitlab-org/git' },
+]

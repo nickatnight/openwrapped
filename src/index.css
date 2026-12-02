@@ -319,8 +319,66 @@ main {
 .handle label {
   font-weight: 700;
 }
+.handle fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) 0.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* Floated, the legend lays out as a flex item, so the picker sits beside it on one line. */
+.handle legend {
+  float: left;
+  padding: 0;
+  font-weight: 700;
+}
+.handle-sources {
+  display: inline-flex;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: var(--surface);
+}
+.handle-sources label {
+  position: relative;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+.handle-sources label:has(:checked) {
+  background: var(--ink);
+  color: var(--bg);
+}
+.handle:not([aria-busy='true']) .handle-sources label:not(:has(:checked)):hover {
+  background: var(--raised);
+}
+.handle-sources label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.handle[aria-busy='true'] .handle-sources label {
+  cursor: progress;
+}
+.handle[aria-busy='true'] .handle-sources label:not(:has(:checked)) {
+  color: var(--muted);
+}
+/* Forced colors drop the fill, and the radio is hidden, so the picked source needs a system colour. */
+@media (forced-colors: active) {
+  .handle-sources label:has(:checked) {
+    forced-color-adjust: none;
+    background: SelectedItem;
+    color: SelectedItemText;
+    outline-color: Highlight;
+  }
+}
 .handle-row {
   display: flex;
+  flex-basis: 100%;
   gap: var(--s1);
 }
 .handle input {

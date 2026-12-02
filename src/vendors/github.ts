@@ -1,14 +1,6 @@
 import type { Slide, StatSlide } from '../domain'
 import { funFacts, lateNight, ranking } from '../ingest/stats'
-
-export type Handle = string & { readonly brand: 'GithubHandle' }
-
-const handlePattern = /^[a-z\d](?:-?[a-z\d]){0,38}$/i
-
-export function parseHandle(raw: string): Handle | undefined {
-  const handle = raw.trim().replace(/^@/, '')
-  return handle.length <= 39 && handlePattern.test(handle) ? (handle as Handle) : undefined
-}
+import { type GithubHandle, parseGithubHandle } from './handles'
 
 export type Activity = {
   commits: number
@@ -110,7 +102,7 @@ function commitPage(body: unknown) {
 
 type Get = (url: string, init: RequestInit) => Promise<Response>
 
-export async function fetchGithub(handle: Handle, year: number, get: Get): Promise<Slide[]> {
+export async function fetchGithub(handle: GithubHandle, year: number, get: Get): Promise<Slide[]> {
   const noSuchUser = new Error(`No GitHub user named ${handle}.`)
   const json = async (path: string, missing?: Error): Promise<unknown> => {
     let res: Response
@@ -143,7 +135,7 @@ export async function fetchGithub(handle: Handle, year: number, get: Get): Promi
     const user: unknown = users.items[0]
     if (user === undefined) throw noSuchUser
     if (!isRecord(user)) throw unreadable()
-    const login = parseHandle(typeof user.login === 'string' ? user.login : '')
+    const login = parseGithubHandle(typeof user.login === 'string' ? user.login : '')
     if (!login || login.toLowerCase() !== handle.toLowerCase()) throw unreadable()
     if (user.type === 'Organization')
       throw new Error(`${login} is an organization. Type a person's GitHub handle.`)
