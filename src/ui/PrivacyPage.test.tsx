@@ -79,6 +79,11 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
   expect(screen.getByText(/the page's path and title/).textContent).toMatch(
     /opening a how-to guide records that guide's path, such as \/how-to\/uber\//,
   )
+  expect(
+    screen.getByText(
+      /except GitHub's and GitLab's APIs and Umami's page counter, and no code on the page sends any of them your files/,
+    ),
+  ).toBeTruthy()
 })
 
 test('without a website ID the page says nothing is counted and offers no switch', () => {
