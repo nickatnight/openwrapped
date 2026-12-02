@@ -23,8 +23,10 @@ export function gitlabSlides({
   const withCommits = pushes.filter((p) => p.commits > 0)
   const dates = withCommits.map((p) => p.at)
   const commits = withCommits.reduce((sum, p) => sum + p.commits, 0)
-  const latest = `in your latest ${pushes.length} pushes`
-  const note = capped.pushes ? `, ${latest}` : ''
+  const latest = `your latest ${pushes.length} pushes`
+  const note = capped.pushes ? `, in ${latest}` : ''
+  const projects = counted(new Set(withCommits.map((p) => p.project)).size, 'project')
+  const issuesOpened = `${capped.issues ? 'at least ' : ''}${counted(issues, 'issue')} opened`
   // shortcut: a project missing from the first 200 contributed projects is left out of the ranking, read more pages if users report gaps.
   const named = withCommits.flatMap((p) => {
     const name = projectNames.get(p.project)
@@ -36,7 +38,7 @@ export function gitlabSlides({
           kind: 'stat',
           title: 'Commits pushed',
           value: commits,
-          detail: `across ${counted(new Set(withCommits.map((p) => p.project)).size, 'project')}${note}`,
+          detail: `across ${projects}${note}`,
           lead: 'How much did you ship?',
         },
       ]
@@ -48,7 +50,7 @@ export function gitlabSlides({
             kind: 'stat',
             title: 'Merge requests',
             value: mergeRequests,
-            detail: `${capped.mergeRequests ? 'or more, ' : ''}and ${capped.issues ? 'at least ' : ''}${counted(issues, 'issue')} opened`,
+            detail: `${capped.mergeRequests ? 'or more, ' : ''}and ${issuesOpened}`,
             lead: 'How many merge requests did you open?',
           },
         ]
@@ -56,7 +58,7 @@ export function gitlabSlides({
   const ranked: Slide[] = named.length
     ? [
         {
-          ...ranking('Top projects', named, capped.pushes ? `commits ${latest}` : 'commits'),
+          ...ranking('Top projects', named, capped.pushes ? `commits in ${latest}` : 'commits'),
           lead: 'Where did you push the most?',
         },
       ]
@@ -67,7 +69,7 @@ export function gitlabSlides({
           kind: 'stat',
           title: 'Busiest month',
           value: busiestMonth(dates),
-          ...(capped.pushes && { detail: `In your latest ${pushes.length} pushes` }),
+          ...(capped.pushes && { detail: `In ${latest}` }),
           lead: 'When did you push the most?',
           blocks: monthBlocks(dates),
           funFact: true,
