@@ -100,15 +100,6 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const isCount = (v: unknown): v is number =>
   typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
 
-// gitlab.com leaves Retry-After out of Access-Control-Expose-Headers, so a browser reads null here and says "later".
-function waitFor(retryAfter: string | null) {
-  const seconds = Number(retryAfter)
-  if (!retryAfter || !/^\d+$/.test(retryAfter) || !Number.isSafeInteger(seconds))
-    return 'Try again later.'
-  const minutes = Math.ceil(seconds / 60)
-  return minutes > 1 ? `Try again in about ${minutes} minutes.` : 'Try again in a minute.'
-}
-
 function listOf(body: unknown) {
   if (!Array.isArray(body)) throw unreadable()
   return body
@@ -152,9 +143,7 @@ export async function fetchGitlab(handle: GitlabHandle, year: number, get: Get):
     }
     if (res.status === 401) throw new Error('GitLab now needs a sign-in for this lookup.')
     if (res.status === 429)
-      throw new Error(
-        `GitLab's limit for signed-out lookups was hit. ${waitFor(res.headers.get('Retry-After'))}`,
-      )
+      throw new Error("GitLab's limit for signed-out lookups was hit. Try again later.")
     if (!res.ok) throw new Error(`GitLab answered ${res.status}.`)
     try {
       return await res.json()
