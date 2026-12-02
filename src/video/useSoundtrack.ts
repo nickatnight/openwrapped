@@ -61,11 +61,7 @@ export function useSoundtrack(setError: (message: string) => void, duration: num
   const [picked, setPicked] = useState<Audio | 'default' | null>('default')
   const beat = useDefaultBeat(duration, picked === 'default')
   const selected = picked === 'default' ? (beat.available ? defaultBeatName : null) : picked?.name
-  const audio = useMemo(
-    () =>
-      picked === 'default' ? beat.buffer && { name: defaultBeatName, buffer: beat.buffer } : picked,
-    [picked, beat.buffer],
-  )
+  const buffer = picked === 'default' ? beat.buffer : (picked?.buffer ?? null)
   const context = useCallback(() => {
     ctx.current ??= new AudioContext()
     if (ctx.current.state === 'suspended') void ctx.current.resume()
@@ -95,10 +91,10 @@ export function useSoundtrack(setError: (message: string) => void, duration: num
 
   const play = useMemo(
     () =>
-      audio
-        ? (from: number, duration: number) => playAudio(context(), audio.buffer, from, duration)
+      buffer
+        ? (from: number, duration: number) => playAudio(context(), buffer, from, duration)
         : null,
-    [audio, context],
+    [buffer, context],
   )
 
   const defaultBeatExportsSilent = picked === 'default' && typeof AudioEncoder === 'undefined'
@@ -106,7 +102,7 @@ export function useSoundtrack(setError: (message: string) => void, duration: num
   return {
     name: selected ?? null,
     loading: picked === 'default' && beat.available && !beat.buffer,
-    exportAudio: defaultBeatExportsSilent ? null : (audio?.buffer ?? null),
+    exportAudio: defaultBeatExportsSilent ? null : buffer,
     canPickDefault: beat.available && picked !== 'default',
     load,
     remove: () => setPicked(null),
