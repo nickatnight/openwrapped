@@ -170,7 +170,8 @@ where this method says 88.3 kB; Astro prints no gzip sizes.
   of Astro's inline island loader in the HTML: 91.0 kB in all. It was 88.3 kB before Astro, when the header, footer
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
   (87.3 kB): the inline loader, and 1.7 kB of chunks for the renderer and React split across more files. In return the
-  app's HTML is rendered at build time and hydrated.
+  app's HTML is rendered at build time and hydrated. `src/builtSite.test.ts` fails if the index page's JS, the inline
+  loader included, passes 91.1 kB, the cap job 021's spec set.
   - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.4 kB, and a 0.7 kB `fonts` chunk fetched beside it.
     Both load only after a drop or a lookup.
   - FAQ page 0.5 kB (the page-count script), privacy page 1.0 kB (page count plus opt-out). Both were about 71 kB with React.
@@ -190,7 +191,7 @@ where this method says 88.3 kB; Astro prints no gzip sizes.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 339. Direction: must not fall.
+- Test count: 340. Direction: must not fall.
 
 ## Not enforced (and why)
 

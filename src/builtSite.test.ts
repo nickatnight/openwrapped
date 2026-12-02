@@ -184,6 +184,13 @@ test.each(['faq/index.html', 'privacy/index.html'])(
   },
 )
 
+test("the home page's JS, Astro's inline island loader included, stays within 91.1 kB", () => {
+  const inline = [...parse(site.counted, 'index.html').querySelectorAll('script:not([src])')]
+  const inlineKb = inline.reduce((sum, el) => sum + gzipSync(el.textContent ?? '').length, 0) / 1000
+  expect(inlineKb).toBeGreaterThan(0)
+  expect(gzipKb(staticScripts(site.counted, 'index.html')) + inlineKb).toBeLessThanOrEqual(91.1)
+})
+
 const shipped = (file: string) => [...staticScripts(site.counted, file).values()].join('')
 
 test.each(pages)('%s counts the visit', (file) => {
