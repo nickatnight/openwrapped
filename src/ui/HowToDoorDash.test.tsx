@@ -80,7 +80,7 @@ test('troubleshooting covers the ZIP, an unsupported file and an empty year', ()
   ])
 })
 
-test("the guide links to the drop zone, the privacy page and DoorDash's own instructions", () => {
+test("the guide links to the home page, the privacy page and DoorDash's own instructions", () => {
   render(<HowToDoorDash />)
   const links = within(section('Make your wrap')).getAllByRole('link')
   expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([

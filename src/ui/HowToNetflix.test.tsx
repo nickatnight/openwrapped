@@ -73,7 +73,7 @@ test('troubleshooting covers an unsupported file, an empty year and cut titles',
   ])
 })
 
-test("the guide links to the drop zone, the privacy page and Netflix's own instructions", () => {
+test("the guide links to the home page, the privacy page and Netflix's own instructions", () => {
   render(<HowToNetflix />)
   const links = within(section('Make your wrap')).getAllByRole('link')
   expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
