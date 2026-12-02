@@ -59,8 +59,9 @@ function byProfile(rows: Row[]) {
   const groups = new Map<string, Row[]>()
   for (const r of rows) {
     const name = r['Profile Name']?.trim() || 'Unknown profile'
-    if (!groups.has(name)) groups.set(name, [])
-    groups.get(name)?.push(r)
+    const group = groups.get(name)
+    if (group) group.push(r)
+    else groups.set(name, [r])
   }
   return [...groups].sort((a, b) => hoursOf(b[1]) - hoursOf(a[1]))
 }
