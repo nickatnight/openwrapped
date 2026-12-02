@@ -37,5 +37,5 @@ The build counts page views only when `VITE_UMAMI_WEBSITE_ID` is set to an Umami
 
 ## Contributing
 
-To add a vendor, write a parser in `src/vendors/`, register it in `src/vendors/index.ts`, and add its name to `src/vendors/names.ts` and to the meta description in `index.html`. Add a fixture test like `src/vendors/doordash.test.ts`; shared fixtures live in `src/vendors/fixtures.ts`.
+To add a vendor, write a parser in `src/vendors/`, register it in `src/vendors/index.ts`, and add its name to `src/vendors/names.ts` and to both the meta description and the matching `og:description` in `index.html` (`src/meta.test.ts` fails if they differ). Add a fixture test like `src/vendors/doordash.test.ts`; shared fixtures live in `src/vendors/fixtures.ts`.
 The quality bar for every change is in [CONSTRAINTS.md](CONSTRAINTS.md).
