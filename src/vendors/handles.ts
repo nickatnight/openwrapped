@@ -101,6 +101,7 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
     placeholder: 'name.bsky.social',
     malformed:
       'A Bluesky handle is a full domain name, like name.bsky.social or a custom domain such as nick.dev.',
+    guide: 'how-to/bluesky/',
     parse: (raw) => {
       const handle = parseBlueskyHandle(raw)
       return handle === undefined

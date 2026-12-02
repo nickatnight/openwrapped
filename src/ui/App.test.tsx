@@ -179,6 +179,7 @@ const guides = [
   ['Uber', 'how-to/uber/'],
   ['DoorDash', 'how-to/doordash/'],
   ['Hacker News', 'how-to/hacker-news/'],
+  ['Bluesky', 'how-to/bluesky/'],
 ]
 
 test('each works-with pill with a guide links to it, and the other handle sources stay plain text', () => {
@@ -922,9 +923,9 @@ test('the services next to the drop zone include GitHub, GitLab, Hacker News and
   expect([...chips.children].map((li) => li.textContent)).toEqual([
     ...vendors.map((v) => v.name),
     'Hacker News',
+    'Bluesky',
     'GitHub',
     'GitLab',
-    'Bluesky',
   ])
 })
 

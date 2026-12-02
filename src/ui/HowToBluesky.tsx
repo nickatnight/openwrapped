@@ -1,0 +1,109 @@
+import { year } from '../domain'
+import { Section } from './HowTo'
+
+const base = import.meta.env.BASE_URL
+
+export function HowToBluesky() {
+  return (
+    <main className="doc">
+      <h1>Your Bluesky year.</h1>
+      <p className="lede">
+        How to make a wrap of your Bluesky posts and replies, and what a lookup sends.
+      </p>
+
+      <Section heading="What to type">
+        <ol>
+          <li>
+            On the <a href={base}>home page</a>, pick Bluesky under the drop zone.
+          </li>
+          <li>
+            Type your full handle, such as <code>name.bsky.social</code> or your own domain. It's
+            under your name on your profile, after the @.
+          </li>
+          <li>Press Look up.</li>
+        </ol>
+        <p>
+          Capitals don't matter, and a leading @ is fine. There's no export to request, no sign-in
+          and no password.
+        </p>
+      </Section>
+
+      <Section heading="What a lookup sends">
+        <p>
+          Your browser asks Bluesky's public AppView, which Bluesky Social PBC runs. Every request
+          goes to{' '}
+          <code className="path">
+            public.api.bsky.app/
+            <wbr />
+            xrpc/
+            <wbr />
+            app.bsky.feed.getAuthorFeed
+          </code>{' '}
+          and carries only your handle, the kind of feed and page size, and the page marker Bluesky
+          sent back, with no cookies. Bluesky sees your IP address, as any site you visit does. See{' '}
+          <a href="https://bsky.social/about/support/privacy-policy">Bluesky's privacy policy</a>{' '}
+          for what it keeps.
+        </p>
+        <p>
+          Bluesky has no way to ask for one year, so the lookup reads your feed back from today, 100
+          items a request, one request after another, and at most 20.
+        </p>
+      </Section>
+
+      <Section heading="What the wrap reads">
+        <p>
+          It reads your public posts and replies. From each one it takes the text, the time, the
+          hashtags, and its likes and reposts. Reposts of other people's posts are left out.
+        </p>
+        <ul>
+          <li>Posts and replies you wrote.</li>
+          <li>Likes and reposts they got, counted as of today, not as of the end of the year.</li>
+          <li>Your top post, by likes, with its first 100 characters.</li>
+          <li>Your top hashtags.</li>
+          <li>Your busiest month, and late-night posts, made between midnight and 4am.</li>
+          <li>Your busiest day and your longest run of days in a row, once each reaches three.</li>
+        </ul>
+        <p>
+          Only posts dated {year} count, and times are read in your device's time zone. If 20
+          requests don't reach the start of the year, the counts say "at least" and the other cards
+          come from the posts read.
+        </p>
+        <p>
+          If you turned on Bluesky's setting that discourages apps from showing your account to
+          logged-out users, OpenWrapped honours it and makes no wrap.
+        </p>
+      </Section>
+
+      <Section heading="If it goes wrong">
+        <h3>"No Bluesky account named …"</h3>
+        <p>
+          Bluesky has no account with that handle. Check it against your profile, including the part
+          after the first dot.
+        </p>
+        <h3>"No Bluesky posts or replies by … in {year}."</h3>
+        <p>
+          The account has no post or reply of its own dated {year}. Times are read in your device's
+          time zone, so a post in the first or last hours of the year can land in the year next to
+          it.
+        </p>
+        <h3>"… asked Bluesky not to show their posts to signed-out viewers"</h3>
+        <p>
+          The account has the logged-out setting on. Turning it off in Bluesky's privacy settings
+          allows a wrap.
+        </p>
+        <h3>"Bluesky's limit for lookups was hit."</h3>
+        <p>
+          Too many requests came from your IP address, perhaps from other people on your network.
+          Try again in a few minutes.
+        </p>
+      </Section>
+
+      <Section heading="Make your wrap">
+        <p>
+          Go to the <a href={base}>home page</a>, pick Bluesky and type your handle. The{' '}
+          <a href={`${base}privacy/`}>privacy page</a> says what the site does with your data.
+        </p>
+      </Section>
+    </main>
+  )
+}

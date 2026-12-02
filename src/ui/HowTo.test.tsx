@@ -5,6 +5,7 @@ import { cleanup, render } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { FaqPage } from './FaqPage'
+import { HowToBluesky } from './HowToBluesky'
 import { HowToDoorDash } from './HowToDoorDash'
 import { HowToHackerNews } from './HowToHackerNews'
 import { HowToNetflix } from './HowToNetflix'
@@ -26,6 +27,7 @@ afterEach(() => {
 })
 
 test.each<[string, () => ReactNode]>([
+  ['the Bluesky guide', () => <HowToBluesky />],
   ['the DoorDash guide', () => <HowToDoorDash />],
   ['the Hacker News guide', () => <HowToHackerNews />],
   ['the Netflix guide', () => <HowToNetflix />],
