@@ -84,7 +84,7 @@ Read this before writing code. Do not weaken it to make a change pass.
 
 - `pnpm test`: all pass. `pnpm build` (`tsc && astro build`): succeeds.
 - Every build environment targets Vite's default, `baseline-widely-available`, not Astro's `esnext`, so CSS keeps
-  its prefixes and fallbacks (`astro.config.ts`). `src/builtSite.test.ts` checks one prefix.
+  its prefixes and fallbacks (`astro.config.ts`). `src/builtSite.test.ts` checks one fallback.
 - `pnpm test` first runs three real `astro build`s into a temp dir (Vitest global setup `src/builtSite.setup.ts`),
   with and without an Umami ID and under `NODE_ENV=test`, for the tests that read the built pages.
 - Page JS caps, gzip as defined under "Measured, not yet enforced", checked by `src/builtSite.test.ts`:
@@ -183,13 +183,13 @@ where this method says 88.3 kB; Astro prints no gzip sizes.
     The owner chose analytics, so it is outside the 2 kB rule.
   - Direction: must not grow by more than 2 kB without a reason in the PR.
     Report the lazy `VideoStudio` chunk in the PR when it changes.
-- CSS: 4.76 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
+- CSS: 4.48 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
   The pre-Astro build's was 4.71 kB by this method. Job 021 added one `@media (scripting: none)` block, which hides
-  the opt-out without JS. Job 022 cut it to 4.56 kB by deleting the HTML-card rules of the hero fan.
+  the opt-out without JS, for 4.76 kB. Job 022 cut it by deleting the HTML-card rules of the hero fan and the `.slide` look.
   Direction: report in the PR when it changes.
 - Hero sample cards (job 022): three 432x768 WebP frames from the video renderer in `public/samples/`,
   8.6, 12.0 and 9.5 kB, 30.2 kB in all, fetched by the home page only. They replaced HTML cards, and the index
-  page's JS did not grow (90.98 kB with the inline loader, before and after). They are pictures, so their DM Mono
+  page's JS did not grow (91.0 kB with the inline loader, before and after). They are pictures, so their DM Mono
   labels download no font. Remake them after a card design change, with the steps in the commit that added them.
   Direction: report in the PR when they change.
 - Fonts: three self-hosted families, `font-display: swap`, latin downloads. Every page preloads the latin Fredoka

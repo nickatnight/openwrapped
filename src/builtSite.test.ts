@@ -174,10 +174,13 @@ test('the home page runs React, with the video studio left out until import()', 
   expect([...scripts.values()].some((code) => /import\(["'`]\.\/VideoStudio/.test(code))).toBe(true)
 })
 
-// An extended (VP8X) WebP stores canvas width and height, minus one, as 24-bit little-endian at bytes 24 and 27.
+// Chrome's encoder writes an extended (VP8X) WebP: width and height minus one, 24-bit little-endian, at bytes 24 and 27.
+// Other lossy encoders write a simple (VP8) one: width and height in the low 14 bits of the 16-bit words at 26 and 28.
 const webpSize = (file: Buffer) => {
-  expect(file.toString('latin1', 8, 16)).toBe('WEBPVP8X')
-  return [file.readUIntLE(24, 3) + 1, file.readUIntLE(27, 3) + 1]
+  const format = file.toString('latin1', 8, 16)
+  if (format === 'WEBPVP8X') return [file.readUIntLE(24, 3) + 1, file.readUIntLE(27, 3) + 1]
+  if (format === 'WEBPVP8 ') return [file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff]
+  throw new Error(`not a lossy WebP: ${format}`)
 }
 
 test('the home page hero shows three sample card images that ship with the site, at their real size', () => {
@@ -226,8 +229,8 @@ const builtCss = (dir = site.counted) => {
 }
 
 test("the built CSS is lowered for Vite's default browser targets, as before Astro", () => {
-  // Safari before 17 needs the prefix; an 'esnext' build drops it.
-  expect(builtCss()).toContain('-webkit-hyphens:auto')
+  // Lightning CSS adds this light-dark() fallback for Safari before 17.5; an 'esnext' build leaves it out.
+  expect(builtCss()).toContain('--lightningcss-light:initial')
 })
 
 test('without scripts, the privacy page hides the box and says visits are not counted', () => {

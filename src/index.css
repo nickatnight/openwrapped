@@ -448,17 +448,19 @@ main {
   rotate: 11deg;
   animation-delay: 240ms;
 }
-.fan:hover img:nth-child(1) {
-  translate: -60% 2%;
-  rotate: -15deg;
-}
-.fan:hover img.front {
-  translate: 0 -8%;
-  rotate: 0deg;
-}
-.fan:hover img:nth-child(3) {
-  translate: 60% 4%;
-  rotate: 16deg;
+@media (hover: hover) and (pointer: fine) and (min-width: 600px) {
+  .fan:hover img:nth-child(1) {
+    translate: -60% 2%;
+    rotate: -15deg;
+  }
+  .fan:hover img.front {
+    translate: 0 -8%;
+    rotate: 0deg;
+  }
+  .fan:hover img:nth-child(3) {
+    translate: 60% 4%;
+    rotate: 16deg;
+  }
 }
 @keyframes deal {
   from {
@@ -481,40 +483,9 @@ main {
   margin: 0 0 var(--s3);
 }
 
-.slide {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s1);
-  min-height: 200px;
-  padding: var(--s3);
-  border-radius: var(--radius-l);
-}
-.slide h3 {
-  margin: 0;
-  font-family: var(--font-body);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-.slide .value {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 1.75rem + 1.5vw, 3rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  hyphens: auto;
-  text-wrap: balance;
-}
-.slide .value[data-short] {
-  font-size: clamp(3.5rem, 2.5rem + 4vw, 5.5rem);
-}
+/* Overrides .visually-hidden's nowrap, so a ranking's lines stay separate for screen readers. */
 .slide .detail {
-  margin: auto 0 0;
-  padding-top: var(--s1);
   white-space: pre-line;
-  font-size: 0.9375rem;
-  font-weight: 500;
 }
 
 @keyframes rise {
