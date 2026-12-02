@@ -87,11 +87,15 @@ Read this before writing code. Do not weaken it to make a change pass.
   its prefixes and fallbacks (`astro.config.ts`). `src/builtSite.test.ts` checks one prefix.
 - `pnpm test` first runs three real `astro build`s into a temp dir (Vitest global setup `src/builtSite.setup.ts`),
   with and without an Umami ID and under `NODE_ENV=test`, for the tests that read the built pages.
+- Page JS caps, gzip as defined under "Measured, not yet enforced", checked by `src/builtSite.test.ts`:
+  - index page: at most 91.1 kB, Astro's inline island loader included (the cap job 021's spec set);
+  - FAQ and privacy pages: under 2 kB each, and no React.
 
 ### Accessibility
 
 - Zero axe violations, all rules on, via `axe-core` in `pnpm test`:
-  - `src/homeHydration.test.tsx`: the built index page as it ships, before hydration (also the no-JS state) and after.
+  - `src/homeHydration.test.tsx`: the built index page's body as it ships, before hydration (also the no-JS state)
+    and after.
   - `src/ui/App.test.tsx`: the index page before and after a drop (studio open, an error callout shown) and with a
     handle error, rendered in the client inside `Layout`.
   - `src/ui/FaqPage.test.tsx`: the FAQ page with page counting on and off.
@@ -159,8 +163,8 @@ All approved by the user on 2026-12-01 in job 010.
 
 ## Measured, not yet enforced
 
-Sizes are gzip at zlib's default level, summed over each page's module scripts, its islands' component and renderer
-modules, and their static imports. The walk is in `src/modulePreload.ts`, which also gives each page a `modulepreload`
+Sizes are gzip at zlib's default level, one file at a time, summed over each page's module scripts, its islands'
+component and renderer modules, their static imports, and its inline scripts. The walk is in `src/modulePreload.ts`, which also gives each page a `modulepreload`
 for every chunk it imports.
 
 Measured 2026-12-01 in job 021. On the same files, Vite's build report said 89.1 kB for the index page
@@ -170,19 +174,18 @@ where this method says 88.3 kB; Astro prints no gzip sizes.
   of Astro's inline island loader in the HTML: 91.0 kB in all. It was 88.3 kB before Astro, when the header, footer
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
   (87.3 kB): the inline loader, and 1.7 kB of chunks for the renderer and React split across more files. In return the
-  app's HTML is rendered at build time and hydrated. `src/builtSite.test.ts` fails if the index page's JS, the inline
-  loader included, passes 91.1 kB, the cap job 021's spec set.
+  app's HTML is rendered at build time and hydrated. The 91.1 kB cap is under "Tests and build".
   - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.4 kB, and a 0.7 kB `fonts` chunk fetched beside it.
     Both load only after a drop or a lookup.
   - FAQ page 0.5 kB (the page-count script), privacy page 1.0 kB (page count plus opt-out). Both were about 71 kB with React.
-    `src/builtSite.test.ts` fails if either loads React or reaches 2 kB.
+    Their 2 kB cap is under "Tests and build".
   - The vendored Umami tracker (`public/umami.js`, 4.5 kB) loads async when counting is on.
     The owner chose analytics, so it is outside the 2 kB rule.
   - Direction: must not grow by more than 2 kB without a reason in the PR.
     Report the lazy `VideoStudio` chunk in the PR when it changes.
 - CSS: 4.76 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
-  The pre-Astro build's was 4.71 kB by this method. Astro added one rule: `@media (scripting: none)` hides the
-  opt-out without JS.
+  The pre-Astro build's was 4.71 kB by this method. Job 021 added one `@media (scripting: none)` block, which hides
+  the opt-out without JS.
   Direction: report in the PR when it changes.
 - Fonts: three self-hosted families, `font-display: swap`, latin downloads. Every page preloads the latin Fredoka
   and DM Sans files, because its text is static HTML and would otherwise paint in the fallback and shift on swap.
