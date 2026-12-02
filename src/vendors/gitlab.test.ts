@@ -509,6 +509,26 @@ test('a request GitLab never answers gives up after 15 seconds and says GitLab c
   }
 })
 
+test('an answer whose body stalls past 15 seconds says GitLab could not be reached', async () => {
+  vi.useFakeTimers()
+  try {
+    const stallsBody = async (_: string, init: RequestInit) =>
+      new Response(
+        new ReadableStream({
+          start: (body) =>
+            init.signal?.addEventListener('abort', () => body.error(init.signal?.reason)),
+        }),
+      )
+    const lookup = expect(fetchGitlab(handle('stanhu'), 2026, stallsBody)).rejects.toThrow(
+      "Couldn't reach GitLab.",
+    )
+    await vi.advanceTimersByTimeAsync(15_000)
+    await lookup
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
 test('the first failing stream stops the others: requests in flight are cancelled and no new page is asked for', async () => {
   const { get, calls } = gitlab({
     mergeRequests: Array.from({ length: 3 }, () => fullPage()),

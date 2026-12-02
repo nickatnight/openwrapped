@@ -156,6 +156,7 @@ export async function fetchGitlab(handle: GitlabHandle, year: number, get: Get):
       try {
         return await res.json()
       } catch {
+        if (stop.signal.aborted) throw new Error("Couldn't reach GitLab.")
         throw unreadable()
       }
     } finally {
