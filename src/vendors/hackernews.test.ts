@@ -61,7 +61,7 @@ const summary = (slides: Slide[]) =>
 test('a year of stories and comments gives stories, top story, comments, busiest month, late-night and fun-fact slides', () => {
   expect(summary(hackerNewsSlides(activity()))).toEqual([
     ['Stories', 2, 'for 122 points in all'],
-    ['Top story', 120, 'Show HN: A wrap for your year'],
+    ['Points on your top story', 120, 'Show HN: A wrap for your year'],
     ['Comments', 4, undefined],
     ['Busiest month', 'March', undefined],
     ['Late-night posts', 1, 'Made between midnight and 4am'],
@@ -91,7 +91,7 @@ test('one story for one point is counted in the singular', () => {
 test('a stories-only year still gets the timing slides, from its stories', () => {
   expect(summary(hackerNewsSlides(activity({ comments: { read: [], total: 0 } })))).toEqual([
     ['Stories', 2, 'for 122 points in all'],
-    ['Top story', 120, 'Show HN: A wrap for your year'],
+    ['Points on your top story', 120, 'Show HN: A wrap for your year'],
     ['Busiest month', 'March', undefined],
     ['Late-night posts', 0, 'Made between midnight and 4am'],
   ])
@@ -112,7 +112,7 @@ test('stories HN Search has no points for count as none, and with no points at a
   ]
   const slides = summary(hackerNewsSlides(activity({ stories: { read: stories, total: 2 } })))
   expect(slides[0]).toEqual(['Stories', 2, 'for 0 points in all'])
-  expect(slides.map(([title]) => title)).not.toContain('Top story')
+  expect(slides.map(([title]) => title)).not.toContain('Points on your top story')
 })
 
 test('when more stories exist than were read, the points say "at least"', () => {
@@ -131,13 +131,21 @@ test('when more posts exist than were read, the timing slides say how many they 
   )
   expect(slides).toEqual([
     ['Stories', 2, 'for 122 points in all'],
-    ['Top story', 120, 'Show HN: A wrap for your year'],
+    ['Points on your top story', 120, 'Show HN: A wrap for your year'],
     ['Comments', 9000, undefined],
-    ['Busiest month', 'March', 'In 6 of your 9002 posts'],
-    ['Late-night posts', 1, 'Made between midnight and 4am, in 6 of your 9002 posts'],
-    ['Busiest day', 'Wednesday, March 4', '3 posts, in 6 of your 9002 posts'],
-    ['Longest streak', '3 days', 'of posts in a row, in 6 of your 9002 posts'],
+    ['Busiest month', 'March', 'In your latest 6 of 9,002 posts'],
+    ['Late-night posts', 1, 'Made between midnight and 4am, in your latest 6 of 9,002 posts'],
+    ['Busiest day', 'Wednesday, March 4', '3 posts, in your latest 6 of 9,002 posts'],
+    ['Longest streak', '3 days', 'of posts in a row, in your latest 6 of 9,002 posts'],
   ])
+})
+
+test('counts on a detail line are grouped like the big number above them', () => {
+  const stories = { read: [{ ...twoStories[0], points: 25417 }] as typeof twoStories, total: 1450 }
+  expect(hackerNewsSlides(activity({ stories }))[0]).toMatchObject({
+    value: 1450,
+    detail: 'for at least 25,417 points in all',
+  })
 })
 
 test('a year with no stories or comments gives no slides', () => {
@@ -216,7 +224,7 @@ test("a lookup asks HN Search for the year's stories and comments, nothing else"
   ])
   expect(summary(slides)).toEqual([
     ['Stories', 2, 'for 122 points in all'],
-    ['Top story', 120, 'Show HN: A wrap for your year'],
+    ['Points on your top story', 120, 'Show HN: A wrap for your year'],
     ['Comments', 4, undefined],
     ['Busiest month', 'March', undefined],
     ['Late-night posts', 1, 'Made between midnight and 4am'],
@@ -304,7 +312,7 @@ test('a story HN Search gives null points for counts as none', async () => {
   expect(summary(slides).slice(0, 2)).toEqual([
     ['Stories', 2, 'for 7 points in all'],
     [
-      'Top story',
+      'Points on your top story',
       7,
       'Confusion Attacks: Exploiting Hidden Semantic Ambiguity in Apache HTTP Server',
     ],
@@ -331,7 +339,7 @@ test('after a full page, the next request reads from its oldest second down, a p
   ])
   expect(slides.find((s) => s.title === 'Comments')).toMatchObject({ value: 1500 })
   expect(slides.find((s) => s.title === 'Busiest month')).toMatchObject({
-    detail: 'In 1004 of your 1502 posts',
+    detail: 'In your latest 1,004 of 1,502 posts',
   })
 })
 
@@ -365,14 +373,14 @@ test('a heavy year reads at most 5 pages a stream, 10 requests in all, and says 
     ),
   )
   expect(summary(slides).slice(0, 4)).toEqual([
-    ['Stories', 9000, 'for at least 5000 points in all'],
+    ['Stories', 9000, 'for at least 5,000 points in all'],
     [
-      'Top story',
+      'Points on your top story',
       1,
       'Confusion Attacks: Exploiting Hidden Semantic Ambiguity in Apache HTTP Server',
     ],
     ['Comments', 9000, undefined],
-    ['Busiest month', expect.any(String), 'In 10000 of your 18000 posts'],
+    ['Busiest month', expect.any(String), 'In your latest 10,000 of 18,000 posts'],
   ])
 })
 
@@ -403,25 +411,25 @@ test('every URL a lookup requests is the search path, carrying only the username
 })
 
 test.each([
-  [429, "Hacker News search's limit for lookups was hit. Try again later."],
-  [403, "Hacker News search's limit for lookups was hit. Try again later."],
-  [502, 'Hacker News search answered 502.'],
+  [429, "Hacker News Search's limit for lookups was hit. Try again later."],
+  [403, "Hacker News Search's limit for lookups was hit. Try again later."],
+  [502, 'Hacker News Search answered 502.'],
 ])('a %i is reported', async (status, message) => {
   const { get } = stubFetch(() => ({ status, body: { message: 'x' } }))
   await expect(fetchHackerNews(handle('tptacek'), 2026, get)).rejects.toThrow(message)
 })
 
-test('a network failure says Hacker News search could not be reached', async () => {
+test('a network failure says Hacker News Search could not be reached', async () => {
   const { get } = stubFetch(() => 'offline')
   await expect(fetchHackerNews(handle('tptacek'), 2026, get)).rejects.toThrow(
-    "Couldn't reach Hacker News search.",
+    "Couldn't reach Hacker News Search.",
   )
 })
 
 test('an answer that is not JSON is reported as unreadable, not as a parser error', async () => {
   const { get } = stubFetch(() => ({ status: 200, raw: '<html>Error</html>' }))
   await expect(fetchHackerNews(handle('tptacek'), 2026, get)).rejects.toThrow(
-    "Hacker News search sent an answer this page can't read.",
+    "Hacker News Search sent an answer this page can't read.",
   )
 })
 
@@ -451,7 +459,7 @@ test.each([
 ])('%s is reported as an answer the page cannot read', async (_, streams) => {
   const { get } = hn(streams as Parameters<typeof hn>[0])
   await expect(fetchHackerNews(handle('tptacek'), 2026, get)).rejects.toThrow(
-    "Hacker News search sent an answer this page can't read.",
+    "Hacker News Search sent an answer this page can't read.",
   )
 })
 
@@ -469,7 +477,7 @@ test('a request HN Search never answers gives up after 15 seconds and says it co
     const calls: RequestInit[] = []
     const lookup = expect(
       fetchHackerNews(handle('tptacek'), 2026, hangsUntilAborted(calls)),
-    ).rejects.toThrow("Couldn't reach Hacker News search.")
+    ).rejects.toThrow("Couldn't reach Hacker News Search.")
     await vi.advanceTimersByTimeAsync(14_999)
     expect(calls[0]?.signal?.aborted).toBe(false)
     await vi.advanceTimersByTimeAsync(1)
@@ -490,7 +498,7 @@ test('an answer whose body stalls past 15 seconds says HN Search could not be re
         }),
       )
     const lookup = expect(fetchHackerNews(handle('tptacek'), 2026, stallsBody)).rejects.toThrow(
-      "Couldn't reach Hacker News search.",
+      "Couldn't reach Hacker News Search.",
     )
     await vi.advanceTimersByTimeAsync(15_000)
     await lookup
@@ -505,7 +513,7 @@ test('a failing stream stops the other: its request in flight is cancelled and n
   const failing = (url: string, init: RequestInit) =>
     url.includes('story%2C') ? Promise.resolve(new Response('{}', { status: 502 })) : get(url, init)
   await expect(fetchHackerNews(handle('tptacek'), 2026, failing)).rejects.toThrow(
-    'Hacker News search answered 502.',
+    'Hacker News Search answered 502.',
   )
   await new Promise((resolve) => setTimeout(resolve, 0))
   expect(commentCalls(calls)).toHaveLength(1)

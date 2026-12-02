@@ -5,7 +5,7 @@ import { cspFor } from './csp'
 const withoutAnalytics =
   "default-src 'self'; connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/ https://hn.algolia.com/api/v1/search_by_date; img-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
 
-test('without a website ID the policy allows only the GitHub, GitLab and Hacker News search endpoints a lookup reads', () => {
+test('without a website ID the policy allows only the GitHub, GitLab and Hacker News Search endpoints a lookup reads', () => {
   expect(cspFor(undefined).join('; ')).toBe(withoutAnalytics)
   expect(cspFor('').join('; ')).toBe(withoutAnalytics)
 })

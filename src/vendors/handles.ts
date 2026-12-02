@@ -76,7 +76,7 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
   {
     name: 'Hacker News',
     label: 'Hacker News username',
-    placeholder: 'pg',
+    placeholder: 'dang',
     malformed: 'A Hacker News username is 2 to 15 letters, digits, hyphens and underscores.',
     guide: 'how-to/hacker-news/',
     parse: (raw) => {

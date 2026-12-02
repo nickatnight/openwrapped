@@ -10,6 +10,13 @@ import { SampleStack } from './SampleStack'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
+// Sources with a guide first, so the linked chips sit together.
+const worksWith = [
+  ...vendors,
+  ...handleSources.filter((s) => s.guide),
+  ...handleSources.filter((s) => !s.guide),
+]
+
 export default function App() {
   const { wraps, fileError, lookupError, busy, lookingUp, addFiles, addHandle } = useWraps(
     vendors,
@@ -44,7 +51,7 @@ export default function App() {
           <div className="chips">
             <span>Works with</span>
             <ul>
-              {[...vendors, ...handleSources].map((s) => (
+              {worksWith.map((s) => (
                 <li key={s.name}>
                   {s.guide ? (
                     <a

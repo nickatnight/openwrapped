@@ -71,7 +71,7 @@ test('troubleshooting covers an unknown user, an empty year and the lookup limit
   ).toEqual([
     '"No Hacker News user named …"',
     '"No Hacker News stories or comments by … in 2026."',
-    `"Hacker News search's limit for lookups was hit."`,
+    `"Hacker News Search's limit for lookups was hit."`,
   ])
 })
 

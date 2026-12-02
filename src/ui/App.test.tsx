@@ -910,15 +910,15 @@ test('a lookup sends the handle only to GitHub and leaves the page address and t
   expect(document.title).toBe(title)
 })
 
-test('the services next to the drop zone include GitHub, GitLab and Hacker News', () => {
+test('the services next to the drop zone include GitHub, GitLab and Hacker News, those with a guide first', () => {
   render(<App />)
   const chips = screen.getByText('Works with').nextElementSibling
   assert(chips)
   expect([...chips.children].map((li) => li.textContent)).toEqual([
     ...vendors.map((v) => v.name),
+    'Hacker News',
     'GitHub',
     'GitLab',
-    'Hacker News',
   ])
 })
 
@@ -1159,7 +1159,7 @@ test('picking Hacker News names the field for a Hacker News username and changes
   render(<App />)
   pickHackerNews()
   expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Hacker News' }).checked).toBe(true)
-  expect(screen.getByLabelText('Hacker News username').getAttribute('placeholder')).toBe('pg')
+  expect(screen.getByLabelText('Hacker News username').getAttribute('placeholder')).toBe('dang')
 })
 
 test('looking up a Hacker News username shows its wrap and asks only HN Search', async () => {
@@ -1174,7 +1174,7 @@ test('looking up a Hacker News username shows its wrap and asks only HN Search',
       .map((h) => h.textContent),
   ).toEqual([
     'Stories',
-    'Top story',
+    'Points on your top story',
     'Comments',
     'Busiest month',
     'Late-night posts',
@@ -1218,7 +1218,7 @@ test.each([
   [
     'a rate limit',
     { status: 429 },
-    "Hacker News search's limit for lookups was hit. Try again later.",
+    "Hacker News Search's limit for lookups was hit. Try again later.",
   ],
 ])('a Hacker News lookup with %s shows the error in the form', async (_, failure, message) => {
   stubHackerNews(failure)

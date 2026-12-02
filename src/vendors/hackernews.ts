@@ -8,13 +8,15 @@ type Stream<T> = { read: T[]; total: number }
 
 export type Activity = { stories: Stream<Story>; comments: Stream<Date> }
 
-const counted = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
+// The same grouping formatStat gives the big number on the card.
+const grouped = new Intl.NumberFormat().format
+const counted = (n: number, noun: string) => `${grouped(n)} ${noun}${n === 1 ? '' : 's'}`
 
 export function hackerNewsSlides({ stories, comments }: Activity): Slide[] {
   const dates = [...stories.read.map((s) => s.at), ...comments.read]
   const posts = stories.total + comments.total
   const partial = dates.length < posts
-  const read = `${dates.length} of your ${posts} posts`
+  const read = `your latest ${grouped(dates.length)} of ${grouped(posts)} posts`
   const note = partial ? `, in ${read}` : ''
   const points = stories.read.reduce((sum, s) => sum + s.points, 0)
   const top = stories.read.reduce<Story | undefined>(
@@ -36,10 +38,10 @@ export function hackerNewsSlides({ stories, comments }: Activity): Slide[] {
     ? [
         {
           kind: 'stat',
-          title: 'Top story',
+          title: 'Points on your top story',
           value: top.points,
           detail: top.title,
-          lead: 'Which story scored the most points?',
+          lead: 'How many points did your best story get?',
         },
       ]
     : []
@@ -83,7 +85,7 @@ const api = 'https://hn.algolia.com/api/v1/search_by_date'
 const perPage = 1000
 const maxPages = 5
 
-const unreadable = () => new Error("Hacker News search sent an answer this page can't read.")
+const unreadable = () => new Error("Hacker News Search sent an answer this page can't read.")
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 const isCount = (v: unknown): v is number =>
   typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
@@ -140,15 +142,15 @@ export async function fetchHackerNews(
           signal: stop.signal,
         })
       } catch {
-        throw new Error("Couldn't reach Hacker News search.")
+        throw new Error("Couldn't reach Hacker News Search.")
       }
       if (res.status === 403 || res.status === 429)
-        throw new Error("Hacker News search's limit for lookups was hit. Try again later.")
-      if (!res.ok) throw new Error(`Hacker News search answered ${res.status}.`)
+        throw new Error("Hacker News Search's limit for lookups was hit. Try again later.")
+      if (!res.ok) throw new Error(`Hacker News Search answered ${res.status}.`)
       try {
         return await res.json()
       } catch {
-        if (stop.signal.aborted) throw new Error("Couldn't reach Hacker News search.")
+        if (stop.signal.aborted) throw new Error("Couldn't reach Hacker News Search.")
         throw unreadable()
       }
     } finally {

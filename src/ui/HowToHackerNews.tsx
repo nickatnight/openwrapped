@@ -76,7 +76,7 @@ export function HowToHackerNews() {
           The account has posts, but none dated {year}. Times are read in your device's time zone,
           so a post in the first or last hours of the year can land in the year next to it.
         </p>
-        <h3>"Hacker News search's limit for lookups was hit."</h3>
+        <h3>"Hacker News Search's limit for lookups was hit."</h3>
         <p>
           Too many requests came from your IP address this hour, perhaps from other people on your
           network. Try again later.
