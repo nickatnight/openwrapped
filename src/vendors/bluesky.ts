@@ -11,10 +11,8 @@ type Post = {
   reply: boolean
 }
 
-// capped: the read stopped at the page cap before reaching the start of the year.
 export type Activity = { posts: Post[]; capped: boolean }
 
-// The same grouping formatStat gives the big number on the card.
 const grouped = new Intl.NumberFormat().format
 const counted = (n: number, one: string, many: string) => `${grouped(n)} ${n === 1 ? one : many}`
 
@@ -113,7 +111,6 @@ export function blueskySlides({ posts, capped }: Activity): Slide[] {
 
 const api = 'https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed'
 const perPage = 100
-// shortcut: Bluesky has no date filter, so a feed is read back from now; 20 pages of 100 (reposts included) caps a busy year, then the slides say "at least". Raise it if heavy posters ask.
 const maxPages = 20
 
 const unreadable = () => new Error("Bluesky sent an answer this page can't read.")
@@ -168,7 +165,6 @@ function postOf(post: Record<string, unknown>): Post {
   }
 }
 
-// Every feed item is the account's own post or its repost of someone's post, so its actor is the account.
 function itemOf(item: unknown) {
   const post = isRecord(item) ? item.post : undefined
   if (!isRecord(item) || !isRecord(post)) throw unreadable()

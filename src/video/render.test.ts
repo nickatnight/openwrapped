@@ -1228,7 +1228,6 @@ test('a detail too long for two lines ends the second line with an ellipsis', ()
 test.each(formats)(
   'in $name a Bluesky top post cut to 100 characters fits the card on two lines, never squeezed',
   (format) => {
-    // A real bsky.app post, cut as the Bluesky slides cut it.
     const text =
       'View counts—now available in beta—appear on posts from Nov 18 and later with 100+ views. Again, the…'
     expect([...text]).toHaveLength(100)

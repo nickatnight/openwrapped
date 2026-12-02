@@ -221,7 +221,6 @@ function stubFetch(answer: (url: URL, call: number) => Reply) {
   return { get, calls }
 }
 
-// Serves the pages in order, each with a cursor to the next one but the last.
 const feed = (...pages: unknown[][]) =>
   stubFetch((_, call) => ({
     status: 200,
@@ -290,10 +289,10 @@ test("the year runs from the viewer's midnight on Jan 1 to the next, and paging 
   try {
     const { get, calls } = feed(
       [
-        bskyPost('2027-01-01T08:30:00.000Z', { likeCount: 1 }), // 00:30 on Jan 1, 2027 in LA
-        bskyPost('2027-01-01T05:00:00.000Z', { likeCount: 10 }), // 21:00 on Dec 31
-        bskyPost('2026-01-01T08:30:00.000Z', { likeCount: 100 }), // 00:30 on Jan 1
-        bskyPost('2026-01-01T07:30:00.000Z', { likeCount: 1000 }), // 23:30 on Dec 31, 2025
+        bskyPost('2027-01-01T08:30:00.000Z', { likeCount: 1 }),
+        bskyPost('2027-01-01T05:00:00.000Z', { likeCount: 10 }),
+        bskyPost('2026-01-01T08:30:00.000Z', { likeCount: 100 }),
+        bskyPost('2026-01-01T07:30:00.000Z', { likeCount: 1000 }),
       ],
       [bskyPost('2025-06-01T12:00:00.000Z')],
     )

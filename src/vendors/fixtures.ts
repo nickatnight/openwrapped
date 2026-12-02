@@ -276,7 +276,6 @@ export const hnComment = (created_at_i: number, objectID = `${created_at_i}`) =>
   objectID,
 })
 
-// Trimmed from public.api.bsky.app's getAuthorFeed for bsky.app (2026-12-02).
 export const bskyDid = 'did:plc:z72i7hdynmk6r22z27h6tvur'
 
 const bskyAuthor = (labels: unknown[] = []) => ({
@@ -346,7 +345,6 @@ export const bskyPost = (
   },
 })
 
-// Someone else's post, as the account's repost of it or, with reason left off, as a stray item.
 export const bskyRepost = (createdAt: string, { reason = true } = {}) => ({
   post: {
     uri: 'at://did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/app.bsky.feed.post/3aaaaaaaaaaaa',
