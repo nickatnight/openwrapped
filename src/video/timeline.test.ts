@@ -72,7 +72,7 @@ test('each card is taken 0.1 s before its scene fades out, and the share card at
 })
 
 test("a shared Netflix account's end card shows its top shows, not its profiles", () => {
-  const slides = netflix.wrap({ 'ViewingActivity.csv': netflixHouseholdCsv }, 2026)
+  const slides = netflix.wrap({ 'ViewingActivity.csv': netflixHouseholdCsv }, 2026).slides
   expect(buildScenes('Netflix', 2026, slides).at(-1)).toMatchObject({
     kind: 'outro',
     tops: ['Wednesday', 'Stranger Things', 'The Bear'],

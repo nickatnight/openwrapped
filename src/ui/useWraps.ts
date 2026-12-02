@@ -55,12 +55,7 @@ export function useWraps(vendors: Vendor[], year: number) {
     () =>
       loaded.map(({ vendor, files }): Wrap => {
         try {
-          const profiles = vendor.profiles?.(files, year)
-          return {
-            name: vendor.name,
-            slides: vendor.wrap(files, year),
-            profiles: profiles && profiles.length > 1 ? profiles : undefined,
-          }
+          return { name: vendor.name, ...vendor.wrap(files, year) }
         } catch (e) {
           return { name: vendor.name, slides: [], error: errorMessage(e) }
         }
