@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest'
 
 import type { Slide } from '../domain'
+import { netflixHouseholdCsv } from '../vendors/fixtures'
+import { netflix } from '../vendors/netflix'
 import { buildScenes, cardTimes, sceneAt, totalDuration } from './timeline'
 
 test('scenes are laid end to end, each lasting what its kind needs', () => {
@@ -67,4 +69,12 @@ test('each card is taken 0.1 s before its scene fades out, and the share card at
     { kind: 'ranking', title: 'Top cities', unit: 'rides', items: [{ label: 'A', count: 2 }] },
   ])
   expect(cardTimes(scenes).map(({ t }) => t.toFixed(2))).toEqual(['3.10', '6.60', '8.90', '14.30'])
+})
+
+test("a shared Netflix account's end card shows its top shows, not its profiles", () => {
+  const slides = netflix.wrap({ 'ViewingActivity.csv': netflixHouseholdCsv }, 2026)
+  expect(buildScenes('Netflix', 2026, slides).at(-1)).toMatchObject({
+    kind: 'outro',
+    tops: ['Stranger Things', 'The Bear', 'Dark'],
+  })
 })

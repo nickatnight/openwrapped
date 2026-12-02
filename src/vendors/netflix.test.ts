@@ -41,16 +41,16 @@ test('netflix.profiles is empty for a year with no viewing', () => {
   expect(netflix.profiles?.(household, 2020)).toEqual([])
 })
 
-test('the household wrap adds who watched most after the hours and each favorite after the top shows', () => {
+test('the household wrap adds who watched most and each favorite after the top shows', () => {
   const slides = netflix.wrap(household, 2026)
   expect(slides.map((s) => s.title).slice(0, 5)).toEqual([
     'Hours watched',
-    'Who watched most',
     'Top shows',
+    'Who watched most',
     "Everyone's favorite",
     'Late-night sessions',
   ])
-  expect(slides[1]).toEqual({
+  expect(slides[2]).toEqual({
     kind: 'ranking',
     title: 'Who watched most',
     lead: 'Who watched the most?',

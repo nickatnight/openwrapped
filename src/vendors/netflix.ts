@@ -82,7 +82,7 @@ export const netflix: Vendor = {
       const favorites = profiles.flatMap(([name, profileRows]) =>
         top(showsOf(profileRows), 1).map(([show, n]): [string, number] => [`${name}: ${show}`, n]),
       )
-      slides.splice(1, 0, {
+      slides.splice(2, 0, {
         ...rankingOf('Who watched most', new Map(hours), 'hours'),
         lead: 'Who watched the most?',
       })
