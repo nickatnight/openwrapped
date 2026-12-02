@@ -1,5 +1,6 @@
 import { assert, expect, test, vi } from 'vitest'
 
+import { cspFor } from '../csp'
 import type { Slide } from '../domain'
 import {
   gitlabBranchDeleted,
@@ -453,4 +454,17 @@ test('a request GitLab never answers gives up after 15 seconds and says GitLab c
   } finally {
     timeout.mockRestore()
   }
+})
+
+test("every URL a lookup requests is allowed by the build's connect-src", async () => {
+  const { get, calls } = gitlab({ pushes: Array.from({ length: 12 }, () => fullPage()) })
+  await fetchGitlab(handle('stanhu'), 2026, get)
+  const sources = (/connect-src ([^;]*)/.exec(cspFor(undefined).join('; '))?.[1] ?? '').split(' ')
+  // CSP path rules: a source ending in / matches as a prefix, any other must equal the path; the query is ignored.
+  const allowed = (url: string) => {
+    const bare = url.split('?')[0] ?? url
+    return sources.some((s) => (s.endsWith('/') ? bare.startsWith(s) : bare === s))
+  }
+  expect(calls).toHaveLength(14)
+  expect(calls.map((c) => c.url).filter((u) => !allowed(u))).toEqual([])
 })
