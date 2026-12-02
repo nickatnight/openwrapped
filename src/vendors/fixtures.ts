@@ -345,7 +345,7 @@ export const bskyPost = (
   },
 })
 
-export const bskyRepost = (createdAt: string, { reason = true } = {}) => ({
+export const bskyStrayPost = (createdAt: string) => ({
   post: {
     uri: 'at://did:plc:aaaaaaaaaaaaaaaaaaaaaaaa/app.bsky.feed.post/3aaaaaaaaaaaa',
     author: {
@@ -367,13 +367,15 @@ export const bskyRepost = (createdAt: string, { reason = true } = {}) => ({
     indexedAt: '2026-12-01T18:00:00.000Z',
     labels: [],
   },
-  ...(reason && {
-    reason: {
-      $type: 'app.bsky.feed.defs#reasonRepost',
-      by: bskyAuthor(),
-      indexedAt: '2026-12-01T18:58:53.653Z',
-    },
-  }),
+})
+
+export const bskyRepost = (createdAt: string) => ({
+  ...bskyStrayPost(createdAt),
+  reason: {
+    $type: 'app.bsky.feed.defs#reasonRepost',
+    by: bskyAuthor(),
+    indexedAt: '2026-12-01T18:58:53.653Z',
+  },
 })
 
 export const bskyPage = (feed: unknown[], cursor?: string) => ({

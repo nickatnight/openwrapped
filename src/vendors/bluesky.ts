@@ -1,4 +1,5 @@
 import type { Slide, StatSlide } from '../domain'
+import { grouped } from '../format'
 import { busiestMonth, funFacts, lateNight, monthBlocks, ranking } from '../ingest/stats'
 import type { BlueskyHandle } from './handles'
 
@@ -11,9 +12,8 @@ type Post = {
   reply: boolean
 }
 
-export type Activity = { posts: Post[]; capped: boolean }
+export type Activity = { posts: Post[]; hitPageCap: boolean }
 
-const grouped = new Intl.NumberFormat().format
 const counted = (n: number, one: string, many: string) => `${grouped(n)} ${n === 1 ? one : many}`
 
 const topTextLength = 100
@@ -28,12 +28,12 @@ function excerpt(text: string) {
     .trimEnd()}…`
 }
 
-export function blueskySlides({ posts, capped }: Activity): Slide[] {
+export function blueskySlides({ posts, hitPageCap }: Activity): Slide[] {
   const dates = posts.map((p) => p.at)
   const replies = posts.filter((p) => p.reply).length
   const read = `your latest ${grouped(posts.length)} posts`
-  const note = capped ? `, in ${read}` : ''
-  const atLeast = capped ? ', at least' : ''
+  const note = hitPageCap ? `, in ${read}` : ''
+  const atLeast = hitPageCap ? ', at least' : ''
   const likes = posts.reduce((sum, p) => sum + p.likes, 0)
   const reposts = posts.reduce((sum, p) => sum + p.reposts, 0)
   const top = posts.reduce<Post | undefined>(
@@ -79,7 +79,7 @@ export function blueskySlides({ posts, capped }: Activity): Slide[] {
   const tagged: Slide[] = tags.length
     ? [
         {
-          ...ranking('Top hashtags', tags, capped ? `of ${read}` : 'posts'),
+          ...ranking('Top hashtags', tags, hitPageCap ? `of ${read}` : 'posts'),
           lead: 'Which hashtags did you use most?',
         },
       ]
@@ -90,7 +90,7 @@ export function blueskySlides({ posts, capped }: Activity): Slide[] {
           kind: 'stat',
           title: 'Busiest month',
           value: busiestMonth(dates),
-          ...(capped && { detail: `In ${read}` }),
+          ...(hitPageCap && { detail: `In ${read}` }),
           lead: 'When did you post the most?',
           blocks: monthBlocks(dates),
           funFact: true,
@@ -111,6 +111,7 @@ export function blueskySlides({ posts, capped }: Activity): Slide[] {
 
 const api = 'https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed'
 const perPage = 100
+// shortcut: Bluesky has no date filter, so the feed is read back from today and 20 pages of 100 items (reposts included) end a busy year early, with slides that say "at least"; raise it if heavy posters ask.
 const maxPages = 20
 
 const unreadable = () => new Error("Bluesky sent an answer this page can't read.")
@@ -169,9 +170,9 @@ function itemOf(item: unknown) {
   const post = isRecord(item) ? item.post : undefined
   if (!isRecord(item) || !isRecord(post)) throw unreadable()
   const author = accountOf(post.author)
-  if (item.reason === undefined) return { actor: author, post: postOf(post), by: author.did }
+  if (item.reason === undefined) return { actor: author, post: postOf(post), authorDid: author.did }
   if (!isRecord(item.reason)) throw unreadable()
-  return { actor: accountOf(item.reason.by), post: undefined, by: author.did }
+  return { actor: accountOf(item.reason.by), post: undefined, authorDid: author.did }
 }
 
 function pageOf(body: unknown) {
@@ -228,7 +229,7 @@ export async function fetchBluesky(
   const posts: Post[] = []
   let account: Account | undefined
   let cursor: string | undefined
-  let capped = false
+  let hitPageCap = false
   for (let read = 1; ; read++) {
     const { items, next } = pageOf(await page(cursor))
     account ??= items[0]?.actor
@@ -237,18 +238,18 @@ export async function fetchBluesky(
         `${handle} asked Bluesky not to show their posts to signed-out viewers, so there's no wrap for them.`,
       )
     let passed = false
-    for (const { post, by } of items) {
-      if (!post || by !== account?.did) continue
+    for (const { post, authorDid } of items) {
+      if (!post || authorDid !== account?.did) continue
       if (post.at.getFullYear() === year) posts.push(post)
       if (post.at < start) passed = true
     }
     if (passed || !next) break
     if (read === maxPages) {
-      capped = true
+      hitPageCap = true
       break
     }
     cursor = next
   }
   if (!posts.length) throw new Error(`No Bluesky posts or replies by ${handle} in ${year}.`)
-  return blueskySlides({ posts, capped })
+  return blueskySlides({ posts, hitPageCap })
 }

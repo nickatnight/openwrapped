@@ -1,4 +1,5 @@
 import type { Slide, StatSlide } from '../domain'
+import { grouped } from '../format'
 import { busiestMonth, funFacts, lateNight, monthBlocks } from '../ingest/stats'
 import type { HackerNewsHandle } from './handles'
 
@@ -8,8 +9,6 @@ type Stream<T> = { read: T[]; total: number }
 
 export type Activity = { stories: Stream<Story>; comments: Stream<Date> }
 
-// The same grouping formatStat gives the big number on the card.
-const grouped = new Intl.NumberFormat().format
 const counted = (n: number, noun: string) => `${grouped(n)} ${noun}${n === 1 ? '' : 's'}`
 
 export function hackerNewsSlides({ stories, comments }: Activity): Slide[] {

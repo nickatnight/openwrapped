@@ -3,7 +3,7 @@ import { assert, expect, test, vi } from 'vitest'
 import { cspFor } from '../csp'
 import type { Slide } from '../domain'
 import { type Activity, blueskySlides, fetchBluesky } from './bluesky'
-import { bskyNotFound, bskyOptOut, bskyPage, bskyPost, bskyRepost } from './fixtures'
+import { bskyNotFound, bskyOptOut, bskyPage, bskyPost, bskyRepost, bskyStrayPost } from './fixtures'
 import { parseBlueskyHandle as parseHandle } from './handles'
 
 test('a handle is a domain name, so a custom domain is accepted', () => {
@@ -85,7 +85,7 @@ const summary = (slides: Slide[]) =>
   )
 
 test('a year of posts and replies gives posts, likes, top post, hashtags, busiest month, late-night and fun-fact slides', () => {
-  expect(summary(blueskySlides({ posts: year, capped: false }))).toEqual([
+  expect(summary(blueskySlides({ posts: year, hitPageCap: false }))).toEqual([
     ['Posts', 3, 'and 3 replies'],
     ['Likes received', 15792, 'and 1,514 reposts'],
     ['Likes on your top post', 7997, "That's just science"],
@@ -99,13 +99,13 @@ test('a year of posts and replies gives posts, likes, top post, hashtags, busies
 
 test('a hashtag a post repeats is counted once for that post', () => {
   const posts = [post('2026-03-04T12:00:00', { tags: ['art', 'Art', 'ART'] })]
-  expect(blueskySlides({ posts, capped: false })).toContainEqual(
+  expect(blueskySlides({ posts, hitPageCap: false })).toContainEqual(
     expect.objectContaining({ title: 'Top hashtags', items: [{ label: '#art', count: 1 }] }),
   )
 })
 
 test('the busiest month lights its column and the timing slides are fun facts', () => {
-  const slides = blueskySlides({ posts: year, capped: false })
+  const slides = blueskySlides({ posts: year, hitPageCap: false })
   expect(slides.find((s) => s.title === 'Busiest month')).toMatchObject({
     funFact: true,
     blocks: expect.arrayContaining([{ label: 'N', count: 5, highlight: true }]),
@@ -118,7 +118,7 @@ test('one post and one reply are counted in the singular', () => {
     post('2026-03-04T12:00:00', { likes: 1, reposts: 1 }),
     post('2026-03-05T12:00:00', { reply: true }),
   ]
-  expect(summary(blueskySlides({ posts, capped: false })).slice(0, 2)).toEqual([
+  expect(summary(blueskySlides({ posts, hitPageCap: false })).slice(0, 2)).toEqual([
     ['Posts', 1, 'and 1 reply'],
     ['Likes received', 1, 'and 1 repost'],
   ])
@@ -126,7 +126,7 @@ test('one post and one reply are counted in the singular', () => {
 
 test('a replies-only year still gets the posts slide, its value 0', () => {
   const posts = [post('2026-03-04T12:00:00', { reply: true, likes: 3 })]
-  expect(summary(blueskySlides({ posts, capped: false })).slice(0, 2)).toEqual([
+  expect(summary(blueskySlides({ posts, hitPageCap: false })).slice(0, 2)).toEqual([
     ['Posts', 0, 'and 1 reply'],
     ['Likes received', 3, 'and 0 reposts'],
   ])
@@ -134,19 +134,23 @@ test('a replies-only year still gets the posts slide, its value 0', () => {
 
 test('a posts-only year says it had no replies', () => {
   const posts = [post('2026-03-04T12:00:00')]
-  expect(summary(blueskySlides({ posts, capped: false }))[0]).toEqual(['Posts', 1, 'and 0 replies'])
+  expect(summary(blueskySlides({ posts, hitPageCap: false }))[0]).toEqual([
+    'Posts',
+    1,
+    'and 0 replies',
+  ])
 })
 
 test('with no likes or reposts there is no likes slide and no top post', () => {
   const posts = [post('2026-03-04T12:00:00'), post('2026-03-05T12:00:00', { reply: true })]
-  const titles = blueskySlides({ posts, capped: false }).map((s) => s.title)
+  const titles = blueskySlides({ posts, hitPageCap: false }).map((s) => s.title)
   expect(titles).not.toContain('Likes received')
   expect(titles).not.toContain('Likes on your top post')
 })
 
 test('reposts with no likes still get the likes slide, but no top post', () => {
   const posts = [post('2026-03-04T12:00:00', { reposts: 2 })]
-  expect(summary(blueskySlides({ posts, capped: false })).slice(0, 2)).toEqual([
+  expect(summary(blueskySlides({ posts, hitPageCap: false })).slice(0, 2)).toEqual([
     ['Posts', 1, 'and 0 replies'],
     ['Likes received', 0, 'and 2 reposts'],
   ])
@@ -154,14 +158,16 @@ test('reposts with no likes still get the likes slide, but no top post', () => {
 
 test('with no hashtags there is no hashtag slide', () => {
   const posts = [post('2026-03-04T12:00:00', { likes: 1 })]
-  expect(blueskySlides({ posts, capped: false }).map((s) => s.title)).not.toContain('Top hashtags')
+  expect(blueskySlides({ posts, hitPageCap: false }).map((s) => s.title)).not.toContain(
+    'Top hashtags',
+  )
 })
 
 test('the top post text is cut to 100 characters, with its spacing run together', () => {
   const long = `New in beta:\n\nthe moderation inbox. ${'word '.repeat(30)}`
   const slides = blueskySlides({
     posts: [post('2026-03-04T12:00:00', { text: long, likes: 9 })],
-    capped: false,
+    hitPageCap: false,
   })
   const detail = slides.find((s) => s.title === 'Likes on your top post')
   expect(detail).toMatchObject({ value: 9 })
@@ -174,7 +180,7 @@ test('a cut never splits an emoji in two', () => {
   const text = `${'a'.repeat(98)}👇👇👇`
   const slides = blueskySlides({
     posts: [post('2026-03-04T12:00:00', { text, likes: 1 })],
-    capped: false,
+    hitPageCap: false,
   })
   expect(slides.find((s) => s.title === 'Likes on your top post')).toMatchObject({
     detail: `${'a'.repeat(98)}👇…`,
@@ -184,7 +190,7 @@ test('a cut never splits an emoji in two', () => {
 test('a top post with no text says so', () => {
   const slides = blueskySlides({
     posts: [post('2026-03-04T12:00:00', { text: ' \n', likes: 4 })],
-    capped: false,
+    hitPageCap: false,
   })
   expect(slides.find((s) => s.title === 'Likes on your top post')).toMatchObject({
     detail: '(no text)',
@@ -192,7 +198,7 @@ test('a top post with no text says so', () => {
 })
 
 test('a capped read says the counts are at least, and what the other slides cover', () => {
-  expect(summary(blueskySlides({ posts: year, capped: true }))).toEqual([
+  expect(summary(blueskySlides({ posts: year, hitPageCap: true }))).toEqual([
     ['Posts', 3, 'and 3 replies, at least'],
     ['Likes received', 15792, 'and 1,514 reposts, at least'],
     ['Likes on your top post', 7997, "That's just science"],
@@ -205,7 +211,7 @@ test('a capped read says the counts are at least, and what the other slides cove
 })
 
 test('a year with no posts or replies gives no slides', () => {
-  expect(blueskySlides({ posts: [], capped: false })).toEqual([])
+  expect(blueskySlides({ posts: [], hitPageCap: false })).toEqual([])
 })
 
 type Reply = { status: number; body?: unknown; raw?: string } | 'offline'
@@ -221,7 +227,7 @@ function stubFetch(answer: (url: URL, call: number) => Reply) {
   return { get, calls }
 }
 
-const feed = (...pages: unknown[][]) =>
+const pagedFeed = (...pages: unknown[][]) =>
   stubFetch((_, call) => ({
     status: 200,
     body: bskyPage(pages[call] ?? [], call < pages.length - 1 ? `cursor-${call + 1}` : undefined),
@@ -250,7 +256,7 @@ const oneYear = [
 ]
 
 test("a lookup reads the account's own posts and replies for the year from one feed page", async () => {
-  const { get, calls } = feed(oneYear)
+  const { get, calls } = pagedFeed(oneYear)
   const slides = await fetchBluesky(handle('bsky.app'), 2026, get)
   expect(calls.map((c) => c.url)).toEqual([firstPage])
   expect(summary(slides)).toEqual([
@@ -264,10 +270,10 @@ test("a lookup reads the account's own posts and replies for the year from one f
 })
 
 test("reposts and other authors' posts are left out, whatever their dates, likes and hashtags", async () => {
-  const { get } = feed([
+  const { get } = pagedFeed([
     bskyPost('2026-05-01T12:00:00.000Z', { likeCount: 3, repostCount: 0 }),
     bskyRepost('2026-04-01T12:00:00.000Z'),
-    bskyRepost('2026-03-01T12:00:00.000Z', { reason: false }),
+    bskyStrayPost('2026-03-01T12:00:00.000Z'),
   ])
   expect(summary(await fetchBluesky(handle('bsky.app'), 2026, get)).slice(0, 2)).toEqual([
     ['Posts', 1, 'and 0 replies'],
@@ -276,7 +282,7 @@ test("reposts and other authors' posts are left out, whatever their dates, likes
 })
 
 test("another author's opt-out label on a repost doesn't stop the account's wrap", async () => {
-  const { get } = feed([
+  const { get } = pagedFeed([
     bskyRepost('2026-06-01T12:00:00.000Z'),
     bskyPost('2026-05-01T12:00:00.000Z'),
   ])
@@ -287,12 +293,13 @@ test("the year runs from the viewer's midnight on Jan 1 to the next, and paging 
   const tz = process.env.TZ
   process.env.TZ = 'America/Los_Angeles'
   try {
-    const { get, calls } = feed(
+    const inLA = (local: string) => new Date(local).toISOString()
+    const { get, calls } = pagedFeed(
       [
-        bskyPost('2027-01-01T08:30:00.000Z', { likeCount: 1 }),
-        bskyPost('2027-01-01T05:00:00.000Z', { likeCount: 10 }),
-        bskyPost('2026-01-01T08:30:00.000Z', { likeCount: 100 }),
-        bskyPost('2026-01-01T07:30:00.000Z', { likeCount: 1000 }),
+        bskyPost(inLA('2027-01-01T00:30'), { likeCount: 1 }),
+        bskyPost(inLA('2026-12-31T21:00'), { likeCount: 10 }),
+        bskyPost(inLA('2026-01-01T00:30'), { likeCount: 100 }),
+        bskyPost(inLA('2025-12-31T23:30'), { likeCount: 1000 }),
       ],
       [bskyPost('2025-06-01T12:00:00.000Z')],
     )
@@ -307,7 +314,7 @@ test("the year runs from the viewer's midnight on Jan 1 to the next, and paging 
 })
 
 test('paging sends back the cursor Bluesky gave, and stops at the first page that reaches the year before', async () => {
-  const { get, calls } = feed(
+  const { get, calls } = pagedFeed(
     [bskyPost('2026-11-01T12:00:00.000Z'), bskyRepost('2025-01-01T12:00:00.000Z')],
     [bskyPost('2026-06-01T12:00:00.000Z'), bskyPost('2025-12-30T12:00:00.000Z')],
     [bskyPost('2025-06-01T12:00:00.000Z')],
@@ -318,7 +325,7 @@ test('paging sends back the cursor Bluesky gave, and stops at the first page tha
 })
 
 test('paging stops when Bluesky sends no cursor', async () => {
-  const { get, calls } = feed(
+  const { get, calls } = pagedFeed(
     [bskyPost('2026-11-01T12:00:00.000Z')],
     [bskyPost('2026-10-01T12:00:00.000Z')],
   )
@@ -354,7 +361,7 @@ test('a busy year reads at most 20 pages, one at a time, and says the counts are
       repostCount: 0,
     }),
   ])
-  const served = feed(...pages)
+  const served = pagedFeed(...pages)
   const get = async (url: string, init: RequestInit) => {
     most = Math.max(most, ++inFlight)
     await new Promise((resolve) => setTimeout(resolve, 0))
@@ -377,7 +384,7 @@ test('a 20th page with no cursor is a whole year, not a capped one', async () =>
   const pages = Array.from({ length: 20 }, (_, i) => [
     bskyPost(new Date(Date.UTC(2026, 11, 20 - i)).toISOString(), { likeCount: 1, repostCount: 0 }),
   ])
-  const { get } = feed(...pages)
+  const { get } = pagedFeed(...pages)
   expect(summary(await fetchBluesky(handle('bsky.app'), 2026, get))[0]).toEqual([
     'Posts',
     20,
@@ -386,7 +393,7 @@ test('a 20th page with no cursor is a whole year, not a capped one', async () =>
 })
 
 test('every request sends no credentials, skips the cache, refuses redirects and has a deadline', async () => {
-  const { get, calls } = feed(
+  const { get, calls } = pagedFeed(
     [bskyPost('2026-11-01T12:00:00.000Z')],
     [bskyPost('2026-10-01T12:00:00.000Z')],
   )
@@ -405,7 +412,7 @@ test('every URL a lookup requests is the feed path, carrying only the handle, fi
   const pages = Array.from({ length: 25 }, (_, i) => [
     bskyPost(new Date(Date.UTC(2026, 11, 20 - i)).toISOString()),
   ])
-  const { get, calls } = feed(...pages)
+  const { get, calls } = pagedFeed(...pages)
   await fetchBluesky(handle('@Bsky.App'), 2026, get)
   const allowed: Record<string, RegExp> = {
     actor: /^bsky\.app$/,
@@ -433,7 +440,7 @@ test('an unknown handle is reported by name', async () => {
 })
 
 test('an account with no posts or replies in the year is told so', async () => {
-  const { get } = feed([
+  const { get } = pagedFeed([
     bskyRepost('2026-06-01T12:00:00.000Z'),
     bskyPost('2025-06-01T12:00:00.000Z'),
   ])
@@ -443,14 +450,14 @@ test('an account with no posts or replies in the year is told so', async () => {
 })
 
 test('an account with nothing in its feed is told it has no posts', async () => {
-  const { get } = feed([])
+  const { get } = pagedFeed([])
   await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
     'No Bluesky posts or replies by bsky.app in 2026.',
   )
 })
 
 test('an account labelled !no-unauthenticated gets no wrap, and no further page is read', async () => {
-  const { get, calls } = feed(
+  const { get, calls } = pagedFeed(
     [bskyPost('2026-11-01T12:00:00.000Z', { labels: [bskyOptOut] })],
     [bskyPost('2026-10-01T12:00:00.000Z', { labels: [bskyOptOut] })],
   )
@@ -462,8 +469,8 @@ test('an account labelled !no-unauthenticated gets no wrap, and no further page 
 
 test('the opt-out label is honoured when it shows only on the reposter, with no post of their own read', async () => {
   const repost = bskyRepost('2026-11-01T12:00:00.000Z')
-  const { get } = feed([
-    { ...repost, reason: { ...repost.reason, by: { ...repost.reason?.by, labels: [bskyOptOut] } } },
+  const { get } = pagedFeed([
+    { ...repost, reason: { ...repost.reason, by: { ...repost.reason.by, labels: [bskyOptOut] } } },
   ])
   await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
     'asked Bluesky not to show their posts to signed-out viewers',
@@ -547,7 +554,7 @@ test.each([
 })
 
 test('a post with no like or repost counts counts them as none', async () => {
-  const { get } = feed([
+  const { get } = pagedFeed([
     withPost({ likeCount: undefined, repostCount: undefined }),
     bskyPost('2026-10-01T12:00:00.000Z', { likeCount: 2, repostCount: 0 }),
   ])
@@ -603,7 +610,7 @@ test("every URL a lookup requests is allowed by the build's connect-src", async 
   const pages = Array.from({ length: 3 }, (_, i) => [
     bskyPost(new Date(Date.UTC(2026, 11, 20 - i)).toISOString()),
   ])
-  const { get, calls } = feed(...pages)
+  const { get, calls } = pagedFeed(...pages)
   await fetchBluesky(handle('bsky.app'), 2026, get)
   const sources = (/connect-src ([^;]*)/.exec(cspFor(undefined).join('; '))?.[1] ?? '').split(' ')
   const cspAllows = (url: string) => {
