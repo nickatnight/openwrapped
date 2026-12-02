@@ -225,9 +225,9 @@ test("the privacy page says what a GitLab lookup sends, to whom, and links GitLa
   ).toBe('https://about.gitlab.com/privacy/')
 })
 
-test('the footer names GitHub and GitLab among the services OpenWrapped is not affiliated with', () => {
+test('the footer names GitHub, GitLab and Hacker News among the services OpenWrapped is not affiliated with', () => {
   page()
   expect(screen.getByRole('contentinfo').textContent).toMatch(
-    /Not affiliated with Netflix, Uber, DoorDash, GitHub, or GitLab\./,
+    /Not affiliated with Netflix, Uber, DoorDash, GitHub, GitLab, or Hacker News\./,
   )
 })

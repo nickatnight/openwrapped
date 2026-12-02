@@ -40,6 +40,7 @@ test('the services answer lists every supported service', () => {
     ...vendors.map((v) => v.name),
     'GitHub',
     'GitLab',
+    'Hacker News',
   ])
 })
 
@@ -61,7 +62,7 @@ test('the FAQ points to each guide and to the privacy page, and says every handl
   )
   expect(answerTo('How do I get my data?').textContent).not.toMatch(/email/i)
   expect(answerTo('How do I get my data?').textContent).toMatch(
-    /GitHub and GitLab need no export: type your handle\./,
+    /GitHub, GitLab, and Hacker News need no export: type your handle\./,
   )
   for (const { name } of handleSources)
     expect(answerTo('How do I get my data?').textContent).toContain(name)

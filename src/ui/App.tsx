@@ -38,8 +38,8 @@ export default function App() {
           )}
           <HandleForm busy={lookingUp} lookupError={lookupError} onLookup={addHandle} />
           <p className="privacy">
-            Files are read in your browser and never uploaded. A GitHub or GitLab lookup sends only
-            your handle, to that site alone.
+            Files are read in your browser and never uploaded. A lookup sends only your handle, to
+            the one site you pick. For Hacker News that's HN Search, run by Algolia.
           </p>
           <div className="chips">
             <span>Works with</span>

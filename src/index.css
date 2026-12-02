@@ -351,6 +351,15 @@ main {
     background-color 150ms var(--ease-out),
     color 150ms var(--ease-out);
 }
+.handle-sources label {
+  white-space: nowrap;
+}
+/* Three sources fit on one line at 320 px only with tighter padding. */
+@media (max-width: 399px) {
+  .handle-sources label {
+    padding-inline: 0.6rem;
+  }
+}
 .handle-sources label:has(:checked),
 .profiles label:has(:checked) {
   background: var(--ink);

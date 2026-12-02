@@ -10,6 +10,9 @@ import {
   gitlabProjects,
   gitlabPush,
   gitlabUser,
+  hnComment,
+  hnPage,
+  hnStory,
   netflixCsv,
   netflixHouseholdCsv,
   uberEats,
@@ -233,7 +236,7 @@ test('the header link leads to export steps for every supported service', () => 
     )
   const noExport = within(firstStep).getByText(/no export/)
   expect(noExport.textContent).toBe(
-    'GitHub and GitLab need no export: type your handle under the drop zone.',
+    'GitHub, GitLab, and Hacker News need no export: type your handle under the drop zone.',
   )
   for (const { name } of handleSources) expect(noExport.textContent).toContain(name)
   expect(guide.textContent).toMatch(/lets you download the file when it's ready/)
@@ -906,7 +909,7 @@ test('a lookup sends the handle only to GitHub and leaves the page address and t
   expect(document.title).toBe(title)
 })
 
-test('the services next to the drop zone include GitHub and GitLab', () => {
+test('the services next to the drop zone include GitHub, GitLab and Hacker News', () => {
   render(<App />)
   const chips = screen.getByText('Works with').nextElementSibling
   assert(chips)
@@ -914,6 +917,7 @@ test('the services next to the drop zone include GitHub and GitLab', () => {
     ...vendors.map((v) => v.name),
     'GitHub',
     'GitLab',
+    'Hacker News',
   ])
 })
 
@@ -935,7 +939,7 @@ test('the home page says files stay in the browser and a lookup sends only the h
   render(<App />)
   expect(
     screen.getByText(
-      'Files are read in your browser and never uploaded. A GitHub or GitLab lookup sends only your handle, to that site alone.',
+      "Files are read in your browser and never uploaded. A lookup sends only your handle, to the one site you pick. For Hacker News that's HN Search, run by Algolia.",
     ),
   ).toBeTruthy()
 })
@@ -964,13 +968,14 @@ function stubGitlab({ users = gitlabUser as unknown, status = 200, hang = false 
 
 const pickGitlab = () => fireEvent.click(screen.getByRole('radio', { name: 'GitLab' }))
 
-test('the handle form offers GitHub and GitLab as radios in one group, GitHub first and picked', () => {
+test('the handle form offers GitHub, GitLab and Hacker News as radios in one group, GitHub first and picked', () => {
   render(<App />)
   const group = screen.getByRole('group', { name: 'Or use your handle on' })
   const radios = within(group).getAllByRole('radio')
   expect(radios.map((r) => [r.getAttribute('value'), (r as HTMLInputElement).checked])).toEqual([
     ['GitHub', true],
     ['GitLab', false],
+    ['Hacker News', false],
   ])
   // Arrow keys move between native radios only when they share a name.
   expect(new Set(radios.map((r) => r.getAttribute('name')))).toEqual(new Set(['source']))
@@ -1123,6 +1128,122 @@ test('the page has no axe violations with GitLab picked, a GitLab error, and bot
   fireEvent.click(screen.getByRole('radio', { name: 'GitHub' }))
   lookUp('octocat')
   await sectionNamed('GitHub 2026')
+  expect(await violations()).toEqual([])
+})
+
+const day = (iso: string) => Date.parse(iso) / 1000
+
+function stubHackerNews({ status = 200, everPosted = 10723, quiet = false, hang = false } = {}) {
+  const urls: string[] = []
+  const fetch = vi.fn(async (url: string) => {
+    urls.push(url)
+    if (hang) return new Promise<Response>(() => {})
+    if (status !== 200) return json({ message: 'x' }, status)
+    const tags = new URL(url).searchParams.get('tags') ?? ''
+    if (tags.startsWith('author_')) return json(hnPage([], everPosted))
+    if (quiet) return json(hnPage([]))
+    return json(
+      tags.startsWith('story,')
+        ? hnPage([hnStory(day('2026-04-03T09:00:00Z'), 120, 'Show HN: A wrap for your year')])
+        : hnPage([hnComment(day('2026-04-02T02:00:00Z')), hnComment(day('2026-04-01T09:00:00Z'))]),
+    )
+  })
+  vi.stubGlobal('fetch', fetch)
+  return { fetch, urls }
+}
+
+const pickHackerNews = () => fireEvent.click(screen.getByRole('radio', { name: 'Hacker News' }))
+
+test('picking Hacker News names the field for a Hacker News username and changes its placeholder', () => {
+  render(<App />)
+  pickHackerNews()
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Hacker News' }).checked).toBe(true)
+  expect(screen.getByLabelText('Hacker News username').getAttribute('placeholder')).toBe('pg')
+})
+
+test('looking up a Hacker News username shows its wrap and asks only HN Search', async () => {
+  const { urls } = stubHackerNews()
+  render(<App />)
+  pickHackerNews()
+  lookUp('@tptacek', 'Hacker News username')
+  const wrap = await sectionNamed('Hacker News 2026')
+  expect(
+    within(wrap)
+      .getAllByRole('heading', { level: 3 })
+      .map((h) => h.textContent),
+  ).toEqual([
+    'Stories',
+    'Top story',
+    'Comments',
+    'Busiest month',
+    'Late-night posts',
+    'Longest streak',
+  ])
+  expect(urls).toHaveLength(2)
+  expect(urls.every((u) => u.startsWith('https://hn.algolia.com/api/v1/search_by_date?'))).toBe(
+    true,
+  )
+})
+
+test('a refused Hacker News username says why in Hacker News terms and asks nothing', () => {
+  const { fetch } = stubHackerNews()
+  render(<App />)
+  pickHackerNews()
+  lookUp('p.g', 'Hacker News username')
+  expect(screen.getByLabelText('Hacker News username').getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByRole('alert').textContent).toBe(
+    'A Hacker News username is 2 to 15 letters, digits, hyphens and underscores.',
+  )
+  lookUp('  ', 'Hacker News username')
+  expect(screen.getByRole('alert').textContent).toBe('Type your Hacker News username.')
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('a Hacker News lookup in progress is announced by name', () => {
+  stubHackerNews({ hang: true })
+  render(<App />)
+  pickHackerNews()
+  lookUp('tptacek', 'Hacker News username')
+  expect(screen.getByRole('status').textContent).toBe('Looking up your Hacker News activity…')
+})
+
+test.each([
+  [
+    'an unknown user',
+    { quiet: true, everPosted: 0 },
+    'No Hacker News user named tptacek. Usernames are case-sensitive.',
+  ],
+  ['a quiet year', { quiet: true }, 'No Hacker News stories or comments by tptacek in 2026.'],
+  [
+    'a rate limit',
+    { status: 429 },
+    "Hacker News search's limit for lookups was hit. Try again later.",
+  ],
+])('a Hacker News lookup with %s shows the error in the form', async (_, failure, message) => {
+  stubHackerNews(failure)
+  render(<App />)
+  pickHackerNews()
+  lookUp('tptacek', 'Hacker News username')
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toBe(message)
+  expect(alert.closest('form')).toBeTruthy()
+})
+
+test('the page has no axe violations with Hacker News picked, its error, and its wrap', async () => {
+  render(
+    <Layout page="home">
+      <App />
+    </Layout>,
+  )
+  pickHackerNews()
+  expect(await violations()).toEqual([])
+  stubHackerNews({ quiet: true, everPosted: 0 })
+  lookUp('tptacek', 'Hacker News username')
+  await screen.findByRole('alert')
+  expect(await violations()).toEqual([])
+  stubHackerNews()
+  lookUp('tptacek', 'Hacker News username')
+  await sectionNamed('Hacker News 2026')
   expect(await violations()).toEqual([])
 })
 

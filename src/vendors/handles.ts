@@ -73,4 +73,17 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
         : async (year, get) => (await loaded(import('./gitlab'))).fetchGitlab(handle, year, get)
     },
   },
+  {
+    name: 'Hacker News',
+    label: 'Hacker News username',
+    placeholder: 'pg',
+    malformed: 'A Hacker News username is 2 to 15 letters, digits, hyphens and underscores.',
+    parse: (raw) => {
+      const handle = parseHackerNewsHandle(raw)
+      return handle === undefined
+        ? undefined
+        : async (year, get) =>
+            (await loaded(import('./hackernews'))).fetchHackerNews(handle, year, get)
+    },
+  },
 ]
