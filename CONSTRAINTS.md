@@ -190,6 +190,7 @@ for every chunk it imports.
 Measured 2026-12-01 in job 021. On the same files, Vite's build report said 89.1 kB for the index page
 where this method says 88.3 kB; Astro prints no gzip sizes.
 Measured again 2026-12-02 in job 024, for the index page JS, the lazy lookup chunks, CSS and the test count.
+Job 028 (2026-12-02) measured only the `VideoStudio` chunk and the test count.
 The index page JS, CSS and test count were measured again on 2026-12-02, after job 023 was merged with main (jobs 022
 and 024), and again on 2026-12-02 in job 025, after its round 1 review fixes and after its rework moved the file
 reader behind `import()` and parsed a Netflix export once per drop.
@@ -210,9 +211,10 @@ reader behind `import()` and parsed a Netflix export once per drop.
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
   (87.3 kB): the inline loader, and 1.7 kB of chunks for the renderer and React split across more files. In return the
   app's HTML is rendered at build time and hydrated. The 91.1 kB cap is under "Tests and build".
-  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.513 kB (job 025's
-    download name rule, end card heading fit and playhead reset, and its import of the `browser` chunk once the
-    file reader moved out of the index page), and a 0.7 kB `fonts` chunk fetched beside it.
+  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.558 kB, and a 0.7 kB
+    `fonts` chunk fetched beside it. Job 028's openwrapped.com footer on every scene but the outro added 0.045 kB to
+    main's 67.513 kB (job 025's download name rule, end card heading fit and playhead reset, and its import of the
+    `browser` chunk once the file reader moved out of the index page).
     Both load only after a drop or a lookup.
   - Lazy, behind `import()` in `src/vendors/handles.ts`: the `github` (1.690 kB) and `gitlab` (1.783 kB) lookup
     chunks. Each loads on the first lookup for its source.
@@ -244,10 +246,11 @@ reader behind `import()` and parsed a Netflix export once per drop.
   and DM Sans files, because its text is static HTML and would otherwise paint in the fallback and shift on swap.
   - Fredoka: display, variable, 29.7 kB woff2.
   - DM Sans: body and small video text, variable, 36.9 kB.
-  - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
+  - DM Mono: video scene labels and the openwrapped.com footer, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports, never for the home page's sample cards.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 533 (job 025 added 25 to main's 508). Job 025's polish dropped a test that guarded a parse cache,
+- Test count: 542 (job 028 added 9 to main's 533: the footer on each card, its colour under the wipe, and its
+  band kept clear, each in three formats). Job 025 added 25 to main's 508. Job 025's polish dropped a test that guarded a parse cache,
   when `wrap()` started returning the profiles and the cache went away, and added one for the playhead. Before that, 508 (job 023 merged with main; main had 423).
   Job 023 deleted names.test.ts once vendorNames and
   sourceNames became the registry's and the handle sources' own names, so its tests could no longer fail.
