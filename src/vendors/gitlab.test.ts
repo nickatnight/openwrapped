@@ -112,6 +112,24 @@ test('a project GitLab gave no name for is left out of the ranking but still cou
   ])
 })
 
+test('a push of billions of commits ranks its project without listing each commit', () => {
+  const slides = gitlabSlides(
+    activity({
+      pushes: [
+        { at: at('2026-03-02T10:00:00'), project: 1, commits: 5e9 },
+        { at: at('2026-03-03T10:00:00'), project: 1, commits: 2 },
+        { at: at('2026-03-04T10:00:00'), project: 2, commits: 7 },
+      ],
+    }),
+  )
+  expect(slides.find((s) => s.title === 'Top projects')).toMatchObject({
+    items: [
+      { label: 'gitlab-org/gitlab', count: 5e9 + 2 },
+      { label: 'gitlab-org/gitaly', count: 7 },
+    ],
+  })
+})
+
 test('with no named project, there is no ranking slide', () => {
   const titles = gitlabSlides(activity({ projectNames: new Map() })).map((s) => s.title)
   expect(titles).not.toContain('Top projects')
@@ -327,18 +345,29 @@ test('a full page is followed by one more request, which may be empty', async ()
   expect(slides[0]).toMatchObject({ value: 100, detail: 'across 1 project' })
 })
 
-test('a heavy year reads at most ten pages a stream and says the slides cover the latest 1000 pushes', async () => {
-  const full = Array.from({ length: 12 }, () => fullPage())
-  const opened = Array.from({ length: 12 }, () =>
-    Array.from({ length: 100 }, () => gitlabOpened('MergeRequest', '2026-06-01T10:00:00Z')),
-  )
-  const { get, calls } = gitlab({ pushes: full, mergeRequests: opened, issues: opened })
+const heavy = () => {
+  const pages = (item: () => unknown) =>
+    Array.from({ length: 12 }, () => Array.from({ length: 100 }, item))
+  const opened = pages(() => gitlabOpened('MergeRequest', '2026-06-01T10:00:00Z'))
+  let id = 0
+  return gitlab({
+    pushes: Array.from({ length: 12 }, () => fullPage()),
+    mergeRequests: opened,
+    issues: opened,
+    projects: pages(() => ({ id: ++id, path_with_namespace: `group/project-${id}` })),
+  })
+}
+
+test('a heavy year reads at most 5 push pages and 3 pages of merge requests and of issues, 14 requests in all', async () => {
+  const { get, calls } = heavy()
   const slides = await fetchGitlab(handle('stanhu'), 2026, get)
-  expect(calls.filter((c) => c.url.includes('action=pushed'))).toHaveLength(10)
-  expect(calls.filter((c) => c.url.includes('target_type=merge_request'))).toHaveLength(10)
+  expect(calls.filter((c) => c.url.includes('action=pushed'))).toHaveLength(5)
+  expect(calls.filter((c) => c.url.includes('target_type=merge_request'))).toHaveLength(3)
+  expect(calls.filter((c) => c.url.includes('target_type=issue'))).toHaveLength(3)
+  expect(calls).toHaveLength(14)
   expect(summary(slides).slice(0, 2)).toEqual([
-    ['Commits pushed', 1000, 'across 1 project, in your latest 1000 pushes'],
-    ['Merge requests', 1000, 'or more, and at least 1000 issues opened'],
+    ['Commits pushed', 500, 'across 1 project, in your latest 500 pushes'],
+    ['Merge requests', 300, 'or more, and at least 300 issues opened'],
   ])
 })
 
@@ -353,7 +382,7 @@ test('project names are read from at most two pages', async () => {
 })
 
 test('every URL a lookup requests is under the users API and carries only the username or id and the year', async () => {
-  const { get, calls } = gitlab({ pushes: Array.from({ length: 12 }, () => fullPage()) })
+  const { get, calls } = heavy()
   await fetchGitlab(handle('stanhu'), 2026, get)
   const allowed: Record<string, RegExp> = {
     username: /^stanhu$/,
@@ -431,27 +460,47 @@ test.each([
   )
 })
 
+const hangsUntilAborted = (calls: RequestInit[]) => (_: string, init: RequestInit) => {
+  calls.push(init)
+  return new Promise<Response>((_, reject) => {
+    if (init.signal?.aborted) reject(init.signal.reason)
+    init.signal?.addEventListener('abort', () => reject(init.signal?.reason))
+  })
+}
+
 test('a request GitLab never answers gives up after 15 seconds and says GitLab could not be reached', async () => {
-  const timeout = vi
-    .spyOn(AbortSignal, 'timeout')
-    .mockReturnValue(AbortSignal.abort(new DOMException('timed out', 'TimeoutError')))
+  vi.useFakeTimers()
   try {
-    const hangsUntilAborted = (_: string, init: RequestInit) =>
-      new Promise<Response>((_, reject) => {
-        if (init.signal?.aborted) reject(init.signal.reason)
-        init.signal?.addEventListener('abort', () => reject(init.signal?.reason))
-      })
-    await expect(fetchGitlab(handle('stanhu'), 2026, hangsUntilAborted)).rejects.toThrow(
-      "Couldn't reach GitLab.",
-    )
-    expect(timeout).toHaveBeenCalledWith(15_000)
+    const calls: RequestInit[] = []
+    const lookup = expect(
+      fetchGitlab(handle('stanhu'), 2026, hangsUntilAborted(calls)),
+    ).rejects.toThrow("Couldn't reach GitLab.")
+    await vi.advanceTimersByTimeAsync(14_999)
+    expect(calls[0]?.signal?.aborted).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+    await lookup
   } finally {
-    timeout.mockRestore()
+    vi.useRealTimers()
   }
 })
 
+test('the first failing stream stops the others: requests in flight are cancelled and no new page is asked for', async () => {
+  const { get, calls } = gitlab({
+    mergeRequests: Array.from({ length: 3 }, () => fullPage()),
+    issues: Array.from({ length: 3 }, () => fullPage()),
+  })
+  const failing = (url: string, init: RequestInit) =>
+    url.includes('action=pushed')
+      ? Promise.resolve(new Response('{}', { status: 502 }))
+      : get(url, init)
+  await expect(fetchGitlab(handle('stanhu'), 2026, failing)).rejects.toThrow('GitLab answered 502.')
+  await new Promise((resolve) => setTimeout(resolve, 0))
+  expect(calls.filter((c) => c.url.includes('page=2'))).toEqual([])
+  expect(calls.every((c) => c.init.signal?.aborted)).toBe(true)
+})
+
 test("every URL a lookup requests is allowed by the build's connect-src", async () => {
-  const { get, calls } = gitlab({ pushes: Array.from({ length: 12 }, () => fullPage()) })
+  const { get, calls } = heavy()
   await fetchGitlab(handle('stanhu'), 2026, get)
   const sources = (/connect-src ([^;]*)/.exec(cspFor(undefined).join('; '))?.[1] ?? '').split(' ')
   // CSP path rules: a source ending in / matches as a prefix, any other must equal the path; the query is ignored.
@@ -459,6 +508,5 @@ test("every URL a lookup requests is allowed by the build's connect-src", async 
     const bare = url.split('?')[0] ?? url
     return sources.some((s) => (s.endsWith('/') ? bare.startsWith(s) : bare === s))
   }
-  expect(calls).toHaveLength(14)
   expect(calls.map((c) => c.url).filter((u) => !allowed(u))).toEqual([])
 })

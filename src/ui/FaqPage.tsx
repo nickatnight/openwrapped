@@ -81,12 +81,12 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
         </p>
         <p>
           Commits are counted from your pushes, so the count holds every commit a push carried,
-          including ones others wrote that you merged or rebased in. With more than 1,000 pushes in
-          the year, the cards come from your latest 1,000 pushes.
+          including ones others wrote that you merged or rebased in. With more than 500 pushes in
+          the year, the cards come from your latest 500 pushes.
         </p>
         <p>
           GitLab limits how much signed-out visitors can ask from one IP address each hour. A lookup
-          takes 5 requests for most people and up to 33 for a very busy year. If you hit the limit,
+          takes 5 requests for most people and up to 14 for a very busy year. If you hit the limit,
           try again later.
         </p>
       </>

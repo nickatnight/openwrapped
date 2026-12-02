@@ -1,17 +1,29 @@
 import type { RankingSlide, StatSlide } from '../domain'
 
-export function top(items: string[], n = 5): [string, number][] {
+function tally(items: string[]) {
   const counts = new Map<string, number>()
   for (const i of items) counts.set(i, (counts.get(i) ?? 0) + 1)
-  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, n)
+  return counts
 }
 
-export const ranking = (title: string, items: string[], unit: string): RankingSlide => ({
+const largest = (counts: ReadonlyMap<string, number>, n: number): [string, number][] =>
+  [...counts].sort((a, b) => b[1] - a[1]).slice(0, n)
+
+export const top = (items: string[], n = 5) => largest(tally(items), n)
+
+export const rankingOf = (
+  title: string,
+  counts: ReadonlyMap<string, number>,
+  unit: string,
+): RankingSlide => ({
   kind: 'ranking',
   title,
-  items: top(items).map(([label, count]) => ({ label, count })),
+  items: largest(counts, 5).map(([label, count]) => ({ label, count })),
   unit,
 })
+
+export const ranking = (title: string, items: string[], unit: string) =>
+  rankingOf(title, tally(items), unit)
 
 export const lateNight = (dates: Date[]) => dates.filter((d) => d.getHours() < 4).length
 

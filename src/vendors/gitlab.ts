@@ -1,5 +1,5 @@
 import type { Slide, StatSlide } from '../domain'
-import { busiestMonth, funFacts, lateNight, monthBlocks, ranking } from '../ingest/stats'
+import { busiestMonth, funFacts, lateNight, monthBlocks, rankingOf } from '../ingest/stats'
 import type { GitlabHandle } from './handles'
 
 export type Activity = {
@@ -28,10 +28,11 @@ export function gitlabSlides({
   const projects = counted(new Set(withCommits.map((p) => p.project)).size, 'project')
   const issuesOpened = `${capped.issues ? 'at least ' : ''}${counted(issues, 'issue')} opened`
   // shortcut: a project missing from the first 200 contributed projects is left out of the ranking, read more pages if users report gaps.
-  const named = withCommits.flatMap((p) => {
+  const named = new Map<string, number>()
+  for (const p of withCommits) {
     const name = projectNames.get(p.project)
-    return name ? Array<string>(p.commits).fill(name) : []
-  })
+    if (name) named.set(name, (named.get(name) ?? 0) + p.commits)
+  }
   const pushed: Slide[] = commits
     ? [
         {
@@ -55,10 +56,10 @@ export function gitlabSlides({
           },
         ]
       : []
-  const ranked: Slide[] = named.length
+  const ranked: Slide[] = named.size
     ? [
         {
-          ...ranking('Top projects', named, capped.pushes ? `commits in ${latest}` : 'commits'),
+          ...rankingOf('Top projects', named, capped.pushes ? `commits in ${latest}` : 'commits'),
           lead: 'Where did you push the most?',
         },
       ]
@@ -92,7 +93,9 @@ export function gitlabSlides({
 
 const api = 'https://gitlab.com/api/v4/users'
 const perPage = 100
-const maxEventPages = 10
+// gitlab.com allows a signed-out IP 60 requests an hour, so a lookup takes at most 14.
+const maxPushPages = 5
+const maxOpenedPages = 3
 const maxProjectPages = 2
 
 const unreadable = () => new Error("GitLab sent an answer this page can't read.")
@@ -129,26 +132,34 @@ function projectOf(project: unknown): [number, string] {
 type Get = (url: string, init: RequestInit) => Promise<Response>
 
 export async function fetchGitlab(handle: GitlabHandle, year: number, get: Get): Promise<Slide[]> {
+  // One signal for the whole lookup: the first failure, or a request past 15 s, cancels every other request.
+  const stop = new AbortController()
   const json = async (path: string): Promise<unknown> => {
-    let res: Response
+    stop.signal.throwIfAborted()
+    const deadline = setTimeout(() => stop.abort(), 15_000)
     try {
-      res = await get(`${api}${path}`, {
-        credentials: 'omit',
-        cache: 'no-store',
-        redirect: 'error',
-        signal: AbortSignal.timeout(15_000),
-      })
-    } catch {
-      throw new Error("Couldn't reach GitLab.")
-    }
-    if (res.status === 401) throw new Error('GitLab now needs a sign-in for this lookup.')
-    if (res.status === 429)
-      throw new Error("GitLab's limit for signed-out lookups was hit. Try again later.")
-    if (!res.ok) throw new Error(`GitLab answered ${res.status}.`)
-    try {
-      return await res.json()
-    } catch {
-      throw unreadable()
+      let res: Response
+      try {
+        res = await get(`${api}${path}`, {
+          credentials: 'omit',
+          cache: 'no-store',
+          redirect: 'error',
+          signal: stop.signal,
+        })
+      } catch {
+        throw new Error("Couldn't reach GitLab.")
+      }
+      if (res.status === 401) throw new Error('GitLab now needs a sign-in for this lookup.')
+      if (res.status === 429)
+        throw new Error("GitLab's limit for signed-out lookups was hit. Try again later.")
+      if (!res.ok) throw new Error(`GitLab answered ${res.status}.`)
+      try {
+        return await res.json()
+      } catch {
+        throw unreadable()
+      }
+    } finally {
+      clearTimeout(deadline)
     }
   }
 
@@ -176,11 +187,14 @@ export async function fetchGitlab(handle: GitlabHandle, year: number, get: Get):
 
   const events = `/${id}/events?after=${year - 1}-12-31&before=${year + 1}-01-01`
   const [pushes, mergeRequests, issues, projects] = await Promise.all([
-    paged(`${events}&action=pushed`, pushOf, maxEventPages),
-    paged(`${events}&target_type=merge_request&action=created`, openedOf, maxEventPages),
-    paged(`${events}&target_type=issue&action=created`, openedOf, maxEventPages),
+    paged(`${events}&action=pushed`, pushOf, maxPushPages),
+    paged(`${events}&target_type=merge_request&action=created`, openedOf, maxOpenedPages),
+    paged(`${events}&target_type=issue&action=created`, openedOf, maxOpenedPages),
     paged(`/${id}/contributed_projects?simple=true`, projectOf, maxProjectPages),
-  ])
+  ]).catch((error: unknown) => {
+    stop.abort()
+    throw error
+  })
   if (!pushes.items.length && !mergeRequests.items.length && !issues.items.length)
     throw new Error(
       `No public GitLab activity for ${username} in ${year}. A private profile hides it.`,
