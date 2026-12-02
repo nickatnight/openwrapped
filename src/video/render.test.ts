@@ -16,6 +16,9 @@ function defined<T>(x: T | null | undefined): T {
   return x
 }
 
+// The fake contexts below measure every character as this fraction of the font size.
+const charWidth = 0.6
+
 function recordingCtx() {
   const calls: unknown[][] = []
   let props: Record<string, unknown> = { font: '10px sans-serif', globalAlpha: 1 }
@@ -37,7 +40,7 @@ function recordingCtx() {
               const spacing = parseFloat(String(props.letterSpacing ?? '0')) || 0
               if (key === 'measureText') {
                 measured += String(args[0]).length
-                return { width: String(args[0]).length * (size * 0.6 + spacing) }
+                return { width: String(args[0]).length * (size * charWidth + spacing) }
               }
             },
       set: (_, key: string, value: unknown) => {
@@ -209,7 +212,7 @@ function placed(calls: unknown[][]) {
       })
     if (name === 'fillText') {
       const width = Math.min(
-        String(args[0]).length * (size * 0.6 + spacing),
+        String(args[0]).length * (size * charWidth + spacing),
         Number(args[3] ?? Infinity),
       )
       const x0 = align === 'center' ? q - width / 2 : align === 'right' ? q - width : q
@@ -1033,8 +1036,9 @@ test.each(formats)(
         .at(-1)?.[1],
     )
     const size = parseFloat(font.match(/([0-9.]+)px/)?.[1] ?? 'NaN')
-    expect('Netflix · Grandma and Grandpa 2026'.length * size * 0.6).toBeLessThan(
-      format.w * 0.8 + 1,
+    const floatError = 1
+    expect('Netflix · Grandma and Grandpa 2026'.length * size * charWidth).toBeLessThan(
+      format.w * 0.8 + floatError,
     )
   },
 )
