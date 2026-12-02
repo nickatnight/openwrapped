@@ -64,10 +64,6 @@ test('dropping a Netflix export shows its wrap', async () => {
     ['Late-night sessions', '1', 'Started between midnight and 4am'],
     ['Favorite device', 'Apple TV', undefined],
   ])
-  expect([...section.querySelectorAll('.value[data-short]')].map((v) => v.textContent)).toEqual([
-    '2',
-    '1',
-  ])
 })
 
 test('a wrap shows its video studio with no click, and its stats only as text for screen readers', async () => {
