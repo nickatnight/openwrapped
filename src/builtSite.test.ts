@@ -26,7 +26,7 @@ function staticScripts(dir: string, file: string) {
     for (const [, spec] of code.matchAll(STATIC_IMPORT)) visit(join(dirname(path), spec ?? ''))
   }
   for (const s of parse(dir, file).querySelectorAll('script[src]'))
-    visit(new URL(s.getAttribute('src') ?? '', 'https://x/').pathname)
+    visit(s.getAttribute('src') ?? '')
   return seen
 }
 // React's production builds link every error code to this page.
@@ -58,10 +58,7 @@ describe.each([
 
   test.each(pages)('%s has no inline script or style, so the CSP needs no hashes', (file) => {
     const doc = parse(dir, file)
-    const inlineScripts = [...doc.querySelectorAll('script')].filter(
-      (s) => !s.src && s.type !== 'application/ld+json',
-    )
-    expect(inlineScripts.map((s) => s.outerHTML)).toEqual([])
+    expect([...doc.querySelectorAll('script:not([src])')].map((s) => s.outerHTML)).toEqual([])
     expect([...doc.querySelectorAll('style')].map((s) => s.outerHTML)).toEqual([])
     expect([...doc.querySelectorAll('[style]')].map((e) => e.outerHTML)).toEqual([])
   })
