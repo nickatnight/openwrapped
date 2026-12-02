@@ -29,6 +29,8 @@ export type Vendor = {
   guide: `how-to/${string}/`
   /** Throws a readable message on a malformed export; the page shows it on this vendor's section. */
   wrap: (files: Record<string, string>, year: number) => Slide[]
+  /** One wrap per profile with activity in the year, most-watched first. */
+  profiles?: (files: Record<string, string>, year: number) => { name: string; slides: Slide[] }[]
 }
 
 // shortcut: only 2026 is wrapped, add a year picker when other years are wanted.
