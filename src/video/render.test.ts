@@ -1224,3 +1224,31 @@ test('a detail too long for two lines ends the second line with an ellipsis', ()
   for (const line of detail)
     expect(line.text.length * line.size * charWidth).toBeLessThanOrEqual(formats[0].w * 0.8)
 })
+
+test.each(formats)(
+  'in $name a Bluesky top post cut to 100 characters fits the card on two lines, never squeezed',
+  (format) => {
+    // A real bsky.app post, cut as the Bluesky slides cut it.
+    const text =
+      'View counts—now available in beta—appear on posts from Nov 18 and later with 100+ views. Again, the…'
+    expect([...text]).toHaveLength(100)
+    const cards = buildScenes('Bluesky', 2026, [
+      { kind: 'stat', title: 'Likes on your top post', value: 1504, detail: text },
+    ])
+    const { ctx, calls } = recordingCtx()
+    createRenderer(cards, format)(ctx, defined(cardTimes(cards)[1]).t)
+    const detail = textsWithSize(calls).filter((l) => l.size === 40)
+    expect(detail).toHaveLength(2)
+    expect(
+      text.startsWith(
+        detail
+          .map((l) => l.text)
+          .join(' ')
+          .replace(/…$/, ''),
+      ),
+    ).toBe(true)
+    for (const line of detail)
+      expect(line.text.length * line.size * charWidth).toBeLessThanOrEqual(format.w * 0.8)
+    expect(outside(format, calls)).toEqual([])
+  },
+)

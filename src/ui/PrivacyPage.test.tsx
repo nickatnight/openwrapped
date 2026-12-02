@@ -248,9 +248,9 @@ test("the privacy page says what a Hacker News lookup sends, that Algolia runs H
   ).toBe('https://www.algolia.com/policies/privacy')
 })
 
-test('the footer names GitHub, GitLab and Hacker News among the services OpenWrapped is not affiliated with', () => {
+test('the footer names GitHub, GitLab, Hacker News and Bluesky among the services OpenWrapped is not affiliated with', () => {
   page()
   expect(screen.getByRole('contentinfo').textContent).toMatch(
-    /Not affiliated with Netflix, Uber, DoorDash, GitHub, GitLab, or Hacker News\./,
+    /Not affiliated with Netflix, Uber, DoorDash, GitHub, GitLab, Hacker News, or Bluesky\./,
   )
 })

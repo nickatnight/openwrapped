@@ -6,6 +6,11 @@ import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
 import { vendors } from '../vendors'
 import {
+  bskyNotFound,
+  bskyOptOut,
+  bskyPage,
+  bskyPost,
+  bskyRepost,
   gitlabOpened,
   gitlabProjects,
   gitlabPush,
@@ -237,7 +242,7 @@ test('the header link leads to export steps for every supported service', () => 
     )
   const noExport = within(firstStep).getByText(/no export/)
   expect(noExport.textContent).toBe(
-    'GitHub, GitLab, and Hacker News need no export: type your handle under the drop zone.',
+    'GitHub, GitLab, Hacker News, and Bluesky need no export: type your handle under the drop zone.',
   )
   for (const { name } of handleSources) expect(noExport.textContent).toContain(name)
   expect(guide.textContent).toMatch(/lets you download the file when it's ready/)
@@ -910,7 +915,7 @@ test('a lookup sends the handle only to GitHub and leaves the page address and t
   expect(document.title).toBe(title)
 })
 
-test('the services next to the drop zone include GitHub, GitLab and Hacker News, those with a guide first', () => {
+test('the services next to the drop zone include GitHub, GitLab, Hacker News and Bluesky, those with a guide first', () => {
   render(<App />)
   const chips = screen.getByText('Works with').nextElementSibling
   assert(chips)
@@ -919,6 +924,7 @@ test('the services next to the drop zone include GitHub, GitLab and Hacker News,
     'Hacker News',
     'GitHub',
     'GitLab',
+    'Bluesky',
   ])
 })
 
@@ -969,7 +975,7 @@ function stubGitlab({ users = gitlabUser as unknown, status = 200, hang = false 
 
 const pickGitlab = () => fireEvent.click(screen.getByRole('radio', { name: 'GitLab' }))
 
-test('the handle form offers GitHub, GitLab and Hacker News as radios in one group, GitHub first and picked', () => {
+test('the handle form offers GitHub, GitLab, Hacker News and Bluesky as radios in one group, GitHub first and picked', () => {
   render(<App />)
   const group = screen.getByRole('group', { name: 'Or use your handle on' })
   const radios = within(group).getAllByRole('radio')
@@ -977,6 +983,7 @@ test('the handle form offers GitHub, GitLab and Hacker News as radios in one gro
     ['GitHub', true],
     ['GitLab', false],
     ['Hacker News', false],
+    ['Bluesky', false],
   ])
   // Arrow keys move between native radios only when they share a name.
   expect(new Set(radios.map((r) => r.getAttribute('name')))).toEqual(new Set(['source']))
@@ -1245,6 +1252,126 @@ test('the page has no axe violations with Hacker News picked, its error, and its
   stubHackerNews()
   lookUp('tptacek', 'Hacker News username')
   await sectionNamed('Hacker News 2026')
+  expect(await violations()).toEqual([])
+})
+
+function stubBluesky({ status = 200, body = undefined as unknown, hang = false } = {}) {
+  const urls: string[] = []
+  const fetch = vi.fn(async (url: string) => {
+    urls.push(url)
+    if (hang) return new Promise<Response>(() => {})
+    if (body !== undefined) return json(body, status)
+    return json(
+      bskyPage([
+        bskyRepost('2026-04-04T09:00:00.000Z'),
+        bskyPost('2026-04-03T09:00:00.000Z', { text: 'v1.138 is live!', tags: ['bluesky'] }),
+        bskyPost('2026-04-02T02:00:00.000Z', { reply: true, likeCount: 12, repostCount: 1 }),
+        bskyPost('2026-04-01T09:00:00.000Z', { likeCount: 3, repostCount: 0 }),
+        bskyPost('2025-12-01T09:00:00.000Z'),
+      ]),
+    )
+  })
+  vi.stubGlobal('fetch', fetch)
+  return { fetch, urls }
+}
+
+const pickBluesky = () => fireEvent.click(screen.getByRole('radio', { name: 'Bluesky' }))
+
+test('picking Bluesky names the field for a Bluesky handle and changes its placeholder', () => {
+  render(<App />)
+  pickBluesky()
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Bluesky' }).checked).toBe(true)
+  expect(screen.getByLabelText('Bluesky handle').getAttribute('placeholder')).toBe(
+    'name.bsky.social',
+  )
+})
+
+test('looking up a Bluesky handle shows its wrap and asks only the Bluesky feed', async () => {
+  const { urls } = stubBluesky()
+  render(<App />)
+  pickBluesky()
+  lookUp('@Bsky.App', 'Bluesky handle')
+  const wrap = await sectionNamed('Bluesky 2026')
+  expect(
+    within(wrap)
+      .getAllByRole('heading', { level: 3 })
+      .map((h) => h.textContent),
+  ).toEqual([
+    'Posts',
+    'Likes received',
+    'Likes on your top post',
+    'Top hashtags',
+    'Busiest month',
+    'Late-night posts',
+    'Longest streak',
+  ])
+  expect(urls).toEqual([
+    'https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=bsky.app&filter=posts_with_replies&limit=100',
+  ])
+})
+
+test('a refused Bluesky handle says why in Bluesky terms and asks nothing', () => {
+  const { fetch } = stubBluesky()
+  render(<App />)
+  pickBluesky()
+  lookUp('someone', 'Bluesky handle')
+  expect(screen.getByLabelText('Bluesky handle').getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByRole('alert').textContent).toBe(
+    'A Bluesky handle is a full domain name, like name.bsky.social or a custom domain such as nick.dev.',
+  )
+  lookUp('  ', 'Bluesky handle')
+  expect(screen.getByRole('alert').textContent).toBe('Type your Bluesky handle.')
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('a Bluesky lookup in progress is announced by name', () => {
+  stubBluesky({ hang: true })
+  render(<App />)
+  pickBluesky()
+  lookUp('bsky.app', 'Bluesky handle')
+  expect(screen.getByRole('status').textContent).toBe('Looking up your Bluesky activity…')
+})
+
+test.each([
+  ['an unknown handle', { status: 400, body: bskyNotFound }, 'No Bluesky account named bsky.app.'],
+  ['a quiet year', { body: bskyPage([]) }, 'No Bluesky posts or replies by bsky.app in 2026.'],
+  [
+    'an account that opted out',
+    { body: bskyPage([bskyPost('2026-04-01T09:00:00.000Z', { labels: [bskyOptOut] })]) },
+    "bsky.app asked Bluesky not to show their posts to signed-out viewers, so there's no wrap for them.",
+  ],
+  [
+    'a rate limit',
+    { status: 429, body: { error: 'RateLimitExceeded' } },
+    "Bluesky's limit for lookups was hit. Try again in a few minutes.",
+  ],
+])('a Bluesky lookup with %s shows the error in the form', async (_, failure, message) => {
+  stubBluesky(failure)
+  render(<App />)
+  pickBluesky()
+  lookUp('bsky.app', 'Bluesky handle')
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toBe(message)
+  expect(alert.closest('form')).toBeTruthy()
+})
+
+test('the page has no axe violations with Bluesky picked, its error, and its wrap', async () => {
+  render(
+    <Layout page="home">
+      <App />
+    </Layout>,
+  )
+  pickBluesky()
+  expect(await violations()).toEqual([])
+  lookUp('someone', 'Bluesky handle')
+  expect(await violations()).toEqual([])
+  stubBluesky({ status: 400, body: bskyNotFound })
+  lookUp('bsky.app', 'Bluesky handle')
+  await screen.findByText('No Bluesky account named bsky.app.')
+  expect(await violations()).toEqual([])
+  stubBluesky()
+  lookUp('bsky.app', 'Bluesky handle')
+  await sectionNamed('Bluesky 2026')
   expect(await violations()).toEqual([])
 })
 

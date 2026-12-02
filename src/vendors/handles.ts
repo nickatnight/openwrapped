@@ -95,4 +95,17 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
             (await loaded(import('./hackernews'))).fetchHackerNews(handle, year, get)
     },
   },
+  {
+    name: 'Bluesky',
+    label: 'Bluesky handle',
+    placeholder: 'name.bsky.social',
+    malformed:
+      'A Bluesky handle is a full domain name, like name.bsky.social or a custom domain such as nick.dev.',
+    parse: (raw) => {
+      const handle = parseBlueskyHandle(raw)
+      return handle === undefined
+        ? undefined
+        : async (year, get) => (await loaded(import('./bluesky'))).fetchBluesky(handle, year, get)
+    },
+  },
 ]
