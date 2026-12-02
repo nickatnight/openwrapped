@@ -211,8 +211,8 @@ reader behind `import()` and parsed a Netflix export once per drop.
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
   (87.3 kB): the inline loader, and 1.7 kB of chunks for the renderer and React split across more files. In return the
   app's HTML is rendered at build time and hydrated. The 91.1 kB cap is under "Tests and build".
-  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.569 kB, and a 0.7 kB
-    `fonts` chunk fetched beside it. Job 028's openwrapped.com footer on every scene but the outro added 0.056 kB to
+  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.565 kB, and a 0.7 kB
+    `fonts` chunk fetched beside it. Job 028's openwrapped.com pill on every scene but the outro added 0.052 kB to
     main's 67.513 kB (job 025's download name rule, end card heading fit and playhead reset, and its import of the
     `browser` chunk once the file reader moved out of the index page).
     Both load only after a drop or a lookup.
@@ -246,7 +246,7 @@ reader behind `import()` and parsed a Netflix export once per drop.
   and DM Sans files, because its text is static HTML and would otherwise paint in the fallback and shift on swap.
   - Fredoka: display, variable, 29.7 kB woff2.
   - DM Sans: body and small video text, variable, 36.9 kB.
-  - DM Mono: video scene labels and the openwrapped.com footer, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
+  - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports, never for the home page's sample cards.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
 - Test count: 542 (job 028 added 9 to main's 533: the footer on each card, its colour under the wipe, and its
