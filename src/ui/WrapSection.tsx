@@ -41,7 +41,8 @@ function CanvasTextAlternative({ id, slides }: { id: string; slides: Slide[] }) 
 export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
   const statsId = useId()
   const [picked, setPicked] = useState<Wrap>()
-  const shown = wrap.profiles?.find((profile) => profile === picked) ?? wrap
+  const profile = wrap.profiles?.find((p) => p === picked)
+  const shown = profile ?? wrap
   return (
     <section className="wrap">
       <h2>
@@ -56,7 +57,7 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
                 type="radio"
                 name={statsId}
                 className="visually-hidden"
-                checked={(p ?? wrap) === shown}
+                checked={p === profile}
                 onChange={() => setPicked(p)}
               />
               {p?.name ?? 'Everyone'}
@@ -76,7 +77,7 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
       {wrap.slides.length > 0 && (
         <Suspense fallback={<p className="callout">Loading the video studio…</p>}>
           <VideoStudio
-            vendor={shown === wrap ? wrap.name : `${wrap.name}\u00a0· ${shown.name}`}
+            vendor={profile ? `${wrap.name}\u00a0· ${profile.name}` : wrap.name}
             year={year}
             slides={shown.slides}
             textAlternativeId={statsId}
