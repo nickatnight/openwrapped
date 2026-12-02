@@ -160,7 +160,16 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
       ctx.restore()
     }
     drawProgress(ctx, scenes, i, t, frame)
+    // The outro's pill already shows the address.
+    if (!isLast) drawFooter(ctx, frame)
   }
+}
+
+function drawFooter(ctx: Ctx, { pair, w, h, unit }: Frame) {
+  ctx.globalAlpha = 1
+  ctx.font = labelFont(28 * unit)
+  ctx.fillStyle = pair.text
+  ctx.fillText('openwrapped.com', w / 2, h - 56 * unit)
 }
 
 function drawProgress(

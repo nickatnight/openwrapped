@@ -8,7 +8,7 @@ import {
   lineHalfHeight,
   progressBarHeight,
 } from './render'
-import { pairFor } from './theme'
+import { pairFor, theme } from './theme'
 import { buildScenes, cardTimes, type Scenes, totalDuration } from './timeline'
 
 function defined<T>(x: T | null | undefined): T {
@@ -24,6 +24,8 @@ function recordingCtx() {
   let props: Record<string, unknown> = { font: '10px sans-serif', globalAlpha: 1 }
   const saved: (typeof props)[] = []
   const alphas: number[] = []
+  const drawn: { text: string; x: number; y: number; font: string; fill: string; alpha: number }[] =
+    []
   let measured = 0
   const ctx = new Proxy(
     {},
@@ -35,7 +37,17 @@ function recordingCtx() {
               calls.push([key, ...args])
               if (key === 'save') saved.push({ ...props })
               if (key === 'restore') props = saved.pop() ?? props
-              if (key === 'fillText') alphas.push(Number(props.globalAlpha))
+              if (key === 'fillText') {
+                alphas.push(Number(props.globalAlpha))
+                drawn.push({
+                  text: String(args[0]),
+                  x: Number(args[1]),
+                  y: Number(args[2]),
+                  font: String(props.font),
+                  fill: String(props.fillStyle),
+                  alpha: Number(props.globalAlpha),
+                })
+              }
               const size = parseFloat(String(props.font).match(/([0-9.]+)px/)?.[1] ?? '10')
               const spacing = parseFloat(String(props.letterSpacing ?? '0')) || 0
               if (key === 'measureText') {
@@ -51,8 +63,11 @@ function recordingCtx() {
     },
   )
   const texts = () => calls.filter((c) => c[0] === 'fillText').map((c) => c[1])
-  return { ctx: ctx as Ctx, calls, texts, alphas, measured: () => measured }
+  return { ctx: ctx as Ctx, calls, texts, alphas, drawn, measured: () => measured }
 }
+
+const site = 'openwrapped.com'
+const notFooter = (text: unknown) => text !== site
 
 const scenes = buildScenes('Netflix', 2026, [
   { kind: 'stat', title: 'Hours watched', value: 110, detail: '3 viewing sessions' },
@@ -75,7 +90,7 @@ const textAt = (t: number) => {
 }
 
 test('a stat scene draws its title, counted-up value and detail', () => {
-  expect(textAt(into(scenes, 1, 2))).toEqual(['HOURS WATCHED', '110', '3 viewing sessions'])
+  expect(textAt(into(scenes, 1, 2))).toEqual(['HOURS WATCHED', '110', '3 viewing sessions', site])
 })
 
 test('a stat scene shows a partly counted value mid-count', () => {
@@ -232,7 +247,7 @@ const isProgress = (c: unknown[]) => c[0] === 'fillRect' && c[4] === progressBar
 
 const outside = ({ w, h }: { w: number; h: number }, calls: unknown[][]) =>
   placed(calls)
-    .filter(({ what }) => what !== 'corner')
+    .filter(({ what }) => what !== 'corner' && notFooter(what))
     .filter(({ points }) =>
       points.some(
         ([x, y]) =>
@@ -379,6 +394,7 @@ test('a top list draws its title, then a pill per item with rank, label and coun
     '2',
     'The Bear',
     '1 sessions',
+    site,
   ])
 })
 
@@ -463,10 +479,34 @@ const end = totalDuration(share)
 test('the intro shows the year above the vendor name on a tilted card', () => {
   const { ctx, calls, texts } = recordingCtx()
   createRenderer(share, formats[0])(ctx, 2)
-  expect(texts()).toEqual(['Your 2026', 'DoorDash'])
+  expect(texts()).toEqual(['Your 2026', 'DoorDash', site])
   expect(card(calls, pairFor(0).accent).texts).toEqual(['DoorDash'])
   expect(card(calls, pairFor(0).accent).degrees).not.toBe(0)
 })
+
+test.each(formats)(
+  'in $name every card but the end card carries openwrapped.com along the bottom',
+  (format) => {
+    const draw = createRenderer(share, format)
+    const times = cardTimes(share)
+    times.forEach(({ t }, i) => {
+      const { ctx, drawn } = recordingCtx()
+      draw(ctx, t)
+      const footers = drawn.filter((d) => d.text === site)
+      expect(footers, `card ${i}`).toHaveLength(1)
+      if (i === times.length - 1) return
+      const footer = defined(footers[0])
+      expect(footer, `card ${i}`).toMatchObject({
+        x: format.w / 2,
+        font: theme.fonts.label(28),
+        fill: pairFor(i).text,
+        alpha: 1,
+      })
+      expect(footer.y, `card ${i}`).toBeGreaterThan(format.h * 0.9)
+      expect(footer.y, `card ${i}`).toBeLessThan(format.h)
+    })
+  },
+)
 
 test('the outro shows the wrap, its headline stat, top 3 and where to get one', () => {
   const { ctx, texts } = recordingCtx()
@@ -530,7 +570,7 @@ const month = defined(counted[1])
 test('during the lead-in only the label and the lead line show', () => {
   const { ctx, texts, calls } = recordingCtx()
   createRenderer(counted, formats[0])(ctx, into(counted, 1, month.leadIn * 0.6))
-  const [label, ...lead] = texts()
+  const [label, ...lead] = texts().filter(notFooter)
   expect(label).toBe('BUSIEST MONTH')
   expect(lead.join(' ')).toBe('When did you order the most?')
   const content = calls.filter((c) => c[0] === 'roundRect')
@@ -763,7 +803,7 @@ test("during a top list's lead-in only its label and lead show, and pills come a
   const at = (sceneTime: number) => {
     const { ctx, calls, texts } = recordingCtx()
     createRenderer(listed, formats[0])(ctx, list.start + sceneTime)
-    return { calls, texts: texts() }
+    return { calls, texts: texts().filter(notFooter) }
   }
   const lead = at(list.leadIn * 0.6)
   expect(lead.texts[0]).toBe('TOP SHOWS')
@@ -825,7 +865,9 @@ const textsWithSize = (calls: unknown[][]) => {
   let size = 10
   return calls.flatMap((c) => {
     if (c[0] === 'font') size = parseFloat(String(c[1]).match(/([0-9.]+)px/)?.[1] ?? '10')
-    return c[0] === 'fillText' ? [{ text: String(c[1]), size, y: Number(c[3]) }] : []
+    return c[0] === 'fillText' && notFooter(c[1])
+      ? [{ text: String(c[1]), size, y: Number(c[3]) }]
+      : []
   })
 }
 
@@ -870,7 +912,7 @@ test('a portrait top list sets its pills larger than a square one', () => {
 test("the wipe covers the outgoing scene's content rather than sitting under it", () => {
   const { ctx, calls } = recordingCtx()
   render(ctx, scenes[0].duration - 0.15)
-  const lastText = calls.map((c) => c[0]).lastIndexOf('fillText')
+  const lastText = calls.map((c) => c[0] === 'fillText' && notFooter(c[1])).lastIndexOf(true)
   const wipe = calls.findIndex((c) => c[0] === 'fillStyle' && c[1] === lavender)
   expect(wipe).toBeGreaterThan(lastText)
 })
@@ -998,10 +1040,10 @@ test.each(formats)('in $name every card frame shows its scene settled, with no w
     },
   ])
   const expected = [
-    ['Your 2026', 'DoorDash'],
-    ['ORDERS PLACED', '128', '342 items'],
-    ['BUSIEST DAY', 'Fun fact', 'Sunday'],
-    ['TOP RESTAURANTS', ...restaurants, '9 orders', '5 orders'],
+    ['Your 2026', 'DoorDash', site],
+    ['ORDERS PLACED', '128', '342 items', site],
+    ['BUSIEST DAY', 'Fun fact', 'Sunday', site],
+    ['TOP RESTAURANTS', ...restaurants, '9 orders', '5 orders', site],
     ['DoorDash 2026', 'ORDERS PLACED', '128', 'openwrapped.com'],
   ]
   const draw = createRenderer(cards, format)
