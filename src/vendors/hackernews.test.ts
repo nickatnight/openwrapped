@@ -167,9 +167,9 @@ const handle = (raw: string) => {
 
 const secondsAt = (local: string) => new Date(local).getTime() / 1000
 
-const yearStart = 1767225600
-const yearEnd = 1798761600
-const december = 1796083200
+const yearStart = Date.UTC(2026, 0, 1) / 1000
+const yearEnd = Date.UTC(2027, 0, 1) / 1000
+const december = Date.UTC(2026, 11, 1) / 1000
 
 const fullPage = (newest: number, hit: (t: number) => unknown, nbHits = 9000) =>
   hnPage(
@@ -519,13 +519,13 @@ test("every URL a lookup requests is allowed by the build's connect-src", async 
     hn({ stories: [hnPage([])], comments: [hnPage([])], ever: hnPage([], 0) }),
   ]
   const sources = (/connect-src ([^;]*)/.exec(cspFor(undefined).join('; '))?.[1] ?? '').split(' ')
-  const allowed = (url: string) => {
+  const cspAllows = (url: string) => {
     const bare = url.split('?')[0] ?? url
     return sources.some((s) => (s.endsWith('/') ? bare.startsWith(s) : bare === s))
   }
   for (const { get, calls } of lookups) {
     await fetchHackerNews(handle('tptacek'), 2026, get).catch(() => undefined)
     expect(calls.length).toBeGreaterThan(0)
-    expect(calls.map((c) => c.url).filter((u) => !allowed(u))).toEqual([])
+    expect(calls.map((c) => c.url).filter((u) => !cspAllows(u))).toEqual([])
   }
 })
