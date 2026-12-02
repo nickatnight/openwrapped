@@ -7,6 +7,9 @@ import { fetchGithub, type Handle } from '../vendors/github'
 
 export type Wrap = { name: string; slides: Slide[]; error?: string }
 
+// The how-to guides quote this sentence in their troubleshooting.
+export const unsupportedFile = "Didn't find a supported export in that file."
+
 export function useWraps(vendors: Vendor[], year: number) {
   const [loaded, setLoaded] = useState<Loaded[]>([])
   const [github, setGithub] = useState<Wrap>()
@@ -22,7 +25,7 @@ export function useWraps(vendors: Vendor[], year: number) {
       const found = await load(files, vendors)
       if (!found.length)
         setFileError(
-          "Didn't find a supported export in that file. Pick your service under Works with for its step-by-step guide.",
+          `${unsupportedFile} Pick your service under Works with for its step-by-step guide.`,
         )
       setLoaded(found)
     } catch (e) {

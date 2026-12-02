@@ -1,5 +1,6 @@
 import { year } from '../domain'
 import { MakeYourWrap, Section } from './HowTo'
+import { unsupportedFile } from './useWraps'
 
 const file = <code>consumer_order_details.csv</code>
 
@@ -72,7 +73,7 @@ export function HowToDoorDash() {
           That works too: the wrap reads only {file} inside it. Unzipping first just means the page
           gets one file instead of the whole archive.
         </p>
-        <h3>"Didn't find a supported export in that file."</h3>
+        <h3>"{unsupportedFile}"</h3>
         <p>
           The page found no {file}. You may have dropped another file from the archive, or renamed
           it. Drop it under the name DoorDash gave it.

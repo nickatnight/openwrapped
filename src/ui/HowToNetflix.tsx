@@ -1,5 +1,6 @@
 import { year } from '../domain'
 import { MakeYourWrap, Section } from './HowTo'
+import { unsupportedFile } from './useWraps'
 
 const file = <code>ViewingActivity.csv</code>
 
@@ -67,7 +68,7 @@ export function HowToNetflix() {
       </Section>
 
       <Section heading="If it goes wrong">
-        <h3>"Didn't find a supported export in that file."</h3>
+        <h3>"{unsupportedFile}"</h3>
         <p>
           The page found no {file}. You may have dropped another file from the download, or renamed
           it. The file from the Download all link on Netflix's Viewing activity page is a different

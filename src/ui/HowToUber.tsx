@@ -1,5 +1,6 @@
 import { year } from '../domain'
 import { MakeYourWrap, Section } from './HowTo'
+import { unsupportedFile } from './useWraps'
 
 const rides = <code>rider_lifetime_trips-0.csv</code>
 const eats = <code>eats_order_details-0.csv</code>
@@ -74,7 +75,7 @@ export function HowToUber() {
       </Section>
 
       <Section heading="If it goes wrong">
-        <h3>"Didn't find a supported export in that file."</h3>
+        <h3>"{unsupportedFile}"</h3>
         <p>
           The page found neither {rides} nor {eats}. You may have dropped another file from the
           download, or renamed one. If your ZIP holds neither file, the wrap has nothing to read.
