@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import App from './App'
 
@@ -8,6 +8,9 @@ vi.mock('../vendors/gitlab', async () => {
   throw new TypeError('Failed to fetch dynamically imported module')
 })
 
+beforeEach(() => {
+  Element.prototype.scrollIntoView = () => {}
+})
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
