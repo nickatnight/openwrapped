@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 import { analyticsOn } from '../analytics'
 import { year } from '../domain'
-import { optOutStatus } from '../optOut'
+import { optOutIds, optOutStatus } from '../optOut'
 import { sourceNames } from '../vendors/names'
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
@@ -11,17 +11,18 @@ const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(sourceNames
 function OptOut() {
   return (
     <>
-      <p id="privacy-signal" hidden>
+      <p id={optOutIds.signal} hidden>
         Your browser asks sites not to track you (Do Not Track or Global Privacy Control), so your
         visits are never counted. There is nothing to change.
       </p>
-      <div className="choice">
+      <div id={optOutIds.choice} className="choice">
         <label>
-          <input id="count-my-visits" type="checkbox" defaultChecked />
+          {/* A new visitor's state, so nothing shifts; wireOptOut sets the real one on load. */}
+          <input id={optOutIds.box} type="checkbox" defaultChecked />
           Count my visits
         </label>
       </div>
-      <p id="count-status" role="status">
+      <p id={optOutIds.status} role="status">
         {optOutStatus(false)}
       </p>
     </>
