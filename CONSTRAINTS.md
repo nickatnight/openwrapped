@@ -190,10 +190,11 @@ Measured again 2026-12-02 in job 024, for the index page JS, the lazy lookup chu
 The index page JS, CSS and test count were measured again on 2026-12-02, after job 023 was merged with main (jobs 022
 and 024), and again on 2026-12-02 in job 025.
 
-- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 89.031 kB across the
-  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 91.088 kB in all, 0.012 kB under
-  the 91.1 kB cap. Job 025's Netflix profiles added 0.410 kB to main's 88.621 kB: 0.131 kB for the per-profile
-  wraps, 0.148 kB for the two comparison slides, and 0.131 kB for the profile picker and its wiring.
+- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 89.041 kB across the
+  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 91.098 kB in all, 0.002 kB under
+  the 91.1 kB cap. Job 025's Netflix profiles added 0.420 kB to main's 88.621 kB: 0.131 kB for the per-profile
+  wraps, 0.148 kB for the two comparison slides, and 0.141 kB for the profile picker and its wiring, 0.010 kB of
+  that from the polish pass's clearer names and its spelled-out two-or-more rule.
   The next change that adds index page JS has to take bytes out first.
   Main before job 023 measured 88.721 + 2.057 kB on the same build; job 023's guide links in place of
   the export cards took off 0.100 kB. The build without an ID is 0.008 kB smaller on both. Job 021 measured 91.0 kB, 68.7 kB of it React, React DOM and
