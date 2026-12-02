@@ -183,7 +183,7 @@ where this method says 88.3 kB; Astro prints no gzip sizes.
     The owner chose analytics, so it is outside the 2 kB rule.
   - Direction: must not grow by more than 2 kB without a reason in the PR.
     Report the lazy `VideoStudio` chunk in the PR when it changes.
-- CSS: 4.48 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
+- CSS: 4.50 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
   The pre-Astro build's was 4.71 kB by this method. Job 021 added one `@media (scripting: none)` block, which hides
   the opt-out without JS, for 4.76 kB. Job 022 cut it by deleting the HTML-card rules of the hero fan and the `.slide` look.
   Direction: report in the PR when it changes.

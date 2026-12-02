@@ -425,25 +425,30 @@ main {
   grid-area: 1 / 1;
   width: min(44%, 216px);
   height: auto;
-  border-radius: var(--radius-m);
+  /* A circular corner that scales with the 9:16 card, so it stays clear of the frame's progress bars. */
+  border-radius: 8% / 4.5%;
   box-shadow: var(--shadow);
   transition:
     translate 350ms var(--ease-back),
     rotate 350ms var(--ease-back);
   animation: deal 650ms var(--ease-back) both;
 }
+/* Each frame's ground colour from src/video/theme.ts, shown until the image loads. */
 .fan img:nth-child(1) {
+  background: #7c5cfa;
   translate: -50% 6%;
   rotate: -10deg;
   animation-delay: 80ms;
 }
 .fan img.front {
+  background: #ffd84d;
   translate: 0 -2%;
   rotate: 2deg;
   z-index: 1;
   animation-delay: 160ms;
 }
 .fan img:nth-child(3) {
+  background: #6ff2b0;
   translate: 50% 8%;
   rotate: 11deg;
   animation-delay: 240ms;
