@@ -14,14 +14,16 @@ const pages = ['index.html', 'faq/index.html', 'privacy/index.html']
 const parse = (dir: string, file: string) =>
   new DOMParser().parseFromString(readFileSync(join(dir, file), 'utf8'), 'text/html')
 
+// `import("./a.js")` has a `(` before the quote, so dynamic imports never match.
+const STATIC_IMPORT = /(?:\bfrom|\bimport)\s*["'`](\.{1,2}\/[^"'`]+)["'`]/g
+
 function staticScripts(dir: string, file: string) {
   const seen = new Map<string, string>()
   const visit = (path: string) => {
     if (seen.has(path)) return
     const code = readFileSync(join(dir, path), 'utf8')
     seen.set(path, code)
-    for (const [, spec] of code.matchAll(/(?:\bfrom|\bimport)\s*["'`](\.{1,2}\/[^"'`]+)["'`]/g))
-      visit(join(dirname(path), spec ?? ''))
+    for (const [, spec] of code.matchAll(STATIC_IMPORT)) visit(join(dirname(path), spec ?? ''))
   }
   for (const s of parse(dir, file).querySelectorAll('script[src]'))
     visit(new URL(s.getAttribute('src') ?? '', 'https://x/').pathname)
