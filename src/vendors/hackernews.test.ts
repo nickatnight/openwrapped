@@ -315,21 +315,31 @@ const numericFilters = (url: string) => new URL(url).searchParams.get('numericFi
 const commentCalls = (calls: { url: string }[]) =>
   calls.filter((c) => new URL(c.url).searchParams.get('tags')?.startsWith('comment,'))
 
-test('after a full page, the next request moves the window to before its oldest post, and a short page ends the stream', async () => {
+test('after a full page, the next request reads from its oldest second down, a post seen twice counts once, and a short page ends the stream', async () => {
   const first = fullPage(december, hnComment, 1500)
   const oldest = december - 999 * 600
   const { get, calls } = hn({
-    comments: [first, hnPage([hnComment(oldest - 60), hnComment(yearStart)], 1500)],
+    comments: [
+      first,
+      hnPage([hnComment(oldest), hnComment(oldest, 'same-second'), hnComment(yearStart)], 1500),
+    ],
   })
   const slides = await fetchHackerNews(handle('tptacek'), 2026, get)
   expect(commentCalls(calls).map((c) => numericFilters(c.url))).toEqual([
     inYear,
-    `created_at_i>=${yearStart},created_at_i<${oldest}`,
+    `created_at_i>=${yearStart},created_at_i<=${oldest}`,
   ])
   expect(slides.find((s) => s.title === 'Comments')).toMatchObject({ value: 1500 })
   expect(slides.find((s) => s.title === 'Busiest month')).toMatchObject({
     detail: 'In 1004 of your 1502 posts',
   })
+})
+
+test('a full page with no post not already read ends the stream rather than asking again', async () => {
+  const page = fullPage(december, hnComment)
+  const { get, calls } = hn({ comments: [page, page, page] })
+  await fetchHackerNews(handle('tptacek'), 2026, get)
+  expect(commentCalls(calls)).toHaveLength(2)
 })
 
 test('a full page that holds every post the count promised ends the stream', async () => {
@@ -351,7 +361,7 @@ test('a heavy year reads at most 5 pages a stream, 10 requests in all, and says 
     Array.from({ length: 5 }, (_, i) =>
       i === 0
         ? inYear
-        : `created_at_i>=${yearStart},created_at_i<${december - (i * 1000 - 1) * 600}`,
+        : `created_at_i>=${yearStart},created_at_i<=${december - (i * 1000 - 1) * 600}`,
     ),
   )
   expect(summary(slides).slice(0, 4)).toEqual([
@@ -374,7 +384,7 @@ test('every URL a lookup requests is the search path, carrying only the username
   ]
   const allowed: Record<string, RegExp> = {
     tags: /^((story|comment),)?author_tptacek$/,
-    numericFilters: new RegExp(`^created_at_i>=${yearStart},created_at_i<\\d+$`),
+    numericFilters: new RegExp(`^created_at_i>=${yearStart},created_at_i<=?\\d+$`),
     hitsPerPage: /^(1000|0)$/,
     attributesToRetrieve: /^(title,points,created_at_i|created_at_i)$/,
     attributesToHighlight: /^none$/,
@@ -424,6 +434,11 @@ test.each([
   ['a page whose hits are not a list', { stories: [{ ...hnPage([]), hits: {} }] }],
   ['a hit that is not an object', { comments: [hnPage([null])] }],
   ['a comment without a time', { comments: [hnPage([{ objectID: '1' }])] }],
+  ['a comment without an id', { comments: [hnPage([{ created_at_i: december }])] }],
+  [
+    'a comment with a numeric id',
+    { comments: [hnPage([{ created_at_i: december, objectID: 1 }])] },
+  ],
   ['a comment with a time in text', { comments: [hnPage([{ created_at_i: '1796083200' }])] }],
   ['a comment with a fractional time', { comments: [hnPage([hnComment(1796083200.5)])] }],
   ['a story without a title', { stories: [hnPage([{ ...story, title: null }])] }],

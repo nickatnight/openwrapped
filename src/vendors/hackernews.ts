@@ -98,6 +98,12 @@ function hitsOf(body: unknown) {
   return hits
 }
 
+function idOf(hit: unknown) {
+  const id = isRecord(hit) ? hit.objectID : undefined
+  if (typeof id !== 'string') throw unreadable()
+  return id
+}
+
 function timeOf(hit: unknown) {
   const seconds = isRecord(hit) ? hit.created_at_i : undefined
   if (!isCount(seconds)) throw unreadable()
@@ -150,34 +156,42 @@ export async function fetchHackerNews(
   }
 
   const start = Date.UTC(year, 0, 1) / 1000
-  async function stream<T extends { at: Date }>(
+  async function stream<T>(
     tag: 'story' | 'comment',
     attributes: string,
     read: (hit: unknown) => T,
   ) {
+    const seen = new Set<string>()
     const items: T[] = []
     let total = 0
-    let before = Date.UTC(year + 1, 0, 1) / 1000
+    let until = `created_at_i<${Date.UTC(year + 1, 0, 1) / 1000}`
     for (let page = 0; page < maxPages; page++) {
       const body = await json({
         tags: `${tag},author_${handle}`,
-        numericFilters: `created_at_i>=${start},created_at_i<${before}`,
+        numericFilters: `created_at_i>=${start},${until}`,
         hitsPerPage: String(perPage),
         attributesToRetrieve: attributes,
         attributesToHighlight: 'none',
       })
       if (page === 0) total = totalOf(body)
-      const hits = hitsOf(body).map(read)
-      items.push(...hits)
-      if (hits.length < perPage || items.length >= total) break
-      before = Math.min(...hits.map((h) => h.at.getTime() / 1000))
+      const hits = hitsOf(body)
+      const readBefore = items.length
+      for (const hit of hits) {
+        const id = idOf(hit)
+        if (seen.has(id)) continue
+        seen.add(id)
+        items.push(read(hit))
+      }
+      if (hits.length < perPage || items.length >= total || items.length === readBefore) break
+      // A page can end partway through a second, so the next window includes that second again.
+      until = `created_at_i<=${Math.min(...hits.map((hit) => timeOf(hit).getTime() / 1000))}`
     }
     return { read: items, total }
   }
 
   const [stories, comments] = await Promise.all([
     stream('story', 'title,points,created_at_i', storyOf),
-    stream('comment', 'created_at_i', (hit) => ({ at: timeOf(hit) })),
+    stream('comment', 'created_at_i', timeOf),
   ]).catch((error: unknown) => {
     stop.abort()
     throw error
@@ -190,8 +204,5 @@ export async function fetchHackerNews(
         : `No Hacker News user named ${handle}. Usernames are case-sensitive.`,
     )
   }
-  return hackerNewsSlides({
-    stories,
-    comments: { read: comments.read.map((c) => c.at), total: comments.total },
-  })
+  return hackerNewsSlides({ stories, comments })
 }

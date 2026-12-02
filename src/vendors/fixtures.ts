@@ -269,6 +269,9 @@ export const hnStory = (
   created_at_i: number,
   points: number | null = 120,
   title = 'Confusion Attacks: Exploiting Hidden Semantic Ambiguity in Apache HTTP Server',
-) => ({ created_at_i, objectID: '41199092', points, title })
+) => ({ created_at_i, objectID: `${created_at_i}`, points, title })
 
-export const hnComment = (created_at_i: number) => ({ created_at_i, objectID: '42562532' })
+export const hnComment = (created_at_i: number, objectID = `${created_at_i}`) => ({
+  created_at_i,
+  objectID,
+})
