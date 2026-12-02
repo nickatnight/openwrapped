@@ -229,7 +229,7 @@ const builtCss = (dir = site.counted) => {
 }
 
 test("the built CSS is lowered for Vite's default browser targets, as before Astro", () => {
-  // Lightning CSS adds this light-dark() fallback for Safari before 17.5; an 'esnext' build leaves it out.
+  // Lightning CSS lowers color-scheme (index.css :root) with this variable for Safari before 17.5; an 'esnext' build leaves it out.
   expect(builtCss()).toContain('--lightningcss-light:initial')
 })
 
