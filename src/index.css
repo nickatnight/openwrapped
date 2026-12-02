@@ -395,6 +395,7 @@ main {
     forced-color-adjust: none;
     background: SelectedItem;
     color: SelectedItemText;
+    outline-color: Highlight;
   }
 }
 .handle-row {
