@@ -19,7 +19,6 @@ const parse = (dir: string, file: string) =>
 
 const scriptSrcs = (dir: string, file: string) =>
   [...parse(dir, file).querySelectorAll('script[src]')].map((s) => s.getAttribute('src') ?? '')
-// An island's loader imports these two as soon as it runs.
 const islandModules = (dir: string, file: string) =>
   [...parse(dir, file).querySelectorAll('astro-island')].flatMap((island) =>
     ['component-url', 'renderer-url'].map((name) => island.getAttribute(name) ?? ''),
@@ -29,7 +28,6 @@ const staticScripts = (dir: string, file: string) =>
 // React's production builds link every error code to this page.
 const hasReact = (scripts: Map<string, string>) =>
   [...scripts.values()].some((code) => code.includes('https://react.dev/errors/'))
-/** The page's one CSP meta, split into directives; script-src and style-src are Astro's. */
 const policy = (dir: string, file: string) => {
   const metas = parse(dir, file).head.querySelectorAll(
     'meta[http-equiv="content-security-policy" i]',
@@ -91,7 +89,6 @@ describe.each([
         el.matches('meta[http-equiv="content-security-policy" i]'),
       ),
     )
-    // A meta CSP covers only what comes after it; before it are only same-origin icon and font links.
     expect(
       before.filter((el) =>
         el.matches('script, link:not([rel="icon"], [rel="preload"][as="font"])'),
@@ -136,7 +133,6 @@ describe.each([
       expect(script).toContain(sha256(el.textContent ?? ''))
     for (const el of doc.querySelectorAll('style'))
       expect(style).toContain(sha256(el.textContent ?? ''))
-    // A hash can't allow a style attribute.
     expect([...doc.querySelectorAll('[style]')].map((e) => e.outerHTML)).toEqual([])
   })
 })
@@ -184,7 +180,6 @@ test.each(['faq/index.html', 'privacy/index.html'])(
 
 const shipped = (file: string) => [...staticScripts(site.counted, file).values()].join('')
 
-// The build inlines the ID into count.ts's call, so it is in the page's code only if the page runs it.
 test.each(pages)('%s counts the visit', (file) => {
   expect(shipped(file)).toContain(TEST_UMAMI_ID)
 })

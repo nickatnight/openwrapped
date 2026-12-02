@@ -15,14 +15,11 @@ test('the built home page hydrates its pre-rendered app without a mismatch', asy
   assert(island instanceof HTMLElement)
   const heading = screen.getByRole('heading', { level: 1 })
   Element.prototype.scrollIntoView = () => {}
-  // React reports a mismatch, or any error while hydrating, through console.error.
   const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
 
-  // What Astro's island loader does once the chunks arrive, with the shipped renderer.
   await act(async () => hydrate(island)(App, {}, {}, { client: 'load' }))
 
   expect(errors.mock.calls).toEqual([])
-  // Hydrated in place: the build's heading is still the one on screen, and React now handles events.
   expect(screen.getByRole('heading', { level: 1 })).toBe(heading)
   const form = screen.getByLabelText('Or use your GitHub handle').closest('form')
   assert(form)

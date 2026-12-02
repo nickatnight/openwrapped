@@ -15,7 +15,6 @@ declare module 'vitest' {
 
 export default function setup(project: TestProject) {
   const root = mkdtempSync(join(tmpdir(), 'openwrapped-site-'))
-  // Build as CI does, with NODE_ENV unset, rather than under Vitest's NODE_ENV=test.
   const { NODE_ENV: _, ...ciEnv } = process.env
   const build = (name: string, env: Record<string, string>) => {
     const outDir = join(root, name)

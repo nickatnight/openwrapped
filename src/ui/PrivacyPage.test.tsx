@@ -98,7 +98,6 @@ test('before the script runs, the box shows the state most visitors get: ticked 
   expect(toggle().checked).toBe(true)
   const line = document.getElementById(optOutIds.status)
   expect(line?.textContent).toBe(COUNTED)
-  // Not yet a live region, so the script's first write on load isn't announced.
   expect(screen.queryByRole('status')).toBeNull()
   wireOptOut(document)
   expect(screen.getByRole('status')).toBe(line)
@@ -120,7 +119,6 @@ test('opting out sticks across page loads and can be switched back', () => {
   cleanup()
   page()
   expect(toggle().checked).toBe(false)
-  // The static page says "counted"; the script has to overwrite it.
   expect(status()).toBe(OPTED_OUT)
   fireEvent.click(toggle())
   expect(toggle().checked).toBe(true)

@@ -7,7 +7,6 @@ export const optOutStatus = (out: boolean, saved = true) =>
       ? "You're opted out. This browser won't be counted."
       : 'This browser is counted, with no cookies. Untick the box to stop.'
 
-/** The element IDs PrivacyPage renders and wireOptOut drives. */
 export const optOutIds = {
   choice: 'count-choice',
   box: 'count-my-visits',

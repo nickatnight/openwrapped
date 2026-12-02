@@ -23,7 +23,6 @@ function OptOut() {
       </p>
       <div id={optOutIds.choice} className="choice">
         <label>
-          {/* A new visitor's state, so nothing shifts; wireOptOut sets the real one on load. */}
           <input id={optOutIds.box} type="checkbox" defaultChecked />
           Count my visits
         </label>

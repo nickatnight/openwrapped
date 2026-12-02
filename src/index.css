@@ -707,7 +707,6 @@ main {
   font-size: 0.9em;
 }
 
-/* Without scripts nothing is counted and the box can't save; the <noscript> note says so instead. */
 @media (scripting: none) {
   #count-choice,
   #count-status {

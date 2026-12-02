@@ -9,7 +9,6 @@ import { preloadStaticImports } from './src/modulePreload'
 
 let base = '/'
 
-// No calls home from any astro command: telemetry and the npm update check.
 process.env.ASTRO_TELEMETRY_DISABLED ??= '1'
 process.env.ASTRO_DISABLE_UPDATE_CHECK ??= 'true'
 
@@ -23,7 +22,6 @@ export default defineConfig({
     {
       name: 'modulepreload',
       hooks: {
-        // `astro build --base` overrides the config, so read the resolved one.
         'astro:config:done': ({ config }) => {
           base = config.base
         },
@@ -40,7 +38,6 @@ export default defineConfig({
   build: { inlineStylesheets: 'never' },
   vite: {
     envPrefix: 'VITE_',
-    // Astro inlines small import-free scripts, which the CSP (script-src 'self') would block.
     build: { assetsInlineLimit: (file) => (file.endsWith('.js') ? false : undefined) },
     plugins: [
       {

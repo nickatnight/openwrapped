@@ -1,14 +1,11 @@
-// Build-time only: runs from astro.config.ts in Node, never in the browser.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, posix } from 'node:path'
 
-// `import("./a.js")` has a `(` before the quote, so dynamic imports never match.
 const STATIC_IMPORT = /(?:\bfrom|\bimport)\s*["'`](\.{1,2}\/[^"'`]+)["'`]/g
 const SCRIPT_SRC = /<script type="module" src="([^"]+)"/g
 // An island's loader imports its component and renderer only once it runs, so preload them too.
 const ISLAND_URL = /\s(?:component|renderer)-url="([^"]+)"/g
 
-/** The built code of each script and everything it imports statically, keyed by served path. */
 export function staticImports(dist: string, scripts: string[], base = '/') {
   const seen = new Map<string, string>()
   const visit = (path: string) => {
