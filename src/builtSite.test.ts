@@ -14,9 +14,17 @@ const parse = (dir: string, file: string) =>
   new DOMParser().parseFromString(readFileSync(join(dir, file), 'utf8'), 'text/html')
 
 describe.each([
-  { build: 'with an Umami ID', dir: site.counted, id: TEST_UMAMI_ID },
-  { build: 'without an Umami ID', dir: site.uncounted, id: '' },
-])('the site built $build', ({ dir, id }) => {
+  { build: 'with an Umami ID', dir: site.counted, id: TEST_UMAMI_ID, promise: 'page counts only' },
+  { build: 'without an Umami ID', dir: site.uncounted, id: '', promise: 'no tracking' },
+])('the site built $build', ({ dir, id, promise }) => {
+  test.each(pages)('%s ships its header and footer as HTML, true to the build', (file) => {
+    const body = parse(dir, file).body
+    expect(body.querySelector('header nav[aria-label="Site"]')).not.toBeNull()
+    expect(body.querySelector('footer')?.textContent).toContain(
+      `No accounts, no cookies, ${promise}.`,
+    )
+  })
+
   test.each(pages)('%s carries the CSP from cspFor() before anything it governs', (file) => {
     const head = parse(dir, file).head
     const csp = head.querySelectorAll('meta[http-equiv="Content-Security-Policy"]')

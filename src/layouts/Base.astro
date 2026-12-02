@@ -5,13 +5,15 @@ import '@fontsource-variable/fredoka/wght.css'
 import '../index.css'
 
 import { cspFor } from '../csp'
+import { Layout, type Page } from '../ui/Layout'
 
 interface Props {
+  page: Page
   title: string
   description: string
 }
 
-const { title, description } = Astro.props
+const { page, title, description } = Astro.props
 const base = import.meta.env.BASE_URL
 const imageAlt = 'OpenWrapped logo and wordmark with the tagline: Your year, wrapped. From your own data.'
 ---
@@ -46,6 +48,11 @@ const imageAlt = 'OpenWrapped logo and wordmark with the tagline: Your year, wra
     <title>{title}</title>
   </head>
   <body>
-    <slot />
+    <Layout page={page}>
+      <slot />
+    </Layout>
+    <script>
+      import '../count'
+    </script>
   </body>
 </html>
