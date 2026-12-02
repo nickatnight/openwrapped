@@ -12,7 +12,7 @@ import { staticImports } from './modulePreload'
 import { optOutIds } from './optOut'
 
 const site = inject('builtSite')
-const guides = ['how-to/doordash/index.html', 'how-to/netflix/index.html']
+const guides = ['how-to/doordash/index.html', 'how-to/netflix/index.html', 'how-to/uber/index.html']
 const pages = ['index.html', 'faq/index.html', 'privacy/index.html', ...guides]
 
 const parse = (dir: string, file: string) =>
