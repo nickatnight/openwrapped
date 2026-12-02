@@ -717,10 +717,13 @@ main {
 .qa code {
   padding: 0.1em 0.35em;
   overflow-wrap: anywhere;
-  box-decoration-break: clone;
   border-radius: 6px;
   background: var(--surface);
   font-size: 0.9em;
+}
+/* A file name with a hyphen would otherwise break there and read as a word hyphenated to fit. */
+.qa code span {
+  white-space: nowrap;
 }
 
 @media (scripting: none) {

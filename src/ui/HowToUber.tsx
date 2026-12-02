@@ -5,14 +5,14 @@ const rides = (
   <code>
     Rider/
     <wbr />
-    rider_lifetime_trips-0.csv
+    <span>rider_lifetime_trips-0.csv</span>
   </code>
 )
 const eats = (
   <code>
     Eats/
     <wbr />
-    eats_order_details-0.csv
+    <span>eats_order_details-0.csv</span>
   </code>
 )
 
