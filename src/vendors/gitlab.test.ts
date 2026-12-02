@@ -285,14 +285,11 @@ test("push times arrive in UTC and are read on the viewer's clock", async () => 
   const tz = process.env.TZ
   process.env.TZ = 'America/Los_Angeles'
   try {
+    const laOneThirty = '2026-03-02T09:30:00.000Z'
+    const laTwoThirty = '2026-03-02T10:30:00.000Z'
+    const laPreviousEvening = '2026-03-02T01:30:00.000Z'
     const { get } = gitlab({
-      pushes: [
-        [
-          gitlabPush('2026-03-02T09:30:00.000Z'),
-          gitlabPush('2026-03-02T10:30:00.000Z'),
-          gitlabPush('2026-03-02T01:30:00.000Z'),
-        ],
-      ],
+      pushes: [[gitlabPush(laOneThirty), gitlabPush(laTwoThirty), gitlabPush(laPreviousEvening)]],
     })
     const slides = await fetchGitlab(handle('stanhu'), 2026, get)
     expect(slides.find((s) => s.title === 'Late-night pushes')).toMatchObject({ value: 2 })
