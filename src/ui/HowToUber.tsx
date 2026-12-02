@@ -59,9 +59,9 @@ export function HowToUber() {
           </li>
         </ul>
         <p>
-          Fares are shown in the currency of your first completed ride of {year}, and Eats spending
-          in the currency of your first completed order of {year}. If {year} has more than one
-          currency, it is all added up as if it were in that one.
+          Fares are shown in the currency of the first completed {year} ride listed in the file, and
+          Eats spending in the currency of the first completed {year} order listed in the file. If{' '}
+          {year} has more than one currency, it is all added up as if it were in that one.
         </p>
         <p>
           Only rides and orders from {year} count. Uber records them in the local time where they
@@ -83,8 +83,9 @@ export function HowToUber() {
         <p>The files have no completed rides or orders dated {year}, in local time.</p>
         <h3>A total is in the wrong currency</h3>
         <p>
-          The wrap uses the currency of your first completed ride, or first Eats order, of {year}.
-          If you rode or ordered in more than one currency in {year}, the total mixes them.
+          The wrap uses the currency of the first completed {year} ride, or Eats order, listed in
+          the file. If you rode or ordered in more than one currency in {year}, the total mixes
+          them.
         </p>
       </Section>
 

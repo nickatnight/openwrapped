@@ -55,9 +55,9 @@ test('the guide says what is skipped, how money and time are read, and that noth
   render(<HowToUber />)
   const reads = section('What the wrap reads').textContent
   expect(reads).toMatch(/not completed/)
-  expect(reads).toContain(`currency of your first completed ride of ${year}`)
-  expect(reads).toContain(`currency of your first completed order of ${year}`)
-  expect(reads).not.toMatch(/in the file/)
+  // File order, not date order: the parser takes the first matching row and Uber's row order is unconfirmed.
+  expect(reads).toContain(`currency of the first completed ${year} ride listed in the file`)
+  expect(reads).toContain(`currency of the first completed ${year} order listed in the file`)
   expect(reads).toMatch(/local time/)
   expect(reads).toMatch(/2026/)
   expect(reads).toMatch(/nothing is uploaded/i)
@@ -75,7 +75,7 @@ test('troubleshooting covers an unsupported file, an empty year and the currency
     'A total is in the wrong currency',
   ])
   expect(section('If it goes wrong').textContent).toContain(
-    `currency of your first completed ride, or first Eats order, of ${year}`,
+    `currency of the first completed ${year} ride, or Eats order, listed in the file`,
   )
 })
 
