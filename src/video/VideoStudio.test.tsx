@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import axe from 'axe-core'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
 import type { Slide } from '../domain'
+import { playAudio } from './audio'
 import { exportMp4 } from './encode'
 import { composeSoundtrack, sampleRate } from './music'
 import type { BeatReply, BeatRequest } from './soundtrack.worker'
@@ -11,6 +12,7 @@ import { buildScenes, totalDuration } from './timeline'
 import { downloadName, VideoStudio } from './VideoStudio'
 
 vi.mock('./encode', () => ({ exportMp4: vi.fn() }))
+vi.mock('./audio', () => ({ playAudio: vi.fn() }))
 
 test('a download is named for the vendor and year', () => {
   expect(downloadName('Netflix', 2026)).toBe('netflix-2026-wrapped')
@@ -52,7 +54,10 @@ class StubWorker extends EventTarget {
     }
     this.dispatchEvent(new MessageEvent('message', { data }))
   }
-  terminate() {}
+  terminated = false
+  terminate() {
+    this.terminated = true
+  }
 }
 
 beforeEach(() => {
@@ -70,6 +75,9 @@ beforeEach(() => {
   )
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   vi.mocked(exportMp4).mockRejectedValue(new Error('not encoding in jsdom'))
+  vi.mocked(playAudio)
+    .mockReset()
+    .mockReturnValue({ stop: () => {} } as unknown as AudioBufferSourceNode)
 })
 afterEach(() => {
   cleanup()
@@ -82,16 +90,30 @@ const slides: Slide[] = [
   { kind: 'ranking', title: 'Top cities', unit: 'rides', items: [{ label: 'A', count: 2 }] },
 ]
 const duration = totalDuration(buildScenes('Uber', 2026, slides))
-const theBeat = {
-  options: { numberOfChannels: 2, sampleRate: 48000, length: Math.ceil(duration * 48000) },
-  channels: [expect.any(Float32Array), expect.any(Float32Array)],
+const composed = composeSoundtrack(buildScenes('Uber', 2026, slides))
+/** The generated beat for `slides`, sample for sample in both channels. */
+function expectTheBeat(audio: unknown) {
+  assert(audio instanceof StubAudioBuffer, 'expected the generated beat')
+  expect(audio.options).toMatchObject({ numberOfChannels: 2, sampleRate: 48000 })
+  expect(audio.options.length).toBe(Math.ceil(duration * 48000))
+  const same = composed.every((c, ch) => {
+    const got = audio.channels[ch]
+    return got?.length === c.length && c.every((v, i) => v === got[i])
+  })
+  expect(same).toBe(true)
 }
-const studio = () => (
+const studio = (s = slides) => (
   <main>
     <p id="stats">Rides: 110</p>
-    <VideoStudio vendor="Uber" year={2026} slides={slides} textAlternativeId="stats" />
+    <VideoStudio vendor="Uber" year={2026} slides={s} textAlternativeId="stats" />
   </main>
 )
+const exportReady = () =>
+  waitFor(() =>
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Export MP4' }).disabled).toBe(
+      false,
+    ),
+  )
 const upload = (name: string) =>
   fireEvent.change(screen.getByLabelText('Choose audio'), {
     target: { files: [new File(['ID3'], name, { type: 'audio/mpeg' })] },
@@ -103,9 +125,8 @@ const violations = async () =>
 
 async function exportedAudio() {
   vi.mocked(exportMp4).mockClear()
-  const button = screen.getByRole<HTMLButtonElement>('button', { name: 'Export MP4' })
-  await waitFor(() => expect(button.disabled).toBe(false))
-  fireEvent.click(button)
+  await exportReady()
+  fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
   await waitFor(() => expect(exportMp4).toHaveBeenCalledOnce())
   await screen.findByRole('button', { name: 'Export MP4' })
   return vi.mocked(exportMp4).mock.lastCall?.[0].audio
@@ -117,8 +138,7 @@ test('the default beat is the soundtrack until it is removed, and comes back on 
   expect(screen.getByRole('button', { name: 'Remove Default beat' })).toBeTruthy()
   expect(screen.queryByRole('button', { name: 'Use default beat' })).toBeNull()
   const beat = await exportedAudio()
-  expect(beat).toBeInstanceOf(StubAudioBuffer)
-  expect(beat).toMatchObject(theBeat)
+  expectTheBeat(beat)
 
   fireEvent.click(screen.getByRole('button', { name: 'Remove Default beat' }))
   expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull()
@@ -140,7 +160,7 @@ test('an uploaded file replaces the default beat, which can be brought back', as
   await screen.findByRole('button', { name: 'Remove Default beat' })
   const restored = await exportedAudio()
   expect(restored).not.toBe(uploaded)
-  expect(restored).toMatchObject(theBeat)
+  expectTheBeat(restored)
 })
 
 test('a file that fails to decode shows an error and keeps the default beat', async () => {
@@ -156,7 +176,7 @@ test('a file that fails to decode shows an error and keeps the default beat', as
   upload('notes.txt')
   expect((await screen.findByRole('alert')).textContent).toBe("Couldn't read notes.txt as audio.")
   expect(screen.getByRole('button', { name: 'Remove Default beat' })).toBeTruthy()
-  expect(await exportedAudio()).toMatchObject(theBeat)
+  expectTheBeat(await exportedAudio())
 })
 
 test('the soundtrack controls have no axe violations with the default beat and after Remove', async () => {
@@ -226,4 +246,76 @@ test('the soundtrack line says what plays, and focus stays on a soundtrack butto
   expect(status.textContent).toBe('song.mp3')
   focusAndClick('Use default beat')
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove Default beat' }))
+})
+
+test('switching to other slides after the beat is ready exports a beat for the new slides', async () => {
+  const { rerender } = render(studio())
+  expectTheBeat(await exportedAudio())
+
+  const longer: Slide[] = [...slides, { kind: 'stat', title: 'Trips', value: 3 }]
+  rerender(studio(longer))
+  expect(await exportedAudio()).toMatchObject({
+    options: { length: Math.ceil(totalDuration(buildScenes('Uber', 2026, longer)) * 48000) },
+  })
+})
+
+test('a worker that fails leaves a silent studio that can still export', async () => {
+  StubWorker.holdReplies = true
+  render(studio())
+  act(() => {
+    workers[0]?.dispatchEvent(new Event('error'))
+  })
+
+  expect(screen.getByRole('status').textContent).toBe('None. The video is silent.')
+  expect(screen.queryByRole('button', { name: 'Use default beat' })).toBeNull()
+  expect(await exportedAudio()).toBeNull()
+
+  upload('song.mp3')
+  await screen.findByRole('button', { name: 'Remove song.mp3' })
+  expect(screen.queryByRole('button', { name: 'Use default beat' })).toBeNull()
+})
+
+test('Play plays the default beat, resuming a suspended context, and plays nothing after Remove', async () => {
+  const resume = vi.fn(() => Promise.resolve())
+  vi.stubGlobal(
+    'AudioContext',
+    class {
+      state = 'suspended'
+      resume = resume
+      close = () => Promise.resolve()
+    },
+  )
+  render(studio())
+  await exportReady()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Play' }))
+  expect(playAudio).toHaveBeenCalledOnce()
+  const [, buffer, from, length] = vi.mocked(playAudio).mock.lastCall ?? []
+  expectTheBeat(buffer)
+  expect([from, length]).toEqual([0, duration])
+  expect(resume).toHaveBeenCalled()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Pause' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Remove Default beat' }))
+  vi.mocked(playAudio).mockClear()
+  fireEvent.click(screen.getByRole('button', { name: 'Play' }))
+  expect(playAudio).not.toHaveBeenCalled()
+})
+
+test('closing the studio stops its worker', async () => {
+  const { unmount } = render(studio())
+  await exportReady()
+  unmount()
+  expect(workers.map((w) => w.terminated)).toEqual([true])
+})
+
+test('the soundtrack group is described by what plays', async () => {
+  render(studio())
+  expect(
+    screen.getByRole('group', { name: 'Soundtrack', description: 'Default beat' }),
+  ).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Remove Default beat' }))
+  expect(
+    screen.getByRole('group', { name: 'Soundtrack', description: 'None. The video is silent.' }),
+  ).toBeTruthy()
 })

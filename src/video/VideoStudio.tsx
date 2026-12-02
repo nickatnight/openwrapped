@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 
 import type { Slide } from '../domain'
 import { glyphsDrawn } from './fonts'
@@ -44,6 +44,7 @@ export function VideoStudio({
   const render = useMemo(() => createRenderer(scenes, format), [scenes, format])
   const soundtrack = useSoundtrack(setError, scenes)
   const firstSoundtrackButton = useRef<HTMLButtonElement>(null)
+  const soundtrackNow = useId()
   const fontText = useMemo(() => glyphsDrawn(scenes), [scenes])
   const { canvas, playing, toggle, pause } = usePlayback(render, duration, soundtrack.play, {
     posterTime: scenes[0].duration / 2,
@@ -110,9 +111,9 @@ export function VideoStudio({
             ))}
           </select>
         </label>
-        <fieldset className="field soundtrack">
+        <fieldset className="field soundtrack" aria-describedby={soundtrackNow}>
           <legend>Soundtrack</legend>
-          <p className="soundtrack-now" role="status">
+          <p id={soundtrackNow} className="soundtrack-now" role="status">
             {soundtrack.name ?? 'None. The video is silent.'}
           </p>
           <div className="actions">

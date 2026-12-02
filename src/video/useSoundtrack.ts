@@ -16,7 +16,13 @@ function useDefaultBeat(scenes: Scenes, wanted: boolean) {
   const [failed, setFailed] = useState(false)
   const buffer = beat?.scenes === scenes ? beat.buffer : null
 
-  useEffect(() => () => worker.current?.terminate(), [])
+  useEffect(
+    () => () => {
+      worker.current?.terminate()
+      worker.current = null
+    },
+    [],
+  )
 
   useEffect(() => {
     if (!wanted || buffer || failed || !canMakeBeat()) return
