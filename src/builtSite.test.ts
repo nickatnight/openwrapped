@@ -10,9 +10,11 @@ import { TEST_UMAMI_ID } from './builtSite.setup'
 import { cspFor } from './csp'
 import { staticImports } from './modulePreload'
 import { optOutIds } from './optOut'
+import { vendors } from './vendors'
 
 const site = inject('builtSite')
-const guides = ['how-to/doordash/index.html', 'how-to/netflix/index.html', 'how-to/uber/index.html']
+// From the vendor list, so a vendor whose guide page isn't built fails here.
+const guides = vendors.map((v) => `${v.guide}index.html`)
 const pages = ['index.html', 'faq/index.html', 'privacy/index.html', ...guides]
 
 const parse = (dir: string, file: string) =>
