@@ -790,7 +790,11 @@ main {
 }
 
 .video {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  width: fit-content;
+  max-width: 100%;
   gap: var(--s3);
   margin-top: var(--s2);
   padding: var(--s3);
@@ -798,15 +802,8 @@ main {
   background: var(--surface);
   animation: rise 350ms var(--ease-out) both;
 }
-@media (min-width: 900px) {
-  .video {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    width: fit-content;
-    max-width: 100%;
-  }
-}
 .video canvas {
+  flex: 0 1 auto;
   display: block;
   max-width: 100%;
   max-height: min(70vh, 560px);
@@ -821,9 +818,12 @@ main {
 }
 
 .controls {
+  flex: 1 1 15rem;
   display: grid;
   gap: var(--s2);
   align-content: start;
+  /* A fixed width, so the panel doesn't resize when a busy label is shorter. */
+  width: 420px;
   max-width: 420px;
 }
 .field {
@@ -859,7 +859,7 @@ main {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s1);
-  margin-top: var(--s1);
+  margin-bottom: var(--s1);
 }
 
 .button {

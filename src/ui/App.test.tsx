@@ -76,7 +76,10 @@ test('a wrap shows its video studio with no click, and its stats only as text fo
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   const netflix = await sectionNamed('Netflix 2026')
-  expect(await within(netflix).findByRole('button', { name: 'Export MP4' })).toBeTruthy()
+  const exportButton = await within(netflix).findByRole('button', { name: 'Export MP4' })
+  // The actions come first after the preview, so they also come first in tab order.
+  const size = within(netflix).getByRole('combobox', { name: 'Size' })
+  expect(exportButton.compareDocumentPosition(size) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   const preview = within(netflix).getByRole('img', { name: 'Netflix 2026 video preview' })
   expect(within(netflix).queryByText('Make a video')).toBeNull()
   expect(netflix.querySelector('details')).toBeNull()

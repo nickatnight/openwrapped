@@ -71,6 +71,23 @@ export function VideoStudio({
         aria-describedby={textAlternativeId}
       />
       <div className="controls">
+        <div className="actions">
+          <button type="button" className="button secondary" onClick={toggle} disabled={busy}>
+            {playing ? 'Pause' : 'Play'}
+          </button>
+          <button type="button" className="button secondary" onClick={onSaveCards} disabled={busy}>
+            {saving ? 'Making cards…' : 'Download cards'}
+          </button>
+          <button type="button" className="button primary" onClick={onExport} disabled={busy}>
+            {exporting ? 'Exporting…' : 'Export MP4'}
+          </button>
+        </div>
+        {exporting && <progress value={progress} aria-label="Export progress" />}
+        {error && (
+          <p role="alert" className="callout callout-error">
+            {error}
+          </p>
+        )}
         <label className="field">
           <span>Size</span>
           <select
@@ -103,23 +120,6 @@ export function VideoStudio({
           >
             Remove {soundtrack.audio.name}
           </button>
-        )}
-        <div className="actions">
-          <button type="button" className="button secondary" onClick={toggle} disabled={busy}>
-            {playing ? 'Pause' : 'Play'}
-          </button>
-          <button type="button" className="button secondary" onClick={onSaveCards} disabled={busy}>
-            {saving ? 'Making cards…' : 'Download cards'}
-          </button>
-          <button type="button" className="button primary" onClick={onExport} disabled={busy}>
-            {exporting ? 'Exporting…' : 'Export MP4'}
-          </button>
-        </div>
-        {exporting && <progress value={progress} aria-label="Export progress" />}
-        {error && (
-          <p role="alert" className="callout callout-error">
-            {error}
-          </p>
         )}
       </div>
     </div>
