@@ -211,8 +211,8 @@ reader behind `import()` and parsed a Netflix export once per drop.
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
   (87.3 kB): the inline loader, and 1.7 kB of chunks for the renderer and React split across more files. In return the
   app's HTML is rendered at build time and hydrated. The 91.1 kB cap is under "Tests and build".
-  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.558 kB, and a 0.7 kB
-    `fonts` chunk fetched beside it. Job 028's openwrapped.com footer on every scene but the outro added 0.045 kB to
+  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.569 kB, and a 0.7 kB
+    `fonts` chunk fetched beside it. Job 028's openwrapped.com footer on every scene but the outro added 0.056 kB to
     main's 67.513 kB (job 025's download name rule, end card heading fit and playhead reset, and its import of the
     `browser` chunk once the file reader moved out of the index page).
     Both load only after a drop or a lookup.
