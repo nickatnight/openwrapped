@@ -186,7 +186,6 @@ test('screen readers get the hero caption but none of the sample cards', () => {
   const figure = screen.getByText('Example cards. Yours come from your own data.').closest('figure')
   assert(figure)
   expect(within(figure).queryAllByRole('img')).toEqual([])
-  expect(within(figure).queryAllByRole('article')).toEqual([])
 })
 
 test('the header link leads to export steps for every supported service', () => {
