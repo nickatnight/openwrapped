@@ -77,7 +77,8 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
       {wrap.slides.length > 0 && (
         <Suspense fallback={<p className="callout">Loading the video studio…</p>}>
           <VideoStudio
-            vendor={shown === wrap ? wrap.name : `${wrap.name} · ${shown.name}`}
+            // A no-break space keeps the dot beside the vendor when the video wraps the name.
+            vendor={shown === wrap ? wrap.name : `${wrap.name}\u00a0· ${shown.name}`}
             year={year}
             slides={shown.slides}
             textAlternativeId={statsId}

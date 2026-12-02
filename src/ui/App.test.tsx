@@ -1153,7 +1153,7 @@ test('a shared Netflix account gets a profile picker that swaps the wrap and its
 
   fireEvent.click(within(picker).getByRole('radio', { name: 'Sam' }))
   const preview = await within(netflix).findByRole('img', {
-    name: 'Netflix · Sam 2026 video preview',
+    name: 'Netflix\u00a0· Sam 2026 video preview',
   })
   expect(statTitles(netflix)).toEqual([
     'Hours watched',
@@ -1185,7 +1185,7 @@ test('dropping a new file sets the profile picker back to Everyone', async () =>
   dropHousehold()
   const netflix = await sectionNamed('Netflix 2026')
   fireEvent.click(within(netflix).getByRole('radio', { name: 'Alex' }))
-  await within(netflix).findByRole('img', { name: 'Netflix · Alex 2026 video preview' })
+  await within(netflix).findByRole('img', { name: 'Netflix\u00a0· Alex 2026 video preview' })
   dropHousehold()
   await within(netflix).findByRole('img', { name: 'Netflix 2026 video preview' })
   expect(within(netflix).getByRole('radio', { name: 'Everyone' })).toHaveProperty('checked', true)
@@ -1202,6 +1202,8 @@ test('the page has no axe violations with the profile picker, before and after p
   await within(netflix).findByRole('combobox', { name: 'Size' })
   expect(await violations()).toEqual([])
   fireEvent.click(within(netflix).getByRole('radio', { name: 'Unknown profile' }))
-  await within(netflix).findByRole('img', { name: 'Netflix · Unknown profile 2026 video preview' })
+  await within(netflix).findByRole('img', {
+    name: 'Netflix\u00a0· Unknown profile 2026 video preview',
+  })
   expect(await violations()).toEqual([])
 })

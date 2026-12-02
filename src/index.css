@@ -341,7 +341,8 @@ main {
   border-radius: 999px;
   background: var(--surface);
 }
-.handle-sources label {
+.handle-sources label,
+.profiles label {
   position: relative;
   padding: 0.3rem 0.9rem;
   border-radius: 999px;
@@ -350,14 +351,16 @@ main {
     background-color 150ms var(--ease-out),
     color 150ms var(--ease-out);
 }
-.handle-sources label:has(:checked) {
+.handle-sources label:has(:checked),
+.profiles label:has(:checked) {
   background: var(--ink);
   color: var(--bg);
 }
 .handle:not([aria-busy='true']) .handle-sources label:not(:has(:checked)):hover {
   background: var(--raised);
 }
-.handle-sources label:has(:focus-visible) {
+.handle-sources label:has(:focus-visible),
+.profiles label:has(:focus-visible) {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -367,9 +370,10 @@ main {
 .handle[aria-busy='true'] .handle-sources label:not(:has(:checked)) {
   color: var(--muted);
 }
-/* Forced colors drop the fill, and the radio is hidden, so the picked source needs a system colour. */
+/* Forced colors drop the fill, and the radio is hidden, so the picked option needs a system colour. */
 @media (forced-colors: active) {
-  .handle-sources label:has(:checked) {
+  .handle-sources label:has(:checked),
+  .profiles label:has(:checked) {
     forced-color-adjust: none;
     background: SelectedItem;
     color: SelectedItemText;
@@ -568,6 +572,32 @@ main {
 }
 .wrap h2 {
   margin: 0 0 var(--s3);
+}
+
+.profiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+  min-width: 0;
+  margin: 0 0 var(--s3);
+  padding: 0;
+  border: 0;
+}
+/* Floated, the legend lays out as a flex item, so the options wrap beside it. */
+.profiles legend {
+  float: left;
+  margin-right: 0.25rem;
+  padding: 0;
+  font-weight: 700;
+}
+.profiles label {
+  background: var(--surface);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.profiles label:not(:has(:checked)):hover {
+  background: var(--raised);
 }
 
 .slide .detail {
