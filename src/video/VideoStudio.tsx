@@ -43,7 +43,7 @@ export function VideoStudio({
   const [error, setError] = useState('')
   const render = useMemo(() => createRenderer(scenes, format), [scenes, format])
   const soundtrack = useSoundtrack(setError, duration)
-  const firstSoundtrackButton = useRef<HTMLButtonElement>(null)
+  const removeOrUseDefaultButton = useRef<HTMLButtonElement>(null)
   const soundtrackNow = useId()
   const fontText = useMemo(() => glyphsDrawn(scenes), [scenes])
   const { canvas, playing, toggle, pause } = usePlayback(render, duration, soundtrack.play, {
@@ -132,7 +132,7 @@ export function VideoStudio({
             </label>
             {(soundtrack.name || soundtrack.canPickDefault) && (
               <button
-                ref={firstSoundtrackButton}
+                ref={removeOrUseDefaultButton}
                 type="button"
                 className="button secondary"
                 onClick={soundtrack.name ? soundtrack.remove : soundtrack.pickDefault}
@@ -148,7 +148,7 @@ export function VideoStudio({
                 className="button secondary"
                 onClick={() => {
                   soundtrack.pickDefault()
-                  firstSoundtrackButton.current?.focus()
+                  removeOrUseDefaultButton.current?.focus()
                 }}
                 disabled={busy}
               >
