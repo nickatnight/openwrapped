@@ -9,7 +9,7 @@ export type Wrap = { name: string; slides: Slide[]; error?: string }
 
 export function useWraps(vendors: Vendor[], year: number) {
   const [loaded, setLoaded] = useState<Loaded[]>([])
-  const [handleWraps, setHandleWraps] = useState(new Map<string, Wrap>())
+  const [handleWraps, setHandleWraps] = useState(() => new Map<string, Wrap>())
   const [fileError, setFileError] = useState('')
   const [lookupError, setLookupError] = useState('')
   const [busy, setBusy] = useState(false)
