@@ -19,11 +19,9 @@ export function HowToUber() {
         <h3>On the web</h3>
         <ol>
           <li>
-            Go to{' '}
-            <a href="https://myprivacy.uber.com/exploreyourdata/download">
-              myprivacy.uber.com/exploreyourdata/download
-            </a>{' '}
-            and sign in.
+            Go to Download Your Data at{' '}
+            <a href="https://myprivacy.uber.com/exploreyourdata/download">myprivacy.uber.com</a> and
+            sign in.
           </li>
           <li>Follow the steps on that page.</li>
         </ol>
