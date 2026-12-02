@@ -194,12 +194,12 @@ The index page JS, CSS and test count were measured again on 2026-12-02, after j
 and 024), and again on 2026-12-02 in job 025, after its round 1 review fixes and after its rework moved the file
 reader behind `import()` and parsed a Netflix export once per drop.
 
-- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 84.860 kB across the
-  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 86.917 kB in all, 4.183 kB under
+- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 84.854 kB across the
+  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 86.911 kB in all, 4.189 kB under
   the 91.1 kB cap. Job 025's rework took off 4.202 kB by loading the file reader and fflate on the first drop
   (see the lazy chunks below), then added 0.021 kB to parse a Netflix export once per drop, not twice: one
-  `wrap()` call returns the slides and the per-profile wraps together. The polish pass's playhead change took
-  0.001 kB off, through the VideoStudio chunk's new hash. Before that, job 025's Netflix profiles added 0.421 kB to main's 88.621 kB: 0.131 kB
+  `wrap()` call returns the slides and the per-profile wraps together. The polish pass took 0.007 kB off: 0.001 kB
+  through the VideoStudio chunk's new hash, and 0.006 kB by adding both comparison slides in one `splice`. Before that, job 025's Netflix profiles added 0.421 kB to main's 88.621 kB: 0.131 kB
   for the per-profile wraps, 0.148 kB for the two comparison slides, and 0.141 kB for the profile picker and its
   wiring, 0.010 kB of that from the polish pass's clearer names and its spelled-out two-or-more rule, and 0.001 kB
   for the VideoStudio chunk's new hash in the index page's import (round 1 changed the renderer).
