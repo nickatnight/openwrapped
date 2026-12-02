@@ -14,14 +14,12 @@ const pages = ['index.html', 'faq/index.html', 'privacy/index.html']
 const parse = (dir: string, file: string) =>
   new DOMParser().parseFromString(readFileSync(join(dir, file), 'utf8'), 'text/html')
 
-/** Every JS file a page loads before any import(): its module scripts and their static imports. */
 function staticScripts(dir: string, file: string) {
   const seen = new Map<string, string>()
   const visit = (path: string) => {
     if (seen.has(path)) return
     const code = readFileSync(join(dir, path), 'utf8')
     seen.set(path, code)
-    // Static imports only: `import"./x.js"` and `from"./x.js"`, not `import("./x.js")`.
     for (const [, spec] of code.matchAll(/(?:\bfrom|\bimport)\s*["'`](\.{1,2}\/[^"'`]+)["'`]/g))
       visit(join(dirname(path), spec ?? ''))
   }

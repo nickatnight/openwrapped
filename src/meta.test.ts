@@ -14,7 +14,6 @@ const publicPngs = Object.fromEntries(
   ).map(([path, dataUrl]) => [path.replace('../public', ''), dataUrl]),
 )
 
-// The tags come from one layout, so the test reads the pages the build wrote.
 const dist = inject('builtSite').counted
 const pages = [
   { file: 'index.html', url: 'https://openwrapped.com/' },

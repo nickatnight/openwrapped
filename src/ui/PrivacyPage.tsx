@@ -8,7 +8,6 @@ import { sourceNames } from '../vendors/names'
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
 const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(sourceNames)
 
-// Static HTML for the build; src/optOut.ts sets the real state and handles the box.
 function OptOut() {
   return (
     <>

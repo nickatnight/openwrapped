@@ -7,7 +7,6 @@ import { wireOptOut } from '../optOut'
 import { Layout } from './Layout'
 import { PrivacyPage } from './PrivacyPage'
 
-// As shipped: the page is static HTML, then the opt-out script runs on it.
 const staticPage = () =>
   render(
     <Layout page="privacy">

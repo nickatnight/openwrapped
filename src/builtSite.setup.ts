@@ -13,8 +13,6 @@ declare module 'vitest' {
   }
 }
 
-// Tests over the built pages need a real `astro build`: inlining, bundling and the CSP meta only
-// happen there. Two builds, with and without an Umami ID, into a temp dir removed after the run.
 export default function setup(project: TestProject) {
   const root = mkdtempSync(join(tmpdir(), 'openwrapped-site-'))
   const build = (name: string, umamiId: string) => {

@@ -5,7 +5,6 @@ export default defineConfig({
   site: 'https://openwrapped.com',
   base: '/',
   integrations: [react()],
-  // The CSP allows no inline style or script, so nothing gets inlined into the HTML.
   build: { inlineStylesheets: 'never' },
   vite: {
     envPrefix: 'VITE_',

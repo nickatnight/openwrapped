@@ -2,7 +2,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 const trackers = () => document.querySelectorAll('script[data-website-id]')
-// The script counts on import, as when a page loads it.
 const loadPage = () => import('./count')
 
 beforeEach(() => {
