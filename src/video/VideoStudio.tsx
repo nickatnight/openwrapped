@@ -42,7 +42,7 @@ export function VideoStudio({
   const [format, setFormat] = useState(formats[0])
   const [error, setError] = useState('')
   const render = useMemo(() => createRenderer(scenes, format), [scenes, format])
-  const soundtrack = useSoundtrack(setError, scenes)
+  const soundtrack = useSoundtrack(setError, duration)
   const firstSoundtrackButton = useRef<HTMLButtonElement>(null)
   const soundtrackNow = useId()
   const fontText = useMemo(() => glyphsDrawn(scenes), [scenes])

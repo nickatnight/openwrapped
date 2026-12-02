@@ -49,7 +49,7 @@ class StubWorker extends EventTarget {
   reply(request: BeatRequest) {
     const data: BeatReply = {
       id: request.id,
-      channels: composeSoundtrack(request.scenes),
+      channels: composeSoundtrack(request.duration),
       sampleRate,
     }
     this.dispatchEvent(new MessageEvent('message', { data }))
@@ -90,7 +90,7 @@ const slides: Slide[] = [
   { kind: 'ranking', title: 'Top cities', unit: 'rides', items: [{ label: 'A', count: 2 }] },
 ]
 const duration = totalDuration(buildScenes('Uber', 2026, slides))
-const composed = composeSoundtrack(buildScenes('Uber', 2026, slides))
+const composed = composeSoundtrack(duration)
 /** The generated beat for `slides`, sample for sample in both channels. */
 function expectTheBeat(audio: unknown) {
   assert(audio instanceof StubAudioBuffer, 'expected the generated beat')
@@ -200,7 +200,7 @@ test('without an audio encoder the default beat exports silent, but an uploaded 
   expect(await exportedAudio()).toBe(uploaded)
 })
 
-test('the beat is made in a worker: Export waits for it, and a reply for replaced scenes is dropped', async () => {
+test('the beat is made in a worker: Export waits for it, and a reply for an old length is dropped', async () => {
   StubWorker.holdReplies = true
   const studio = (s: Slide[]) => (
     <VideoStudio vendor="Uber" year={2026} slides={s} textAlternativeId="stats" />

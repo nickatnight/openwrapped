@@ -2,19 +2,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { playAudio } from './audio'
 import type { BeatReply, BeatRequest } from './soundtrack.worker'
-import type { Scenes } from './timeline'
 
 type Audio = { name: string; buffer: AudioBuffer }
 
 const defaultBeatName = 'Default beat'
 const canMakeBeat = () => typeof AudioBuffer === 'function' && typeof Worker === 'function'
 
-function useDefaultBeat(scenes: Scenes, wanted: boolean) {
+function useDefaultBeat(duration: number, wanted: boolean) {
   const worker = useRef<Worker | null>(null)
   const lastRequest = useRef(0)
-  const [beat, setBeat] = useState<{ scenes: Scenes; buffer: AudioBuffer } | null>(null)
+  const [beat, setBeat] = useState<{ duration: number; buffer: AudioBuffer } | null>(null)
   const [failed, setFailed] = useState(false)
-  const buffer = beat?.scenes === scenes ? beat.buffer : null
+  const buffer = beat?.duration === duration ? beat.buffer : null
 
   useEffect(
     () => () => {
@@ -42,25 +41,25 @@ function useDefaultBeat(scenes: Scenes, wanted: boolean) {
       })
       made.copyToChannel(left, 0)
       made.copyToChannel(right, 1)
-      setBeat({ scenes, buffer: made })
+      setBeat({ duration, buffer: made })
     }
     const onError = () => setFailed(true)
     w.addEventListener('message', onReply)
     w.addEventListener('error', onError)
-    w.postMessage({ id, scenes } satisfies BeatRequest)
+    w.postMessage({ id, duration } satisfies BeatRequest)
     return () => {
       w.removeEventListener('message', onReply)
       w.removeEventListener('error', onError)
     }
-  }, [scenes, wanted, buffer, failed])
+  }, [duration, wanted, buffer, failed])
 
   return { buffer, available: canMakeBeat() && !failed }
 }
 
-export function useSoundtrack(setError: (message: string) => void, scenes: Scenes) {
+export function useSoundtrack(setError: (message: string) => void, duration: number) {
   const ctx = useRef<AudioContext | null>(null)
   const [picked, setPicked] = useState<Audio | 'default' | null>('default')
-  const beat = useDefaultBeat(scenes, picked === 'default')
+  const beat = useDefaultBeat(duration, picked === 'default')
   const selected = picked === 'default' ? (beat.available ? defaultBeatName : null) : picked?.name
   const audio = useMemo(
     () =>

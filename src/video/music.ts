@@ -1,5 +1,3 @@
-import { type Scenes, totalDuration } from './timeline'
-
 export const sampleRate = 48000
 const bpm = 120
 const beat = 60 / bpm
@@ -192,8 +190,8 @@ function groove(): Stereo {
 
 let cachedLoop: Stereo | undefined
 
-export function composeSoundtrack(scenes: Scenes): Stereo {
-  const length = Math.ceil(totalDuration(scenes) * sampleRate)
+export function composeSoundtrack(duration: number): Stereo {
+  const length = Math.ceil(duration * sampleRate)
   cachedLoop ??= groove()
   const out: Stereo = [new Float32Array(length), new Float32Array(length)]
   for (let atSample = 0; atSample < length; atSample += loopLength * sampleRate)
