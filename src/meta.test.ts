@@ -20,6 +20,7 @@ const pages = [
   { file: 'faq/index.html', url: 'https://openwrapped.com/faq/' },
   { file: 'privacy/index.html', url: 'https://openwrapped.com/privacy/' },
   { file: 'how-to/doordash/index.html', url: 'https://openwrapped.com/how-to/doordash/' },
+  { file: 'how-to/netflix/index.html', url: 'https://openwrapped.com/how-to/netflix/' },
 ].map((page) => ({ ...page, html: readFileSync(join(dist, page.file), 'utf8') }))
 
 function parse(html: string) {
