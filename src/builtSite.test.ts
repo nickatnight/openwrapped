@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
@@ -96,3 +96,13 @@ test.each(['faq/index.html', 'privacy/index.html'])(
     expect(gzipKb(scripts)).toBeLessThan(2)
   },
 )
+
+test("the built CSS is lowered for Vite's default browser targets, as before Astro", () => {
+  const assets = join(site.counted, '_astro')
+  const css = readdirSync(assets)
+    .filter((file) => file.endsWith('.css'))
+    .map((file) => readFileSync(join(assets, file), 'utf8'))
+    .join('')
+  // Safari before 17 needs the prefix; an 'esnext' build drops it.
+  expect(css).toContain('-webkit-hyphens:auto')
+})

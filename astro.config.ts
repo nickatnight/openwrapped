@@ -10,5 +10,13 @@ export default defineConfig({
   vite: {
     envPrefix: 'VITE_',
     build: { assetsInlineLimit: (file) => (file.endsWith('.js') ? false : undefined) },
+    plugins: [
+      {
+        // Astro builds for 'esnext'; keep Vite's default so JS and CSS (extracted in the server
+        // build) still get lowered and prefixed for the browsers the site supported before Astro.
+        name: 'browser-target',
+        configEnvironment: () => ({ build: { target: 'baseline-widely-available' } }),
+      },
+    ],
   },
 })
