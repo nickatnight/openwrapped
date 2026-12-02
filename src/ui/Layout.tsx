@@ -5,7 +5,7 @@ import { sourceNames } from '../vendors/names'
 
 const base = import.meta.env.BASE_URL
 
-export type Page = 'home' | 'faq' | 'privacy'
+export type Page = 'home' | 'faq' | 'privacy' | 'how-to'
 
 export function Layout({ page, children }: { page: Page; children: ReactNode }) {
   const link = (to: Exclude<Page, 'home'>, label: string) => (

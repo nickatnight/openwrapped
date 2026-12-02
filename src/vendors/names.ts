@@ -1,3 +1,5 @@
-// The registry's names without its parsers, so the FAQ and privacy pages don't ship papaparse. names.test.ts keeps them in step.
-export const vendorNames = ['Netflix', 'Uber', 'DoorDash']
-export const sourceNames = [...vendorNames, 'GitHub', 'GitLab']
+import { vendors } from '.'
+import { handleSources } from './handles'
+
+export const vendorNames = vendors.map((v) => v.name)
+export const sourceNames = [...vendorNames, ...handleSources.map((s) => s.name)]

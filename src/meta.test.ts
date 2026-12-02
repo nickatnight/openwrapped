@@ -4,6 +4,8 @@ import { join } from 'node:path'
 
 import { expect, inject, test } from 'vitest'
 
+import { vendors } from './vendors'
+
 const publicPngs = Object.fromEntries(
   Object.entries(
     import.meta.glob<string>('../public/*.png', {
@@ -19,6 +21,10 @@ const pages = [
   { file: 'index.html', url: 'https://openwrapped.com/' },
   { file: 'faq/index.html', url: 'https://openwrapped.com/faq/' },
   { file: 'privacy/index.html', url: 'https://openwrapped.com/privacy/' },
+  ...vendors.map((v) => ({
+    file: `${v.guide}index.html`,
+    url: `https://openwrapped.com/${v.guide}`,
+  })),
 ].map((page) => ({ ...page, html: readFileSync(join(dist, page.file), 'utf8') }))
 
 function parse(html: string) {

@@ -16,6 +16,7 @@ import {
   uberTrips,
   uberTripsCsv,
 } from '../vendors/fixtures'
+import { handleSources } from '../vendors/handles'
 import App from './App'
 import { Layout } from './Layout'
 
@@ -164,14 +165,25 @@ test('a drag after a drop still resets when it leaves', async () => {
   expect(within(dropZone).queryByText(/let go/i)).toBeNull()
 })
 
-test('each service card shows its export steps in full', () => {
+const guides = [
+  ['Netflix', 'how-to/netflix/'],
+  ['Uber', 'how-to/uber/'],
+  ['DoorDash', 'how-to/doordash/'],
+]
+
+test('each works-with pill links to its guide, and every handle source stays plain text', () => {
   render(<App />)
-  const cards = document.querySelectorAll('#how .vendors li')
-  expect([...cards].map((li) => li.querySelector('p')?.textContent)).toEqual([
-    ...vendors.map((v) => v.how),
-    'Nothing to export. Pick GitHub and type your handle under the drop zone.',
-    'Nothing to export. Pick GitLab and type your handle under the drop zone.',
-  ])
+  const worksWith = screen.getByText('Works with').parentElement
+  assert(worksWith)
+  expect(within(worksWith).getAllByRole('link')).toHaveLength(guides.length)
+  for (const [name, path] of guides)
+    expect(
+      within(worksWith)
+        .getByRole('link', { name: `${name} guide` })
+        .getAttribute('href'),
+    ).toBe(`${import.meta.env.BASE_URL}${path}`)
+  for (const { name } of handleSources)
+    expect(within(worksWith).getByText(name).closest('a'), name).toBeNull()
 })
 
 test('the drop zone says it is reading while files load', async () => {
@@ -209,9 +221,22 @@ test('the header link leads to export steps for every supported service', () => 
   assert(href)
   const guide = document.querySelector<HTMLElement>(href)
   assert(guide)
-  expect(within(guide).getAllByRole('list')[0]?.children).toHaveLength(3)
-  for (const name of [...vendors.map((v) => v.name), 'GitHub', 'GitLab'])
-    expect(within(guide).getByRole('heading', { name })).toBeTruthy()
+  const steps = within(guide).getAllByRole('list')
+  expect(steps).toHaveLength(1)
+  expect(steps[0]?.children).toHaveLength(3)
+  const firstStep = steps[0]?.children[0] as HTMLElement
+  expect(within(firstStep).getAllByRole('link')).toHaveLength(guides.length)
+  for (const [name, path] of guides)
+    expect(within(firstStep).getByRole('link', { name }).getAttribute('href')).toBe(
+      `${import.meta.env.BASE_URL}${path}`,
+    )
+  const noExport = within(firstStep).getByText(/no export/)
+  expect(noExport.textContent).toBe(
+    'GitHub and GitLab need no export: type your handle under the drop zone.',
+  )
+  for (const { name } of handleSources) expect(noExport.textContent).toContain(name)
+  expect(guide.textContent).toMatch(/lets you download the file when it's ready/)
+  expect(guide.textContent).not.toMatch(/email/i)
 })
 
 test('the drop zone stays ready while the drag moves over its own text', () => {
@@ -268,7 +293,10 @@ test('a file with no supported export says so', async () => {
   fireEvent.change(screen.getByLabelText(/drop export zips/i), {
     target: { files: [new File(['hello'], 'notes.txt')] },
   })
-  expect((await screen.findByRole('alert')).textContent).toMatch(/^Didn't find a supported export/)
+  const alert = (await screen.findByRole('alert')).textContent
+  expect(alert).toMatch(/^Didn't find a supported export in that file\./)
+  expect(alert).toMatch(/under Works with for its step-by-step guide/)
+  expect(alert).not.toMatch(/below/)
 })
 
 test('a corrupt ZIP says the file could not be read', async () => {

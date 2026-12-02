@@ -7,6 +7,8 @@ import type { Lookup } from '../vendors/handles'
 
 export type Wrap = { name: string; slides: Slide[]; error?: string }
 
+export const unsupportedFile = "Didn't find a supported export in that file."
+
 export function useWraps(vendors: Vendor[], year: number) {
   const [loaded, setLoaded] = useState<Loaded[]>([])
   const [handleWraps, setHandleWraps] = useState(() => new Map<string, Wrap>())
@@ -21,7 +23,9 @@ export function useWraps(vendors: Vendor[], year: number) {
     try {
       const found = await load(files, vendors)
       if (!found.length)
-        setFileError("Didn't find a supported export in that file. Check the export steps below.")
+        setFileError(
+          `${unsupportedFile} Pick your service under Works with for its step-by-step guide.`,
+        )
       setLoaded(found)
     } catch (e) {
       setFileError(`Couldn't read that file: ${errorMessage(e)}`)

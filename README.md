@@ -16,6 +16,10 @@ Wrapped-style recaps, as an MP4 video and PNG cards, made from your own data exp
 - GitHub: no export. Type a handle to see a year of public commits, pull requests and issues.
 - GitLab (gitlab.com): no export. Pick GitLab and type a username to see a year of public pushes, merge requests and issues.
 
+Each file-based source has a guide that says how to request the export, which file to drop, and what the wrap reads
+from it: [Netflix](https://openwrapped.com/how-to/netflix/), [Uber](https://openwrapped.com/how-to/uber/) and
+[DoorDash](https://openwrapped.com/how-to/doordash/). The "Works with" pills on the home page link to them.
+
 ## Privacy
 
 The app parses your files in the browser and never uploads them. A GitHub lookup sends only the handle and the year to GitHub's user, commit and issue search endpoints, and GitHub sees your IP address, as with any site that uses its API. A GitLab lookup sends only the username, the account number GitLab returns for it, and the year to gitlab.com's users API (`/api/v4/users`, then the user's events and contributed projects), with no cookies, and GitLab sees your IP address ([GitLab's privacy statement](https://about.gitlab.com/privacy/)). The production build's Content Security Policy lets pages load only the site's own files and connect only to those three GitHub search paths and GitLab's users API, plus Umami Cloud's page-view endpoint when an Umami website ID is set at build time. Page-view counting skips visitors who send Do Not Track or Global Privacy Control or who opt out. Read the full policy at [openwrapped.com/privacy/](https://openwrapped.com/privacy/).
@@ -35,11 +39,12 @@ pnpm build      # type check, then build to dist/
 pnpm preview    # serve dist/; the Content Security Policy is only in built pages
 ```
 
-Astro builds three static pages, `/`, `/faq/` and `/privacy/`, from `src/pages/` and one layout, `src/layouts/Base.astro`. The old `/faq.html` and `/privacy.html` addresses redirect to them. Only the home page loads React; the FAQ and privacy pages ship a script of about 1 kB. A fork served from a sub-path sets `base` in `astro.config.ts`, with a trailing slash (`/openwrapped/`). Astro's telemetry, update check and dev toolbar are off.
+Astro builds six static pages from `src/pages/` and one layout, `src/layouts/Base.astro`: `/`, `/faq/`, `/privacy/` and one guide per file-based source under `/how-to/`. The old `/faq.html` and `/privacy.html` addresses redirect to the FAQ and privacy pages. Only the home page loads React; the other pages ship a script of about 1 kB or less. A fork served from a sub-path sets `base` in `astro.config.ts`, with a trailing slash (`/openwrapped/`). Astro's telemetry, update check and dev toolbar are off.
 
 The build counts page views only when `VITE_UMAMI_WEBSITE_ID` is set to an Umami website ID, as in `VITE_UMAMI_WEBSITE_ID=<id> pnpm build`. CI reads it from the `VITE_UMAMI_WEBSITE_ID` repository variable, so a fork builds without analytics unless it sets its own.
 
 ## Contributing
 
-To add a vendor, write a parser in `src/vendors/`, register it in `src/vendors/index.ts`, and add its name to `src/vendors/names.ts` and to the page description in `src/pages/index.astro`, which the layout in `src/layouts/Base.astro` uses for both the meta description and `og:description`. Add a fixture test like `src/vendors/doordash.test.ts`; shared fixtures live in `src/vendors/fixtures.ts`.
+To add a vendor, write a parser in `src/vendors/`, register it in `src/vendors/index.ts`, and add its name to the page description in `src/pages/index.astro`, which the layout in `src/layouts/Base.astro` uses for both the meta description and `og:description`. Add a fixture test like `src/vendors/doordash.test.ts`; shared fixtures live in `src/vendors/fixtures.ts`.
+A vendor that reads a file also needs a guide: set its `guide` to `how-to/<source>/`, add `src/pages/how-to/<source>.astro` and a component with its test like `src/ui/HowToDoorDash.tsx`. Then list the component in `src/ui/HowTo.test.tsx`. `src/builtSite.test.ts` and `src/meta.test.ts` take their guide pages from `vendors`, so they need no entry.
 The quality bar for every change is in [CONSTRAINTS.md](CONSTRAINTS.md).

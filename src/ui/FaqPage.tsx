@@ -2,11 +2,17 @@ import type { ReactNode } from 'react'
 
 import { analyticsOn } from '../analytics'
 import { year } from '../domain'
+import { vendors } from '../vendors'
+import { handleSources } from '../vendors/handles'
 import { sourceNames, vendorNames } from '../vendors/names'
+import { GuideLinks } from './ExportGuide'
 
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(vendorNames)
 const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(sourceNames)
+const handles = new Intl.ListFormat('en', { type: 'conjunction' }).format(
+  handleSources.map((s) => s.name),
+)
 
 const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   {
@@ -39,10 +45,9 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     q: 'How do I get my data?',
     a: (
       <p>
-        Ask the service for a copy of your data. It emails you a download link when the file is
-        ready. The steps for each service are under <a href={`${base}#how`}>Get your data</a>. Drop
-        the ZIP as it arrives. You don't need to unzip it. GitHub and GitLab need no export: type
-        your handle.
+        Ask the service for a copy of your data. It lets you download the file when it's ready. The
+        guides for <GuideLinks vendors={vendors} /> show where to ask and which file to drop.{' '}
+        {handles} need no export: type your handle.
       </p>
     ),
   },
@@ -137,11 +142,12 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
       <p>
         Page counts, with Umami Cloud: the page you opened and its title, the page you came from,
         your browser, operating system, device type, screen size, language and approximate location
-        (country, region and city). It counts page views from one browser as one visitor for about a
-        month, using a hash of your IP address and browser. It sets no cookies and doesn't store
-        your IP address. It never gets your files, what's in them, their names, or which services
-        you used. The <a href={`${base}privacy/`}>privacy page</a> has the details and a box to opt
-        out.
+        (country, region and city). A how-to guide counts like any page, so opening one records its
+        path, such as <code>/how-to/uber/</code> for the Uber guide. It counts page views from one
+        browser as one visitor for about a month, using a hash of your IP address and browser. It
+        sets no cookies and doesn't store your IP address. It never gets your files, what's in them
+        or their names. The <a href={`${base}privacy/`}>privacy page</a> has the details and a box
+        to opt out.
       </p>
     ) : (
       <p>

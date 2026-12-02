@@ -4,6 +4,7 @@ import axe from 'axe-core'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { vendors } from '../vendors'
+import { handleSources } from '../vendors/handles'
 import { FaqPage } from './FaqPage'
 import { Layout } from './Layout'
 
@@ -42,11 +43,28 @@ test('the services answer lists every supported service', () => {
   ])
 })
 
-test('the FAQ points to the export steps and to the privacy page', () => {
+test('the FAQ points to each guide and to the privacy page, and says every handle source needs no export', () => {
   render(<FaqPage />)
-  expect(within(answerTo('How do I get my data?')).getByRole('link').getAttribute('href')).toBe(
-    `${import.meta.env.BASE_URL}#how`,
+  const base = import.meta.env.BASE_URL
+  expect(
+    within(answerTo('How do I get my data?'))
+      .getAllByRole('link')
+      .map((a) => [a.textContent, a.getAttribute('href')]),
+  ).toEqual([
+    ['Netflix', `${base}how-to/netflix/`],
+    ['Uber', `${base}how-to/uber/`],
+    ['DoorDash', `${base}how-to/doordash/`],
+  ])
+  expect(answerTo('How do I get my data?').textContent).not.toMatch(/don't need to unzip/)
+  expect(answerTo('How do I get my data?').textContent).toMatch(
+    /lets you download the file when it's ready/,
   )
+  expect(answerTo('How do I get my data?').textContent).not.toMatch(/email/i)
+  expect(answerTo('How do I get my data?').textContent).toMatch(
+    /GitHub and GitLab need no export: type your handle\./,
+  )
+  for (const { name } of handleSources)
+    expect(answerTo('How do I get my data?').textContent).toContain(name)
   expect(
     within(answerTo('What does the analytics collect?')).getByRole('link').getAttribute('href'),
   ).toBe(`${import.meta.env.BASE_URL}privacy/`)
@@ -88,6 +106,22 @@ test('the analytics answer names Umami only when page counting is on', () => {
   render(<FaqPage />)
   expect(answerTo('What does the analytics collect?').textContent).toMatch(/^Nothing\./)
   expect(screen.queryByText(/umami/i)).toBeNull()
+})
+
+test('the analytics answer says opening a guide records its path, only when counting is on', () => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
+  render(<FaqPage />)
+  const counted = answerTo('What does the analytics collect?')
+  expect(counted.textContent).toMatch(
+    /A how-to guide counts like any page, so opening one records its path, such as \/how-to\/uber\/ for the Uber guide\./,
+  )
+  expect(within(counted).getByText('/how-to/uber/').tagName).toBe('CODE')
+  expect(counted.textContent).not.toMatch(/which services you used/)
+
+  cleanup()
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
+  render(<FaqPage />)
+  expect(answerTo('What does the analytics collect?').textContent).not.toMatch(/how-to|path/)
 })
 
 test('the GitHub answer says only public activity counts and why commits can differ from the graph', () => {

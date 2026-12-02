@@ -45,7 +45,10 @@ const counted: Section[] = [
           receives:
         </p>
         <ul>
-          <li>the page's path and title</li>
+          <li>
+            the page's path and title, counted like any page's, so opening a how-to guide records
+            that guide's path, such as <code>/how-to/uber/</code>
+          </li>
           <li>the page you came from</li>
           <li>your browser, operating system and device type</li>
           <li>your screen size and language</li>

@@ -197,12 +197,6 @@ test('uber shows Eats spend in the order currency and rejects a malformed one', 
   ).toThrow(/\$/)
 })
 
-test('the Uber export steps name the ZIP and both CSVs', () => {
-  expect(uber.how).toMatch(/ZIP/)
-  expect(uber.how).toContain('Rider/rider_lifetime_trips-0.csv')
-  expect(uber.how).toContain('Eats/eats_order_details-0.csv')
-})
-
 const ride = (at: string) => ({
   status: 'completed',
   begintrip_timestamp_local: at,
@@ -268,4 +262,72 @@ test('every Uber slide opens with a lead line', () => {
     2026,
   )
   expect(s.filter((slide) => !slide.lead).map((slide) => slide.title)).toEqual([])
+})
+
+test('uber shows fares in the currency of the first completed ride of the year listed in the file, not the earliest', () => {
+  const trips = uberTrips([
+    {
+      status: 'completed',
+      begintrip_timestamp_local: '2025-12-30 10:00:00',
+      original_fare_local: '9.00',
+      currency_code: 'EUR',
+    },
+    {
+      status: 'canceled',
+      begintrip_timestamp_local: '2026-01-02 10:00:00',
+      original_fare_local: '9.00',
+      currency_code: 'EUR',
+    },
+    {
+      status: 'completed',
+      begintrip_timestamp_local: '2026-01-05 10:00:00',
+      original_fare_local: '20.00',
+      currency_code: 'USD',
+    },
+    {
+      status: 'completed',
+      begintrip_timestamp_local: '2026-01-03 10:00:00',
+      original_fare_local: '10.00',
+      currency_code: 'EUR',
+    },
+  ])
+  const fares = detail(uber.wrap({ 'rider_lifetime_trips-0.csv': trips }, 2026), 'Rides taken')
+  expect(fares).toMatch(/\$|USD/)
+  expect(fares).not.toMatch(/€|EUR/)
+})
+
+test('uber shows Eats spending in the currency of the first completed order of the year listed in the file, not the earliest', () => {
+  const orders = uberEats([
+    {
+      Order_Status: 'completed',
+      Request_Time_Local: '2025-12-30 19:00:00',
+      Order_Price: '9.00',
+      Currency: 'EUR',
+      Order_UUID: 'old',
+    },
+    {
+      Order_Status: 'canceled',
+      Request_Time_Local: '2026-01-02 19:00:00',
+      Order_Price: '9.00',
+      Currency: 'EUR',
+      Order_UUID: 'canceled',
+    },
+    {
+      Order_Status: 'completed',
+      Request_Time_Local: '2026-01-05 19:00:00',
+      Order_Price: '30.00',
+      Currency: 'USD',
+      Order_UUID: 'a',
+    },
+    {
+      Order_Status: 'completed',
+      Request_Time_Local: '2026-01-03 19:00:00',
+      Order_Price: '12.00',
+      Currency: 'EUR',
+      Order_UUID: 'b',
+    },
+  ])
+  const spent = detail(uber.wrap({ 'eats_order_details-0.csv': orders }, 2026), 'Uber Eats orders')
+  expect(spent).toMatch(/\$|USD/)
+  expect(spent).not.toMatch(/€|EUR/)
 })
