@@ -1110,3 +1110,22 @@ test('a short end card heading keeps its full size', () => {
       .at(-1)?.[1],
   ).toMatch(/^700 88px /)
 })
+
+test.each(formats)('in $name no card puts any other text or card in the footer band', (format) => {
+  for (const video of [share, statScenes, fiveShows, longList, counted, listed]) {
+    const draw = createRenderer(video, format)
+    cardTimes(video).forEach(({ t }, i) => {
+      const { ctx, calls } = recordingCtx()
+      draw(ctx, t)
+      const shapes = placed(calls).filter(({ what }) => what !== 'corner')
+      const footer = shapes.find(({ what }) => what === site)
+      if (i === video.length - 1) return
+      const bandTop = Math.min(...defined(footer).points.map(([, y]) => y))
+      const intruders = shapes
+        .filter((s) => s !== footer)
+        .filter(({ points }) => points.some(([, y]) => y > bandTop))
+        .map(({ what }) => what)
+      expect(intruders, `${video[i]?.kind} card ${i}`).toEqual([])
+    })
+  }
+})
