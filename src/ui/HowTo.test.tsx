@@ -6,6 +6,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { FaqPage } from './FaqPage'
 import { HowToDoorDash } from './HowToDoorDash'
+import { HowToHackerNews } from './HowToHackerNews'
 import { HowToNetflix } from './HowToNetflix'
 import { HowToUber } from './HowToUber'
 import { PrivacyPage } from './PrivacyPage'
@@ -26,6 +27,7 @@ afterEach(() => {
 
 test.each<[string, () => ReactNode]>([
   ['the DoorDash guide', () => <HowToDoorDash />],
+  ['the Hacker News guide', () => <HowToHackerNews />],
   ['the Netflix guide', () => <HowToNetflix />],
   ['the Uber guide', () => <HowToUber />],
   ['the privacy page', () => <PrivacyPage />],
