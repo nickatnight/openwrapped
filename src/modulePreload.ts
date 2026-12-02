@@ -5,6 +5,8 @@ import { join, posix } from 'node:path'
 // `import("./a.js")` has a `(` before the quote, so dynamic imports never match.
 const STATIC_IMPORT = /(?:\bfrom|\bimport)\s*["'`](\.{1,2}\/[^"'`]+)["'`]/g
 const SCRIPT_SRC = /<script type="module" src="([^"]+)"/g
+// An island's loader imports its component and renderer only once it runs, so preload them too.
+const ISLAND_URL = /\s(?:component|renderer)-url="([^"]+)"/g
 
 /** The built code of each script and everything it imports statically, keyed by served path. */
 export function staticImports(dist: string, scripts: string[], base = '/') {
@@ -30,7 +32,8 @@ export function preloadStaticImports(dist: string, base: string) {
     const page = join(dist, file)
     const html = readFileSync(page, 'utf8')
     const scripts = [...html.matchAll(SCRIPT_SRC)].map(([, src]) => src ?? '')
-    const links = [...staticImports(dist, scripts, base).keys()]
+    const islands = [...html.matchAll(ISLAND_URL)].map(([, url]) => url ?? '')
+    const links = [...staticImports(dist, [...scripts, ...islands], base).keys()]
       .filter((path) => !scripts.includes(path))
       .map((path) => `<link rel="modulepreload" href="${path}">`)
     if (links.length > 0) writeFileSync(page, html.replace('</head>', `${links.join('')}</head>`))

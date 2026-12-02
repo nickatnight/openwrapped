@@ -19,7 +19,13 @@ const parse = (dir: string, file: string) =>
 
 const scriptSrcs = (dir: string, file: string) =>
   [...parse(dir, file).querySelectorAll('script[src]')].map((s) => s.getAttribute('src') ?? '')
-const staticScripts = (dir: string, file: string) => staticImports(dir, scriptSrcs(dir, file))
+// An island's loader imports these two as soon as it runs.
+const islandModules = (dir: string, file: string) =>
+  [...parse(dir, file).querySelectorAll('astro-island')].flatMap((island) =>
+    ['component-url', 'renderer-url'].map((name) => island.getAttribute(name) ?? ''),
+  )
+const staticScripts = (dir: string, file: string) =>
+  staticImports(dir, [...scriptSrcs(dir, file), ...islandModules(dir, file)])
 // React's production builds link every error code to this page.
 const hasReact = (scripts: Map<string, string>) =>
   [...scripts.values()].some((code) => code.includes('https://react.dev/errors/'))
@@ -198,11 +204,6 @@ const builtCss = (dir = site.counted) => {
 test("the built CSS is lowered for Vite's default browser targets, as before Astro", () => {
   // Safari before 17 needs the prefix; an 'esnext' build drops it.
   expect(builtCss()).toContain('-webkit-hyphens:auto')
-})
-
-test('the home page holds a screen of space until the app mounts, so the static footer does not jump', () => {
-  expect(parse(site.counted, 'index.html').querySelector('#root')?.childNodes).toHaveLength(0)
-  expect(builtCss()).toContain('#root:empty{min-height:100vh}')
 })
 
 test('without scripts, the privacy page hides the box and says visits are not counted', () => {

@@ -761,11 +761,6 @@ main {
   outline: none;
 }
 
-/* The footer is static HTML; until the home page's app mounts, keep it below the fold so it doesn't jump. */
-#root:empty {
-  min-height: 100vh;
-}
-
 /* The light theme's focus blue is 2.85:1 on the ink footer; the dark theme's blue clears 3:1 on both footers. */
 .site-footer {
   --focus: #8fb0ff;

@@ -114,8 +114,9 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`).
 - `src/pages/**` and `src/layouts/**` may import `src/ui/**` but nothing from `src/video/**`.
   They render at build time; the studio stays behind `import()` in `src/ui`.
 - The page scripts `src/count.ts` and `src/optOut.ts` import only `src/analytics.ts`, so FAQ and Privacy stay small.
-- No page uses a `client:*` directive. The home page mounts React from a bundled script (`src/main.tsx`);
-  FAQ and Privacy load no React. `src/builtSite.test.ts` checks both.
+- Only the home page uses a `client:*` directive: `<App client:load />`, rendered at build time and hydrated.
+  FAQ and Privacy load no React. `src/builtSite.test.ts` checks both, and `src/homeHydration.test.tsx` hydrates
+  the built home page and fails on any React error.
 - Why a lint rule: dependency direction (UI → video → domain/ingest, never back) is the SOLID property this repo most needs,
   and Biome already ships `noRestrictedImports`, so it costs no new tool.
 
