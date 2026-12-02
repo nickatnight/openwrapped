@@ -2,7 +2,9 @@ import { fileURLToPath } from 'node:url'
 
 import react from '@astrojs/react'
 import { defineConfig } from 'astro/config'
+import { loadEnv } from 'vite'
 
+import { cspFor } from './src/csp'
 import { preloadStaticImports } from './src/modulePreload'
 
 let base = '/'
@@ -19,17 +21,6 @@ export default defineConfig({
   integrations: [
     react(),
     {
-      // Keyed on the command, not NODE_ENV, so every build ships the CSP; dev HMR needs a websocket.
-      name: 'csp',
-      hooks: {
-        'astro:config:setup': ({ command, updateConfig }) => {
-          updateConfig({
-            vite: { define: { 'import.meta.env.CSP': JSON.stringify(command === 'build') } },
-          })
-        },
-      },
-    },
-    {
       name: 'modulepreload',
       hooks: {
         // `astro build --base` overrides the config, so read the resolved one.
@@ -40,6 +31,12 @@ export default defineConfig({
       },
     },
   ],
+  // Astro adds script-src and style-src with hashes of its own inline code, in builds only.
+  security: {
+    csp: {
+      directives: [...cspFor(loadEnv('production', process.cwd(), 'VITE_').VITE_UMAMI_WEBSITE_ID)],
+    },
+  },
   build: { inlineStylesheets: 'never' },
   vite: {
     envPrefix: 'VITE_',

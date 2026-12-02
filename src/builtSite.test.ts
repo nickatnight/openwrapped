@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
@@ -22,6 +23,24 @@ const staticScripts = (dir: string, file: string) => staticImports(dir, scriptSr
 // React's production builds link every error code to this page.
 const hasReact = (scripts: Map<string, string>) =>
   [...scripts.values()].some((code) => code.includes('https://react.dev/errors/'))
+/** The page's one CSP meta, split into directives; script-src and style-src are Astro's. */
+const policy = (dir: string, file: string) => {
+  const metas = parse(dir, file).head.querySelectorAll(
+    'meta[http-equiv="content-security-policy" i]',
+  )
+  expect(metas).toHaveLength(1)
+  const directives = (metas[0]?.getAttribute('content') ?? '')
+    .split(';')
+    .map((directive) => directive.trim())
+    .filter(Boolean)
+  const sources = (name: string) =>
+    directives
+      .find((directive) => directive.startsWith(`${name} `))
+      ?.split(' ')
+      .slice(1) ?? []
+  return { directives, script: sources('script-src'), style: sources('style-src') }
+}
+const sha256 = (code: string) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`
 const gzipKb = (scripts: Map<string, string>) =>
   [...scripts.values()].reduce((sum, code) => sum + gzipSync(code).length, 0) / 1000
 
@@ -43,13 +62,37 @@ describe.each([
     expect(doc.title).toMatch(/OpenWrapped/)
   })
 
-  test.each(pages)('%s carries the CSP from cspFor() before anything it governs', (file) => {
+  test.each(pages)(
+    "%s carries cspFor()'s policy, with only hashes added for inline code",
+    (file) => {
+      const { directives, script, style } = policy(dir, file)
+      expect(directives.filter((directive) => !/^(script|style)-src /.test(directive))).toEqual(
+        cspFor(id),
+      )
+      expect(directives).toHaveLength(cspFor(id).length + 2)
+      for (const sources of [script, style]) {
+        expect(sources[0]).toBe("'self'")
+        for (const source of sources.slice(1)) expect(source).toMatch(/^'sha256-[\w+/]+=*'$/)
+      }
+    },
+  )
+
+  test.each(pages)('%s puts the CSP before every script and stylesheet it governs', (file) => {
     const head = parse(dir, file).head
-    const csp = head.querySelectorAll('meta[http-equiv="Content-Security-Policy"]')
-    expect(csp).toHaveLength(1)
-    expect(csp[0]?.getAttribute('content')).toBe(cspFor(id))
-    // A meta CSP covers only what comes after it.
-    expect(head.querySelector('meta[charset] + meta')).toBe(csp[0])
+    const before = [...head.children].slice(
+      0,
+      [...head.children].findIndex((el) =>
+        el.matches('meta[http-equiv="content-security-policy" i]'),
+      ),
+    )
+    // A meta CSP covers only what comes after it; before it are only same-origin icon and font links.
+    expect(
+      before.filter((el) =>
+        el.matches('script, link:not([rel="icon"], [rel="preload"][as="font"])'),
+      ),
+    ).toEqual([])
+    for (const link of before.filter((el) => el.matches('link')))
+      expect(link.getAttribute('href')).toMatch(/^\/(?!\/)/)
   })
 
   test.each(pages)(
@@ -80,19 +123,24 @@ describe.each([
     }
   })
 
-  test.each(pages)('%s has no inline script or style, so the CSP needs no hashes', (file) => {
+  test.each(pages)('%s has no inline script or style that its CSP does not hash', (file) => {
     const doc = parse(dir, file)
-    expect([...doc.querySelectorAll('script:not([src])')].map((s) => s.outerHTML)).toEqual([])
-    expect([...doc.querySelectorAll('style')].map((s) => s.outerHTML)).toEqual([])
+    const { script, style } = policy(dir, file)
+    for (const el of doc.querySelectorAll('script:not([src])'))
+      expect(script).toContain(sha256(el.textContent ?? ''))
+    for (const el of doc.querySelectorAll('style'))
+      expect(style).toContain(sha256(el.textContent ?? ''))
+    // A hash can't allow a style attribute.
     expect([...doc.querySelectorAll('[style]')].map((e) => e.outerHTML)).toEqual([])
   })
 })
 
 test('a build under any other NODE_ENV still carries the CSP', () => {
-  const head = parse(site.underTestNodeEnv, 'index.html').head
   expect(
-    head.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content'),
-  ).toBe(cspFor(''))
+    policy(site.underTestNodeEnv, 'index.html').directives.filter(
+      (directive) => !/^(script|style)-src /.test(directive),
+    ),
+  ).toEqual(cspFor(''))
 })
 
 test.each([

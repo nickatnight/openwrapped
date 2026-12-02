@@ -7,7 +7,6 @@ import '../index.css'
 import dmSansLatin from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url'
 import fredokaLatin from '@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2?url'
 
-import { cspFor } from '../csp'
 import { Layout, type Page } from '../ui/Layout'
 
 interface Props {
@@ -25,12 +24,6 @@ const imageAlt = 'OpenWrapped logo and wordmark with the tagline: Your year, wra
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    {import.meta.env.CSP && (
-      <meta
-        http-equiv="Content-Security-Policy"
-        content={cspFor(import.meta.env.VITE_UMAMI_WEBSITE_ID)}
-      />
-    )}
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <meta property="og:type" content="website" />

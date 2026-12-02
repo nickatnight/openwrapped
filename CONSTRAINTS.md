@@ -25,12 +25,15 @@ Read this before writing code. Do not weaken it to make a change pass.
   - Paths are exact, with no trailing `/`, because a source ending in `/` matches every path under it.
   - GitHub defines only GET on the three paths, so code on the page can't post to GitHub's write endpoints.
   - The Umami path is the one endpoint the tracker posts to.
-  - The tracker is vendored, so `script-src` stays `'self'`. Its `data-domains` limits counting to openwrapped.com.
-  - The CSP is a `<meta>` that `src/layouts/Base.astro` writes from `cspFor()` in `src/csp.ts`, in every `astro build`
-    whatever `NODE_ENV` is, and never in dev (it needs a websocket for hot reload).
-  - Built HTML carries no inline `<script>`, `<style>` or `style` attribute, so `script-src` and `style-src` stay `'self'`
-    with no hashes. `astro.config.ts` turns off stylesheet and script inlining; no page uses a `client:*` island,
-    whose runtime is an inline script. `src/builtSite.test.ts` checks the meta and the absence of inline code on a real build.
+  - The tracker is vendored, so `script-src` allows no host but `'self'`. Its `data-domains` limits counting to openwrapped.com.
+  - The CSP is a `<meta>` that Astro writes from `security.csp` in `astro.config.ts`, which passes it every directive
+    `cspFor()` in `src/csp.ts` returns. Astro writes it in every `astro build`, whatever `NODE_ENV` is, and never in dev
+    (it needs a websocket for hot reload).
+  - Astro adds `script-src 'self'` and `style-src 'self'`, each with sha256 hashes of Astro's own inline code: the island
+    loader and its `client:*` directive scripts, and the island style rule (see Amendments). No other inline `<script>`,
+    `<style>` or `style` attribute ships: `astro.config.ts` turns off stylesheet and script inlining.
+    `src/builtSite.test.ts` checks on a real build that the other directives equal `cspFor()` and that every inline
+    script and style has its hash in the policy.
 - Privacy is the product.
 - No secrets in source.
 - This file does not get weakened to make a change pass.
@@ -146,6 +149,12 @@ All approved by the user on 2026-12-01 in job 010.
   (`(a, _b) => a`), and an empty interface that only extends another type (`interface I extends K {}`).
   Biome skips `_`-prefixed bindings by design, and `noEmptyInterface` allows an empty interface with an `extends` clause.
   `tsc` does not catch them either, because `noUnusedLocals` and `noUnusedParameters` are off.
+
+- Rework 1 (job 021), approved by the owner on 2026-12-01: `script-src` may carry Astro-generated sha256 hashes for
+  Astro's own inline scripts, in addition to `'self'`. Everything else in the policy stays as `cspFor()` defines it,
+  including `connect-src` exactly as listed above. Astro's CSP also gives `style-src` `'self'` and the hash of its one
+  island style rule, `astro-island,astro-slot,astro-static-slot{display:contents}`; the owner's approval named
+  "Astro CSP hashes", and this part is raised for confirmation at Gate 2.
 
 ## Measured, not yet enforced
 

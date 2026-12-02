@@ -6,17 +6,17 @@ const withoutAnalytics =
   "default-src 'self'; connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues; img-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
 
 test('without a website ID the policy allows only the three GitHub endpoints a lookup reads', () => {
-  expect(cspFor(undefined)).toBe(withoutAnalytics)
-  expect(cspFor('')).toBe(withoutAnalytics)
+  expect(cspFor(undefined).join('; ')).toBe(withoutAnalytics)
+  expect(cspFor('').join('; ')).toBe(withoutAnalytics)
 })
 
 test('an invalid website ID is treated as none', () => {
-  expect(cspFor('evil.com')).toBe(withoutAnalytics)
-  expect(cspFor('x; connect-src *')).toBe(withoutAnalytics)
+  expect(cspFor('evil.com').join('; ')).toBe(withoutAnalytics)
+  expect(cspFor('x; connect-src *').join('; ')).toBe(withoutAnalytics)
 })
 
 test("a valid website ID adds only Umami Cloud's collection endpoint; the tracker itself is served from 'self'", () => {
-  expect(cspFor('00000000-0000-4000-8000-000000000000')).toBe(
+  expect(cspFor('00000000-0000-4000-8000-000000000000').join('; ')).toBe(
     "default-src 'self'; connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gateway.umami.is/api/send; img-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'",
   )
 })
