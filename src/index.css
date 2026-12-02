@@ -422,6 +422,7 @@ main {
   padding-block: var(--s2) var(--s5);
 }
 .fan img {
+  position: relative;
   grid-area: 1 / 1;
   width: min(44%, 216px);
   height: auto;
@@ -432,6 +433,14 @@ main {
     translate 350ms var(--ease-back),
     rotate 350ms var(--ease-back);
   animation: deal 650ms var(--ease-back) both;
+}
+/* Browsers draw this only on an image that failed to load: a flat card instead of the broken-image icon. */
+.fan img::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
 }
 /* Each frame's ground colour from src/video/theme.ts, shown until the image loads. */
 .fan img:nth-child(1) {
