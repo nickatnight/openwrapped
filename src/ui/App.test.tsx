@@ -11,6 +11,7 @@ import {
   gitlabPush,
   gitlabUser,
   netflixCsv,
+  netflixHouseholdCsv,
   uberEats,
   uberEatsCsv,
   uberTrips,
@@ -1122,5 +1123,85 @@ test('the page has no axe violations with GitLab picked, a GitLab error, and bot
   fireEvent.click(screen.getByRole('radio', { name: 'GitHub' }))
   lookUp('octocat')
   await sectionNamed('GitHub 2026')
+  expect(await violations()).toEqual([])
+})
+
+const dropHousehold = () =>
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: { files: [new File([netflixHouseholdCsv], 'ViewingActivity.csv')] },
+  })
+const statTitles = (section: HTMLElement) =>
+  within(section)
+    .getAllByRole('article')
+    .map((a) => within(a).getByRole('heading', { level: 3 }).textContent)
+
+test('a shared Netflix account gets a profile picker that swaps the wrap and its video', async () => {
+  render(<App />)
+  dropHousehold()
+  const netflix = await sectionNamed('Netflix 2026')
+  const picker = within(netflix).getByRole('group', { name: 'Profile' })
+  const options = within(picker).getAllByRole('radio')
+  expect(options.map((o) => o.closest('label')?.textContent)).toEqual([
+    'Everyone',
+    'Alex',
+    'Sam',
+    'Unknown profile',
+  ])
+  expect(within(picker).getByRole('radio', { name: 'Everyone' })).toHaveProperty('checked', true)
+  expect(statTitles(netflix)).toContain('Who watched most')
+  await within(netflix).findByRole('img', { name: 'Netflix 2026 video preview' })
+
+  fireEvent.click(within(picker).getByRole('radio', { name: 'Sam' }))
+  const preview = await within(netflix).findByRole('img', {
+    name: 'Netflix · Sam 2026 video preview',
+  })
+  expect(statTitles(netflix)).toEqual([
+    'Hours watched',
+    'Top shows',
+    'Late-night sessions',
+    'Favorite device',
+  ])
+  expect(netflix.querySelector('.value')?.textContent).toBe('2')
+  const description = document.getElementById(String(preview.getAttribute('aria-describedby')))
+  expect(description?.querySelector('.value')?.textContent).toBe('2')
+
+  fireEvent.click(within(picker).getByRole('radio', { name: 'Everyone' }))
+  await within(netflix).findByRole('img', { name: 'Netflix 2026 video preview' })
+  expect(statTitles(netflix)).toContain("Everyone's favorite")
+  expect(netflix.querySelector('.value')?.textContent).toBe('7')
+})
+
+test('a Netflix file with one profile shows no profile picker', async () => {
+  render(<App />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  const netflix = await sectionNamed('Netflix 2026')
+  expect(within(netflix).queryByRole('group', { name: 'Profile' })).toBeNull()
+})
+
+test('dropping a new file sets the profile picker back to Everyone', async () => {
+  render(<App />)
+  dropHousehold()
+  const netflix = await sectionNamed('Netflix 2026')
+  fireEvent.click(within(netflix).getByRole('radio', { name: 'Alex' }))
+  await within(netflix).findByRole('img', { name: 'Netflix · Alex 2026 video preview' })
+  dropHousehold()
+  await within(netflix).findByRole('img', { name: 'Netflix 2026 video preview' })
+  expect(within(netflix).getByRole('radio', { name: 'Everyone' })).toHaveProperty('checked', true)
+})
+
+test('the page has no axe violations with the profile picker, before and after picking', async () => {
+  render(
+    <Layout page="home">
+      <App />
+    </Layout>,
+  )
+  dropHousehold()
+  const netflix = await sectionNamed('Netflix 2026')
+  await within(netflix).findByRole('combobox', { name: 'Size' })
+  expect(await violations()).toEqual([])
+  fireEvent.click(within(netflix).getByRole('radio', { name: 'Unknown profile' }))
+  await within(netflix).findByRole('img', { name: 'Netflix · Unknown profile 2026 video preview' })
   expect(await violations()).toEqual([])
 })

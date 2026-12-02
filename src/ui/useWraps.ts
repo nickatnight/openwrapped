@@ -5,7 +5,8 @@ import { errorMessage } from '../errorMessage'
 import { type Loaded, load } from '../ingest/load'
 import type { Lookup } from '../vendors/handles'
 
-export type Wrap = { name: string; slides: Slide[]; error?: string }
+/** `profiles` holds one wrap per profile when the export has two or more. */
+export type Wrap = { name: string; slides: Slide[]; error?: string; profiles?: Wrap[] }
 
 export const unsupportedFile = "Didn't find a supported export in that file."
 
@@ -49,7 +50,12 @@ export function useWraps(vendors: Vendor[], year: number) {
     () =>
       loaded.map(({ vendor, files }): Wrap => {
         try {
-          return { name: vendor.name, slides: vendor.wrap(files, year) }
+          const profiles = vendor.profiles?.(files, year)
+          return {
+            name: vendor.name,
+            slides: vendor.wrap(files, year),
+            profiles: profiles?.[1] && profiles,
+          }
         } catch (e) {
           return { name: vendor.name, slides: [], error: errorMessage(e) }
         }
