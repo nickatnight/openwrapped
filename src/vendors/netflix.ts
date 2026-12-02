@@ -22,6 +22,7 @@ function rowsOf(files: Record<string, string>, year: number) {
 }
 
 const hoursOf = (rows: Row[]) => rows.reduce((s, r) => s + seconds(r.Duration), 0) / 3600
+// shortcut: a show is the title up to its first ':', so a movie with a colon is cut short; parse the "Show: Season N: Episode" shape if cut titles show up.
 const showsOf = (rows: Row[]) => rows.map((r) => (r.Title ?? '').split(':')[0]?.trim() ?? '')
 
 function slidesOf(rows: Row[]): Slide[] {
@@ -80,6 +81,7 @@ export const netflix: Vendor = {
     const rows = rowsOf(files, year)
     const slides = slidesOf(rows)
     const profiles = byProfile(rows)
+    // shortcut: the comparison rankings show the top 5 groups, so a sixth (5 profiles plus Unknown profile) drops off; give rankingOf a size if a real export shows 6.
     if (profiles.length > 1) {
       const hours = profiles.map(({ name, hours }): [string, number] => [name, Math.round(hours)])
       const favorites = profiles.flatMap(({ name, rows }) =>
