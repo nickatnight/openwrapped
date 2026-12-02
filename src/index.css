@@ -593,11 +593,12 @@ main {
 }
 .profiles label {
   background: var(--surface);
-  font-weight: 600;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
+/* The chips sit on the page, not in a track, so hover darkens toward the ink in both schemes. */
 .profiles label:not(:has(:checked)):hover {
-  background: var(--raised);
+  background: color-mix(in srgb, var(--ink) 12%, var(--surface));
 }
 
 .slide .detail {
