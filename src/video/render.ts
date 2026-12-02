@@ -163,17 +163,15 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
     drawProgress(ctx, scenes, i, t, frame)
     const hasSitePill = s.kind === 'outro'
     const wipeCoversFooter = wipeRadius > footerLift * unit
-    if (!hasSitePill) drawFooter(ctx, frame, wipeCoversFooter ? pairFor(i + 1).text : pair.text)
+    if (!hasSitePill) drawFooter(ctx, frame, wipeCoversFooter ? pairFor(i + 1) : pair)
   }
 }
 
 const footerLift = 56
 
-function drawFooter(ctx: Ctx, { w, h, unit }: Frame, color: string) {
+function drawFooter(ctx: Ctx, { w, h, unit }: Frame, { text, bg }: Pair) {
   ctx.globalAlpha = 1
-  ctx.font = labelFont(28 * unit)
-  ctx.fillStyle = color
-  ctx.fillText('openwrapped.com', w / 2, h - footerLift * unit)
+  drawPill(ctx, unit, 'openwrapped.com', w / 2, h - footerLift * unit, text, bg)
 }
 
 function drawProgress(
