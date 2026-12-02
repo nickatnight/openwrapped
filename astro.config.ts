@@ -1,34 +1,35 @@
 import { fileURLToPath } from 'node:url'
 
 import react from '@astrojs/react'
+import type { AstroIntegration } from 'astro'
 import { defineConfig } from 'astro/config'
 import { loadEnv } from 'vite'
 
 import { cspFor } from './src/csp'
 import { preloadStaticImports } from './src/modulePreload'
 
-let base = '/'
-
 process.env.ASTRO_TELEMETRY_DISABLED ??= '1'
 process.env.ASTRO_DISABLE_UPDATE_CHECK ??= 'true'
+
+function modulePreload(): AstroIntegration {
+  let base = '/'
+  return {
+    name: 'modulepreload',
+    hooks: {
+      'astro:config:done': ({ config }) => {
+        base = config.base
+      },
+      'astro:build:done': ({ dir }) => preloadStaticImports(fileURLToPath(dir), base),
+    },
+  }
+}
 
 export default defineConfig({
   site: 'https://openwrapped.com',
   base: '/',
   // Its Astro panel fetches from astro.build, and it injects inline scripts.
   devToolbar: { enabled: false },
-  integrations: [
-    react(),
-    {
-      name: 'modulepreload',
-      hooks: {
-        'astro:config:done': ({ config }) => {
-          base = config.base
-        },
-        'astro:build:done': ({ dir }) => preloadStaticImports(fileURLToPath(dir), base),
-      },
-    },
-  ],
+  integrations: [react(), modulePreload()],
   // Astro adds script-src and style-src with hashes of its own inline code, in builds only.
   security: {
     csp: {
