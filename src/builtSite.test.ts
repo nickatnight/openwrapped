@@ -28,10 +28,9 @@ const staticScripts = (dir: string, file: string) =>
 // React's production builds link every error code to this page.
 const hasReact = (scripts: Map<string, string>) =>
   [...scripts.values()].some((code) => code.includes('https://react.dev/errors/'))
+const CSP_META = 'meta[http-equiv="content-security-policy" i]'
 const policy = (dir: string, file: string) => {
-  const metas = parse(dir, file).head.querySelectorAll(
-    'meta[http-equiv="content-security-policy" i]',
-  )
+  const metas = parse(dir, file).head.querySelectorAll(CSP_META)
   expect(metas).toHaveLength(1)
   const directives = (metas[0]?.getAttribute('content') ?? '')
     .split(';')
@@ -42,7 +41,12 @@ const policy = (dir: string, file: string) => {
       .find((directive) => directive.startsWith(`${name} `))
       ?.split(' ')
       .slice(1) ?? []
-  return { directives, script: sources('script-src'), style: sources('style-src') }
+  return {
+    directives,
+    fromCspFor: directives.filter((directive) => !/^(script|style)-src /.test(directive)),
+    script: sources('script-src'),
+    style: sources('style-src'),
+  }
 }
 const sha256 = (code: string) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`
 const gzipKb = (scripts: Map<string, string>) =>
@@ -69,10 +73,8 @@ describe.each([
   test.each(pages)(
     "%s carries cspFor()'s policy, with only hashes added for inline code",
     (file) => {
-      const { directives, script, style } = policy(dir, file)
-      expect(directives.filter((directive) => !/^(script|style)-src /.test(directive))).toEqual(
-        cspFor(id),
-      )
+      const { directives, fromCspFor, script, style } = policy(dir, file)
+      expect(fromCspFor).toEqual(cspFor(id))
       expect(directives).toHaveLength(cspFor(id).length + 2)
       for (const sources of [script, style]) {
         expect(sources[0]).toBe("'self'")
@@ -85,9 +87,7 @@ describe.each([
     const head = parse(dir, file).head
     const before = [...head.children].slice(
       0,
-      [...head.children].findIndex((el) =>
-        el.matches('meta[http-equiv="content-security-policy" i]'),
-      ),
+      [...head.children].findIndex((el) => el.matches(CSP_META)),
     )
     expect(
       before.filter((el) =>
@@ -130,22 +130,18 @@ describe.each([
     const doc = parse(dir, file)
     const { script, style } = policy(dir, file)
     const island = doc.querySelector('astro-island') !== null
-    expect(doc.querySelectorAll('script:not([src])')).toHaveLength(island ? 2 : 0)
-    expect(doc.querySelectorAll('style')).toHaveLength(island ? 1 : 0)
-    for (const el of doc.querySelectorAll('script:not([src])'))
-      expect(script).toContain(sha256(el.textContent ?? ''))
-    for (const el of doc.querySelectorAll('style'))
-      expect(style).toContain(sha256(el.textContent ?? ''))
+    const inlineScripts = [...doc.querySelectorAll('script:not([src])')]
+    const styles = [...doc.querySelectorAll('style')]
+    expect(inlineScripts).toHaveLength(island ? 2 : 0)
+    expect(styles).toHaveLength(island ? 1 : 0)
+    for (const el of inlineScripts) expect(script).toContain(sha256(el.textContent ?? ''))
+    for (const el of styles) expect(style).toContain(sha256(el.textContent ?? ''))
     expect([...doc.querySelectorAll('[style]')].map((e) => e.outerHTML)).toEqual([])
   })
 })
 
 test('a build under any other NODE_ENV still carries the CSP', () => {
-  expect(
-    policy(site.underTestNodeEnv, 'index.html').directives.filter(
-      (directive) => !/^(script|style)-src /.test(directive),
-    ),
-  ).toEqual(cspFor(''))
+  expect(policy(site.underTestNodeEnv, 'index.html').fromCspFor).toEqual(cspFor(''))
 })
 
 test.each([
