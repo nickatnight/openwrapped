@@ -194,11 +194,11 @@ The index page JS, CSS and test count were measured again on 2026-12-02, after j
 and 024), and again on 2026-12-02 in job 025, after its round 1 review fixes and after its rework moved the file
 reader behind `import()` and parsed a Netflix export once per drop.
 Measured again 2026-12-02 in job 026 (the default soundtrack), for the index page JS, the lazy `VideoStudio` and
-`soundtrack.worker` chunks, CSS and the test count.
+`soundtrack.worker` chunks, CSS and the test count, and again after its rework 1 dropped the card-change hits.
 
-- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 84.854 kB across the
-  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 86.911 kB in all, 4.189 kB under
-  the 91.1 kB cap. Job 026 left it unchanged: only the hash in the studio import changed. Job 025's rework took off 4.202 kB by loading the file reader and fflate on the first drop
+- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 84.856 kB across the
+  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 86.913 kB in all, 4.187 kB under
+  the 91.1 kB cap. Job 026 added 0.002 kB, only through the new hashes in the studio import. Job 025's rework took off 4.202 kB by loading the file reader and fflate on the first drop
   (see the lazy chunks below), then added 0.021 kB to parse a Netflix export once per drop, not twice: one
   `wrap()` call returns the slides and the per-profile wraps together. The polish pass took 0.007 kB off: 0.001 kB
   through the VideoStudio chunk's new hash, and 0.006 kB by adding both comparison slides in one `splice`. Before that, job 025's Netflix profiles added 0.421 kB to main's 88.621 kB: 0.131 kB
@@ -212,13 +212,14 @@ Measured again 2026-12-02 in job 026 (the default soundtrack), for the index pag
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
   (87.3 kB): the inline loader, and 1.7 kB of chunks for the renderer and React split across more files. In return the
   app's HTML is rendered at build time and hydrated. The 91.1 kB cap is under "Tests and build".
-  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 68.161 kB, and a 0.7 kB
-    `fonts` chunk fetched beside it. Both load only after a drop or a lookup. Job 026 added 0.648 kB to main's
+  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 68.160 kB, and a 0.7 kB
+    `fonts` chunk fetched beside it. Both load only after a drop or a lookup. Job 026 added 0.647 kB to main's
     67.513 kB for the default beat's worker loader and the soundtrack fieldset. The 67.513 kB came from job 025's
     download name rule, end card heading fit and playhead reset, and its import of the `browser` chunk once the
     file reader moved out of the index page.
-  - Lazy, a module worker (job 026): the `soundtrack.worker` chunk, 2.129 kB, which composes the default beat. It
-    imports nothing, and loads only when the studio mounts with the default beat selected.
+  - Lazy, a module worker (job 026): the `soundtrack.worker` chunk, 1.504 kB, which composes the default beat. It
+    imports nothing, and loads only when the studio mounts with the default beat selected. It was 2.129 kB before
+    rework 1 dropped the card-change hits.
   - Lazy, behind `import()` in `src/vendors/handles.ts`: the `github` (1.690 kB) and `gitlab` (1.783 kB) lookup
     chunks. Each loads on the first lookup for its source.
   - Lazy, behind `import()` in `src/ui/useWraps.ts` (job 025): the `load` chunk (the file reader, 0.325 kB) and the
@@ -253,8 +254,9 @@ Measured again 2026-12-02 in job 026 (the default soundtrack), for the index pag
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports, never for the home page's sample cards.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 551 (job 026 added 18 to main's 533: the music tests, and the studio tests for the soundtrack
-  controls and the beat's worker). Before that, 533 (job 025 added 25 to main's 508). Job 025's polish dropped a test that guarded a parse cache,
+- Test count: 550 (job 026 added 17 to main's 533: the music tests, and the studio tests for the soundtrack
+  controls and the beat's worker). Its rework 1 replaced the two tests that pinned the card-change accents with one
+  that checks the groove repeats unchanged across card changes. Before that, 533 (job 025 added 25 to main's 508). Job 025's polish dropped a test that guarded a parse cache,
   when `wrap()` started returning the profiles and the cache went away, and added one for the playhead. Before that, 508 (job 023 merged with main; main had 423).
   Job 023 deleted names.test.ts once vendorNames and
   sourceNames became the registry's and the handle sources' own names, so its tests could no longer fail.
