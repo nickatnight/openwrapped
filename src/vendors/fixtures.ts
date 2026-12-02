@@ -319,8 +319,8 @@ export const bskyPost = (
   createdAt: string,
   {
     text = "That's just science 👇",
-    likeCount = 7997 as unknown,
-    repostCount = 515 as unknown,
+    likeCount = 7997,
+    repostCount = 515,
     reply = false,
     tags = [] as string[],
     labels = [] as unknown[],
