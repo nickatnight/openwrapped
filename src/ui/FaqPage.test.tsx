@@ -107,7 +107,9 @@ test('the GitLab answer says only public gitlab.com activity counts, and that pu
   expect(answer).toMatch(/private profile/)
   expect(answer).toMatch(/not self-managed GitLab/)
   expect(answer).toMatch(/every commit a push carried/)
-  expect(answer).toMatch(/latest 500 pushes/)
+  expect(answer).toMatch(
+    /With 500 or more pushes in the year, the cards come from your latest 500 pushes/,
+  )
   expect(answer).toMatch(/each hour.*up to 14 .*If you hit the limit, try again later/)
 })
 
