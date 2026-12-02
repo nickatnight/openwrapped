@@ -938,12 +938,15 @@ test('a portrait top list sets its pills larger than a square one', () => {
   expect(pillText(formats[0])).toBeGreaterThan(pillText(defined(formats[1])))
 })
 
-test("the wipe covers the outgoing scene's content rather than sitting under it", () => {
+test("the wipe covers the outgoing scene's content, and the footer stays on top of it", () => {
   const { ctx, calls } = recordingCtx()
   render(ctx, scenes[0].duration - 0.15)
   const lastText = calls.map((c) => c[0] === 'fillText' && notFooter(c[1])).lastIndexOf(true)
   const wipe = calls.findIndex((c) => c[0] === 'fillStyle' && c[1] === lavender)
+  const footer = calls.findIndex((c) => c[0] === 'fillText' && c[1] === site)
   expect(wipe).toBeGreaterThan(lastText)
+  expect(wipe).toBeGreaterThan(-1)
+  expect(footer).toBeGreaterThan(wipe)
 })
 
 test('a huge label from a bad file is cut short quickly instead of stalling the frame', () => {
