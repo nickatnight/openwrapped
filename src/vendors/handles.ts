@@ -1,12 +1,14 @@
-import type { Slide } from '../domain'
+import type { Slide, Vendor } from '../domain'
 
 export type GithubHandle = string & { readonly brand: 'GithubHandle' }
 export type GitlabHandle = string & { readonly brand: 'GitlabHandle' }
+export type HackerNewsHandle = string & { readonly brand: 'HackerNewsHandle' }
 
 const githubPattern = /^[a-z\d](?:-?[a-z\d]){0,38}$/i
 // Gitlab::PathRegex::NAMESPACE_FORMAT_REGEX: no leading '-', no trailing '.', and no '.git' or '.atom' suffix.
 const gitlabPattern = /^(?:[a-z\d_.][a-z\d_.-]*[a-z\d_-]|[a-z\d_])$/i
 const gitlabSuffix = /\.(?:git|atom)$/
+const hackerNewsPattern = /^[a-z\d_-]{2,15}$/i
 
 const typed = (raw: string) => raw.trim().replace(/^@/, '')
 
@@ -22,6 +24,11 @@ export function parseGitlabHandle(raw: string): GitlabHandle | undefined {
     : undefined
 }
 
+export function parseHackerNewsHandle(raw: string): HackerNewsHandle | undefined {
+  const handle = typed(raw)
+  return hackerNewsPattern.test(handle) ? (handle as HackerNewsHandle) : undefined
+}
+
 type Get = (url: string, init: RequestInit) => Promise<Response>
 export type Lookup = (year: number, get: Get) => Promise<Slide[]>
 
@@ -35,6 +42,7 @@ export type HandleSource = {
   label: string
   placeholder: string
   malformed: string
+  guide?: Vendor['guide']
   parse: (raw: string) => Lookup | undefined
 }
 
@@ -63,6 +71,20 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
       return handle === undefined
         ? undefined
         : async (year, get) => (await loaded(import('./gitlab'))).fetchGitlab(handle, year, get)
+    },
+  },
+  {
+    name: 'Hacker News',
+    label: 'Hacker News username',
+    placeholder: 'dang',
+    malformed: 'A Hacker News username is 2 to 15 letters, digits, hyphens and underscores.',
+    guide: 'how-to/hacker-news/',
+    parse: (raw) => {
+      const handle = parseHackerNewsHandle(raw)
+      return handle === undefined
+        ? undefined
+        : async (year, get) =>
+            (await loaded(import('./hackernews'))).fetchHackerNews(handle, year, get)
     },
   },
 ]

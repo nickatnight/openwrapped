@@ -1,6 +1,6 @@
 # Constraints
 
-Last reviewed: 2026-12-01. History: `git log -p CONSTRAINTS.md`.
+Last reviewed: 2026-12-02. History: `git log -p CONSTRAINTS.md`.
 
 Read this before writing code. Do not weaken it to make a change pass.
 
@@ -9,28 +9,33 @@ Read this before writing code. Do not weaken it to make a change pass.
 - No new suppression comments: `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error`, `biome-ignore`.
 - No unimplemented stubs: `throw new Error('Not implemented')`, or an empty `catch {}` that swallows an error the user should see.
 - No skipped (`.skip`, `.todo`) or deleted tests without a reason in the commit message.
-- No network calls from app code except these three:
+- No network calls from app code except these four:
   - Umami Cloud page views, only when a valid `VITE_UMAMI_WEBSITE_ID` is set at build and the visitor has not opted out
     or set Do Not Track or Global Privacy Control.
   - GitHub's public REST API (`https://api.github.com`), only after the user submits a GitHub handle, sending only the
     handle and the year.
   - GitLab's public REST API (`https://gitlab.com/api/v4/users`), only after the user submits a GitLab username, sending
     only the username (or the numeric user id GitLab returns for it) and the year, with no credentials.
-- Never sent to GitHub, GitLab or analytics:
-  - Dropped files, parsed data and other vendors' results never go to GitHub or GitLab.
-  - File contents, file names, parsed data, vendor names, the GitHub handle and the GitLab username never go to analytics.
+  - Hacker News Search, run by Algolia (`https://hn.algolia.com/api/v1/search_by_date`), only after the user submits a
+    Hacker News username, sending only the username and the year's bounds, with no credentials.
+- Never sent to GitHub, GitLab, Hacker News Search or analytics:
+  - Dropped files, parsed data and other vendors' results never go to GitHub, GitLab or Hacker News Search.
+  - File contents, file names, parsed data, vendor names, the GitHub handle, the GitLab username and the Hacker News
+    username never go to analytics.
 - Beyond `'self'`, the build CSP allows only the three read-only GitHub API paths a lookup uses, GitLab's users path and
-  the one prefix under it (see Amendments), and the Umami Cloud endpoint:
+  the one prefix under it, the one Hacker News Search path (see Amendments), and the Umami Cloud endpoint:
   - With a valid Umami ID:
-    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/ https://gateway.umami.is/api/send`
-  - Without a valid Umami ID, only the GitHub and GitLab paths:
-    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/`
+    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/ https://hn.algolia.com/api/v1/search_by_date https://gateway.umami.is/api/send`
+  - Without a valid Umami ID, only the GitHub, GitLab and Hacker News Search paths:
+    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/ https://hn.algolia.com/api/v1/search_by_date`
   - Paths are exact, with no trailing `/`, because a source ending in `/` matches every path under it.
     The one exception is the prefix `https://gitlab.com/api/v4/users/`, because GitLab puts the user id mid-path.
     `src/csp.test.ts` checks that it stays the only one.
   - GitHub defines only GET on the three paths, so code on the page can't post to GitHub's write endpoints.
   - GitLab's write endpoints under the prefix need a signed-in token or session. Every request to gitlab.com sends
     no credentials (`credentials: 'omit'`) and the page holds no token, so they can't act for anyone.
+  - The Hacker News Search path is a read-only search endpoint that needs no key. Every request to it sends no
+    credentials (`credentials: 'omit'`).
   - The Umami path is the one endpoint the tracker posts to.
   - The tracker is vendored, so `script-src` allows no host but `'self'`. Its `data-domains` limits counting to openwrapped.com.
   - The CSP is a `<meta>` that Astro writes from `security.csp` in `astro.config.ts`, which passes it every directive
@@ -96,8 +101,8 @@ Read this before writing code. Do not weaken it to make a change pass.
   with and without an Umami ID and under `NODE_ENV=test`, for the tests that read the built pages.
 - Page JS caps, gzip as defined under "Measured, not yet enforced", checked by `src/builtSite.test.ts`:
   - index page: at most 91.1 kB, Astro's inline island loader included (the cap job 021's spec set);
-  - FAQ, privacy and the three how-to guide pages (`/how-to/doordash/`, `/how-to/netflix/`, `/how-to/uber/`):
-    under 2 kB each, and no React.
+  - FAQ, privacy and the four how-to guide pages (`/how-to/doordash/`, `/how-to/hacker-news/`, `/how-to/netflix/`,
+    `/how-to/uber/`): under 2 kB each, and no React.
 
 ### Accessibility
 
@@ -109,8 +114,8 @@ Read this before writing code. Do not weaken it to make a change pass.
   - `src/ui/FaqPage.test.tsx`: the FAQ page with page counting on and off.
   - `src/ui/PrivacyPage.test.tsx`: the privacy page with counting on (box ticked and unticked) and off,
     rendered as shipped: the static page, then the opt-out script (`src/optOut.ts`) run on it.
-  - `src/ui/HowToDoorDash.test.tsx`, `src/ui/HowToNetflix.test.tsx`, `src/ui/HowToUber.test.tsx`: each how-to guide
-    inside `Layout`.
+  - `src/ui/HowToDoorDash.test.tsx`, `src/ui/HowToHackerNews.test.tsx`, `src/ui/HowToNetflix.test.tsx`,
+    `src/ui/HowToUber.test.tsx`: each how-to guide inside `Layout`.
 - jsdom has no layout, so on UI changes check contrast in Chrome, by hand or script: every text pair AA in light and dark, on every page.
   In the same pass, check that no page scrolls sideways at 320, 340, 360, 375 and 390 px (WCAG 1.4.10 Reflow).
 
@@ -181,6 +186,10 @@ All approved by the user on 2026-12-01 in job 010.
   prefix in the policy, because GitLab puts the user id mid-path. Requests to gitlab.com send no credentials
   (`credentials: 'omit'`), so the write endpoints under the prefix can't act for anyone.
 
+- Job 027, approved by the owner on 2026-12-02: `connect-src` adds `https://hn.algolia.com/api/v1/search_by_date`, the
+  one Hacker News Search (Algolia) path a Hacker News lookup uses, exact. Requests send only the username and the
+  year's bounds, with no credentials.
+
 ## Measured, not yet enforced
 
 Sizes are gzip at zlib's default level, one file at a time, summed over each page's module scripts, its islands'
@@ -192,12 +201,16 @@ where this method says 88.3 kB; Astro prints no gzip sizes.
 Measured again 2026-12-02 in job 024, for the index page JS, the lazy lookup chunks, CSS and the test count.
 The index page JS, CSS and test count were measured again on 2026-12-02, after job 023 was merged with main (jobs 022
 and 024), and again on 2026-12-02 in job 025, after its round 1 review fixes and after its rework moved the file
-reader behind `import()` and parsed a Netflix export once per drop.
-Job 028 (2026-12-02) measured only the `VideoStudio` chunk and the test count.
+reader behind `import()` and parsed a Netflix export once per drop. Job 027 measured them again on 2026-12-02, after
+adding Hacker News, and again after its round 1 review fixes.
+Job 028 (2026-12-02) measured only the `VideoStudio` chunk and the test count, after merging main with job 027.
 
-- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 84.854 kB across the
-  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 86.911 kB in all, 4.189 kB under
-  the 91.1 kB cap. Job 025's rework took off 4.202 kB by loading the file reader and fflate on the first drop
+- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 85.021 kB across the
+  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 87.078 kB in all, 4.022 kB under
+  the 91.1 kB cap. Job 027 added 0.167 kB to main's 86.911 kB: the Hacker News handle source (its parser, picker
+  entry and guide link), the works-with pills that link a handle source's guide, and the new home page note;
+  0.018 kB of that is round 1's linked-pills-first order and the VideoStudio chunk's new hash.
+  The fetcher itself is lazy (below). Job 025's rework took off 4.202 kB by loading the file reader and fflate on the first drop
   (see the lazy chunks below), then added 0.021 kB to parse a Netflix export once per drop, not twice: one
   `wrap()` call returns the slides and the per-profile wraps together. The polish pass took 0.007 kB off: 0.001 kB
   through the VideoStudio chunk's new hash, and 0.006 kB by adding both comparison slides in one `splice`. Before that, job 025's Netflix profiles added 0.421 kB to main's 88.621 kB: 0.131 kB
@@ -205,31 +218,36 @@ Job 028 (2026-12-02) measured only the `VideoStudio` chunk and the test count.
   wiring, 0.010 kB of that from the polish pass's clearer names and its spelled-out two-or-more rule, and 0.001 kB
   for the VideoStudio chunk's new hash in the index page's import (round 1 changed the renderer).
   Main before job 023 measured 88.721 + 2.057 kB on the same build; job 023's guide links in place of
-  the export cards took off 0.100 kB. The build without an ID is 0.008 kB smaller on both. Job 021 measured 91.0 kB, 68.7 kB of it React, React DOM and
+  the export cards took off 0.100 kB. The build without an ID is 0.012 kB smaller on both (job 027's measure; it was 0.008 kB for job 023). Job 021 measured 91.0 kB, 68.7 kB of it React, React DOM and
   Astro's React renderer. Job 024 moved the GitHub fetcher behind `import()`, beside the new GitLab one, and the
   index page came out 0.2 kB smaller. Job 022's image hero cards took off another 0.018 kB. Before Astro it was 88.3 kB, when the header, footer
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
   (87.3 kB): the inline loader, and 1.7 kB of chunks for the renderer and React split across more files. In return the
   app's HTML is rendered at build time and hydrated. The 91.1 kB cap is under "Tests and build".
-  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.562 kB, and a 0.7 kB
-    `fonts` chunk fetched beside it. Job 028's openwrapped.com pill on every scene but the outro added 0.049 kB to
-    main's 67.513 kB (job 025's download name rule, end card heading fit and playhead reset, and its import of the
-    `browser` chunk once the file reader moved out of the index page).
+  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.647 kB (job 025's
+    download name rule, end card heading fit and playhead reset, and its import of the `browser` chunk once the
+    file reader moved out of the index page; job 027's round 1 added 0.080 kB to wrap a stat's detail onto two
+    lines; job 028's openwrapped.com pill on every scene but the outro added 0.054 kB to main's 67.593 kB, both
+    builds measured side by side), and a 0.7 kB `fonts` chunk fetched beside it.
     Both load only after a drop or a lookup.
-  - Lazy, behind `import()` in `src/vendors/handles.ts`: the `github` (1.690 kB) and `gitlab` (1.783 kB) lookup
-    chunks. Each loads on the first lookup for its source.
+  - Lazy, behind `import()` in `src/vendors/handles.ts`: the `github` (1.689 kB), `gitlab` (1.783 kB) and
+    `hackernews` (1.676 kB, job 027) lookup chunks. Each loads on the first lookup for its source.
   - Lazy, behind `import()` in `src/ui/useWraps.ts` (job 025): the `load` chunk (the file reader, 0.325 kB) and the
     `browser` chunk it imports (fflate, 4.192 kB), 4.517 kB in all, fetched on the first drop. The `VideoStudio`
     chunk imports the same `browser` chunk, so a lookup with no drop fetches it with the studio.
   - FAQ page 0.5 kB (the page-count script), privacy page 1.0 kB (page count plus opt-out). Both were about 71 kB with React.
-    Each how-to guide (DoorDash, Netflix, Uber) is 0.5 kB, the page-count script only (job 023).
+    Each how-to guide (DoorDash, Hacker News, Netflix, Uber) is 0.5 kB, the page-count script only (job 023;
+    Hacker News's from job 027).
     Their 2 kB cap is under "Tests and build".
   - The vendored Umami tracker (`public/umami.js`, 4.5 kB) loads async when counting is on.
     The owner chose analytics, so it is outside the 2 kB rule.
   - Direction: must not grow by more than 2 kB without a reason in the PR.
     Report the lazy `VideoStudio` chunk in the PR when it changes.
-- CSS: 4.902 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the handle form and its
-  GitHub/GitLab source picker, the Netflix profile picker, the stitched corner ribbon). Job 025's profile picker
+- CSS: 4.927 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the handle form and its
+  GitHub/GitLab/Hacker News source picker, the Netflix profile picker, the stitched corner ribbon). Job 027 added
+  0.025 kB to keep each source picker option on one line, with tighter padding under 400 px so three fit at 320 px,
+  and to let the options wrap onto a second row at larger text sizes.
+  Job 025's profile picker
   added 0.084 kB, sharing the source picker's option rules, with its own ink-mixed hover. Job 023 added 0.104 kB to main's 4.714 kB: linked
   works-with pills with an arrow, subheadings and ordered lists in the guide pages, wrapping file paths and file names,
   underlined guide links in step 1, less the export cards' rules.
@@ -249,8 +267,8 @@ Job 028 (2026-12-02) measured only the `VideoStudio` chunk and the test count.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports, never for the home page's sample cards.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 542 (job 028 added 9 to main's 533: the footer on each card, its colour under the wipe, and its
-  band kept clear, each in three formats). Job 025 added 25 to main's 508. Job 025's polish dropped a test that guarded a parse cache,
+- Test count: 644 (job 028 added 9 to main's 635: the footer on each card, its colour under the wipe, and its
+  band kept clear, each in three formats). Before that, 635 (job 027 added 102 to main's 533). Before that, 533 (job 025 added 25 to main's 508). Job 025's polish dropped a test that guarded a parse cache,
   when `wrap()` started returning the profiles and the cache went away, and added one for the playhead. Before that, 508 (job 023 merged with main; main had 423).
   Job 023 deleted names.test.ts once vendorNames and
   sourceNames became the registry's and the handle sources' own names, so its tests could no longer fail.

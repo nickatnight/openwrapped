@@ -1190,3 +1190,37 @@ test.each(formats)(
     }
   },
 )
+
+test.each(formats)(
+  'in $name a long detail, such as a story title, wraps onto two lines that fit without squeezing, cut short only past two',
+  (format) => {
+    const title = 'Show HN: A small tool that turns your data exports into a video about your year'
+    const cards = buildScenes('Hacker News', 2026, [
+      { kind: 'stat', title: 'Points on your top story', value: 414, detail: title },
+    ])
+    const { ctx, calls } = recordingCtx()
+    createRenderer(cards, format)(ctx, defined(cardTimes(cards)[1]).t)
+    const detail = textsWithSize(calls).filter((l) => l.size === 40)
+    const shown = detail.map((l) => l.text).join(' ')
+    expect(detail).toHaveLength(2)
+    expect(title.startsWith(shown.replace(/\u2026$/, ''))).toBe(true)
+    if (format.w > format.h) expect(shown).toBe(title)
+    const safeW = format.w * 0.8
+    for (const line of detail)
+      expect(line.text.length * line.size * charWidth).toBeLessThanOrEqual(safeW)
+    expect(outside(format, calls)).toEqual([])
+  },
+)
+
+test('a detail too long for two lines ends the second line with an ellipsis', () => {
+  const cards = buildScenes('Hacker News', 2026, [
+    { kind: 'stat', title: 'Points', value: 1, detail: 'word '.repeat(120).trim() },
+  ])
+  const { ctx, calls } = recordingCtx()
+  createRenderer(cards, formats[0])(ctx, defined(cardTimes(cards)[1]).t)
+  const detail = textsWithSize(calls).filter((l) => l.size === 40)
+  expect(detail).toHaveLength(2)
+  expect(defined(detail[1]).text.endsWith('…')).toBe(true)
+  for (const line of detail)
+    expect(line.text.length * line.size * charWidth).toBeLessThanOrEqual(formats[0].w * 0.8)
+})

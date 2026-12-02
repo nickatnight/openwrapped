@@ -10,6 +10,13 @@ import { SampleStack } from './SampleStack'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
+// Sources with a guide first, so the linked chips sit together.
+const worksWith = [
+  ...vendors,
+  ...handleSources.filter((s) => s.guide),
+  ...handleSources.filter((s) => !s.guide),
+]
+
 export default function App() {
   const { wraps, fileError, lookupError, busy, lookingUp, addFiles, addHandle } = useWraps(
     vendors,
@@ -38,21 +45,25 @@ export default function App() {
           )}
           <HandleForm busy={lookingUp} lookupError={lookupError} onLookup={addHandle} />
           <p className="privacy">
-            Files are read in your browser and never uploaded. A GitHub or GitLab lookup sends only
-            your handle, to that site alone.
+            Files are read in your browser and never uploaded. A lookup sends only your handle, to
+            the one site you pick. For Hacker News that's HN Search, run by Algolia.
           </p>
           <div className="chips">
             <span>Works with</span>
             <ul>
-              {vendors.map((v) => (
-                <li key={v.name}>
-                  <a href={`${import.meta.env.BASE_URL}${v.guide}`} aria-label={`${v.name} guide`}>
-                    {v.name}
-                  </a>
+              {worksWith.map((s) => (
+                <li key={s.name}>
+                  {s.guide ? (
+                    <a
+                      href={`${import.meta.env.BASE_URL}${s.guide}`}
+                      aria-label={`${s.name} guide`}
+                    >
+                      {s.name}
+                    </a>
+                  ) : (
+                    s.name
+                  )}
                 </li>
-              ))}
-              {handleSources.map((s) => (
-                <li key={s.name}>{s.name}</li>
               ))}
             </ul>
           </div>

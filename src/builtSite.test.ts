@@ -11,9 +11,12 @@ import { cspFor } from './csp'
 import { staticImports } from './modulePreload'
 import { optOutIds } from './optOut'
 import { vendors } from './vendors'
+import { handleSources } from './vendors/handles'
 
 const site = inject('builtSite')
-const guides = vendors.map((v) => `${v.guide}index.html`)
+const guides = [...vendors, ...handleSources].flatMap((s) =>
+  s.guide ? [`${s.guide}index.html`] : [],
+)
 const pages = ['index.html', 'faq/index.html', 'privacy/index.html', ...guides]
 
 const parse = (dir: string, file: string) =>

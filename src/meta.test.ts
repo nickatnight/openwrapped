@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { expect, inject, test } from 'vitest'
 
 import { vendors } from './vendors'
+import { handleSources } from './vendors/handles'
 
 const publicPngs = Object.fromEntries(
   Object.entries(
@@ -21,10 +22,9 @@ const pages = [
   { file: 'index.html', url: 'https://openwrapped.com/' },
   { file: 'faq/index.html', url: 'https://openwrapped.com/faq/' },
   { file: 'privacy/index.html', url: 'https://openwrapped.com/privacy/' },
-  ...vendors.map((v) => ({
-    file: `${v.guide}index.html`,
-    url: `https://openwrapped.com/${v.guide}`,
-  })),
+  ...[...vendors, ...handleSources].flatMap(({ guide }) =>
+    guide ? [{ file: `${guide}index.html`, url: `https://openwrapped.com/${guide}` }] : [],
+  ),
 ].map((page) => ({ ...page, html: readFileSync(join(dist, page.file), 'utf8') }))
 
 function parse(html: string) {

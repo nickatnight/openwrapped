@@ -476,9 +476,20 @@ function drawOutro(ctx: Ctx, s: Outro, frame: Frame) {
   drawPill(ctx, unit, 'openwrapped.com', w / 2, linkY, pair.text, pair.bg)
 }
 
+/** Up to two balanced lines, the second cut with an ellipsis if the text runs longer. */
+function detailLines(ctx: Ctx, text: string, maxW: number) {
+  const [first = '', ...rest] = balancedLines(ctx, text, maxW)
+  return [first, ...(rest.length ? [rest.join(' ')] : [])].map((l) => truncate(ctx, l, maxW))
+}
+
 function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   const { pair, w, h, unit, safeW, safeH, revealTime, fadeOut } = frame
-  const [labelH, detailH, badgeH, gap] = [36 * unit, 40 * unit, 64 * unit, 44 * unit]
+  const detailFont = `500 ${40 * unit}px ${body}`
+  const detailLineH = 48 * unit
+  ctx.font = detailFont
+  const details = s.detail ? detailLines(ctx, s.detail, safeW) : []
+  const [labelH, badgeH, gap] = [36 * unit, 64 * unit, 44 * unit]
+  const detailH = 40 * unit + (details.length - 1) * detailLineH
   const tilt = degrees(s.funFact ? 4 : -3)
   const fixed = labelH + (s.detail ? detailH + gap : 0) + (s.funFact ? badgeH + gap : 0) + gap
   const blocks = s.blocks?.length ? s.blocks : undefined
@@ -522,8 +533,10 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   if (s.detail) {
     ctx.globalAlpha = ease((revealTime - 0.9) / 0.4) * fadeOut
     ctx.fillStyle = pair.text
-    ctx.font = `500 ${40 * unit}px ${body}`
-    ctx.fillText(s.detail, w / 2, detailY, safeW)
+    ctx.font = detailFont
+    details.forEach((line, i) => {
+      ctx.fillText(line, w / 2, detailY + (i - (details.length - 1) / 2) * detailLineH, safeW)
+    })
   }
 }
 
