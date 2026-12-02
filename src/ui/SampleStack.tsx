@@ -1,5 +1,3 @@
-// Frames from the video renderer, exported once; the commit that added public/samples/ says how to remake them.
-// The middle image is the front card.
 const cards = ['rides-taken', 'top-restaurants', 'late-night-sessions']
 
 export function SampleStack() {
