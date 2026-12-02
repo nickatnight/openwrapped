@@ -80,6 +80,13 @@ describe.each([
         expect(sources[0]).toBe("'self'")
         for (const source of sources.slice(1)) expect(source).toMatch(/^'sha256-[\w+/]+=*'$/)
       }
+      expect(style).toEqual([
+        "'self'",
+        sha256('astro-island,astro-slot,astro-static-slot{display:contents}'),
+      ])
+      // Astro's 5 client:* directive scripts and its island loader (prod and dev). If an Astro upgrade
+      // changes the count, check what the new hashes allow before changing it.
+      expect(script).toHaveLength(1 + 7)
     },
   )
 

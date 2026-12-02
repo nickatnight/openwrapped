@@ -4,16 +4,20 @@ import { join } from 'node:path'
 
 import hydrate from '@astrojs/react/client.js'
 import { act, fireEvent, screen } from '@testing-library/react'
+import axe from 'axe-core'
 import { assert, expect, inject, test, vi } from 'vitest'
 
 import App from './ui/App'
 
-test('the built home page hydrates its pre-rendered app without a mismatch', async () => {
+const violations = async () => (await axe.run(document.body)).violations.map((v) => v.id)
+
+test('the built home page hydrates its pre-rendered app without a mismatch or axe violations', async () => {
   const html = readFileSync(join(inject('builtSite').counted, 'index.html'), 'utf8')
   document.body.innerHTML = new DOMParser().parseFromString(html, 'text/html').body.innerHTML
   const island = document.querySelector('astro-island[client="load"]')
   assert(island instanceof HTMLElement)
   const heading = screen.getByRole('heading', { level: 1 })
+  expect(await violations()).toEqual([])
   Element.prototype.scrollIntoView = () => {}
   const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
 
@@ -21,6 +25,7 @@ test('the built home page hydrates its pre-rendered app without a mismatch', asy
 
   expect(errors.mock.calls).toEqual([])
   expect(screen.getByRole('heading', { level: 1 })).toBe(heading)
+  expect(await violations()).toEqual([])
   const form = screen.getByLabelText('Or use your GitHub handle').closest('form')
   assert(form)
   fireEvent.submit(form)

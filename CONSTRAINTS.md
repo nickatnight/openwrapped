@@ -91,8 +91,9 @@ Read this before writing code. Do not weaken it to make a change pass.
 ### Accessibility
 
 - Zero axe violations, all rules on, via `axe-core` in `pnpm test`:
-  - `src/ui/App.test.tsx`: the index page before and after a drop (studio open, an error callout shown),
-    rendered inside `Layout`, as shipped.
+  - `src/homeHydration.test.tsx`: the built index page as it ships, before hydration (also the no-JS state) and after.
+  - `src/ui/App.test.tsx`: the index page before and after a drop (studio open, an error callout shown) and with a
+    handle error, rendered in the client inside `Layout`.
   - `src/ui/FaqPage.test.tsx`: the FAQ page with page counting on and off.
   - `src/ui/PrivacyPage.test.tsx`: the privacy page with counting on (box ticked and unticked) and off,
     rendered as shipped: the static page, then the opt-out script (`src/optOut.ts`) run on it.
