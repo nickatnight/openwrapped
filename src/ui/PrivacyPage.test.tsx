@@ -3,15 +3,21 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import axe from 'axe-core'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { wireOptOut } from '../optOut'
 import { Layout } from './Layout'
 import { PrivacyPage } from './PrivacyPage'
 
-const page = () =>
+// As shipped: the page is static HTML, then the opt-out script runs on it.
+const staticPage = () =>
   render(
     <Layout page="privacy">
       <PrivacyPage />
     </Layout>,
   )
+const page = () => {
+  staticPage()
+  wireOptOut(document)
+}
 const toggle = () => screen.getByRole<HTMLInputElement>('checkbox', { name: /count my visits/i })
 const headings = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
 const setDoNotTrack = (value: string | null) =>
@@ -79,6 +85,15 @@ test('without a website ID the page says nothing is counted and offers no switch
   ])
   expect(screen.queryByRole('checkbox')).toBeNull()
   expect(screen.queryByText(/umami/i)).toBeNull()
+})
+
+test('before the script runs, the box shows the state most visitors get: ticked and counted', () => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
+  staticPage()
+  expect(toggle().checked).toBe(true)
+  expect(screen.getByRole('status').textContent).toBe(
+    'This browser is counted, with no cookies. Untick the box to stop.',
+  )
 })
 
 test('opting out sticks across page loads and can be switched back', () => {

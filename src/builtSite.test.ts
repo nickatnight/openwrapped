@@ -88,8 +88,11 @@ test('the home page runs React, with the video studio left out until import()', 
   expect([...scripts.values()].some((code) => /import\(["'`]\.\/VideoStudio/.test(code))).toBe(true)
 })
 
-test('the FAQ loads no React and under 2 kB of JS', () => {
-  const scripts = staticScripts(site.counted, 'faq/index.html')
-  expect(hasReact(scripts)).toBe(false)
-  expect(gzipKb(scripts)).toBeLessThan(2)
-})
+test.each(['faq/index.html', 'privacy/index.html'])(
+  '%s loads no React and under 2 kB of JS',
+  (file) => {
+    const scripts = staticScripts(site.counted, file)
+    expect(hasReact(scripts)).toBe(false)
+    expect(gzipKb(scripts)).toBeLessThan(2)
+  },
+)
