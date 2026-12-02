@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro'
+import { PrivacyPage } from '../ui/PrivacyPage'
+---
+
+<Base
+  page="privacy"
+  title="Privacy · OpenWrapped"
+  description="How OpenWrapped handles your files and what, if anything, it counts about your visit. Your files never leave your browser."
+>
+  <PrivacyPage />
+  <script>
+    import { wireOptOut } from '../optOut'
+
+    wireOptOut(document)
+  </script>
+</Base>

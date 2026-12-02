@@ -9,7 +9,7 @@ export type Page = 'home' | 'faq' | 'privacy'
 
 export function Layout({ page, children }: { page: Page; children: ReactNode }) {
   const link = (to: Exclude<Page, 'home'>, label: string) => (
-    <a href={`${base}${to}.html`} aria-current={page === to ? 'page' : undefined}>
+    <a href={`${base}${to}/`} aria-current={page === to ? 'page' : undefined}>
       {label}
     </a>
   )

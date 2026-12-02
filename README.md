@@ -17,7 +17,7 @@ Wrapped-style recaps, as an MP4 video and PNG cards, made from your own data exp
 
 ## Privacy
 
-The app parses your files in the browser and never uploads them. A GitHub lookup sends only the handle and the year to GitHub's user, commit and issue search endpoints, and GitHub sees your IP address, as with any site that uses its API. The production build's Content Security Policy lets pages load only the site's own files and connect only to those three search paths, plus Umami Cloud's page-view endpoint when an Umami website ID is set at build time. Page-view counting skips visitors who send Do Not Track or Global Privacy Control or who opt out. Read the full policy at [openwrapped.com/privacy.html](https://openwrapped.com/privacy.html).
+The app parses your files in the browser and never uploads them. A GitHub lookup sends only the handle and the year to GitHub's user, commit and issue search endpoints, and GitHub sees your IP address, as with any site that uses its API. The production build's Content Security Policy lets pages load only the site's own files and connect only to those three search paths, plus Umami Cloud's page-view endpoint when an Umami website ID is set at build time. Page-view counting skips visitors who send Do Not Track or Global Privacy Control or who opt out. Read the full policy at [openwrapped.com/privacy/](https://openwrapped.com/privacy/).
 
 ## Develop
 
@@ -25,17 +25,20 @@ You need Node 24 and pnpm (the version is pinned by `packageManager` in `package
 
 ```sh
 pnpm install
-pnpm dev        # Vite dev server
-pnpm test       # Vitest
+pnpm dev        # Astro dev server
+pnpm test       # Vitest, after three test builds of the site
 pnpm lint       # Biome, then a check for TypeScript suppression comments
 pnpm format     # apply Biome formatting and safe fixes
 pnpm exec tsc   # type check
 pnpm build      # type check, then build to dist/
+pnpm preview    # serve dist/; the Content Security Policy is only in built pages
 ```
+
+Astro builds three static pages, `/`, `/faq/` and `/privacy/`, from `src/pages/` and one layout, `src/layouts/Base.astro`. The old `/faq.html` and `/privacy.html` addresses redirect to them. Only the home page loads React; the FAQ and privacy pages ship a script of about 1 kB. A fork served from a sub-path sets `base` in `astro.config.ts`, with a trailing slash (`/openwrapped/`). Astro's telemetry, update check and dev toolbar are off.
 
 The build counts page views only when `VITE_UMAMI_WEBSITE_ID` is set to an Umami website ID, as in `VITE_UMAMI_WEBSITE_ID=<id> pnpm build`. CI reads it from the `VITE_UMAMI_WEBSITE_ID` repository variable, so a fork builds without analytics unless it sets its own.
 
 ## Contributing
 
-To add a vendor, write a parser in `src/vendors/`, register it in `src/vendors/index.ts`, and add its name to `src/vendors/names.ts` and to both the meta description and the matching `og:description` in `index.html` (`src/meta.test.ts` fails if they differ). Add a fixture test like `src/vendors/doordash.test.ts`; shared fixtures live in `src/vendors/fixtures.ts`.
+To add a vendor, write a parser in `src/vendors/`, register it in `src/vendors/index.ts`, and add its name to `src/vendors/names.ts` and to the page description in `src/pages/index.astro`, which the layout in `src/layouts/Base.astro` uses for both the meta description and `og:description`. Add a fixture test like `src/vendors/doordash.test.ts`; shared fixtures live in `src/vendors/fixtures.ts`.
 The quality bar for every change is in [CONSTRAINTS.md](CONSTRAINTS.md).

@@ -1,0 +1,223 @@
+// @vitest-environment jsdom
+import { createHash } from 'node:crypto'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { gzipSync } from 'node:zlib'
+
+import { describe, expect, inject, test } from 'vitest'
+
+import { TEST_UMAMI_ID } from './builtSite.setup'
+import { cspFor } from './csp'
+import { staticImports } from './modulePreload'
+import { optOutIds } from './optOut'
+
+const site = inject('builtSite')
+const pages = ['index.html', 'faq/index.html', 'privacy/index.html']
+
+const parse = (dir: string, file: string) =>
+  new DOMParser().parseFromString(readFileSync(join(dir, file), 'utf8'), 'text/html')
+
+const scriptSrcs = (dir: string, file: string) =>
+  [...parse(dir, file).querySelectorAll('script[src]')].map((s) => s.getAttribute('src') ?? '')
+const islandModules = (dir: string, file: string) =>
+  [...parse(dir, file).querySelectorAll('astro-island')].flatMap((island) =>
+    ['component-url', 'renderer-url'].map((name) => island.getAttribute(name) ?? ''),
+  )
+const staticScripts = (dir: string, file: string) =>
+  staticImports(dir, [...scriptSrcs(dir, file), ...islandModules(dir, file)])
+// React's production builds link every error code to this page.
+const hasReact = (scripts: Map<string, string>) =>
+  [...scripts.values()].some((code) => code.includes('https://react.dev/errors/'))
+const CSP_META = 'meta[http-equiv="content-security-policy" i]'
+const policy = (dir: string, file: string) => {
+  const metas = parse(dir, file).head.querySelectorAll(CSP_META)
+  expect(metas).toHaveLength(1)
+  const directives = (metas[0]?.getAttribute('content') ?? '')
+    .split(';')
+    .map((directive) => directive.trim())
+    .filter(Boolean)
+  const sources = (name: string) =>
+    directives
+      .find((directive) => directive.startsWith(`${name} `))
+      ?.split(' ')
+      .slice(1) ?? []
+  return {
+    directives,
+    fromCspFor: directives.filter((directive) => !/^(script|style)-src /.test(directive)),
+    script: sources('script-src'),
+    style: sources('style-src'),
+  }
+}
+const sha256 = (code: string) => `'sha256-${createHash('sha256').update(code).digest('base64')}'`
+const gzipKb = (scripts: Map<string, string>) =>
+  [...scripts.values()].reduce((sum, code) => sum + gzipSync(code).length, 0) / 1000
+
+describe.each([
+  { build: 'with an Umami ID', dir: site.counted, id: TEST_UMAMI_ID, promise: 'page counts only' },
+  { build: 'without an Umami ID', dir: site.uncounted, id: '', promise: 'no tracking' },
+])('the site built $build', ({ dir, id, promise }) => {
+  test.each(pages)('%s ships its header and footer as HTML, true to the build', (file) => {
+    const body = parse(dir, file).body
+    expect(body.querySelector('header nav[aria-label="Site"]')).not.toBeNull()
+    expect(body.querySelector('footer')?.textContent).toContain(
+      `No accounts, no cookies, ${promise}.`,
+    )
+  })
+
+  test.each(pages)('%s declares its language and a title', (file) => {
+    const doc = parse(dir, file)
+    expect(doc.documentElement.lang).toBe('en')
+    expect(doc.title).toMatch(/OpenWrapped/)
+  })
+
+  test.each(pages)(
+    "%s carries cspFor()'s policy, with only hashes added for inline code",
+    (file) => {
+      const { directives, fromCspFor, script, style } = policy(dir, file)
+      expect(fromCspFor).toEqual(cspFor(id))
+      expect(directives).toHaveLength(cspFor(id).length + 2)
+      for (const sources of [script, style]) {
+        expect(sources[0]).toBe("'self'")
+        for (const source of sources.slice(1)) expect(source).toMatch(/^'sha256-[\w+/]+=*'$/)
+      }
+      expect(style).toEqual([
+        "'self'",
+        sha256('astro-island,astro-slot,astro-static-slot{display:contents}'),
+      ])
+      // Astro's 5 client:* directive scripts and its island loader (prod and dev). If an Astro upgrade
+      // changes the count, check what the new hashes allow before changing it.
+      expect(script).toHaveLength(1 + 7)
+    },
+  )
+
+  test.each(pages)('%s puts the CSP before every script and stylesheet it governs', (file) => {
+    const head = parse(dir, file).head
+    const before = [...head.children].slice(
+      0,
+      [...head.children].findIndex((el) => el.matches(CSP_META)),
+    )
+    expect(
+      before.filter((el) =>
+        el.matches('script, link:not([rel="icon"], [rel="preload"][as="font"])'),
+      ),
+    ).toEqual([])
+    for (const link of before.filter((el) => el.matches('link')))
+      expect(link.getAttribute('href')).toMatch(/^\/(?!\/)/)
+  })
+
+  test.each(pages)(
+    '%s preloads every chunk its scripts import, so none waits on another',
+    (file) => {
+      const scripts = scriptSrcs(dir, file)
+      const preloads = [...parse(dir, file).head.querySelectorAll('link[rel="modulepreload"]')]
+      expect(preloads.length).toBeGreaterThan(0)
+      expect(preloads.map((link) => link.getAttribute('href')).sort()).toEqual(
+        [...staticScripts(dir, file).keys()].filter((path) => !scripts.includes(path)).sort(),
+      )
+    },
+  )
+
+  test.each(pages)('%s preloads the latin fonts its CSS uses, so text does not swap', (file) => {
+    const hrefs = [...parse(dir, file).head.querySelectorAll('link[rel="preload"][as="font"]')].map(
+      (link) => link.getAttribute('href') ?? '',
+    )
+    expect(hrefs).toEqual([
+      expect.stringMatching(/\/fredoka-latin-wght-normal\.\w+\.woff2$/),
+      expect.stringMatching(/\/dm-sans-latin-wght-normal\.\w+\.woff2$/),
+    ])
+    for (const href of hrefs) expect(builtCss(dir)).toContain(`url(${href})`)
+    // Fonts are fetched in CORS mode; a preload without crossorigin isn't reused and downloads twice.
+    for (const link of parse(dir, file).head.querySelectorAll('link[as="font"]')) {
+      expect(link.hasAttribute('crossorigin')).toBe(true)
+      expect(link.getAttribute('type')).toBe('font/woff2')
+    }
+  })
+
+  test.each(pages)('%s inlines only the island loader, and its CSP hashes it', (file) => {
+    const doc = parse(dir, file)
+    const { script, style } = policy(dir, file)
+    const island = doc.querySelector('astro-island') !== null
+    const inlineScripts = [...doc.querySelectorAll('script:not([src])')]
+    const styles = [...doc.querySelectorAll('style')]
+    expect(inlineScripts).toHaveLength(island ? 2 : 0)
+    expect(styles).toHaveLength(island ? 1 : 0)
+    for (const el of inlineScripts) expect(script).toContain(sha256(el.textContent ?? ''))
+    for (const el of styles) expect(style).toContain(sha256(el.textContent ?? ''))
+    expect([...doc.querySelectorAll('[style]')].map((e) => e.outerHTML)).toEqual([])
+  })
+})
+
+test('a build under any other NODE_ENV still carries the CSP', () => {
+  expect(policy(site.underTestNodeEnv, 'index.html').fromCspFor).toEqual(cspFor(''))
+})
+
+test.each([
+  ['faq.html', 'faq/'],
+  ['privacy.html', 'privacy/'],
+])('the old %s address sends visitors on to %s', (file, to) => {
+  const doc = parse(site.counted, file)
+  expect(doc.querySelector('meta[http-equiv="refresh"]')?.getAttribute('content')).toBe(
+    `0; url=${to}`,
+  )
+  expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+    `https://openwrapped.com/${to}`,
+  )
+  expect(doc.querySelector('script')).toBeNull()
+  // Without it the browser asks for /favicon.ico, which 404s.
+  expect(doc.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe('favicon.svg')
+})
+
+test('the home page runs React, with the video studio left out until import()', () => {
+  const scripts = staticScripts(site.counted, 'index.html')
+  expect(hasReact(scripts)).toBe(true)
+  expect([...scripts.keys()].filter((path) => /VideoStudio/.test(path))).toEqual([])
+  expect([...scripts.values()].some((code) => /import\(["'`]\.\/VideoStudio/.test(code))).toBe(true)
+})
+
+test.each(['faq/index.html', 'privacy/index.html'])(
+  '%s loads no React and under 2 kB of JS',
+  (file) => {
+    const scripts = staticScripts(site.counted, file)
+    expect(hasReact(scripts)).toBe(false)
+    expect(gzipKb(scripts)).toBeGreaterThan(0)
+    expect(gzipKb(scripts)).toBeLessThan(2)
+  },
+)
+
+test("the home page's JS, Astro's inline island loader included, stays within 91.1 kB", () => {
+  const inline = [...parse(site.counted, 'index.html').querySelectorAll('script:not([src])')]
+  const inlineKb = inline.reduce((sum, el) => sum + gzipSync(el.textContent ?? '').length, 0) / 1000
+  expect(inlineKb).toBeGreaterThan(0)
+  expect(gzipKb(staticScripts(site.counted, 'index.html')) + inlineKb).toBeLessThanOrEqual(91.1)
+})
+
+const shipped = (file: string) => [...staticScripts(site.counted, file).values()].join('')
+
+test.each(pages)('%s counts the visit', (file) => {
+  expect(shipped(file)).toContain(TEST_UMAMI_ID)
+})
+
+test('the privacy page runs the opt-out script', () => {
+  expect(shipped('privacy/index.html')).toContain(optOutIds.box)
+})
+
+const builtCss = (dir = site.counted) => {
+  const assets = join(dir, '_astro')
+  return readdirSync(assets)
+    .filter((file) => file.endsWith('.css'))
+    .map((file) => readFileSync(join(assets, file), 'utf8'))
+    .join('')
+}
+
+test("the built CSS is lowered for Vite's default browser targets, as before Astro", () => {
+  // Safari before 17 needs the prefix; an 'esnext' build drops it.
+  expect(builtCss()).toContain('-webkit-hyphens:auto')
+})
+
+test('without scripts, the privacy page hides the box and says visits are not counted', () => {
+  const noscript = parse(site.counted, 'privacy/index.html').querySelector('noscript')
+  expect(noscript?.textContent).toContain('your visits are never counted')
+  expect(builtCss()).toContain(
+    `@media (scripting:none){#${optOutIds.choice},#${optOutIds.status}{display:none}`,
+  )
+})

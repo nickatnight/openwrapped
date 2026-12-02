@@ -707,6 +707,16 @@ main {
   font-size: 0.9em;
 }
 
+@media (scripting: none) {
+  #count-choice,
+  #count-status {
+    display: none;
+  }
+  .qa noscript p {
+    margin-bottom: 0;
+  }
+}
+
 .choice {
   display: flex;
   margin: 0 0 var(--s3);

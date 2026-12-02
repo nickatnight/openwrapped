@@ -419,7 +419,7 @@ test("every URL a lookup requests is allowed by the build's connect-src", async 
   const page = { total: 1234, items: fullPage() }
   const { get, calls } = github([page, page, page, page, page])
   await fetchGithub(handle('octocat'), 2026, get)
-  const sources = (/connect-src ([^;]*)/.exec(cspFor(undefined))?.[1] ?? '').split(' ')
+  const sources = (/connect-src ([^;]*)/.exec(cspFor(undefined).join('; '))?.[1] ?? '').split(' ')
   // CSP path rules: a source ending in / matches as a prefix, any other must equal the path; the query is ignored.
   const allowed = (url: string) => {
     const bare = url.split('?')[0] ?? url

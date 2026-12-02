@@ -1,41 +1,33 @@
-import { type ReactNode, useState } from 'react'
+import type { ReactNode } from 'react'
 
-import { analyticsOn, optedOut, privacySignal, trySaveOptOut } from '../analytics'
+import { analyticsOn } from '../analytics'
 import { year } from '../domain'
+import { optOutIds, optOutStatus } from '../optOut'
 import { sourceNames } from '../vendors/names'
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
 const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(sourceNames)
 
 function OptOut() {
-  const [out, setOut] = useState(optedOut)
-  const [saved, setSaved] = useState(true)
-  if (privacySignal())
-    return (
-      <p>
+  return (
+    <>
+      <noscript>
+        <p>
+          Scripts are off in this browser, so your visits are never counted. There is nothing to
+          change.
+        </p>
+      </noscript>
+      <p id={optOutIds.signal} hidden>
         Your browser asks sites not to track you (Do Not Track or Global Privacy Control), so your
         visits are never counted. There is nothing to change.
       </p>
-    )
-  const optOut = (next: boolean) => {
-    setSaved(trySaveOptOut(next))
-    setOut(next)
-  }
-  return (
-    <>
-      <div className="choice">
+      <div id={optOutIds.choice} className="choice">
         <label>
-          <input type="checkbox" checked={!out} onChange={(e) => optOut(!e.target.checked)} />
+          <input id={optOutIds.box} type="checkbox" defaultChecked />
           Count my visits
         </label>
       </div>
-      <p role="status">
-        {!saved
-          ? "Your browser couldn't save this, so it only lasts until you leave this page."
-          : out
-            ? "You're opted out. This browser won't be counted."
-            : 'This browser is counted, with no cookies. Untick the box to stop.'}
-      </p>
+      <p id={optOutIds.status}>{optOutStatus(false)}</p>
     </>
   )
 }

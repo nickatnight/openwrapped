@@ -38,7 +38,7 @@ test('counting adds the vendored tracker once, sending page views to Umami Cloud
   expect(trackers()).toHaveLength(1)
   const s = trackers()[0]
   assert(s)
-  expect(s.getAttribute('src')).toBe('umami.js')
+  expect(s.getAttribute('src')).toBe('/umami.js')
   expect({ ...s.dataset }).toEqual({
     websiteId: ID,
     hostUrl: 'https://gateway.umami.is',

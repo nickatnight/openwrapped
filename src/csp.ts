@@ -16,5 +16,5 @@ export function cspFor(umamiWebsiteId: string | undefined) {
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",
-  ].join('; ')
+  ] as const
 }
