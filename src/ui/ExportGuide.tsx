@@ -1,14 +1,12 @@
 import type { Vendor } from '../domain'
 
+const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' })
 
 export function GuideLinks({ vendors }: { vendors: Vendor[] }) {
   return and.formatToParts(vendors.map((v) => v.name)).map((part) =>
     part.type === 'element' ? (
-      <a
-        key={part.value}
-        href={`${import.meta.env.BASE_URL}${vendors.find((v) => v.name === part.value)?.guide}`}
-      >
+      <a key={part.value} href={`${base}${vendors.find((v) => v.name === part.value)?.guide}`}>
         {part.value}
       </a>
     ) : (
