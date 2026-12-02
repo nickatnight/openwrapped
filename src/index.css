@@ -389,6 +389,14 @@ main {
 .handle[aria-busy='true'] .handle-sources label:not(:has(:checked)) {
   color: var(--muted);
 }
+/* Forced colors drop the fill, and the radio is hidden, so the picked source needs a system colour. */
+@media (forced-colors: active) {
+  .handle-sources label:has(:checked) {
+    forced-color-adjust: none;
+    background: SelectedItem;
+    color: SelectedItemText;
+  }
+}
 .handle-row {
   display: flex;
   flex-basis: 100%;
