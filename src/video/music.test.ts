@@ -15,7 +15,6 @@ const slides: Slide[] = [
     lead: 'Where to?',
   },
 ]
-// A three-item ranking and its lead last 4.4 s, so the outro starts off the beat, at 16.4 s.
 const scenes = buildScenes('Uber', 2026, slides)
 const duration = totalDuration(scenes)
 
@@ -50,7 +49,6 @@ test('the same scenes give the same samples', () => {
 test('a hit marks every card change, on the beat or off it', () => {
   expect(scenes.map((s) => s.start)).toContain(16.4)
   const [left, right] = composeSoundtrack(scenes)
-  // The intro's hit starts the track, with nothing before it to compare.
   for (const { start } of scenes.slice(1))
     for (const c of [left, right])
       expect(rms(c, start, start + 0.05)).toBeGreaterThan(2 * rms(c, start - 0.05, start))

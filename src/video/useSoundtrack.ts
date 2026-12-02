@@ -6,7 +6,6 @@ import type { Scenes } from './timeline'
 
 type Audio = { name: string; buffer: AudioBuffer }
 
-/** The generated track, or null in a browser without Web Audio. */
 function defaultBeat(scenes: Scenes): Audio | null {
   if (typeof AudioBuffer !== 'function') return null
   const channels = composeSoundtrack(scenes)
@@ -55,7 +54,6 @@ export function useSoundtrack(setError: (message: string) => void, scenes: Scene
 
   return {
     audio,
-    /** Whether "Use default beat" has something to bring back. */
     canPickDefault: beat !== null && picked !== 'default',
     load,
     remove: () => setPicked(null),

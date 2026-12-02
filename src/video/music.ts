@@ -1,11 +1,10 @@
 import { type Scenes, totalDuration } from './timeline'
 
 export const sampleRate = 48000
-const beat = 0.5 // 120 BPM
+const beat = 0.5
 const bar = 4 * beat
 const peakLevel = 0.75
 
-// I–V–vi–IV in C major, one chord a bar, voiced close so the pad barely moves between them.
 const progression = [
   { root: 36, chord: [60, 64, 67] },
   { root: 43, chord: [59, 62, 67] },
@@ -19,7 +18,6 @@ type Voice = (t: number, i: number) => number
 const tau = 2 * Math.PI
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
 
-/** Adds a voice from `at` for `length` seconds, panned from -1 (left) to 1 (right). */
 function place(out: Stereo, at: number, length: number, pan: number, voice: Voice) {
   const [l, r] = out
   const from = Math.round(at * sampleRate)
@@ -33,7 +31,6 @@ function place(out: Stereo, at: number, length: number, pan: number, voice: Voic
   }
 }
 
-/** White noise from a seeded PRNG (mulberry32), so the same track comes out every time. */
 function noise(length: number, seed: number) {
   const out = new Float32Array(length)
   let a = seed
@@ -47,7 +44,6 @@ function noise(length: number, seed: number) {
 }
 
 const tableSize = 2048
-/** One cycle built from a few harmonics, so nothing aliases into a buzz. */
 function wavetable(harmonics: number[]) {
   const table = new Float32Array(tableSize + 1)
   for (let i = 0; i <= tableSize; i++)
@@ -62,7 +58,6 @@ function read(table: Float32Array, cycles: number) {
 const padWave = wavetable([1, 0.5, 0.33, 0.25, 0.2, 0.16, 0.12, 0.1])
 const pluckWave = wavetable([1, 0.35, 0.12, 0.05])
 
-/** RBJ biquad lowpass, in place. */
 function lowpass(x: Float32Array, cutoff: number, q = Math.SQRT1_2) {
   const w = (tau * cutoff) / sampleRate
   const alpha = Math.sin(w) / (2 * q)
@@ -87,7 +82,6 @@ function lowpass(x: Float32Array, cutoff: number, q = Math.SQRT1_2) {
   }
 }
 
-/** Linear fade in over `attack` and out over `release`, both in seconds. */
 const fade = (t: number, length: number, attack: number, release: number) =>
   Math.max(0, Math.min(1, t / attack, (length - t) / release))
 
@@ -127,10 +121,8 @@ const boom: Voice = (t) =>
   Math.exp(-t * 6) *
   Math.sin(tau * (50 * t + 1.5 * (1 - Math.exp(-t * 25))))
 
-/** Marks a card change: a low thump, a soft crash and the chord up high. */
 function hit(chord: readonly number[]): Stereo {
   const length = 1.2 * sampleRate
-  // The crash is noise with its low end cut and its harsh top lowpassed.
   const n = noise(length + 1, 0xc4a5)
   const crash = n.subarray(1).map((s, i) => s - (n[i] ?? 0))
   lowpass(crash, 7000)
@@ -144,7 +136,6 @@ function hit(chord: readonly number[]): Stereo {
   return out
 }
 
-/** Pulls the groove down just before a card change, so its hit lands in a gap. */
 function gap(out: Stereo, at: number) {
   const from = at - 0.15
   const to = at + 0.005
@@ -153,7 +144,6 @@ function gap(out: Stereo, at: number) {
       c[i] = (c[i] ?? 0) * (1 - 0.8 * fade(i / sampleRate - from, to - from, 0.04, 0.005))
 }
 
-/** Adds `clip` into `out` from sample `at` on, as far as `out` goes. */
 function mix(out: Stereo, clip: Stereo, at: number) {
   for (const ch of [0, 1] as const) {
     const [c, s] = [out[ch], clip[ch]]
@@ -162,7 +152,6 @@ function mix(out: Stereo, clip: Stereo, at: number) {
   }
 }
 
-/** The pad dips after each kick, the usual pop pump. */
 function duck(pad: Float32Array) {
   for (let i = 0; i < pad.length; i++) {
     const sinceKick = (i / sampleRate) % beat
@@ -173,7 +162,6 @@ function duck(pad: Float32Array) {
 const loopLength = progression.length * bar
 const ring = 0.5
 
-/** One pass of the progression, plus what rings past its end into the next pass. */
 function groove(): Stereo {
   const length = Math.round((loopLength + ring) * sampleRate)
   const out: Stereo = [new Float32Array(length), new Float32Array(length)]
@@ -206,7 +194,6 @@ function groove(): Stereo {
   return out
 }
 
-// Neither the loop nor the hits depend on the scenes, so a page renders them once.
 let parts: { loop: Stereo; hits: Stereo[] } | undefined
 
 export function composeSoundtrack(scenes: Scenes): Stereo {

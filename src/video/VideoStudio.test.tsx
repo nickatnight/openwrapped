@@ -20,7 +20,6 @@ test("a profile's download adds the profile, lowercased, with other characters a
   expect(downloadName('Netflix · Zoë', 2026)).toBe('netflix-zo-2026-wrapped')
 })
 
-/** jsdom has no Web Audio: a buffer that keeps what is copied into it. */
 class StubAudioBuffer {
   readonly channels: Float32Array[] = []
   constructor(readonly options: AudioBufferOptions) {}
@@ -54,7 +53,6 @@ const slides: Slide[] = [
 ]
 const duration = totalDuration(buildScenes('Uber', 2026, slides))
 
-/** Clicks Export MP4 and returns the soundtrack the encoder was handed. */
 async function exportedAudio() {
   vi.mocked(exportMp4).mockClear()
   fireEvent.click(screen.getByRole('button', { name: 'Export MP4' }))
