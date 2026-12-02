@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import axe from 'axe-core'
 import { afterEach, expect, test } from 'vitest'
 
+import { doordash } from '../vendors/doordash'
 import { HowToDoorDash } from './HowToDoorDash'
 import { Layout } from './Layout'
 
@@ -45,6 +46,15 @@ test("on the web, the guide links the Manage Account page DoorDash's privacy pol
 test('the guide names the one file to drop', () => {
   render(<HowToDoorDash />)
   expect(section('What to drop').textContent).toContain('consumer_order_details.csv')
+})
+
+test('every file the guide says to drop is one the DoorDash parser picks up', () => {
+  render(<HowToDoorDash />)
+  const names = within(section('What to drop'))
+    .getAllByRole('code')
+    .map((c) => c.textContent ?? '')
+  expect(names).not.toEqual([])
+  for (const name of names) expect(name).toMatch(doordash.filePattern)
 })
 
 test('the guide says how money and time are read, and that nothing is uploaded', () => {

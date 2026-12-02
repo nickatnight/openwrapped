@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import axe from 'axe-core'
 import { afterEach, expect, test } from 'vitest'
 
+import { netflix } from '../vendors/netflix'
 import { HowToNetflix } from './HowToNetflix'
 import { Layout } from './Layout'
 
@@ -38,6 +39,15 @@ test('the guide says to drop the ZIP or just the viewing activity file', () => {
   const drop = section('What to drop').textContent
   expect(drop).toMatch(/ZIP/)
   expect(drop).toContain('CONTENT_INTERACTION/ViewingActivity.csv')
+})
+
+test('every file the guide says to drop is one the Netflix parser picks up', () => {
+  render(<HowToNetflix />)
+  const names = within(section('What to drop'))
+    .getAllByRole('code')
+    .map((c) => c.textContent ?? '')
+  expect(names).not.toEqual([])
+  for (const name of names) expect(name).toMatch(netflix.filePattern)
 })
 
 test('the guide says what is skipped, how time is read, and that nothing is uploaded', () => {

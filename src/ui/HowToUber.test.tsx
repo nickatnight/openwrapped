@@ -4,6 +4,7 @@ import axe from 'axe-core'
 import { afterEach, expect, test } from 'vitest'
 
 import { year } from '../domain'
+import { uber } from '../vendors/uber'
 import { HowToUber } from './HowToUber'
 import { Layout } from './Layout'
 
@@ -49,6 +50,15 @@ test('the guide says to drop the ZIP, or the rides file, the Eats file, or both'
 test('the guide names no folder inside the ZIP, since Uber does not document one', () => {
   render(<HowToUber />)
   expect(document.body.textContent).not.toMatch(/Rider\/|Eats\/|Eater\//)
+})
+
+test('every file the guide says to drop is one the Uber parser picks up', () => {
+  render(<HowToUber />)
+  const names = within(section('What to drop'))
+    .getAllByRole('code')
+    .map((c) => c.textContent ?? '')
+  expect(names).not.toEqual([])
+  for (const name of names) expect(name).toMatch(uber.filePattern)
 })
 
 test('the guide says what is skipped, how money and time are read, and that nothing is uploaded', () => {
