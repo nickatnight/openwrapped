@@ -151,6 +151,46 @@
       "plugins": ["./no-static-video-in-ui.grit"]
     },
     {
+      "includes": ["src/pages/**", "src/layouts/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/video", "**/video/**"],
+                    "message": "Pages and layouts render at build time; the studio loads with import() from src/ui."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/count.ts", "src/optOut.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**", "!./analytics"],
+                    "message": "Page scripts import only src/analytics.ts, so they stay small."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/analytics.ts", "src/csp.ts"],
       "linter": {
         "rules": {

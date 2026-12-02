@@ -26,6 +26,11 @@ Read this before writing code. Do not weaken it to make a change pass.
   - GitHub defines only GET on the three paths, so code on the page can't post to GitHub's write endpoints.
   - The Umami path is the one endpoint the tracker posts to.
   - The tracker is vendored, so `script-src` stays `'self'`. Its `data-domains` limits counting to openwrapped.com.
+  - The CSP is a `<meta>` that `src/layouts/Base.astro` writes from `cspFor()` in `src/csp.ts`, in production builds only
+    (dev needs a websocket for hot reload).
+  - Built HTML carries no inline `<script>`, `<style>` or `style` attribute, so `script-src` and `style-src` stay `'self'`
+    with no hashes. `astro.config.ts` turns off stylesheet and script inlining; no page uses a `client:*` island,
+    whose runtime is an inline script. `src/builtSite.test.ts` checks the meta and the absence of inline code on a real build.
 - Privacy is the product.
 - No secrets in source.
 - This file does not get weakened to make a change pass.
@@ -66,11 +71,19 @@ Read this before writing code. Do not weaken it to make a change pass.
 
 - Biome formatter style from `biome.json` on every file Biome handles. Checked by `pnpm lint`, fixed by `pnpm format`.
 - Excluded: git-ignored files (`.gitignore`, and `.git/info/exclude`, which keeps `.emgee/` out), `public/umami.js` and `pnpm-lock.yaml`.
-- HTML is not formatted, because Biome's HTML formatter is experimental.
+- HTML is not formatted, because Biome's HTML formatter is experimental. That includes the markup of `.astro` files.
+- `html.experimentalFullSupportEnabled` is on, so Biome lints `.astro` frontmatter knowing what the template uses
+  (without it, every import a template uses reads as unused). It changes no rule level.
+- `tsc` does not check `.astro` files (no `@astrojs/check`, Gate 1 decision D), so they stay thin:
+  props and components only, with logic in `.ts`/`.tsx`.
 
 ### Tests and build
 
-- `pnpm test`: all pass. `pnpm build`: succeeds.
+- `pnpm test`: all pass. `pnpm build` (`tsc && astro build`): succeeds.
+- Every build environment targets Vite's default, `baseline-widely-available`, not Astro's `esnext`, so CSS keeps
+  its prefixes and fallbacks (`astro.config.ts`). `src/builtSite.test.ts` checks one prefix.
+- `pnpm test` first runs two real `astro build`s into a temp dir (Vitest global setup `src/builtSite.setup.ts`),
+  with and without an Umami ID, for the tests that read the built pages.
 
 ### Accessibility
 
@@ -78,7 +91,8 @@ Read this before writing code. Do not weaken it to make a change pass.
   - `src/ui/App.test.tsx`: the index page before and after a drop (studio open, an error callout shown),
     rendered inside `Layout`, as shipped.
   - `src/ui/FaqPage.test.tsx`: the FAQ page with page counting on and off.
-  - `src/ui/PrivacyPage.test.tsx`: the privacy page with counting on (box ticked and unticked) and off.
+  - `src/ui/PrivacyPage.test.tsx`: the privacy page with counting on (box ticked and unticked) and off,
+    rendered as shipped: the static page, then the opt-out script (`src/optOut.ts`) run on it.
 - jsdom has no layout, so on UI changes check contrast in Chrome, by hand or script: every text pair AA in light and dark, on every page.
 
 ### Architecture
@@ -92,8 +106,13 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`).
 - `src/video/**` imports nothing from `src/ui/**`.
 - `src/ui/**` imports `src/video/**` only as types (`import type`/`export type`; tests excepted).
   The GritQL plugin `no-static-video-in-ui.grit` checks this, because `noRestrictedImports` also flags type-only imports.
-- The studio loads with `import()`, so it stays out of the index page.
+- The studio loads with `import()`, so it stays out of the index page. `src/builtSite.test.ts` checks this on the build.
 - `src/analytics.ts` and `src/csp.ts` import nothing from `react`, `src/ui/**`, `src/video/**` or `src/vendors/**`.
+- `src/pages/**` and `src/layouts/**` may import `src/ui/**` but nothing from `src/video/**`.
+  They render at build time; the studio stays behind `import()` in `src/ui`.
+- The page scripts `src/count.ts` and `src/optOut.ts` import only `src/analytics.ts`, so FAQ and Privacy stay small.
+- No page uses a `client:*` directive. The home page mounts React from a bundled script (`src/main.tsx`);
+  FAQ and Privacy load no React. `src/builtSite.test.ts` checks both.
 - Why a lint rule: dependency direction (UI → video → domain/ingest, never back) is the SOLID property this repo most needs,
   and Biome already ships `noRestrictedImports`, so it costs no new tool.
 
@@ -130,17 +149,22 @@ All approved by the user on 2026-12-01 in job 010.
 
 ## Measured, not yet enforced
 
-Sizes are gzip.
+Sizes are gzip at zlib's default level, summed over each page's module scripts and their static imports
+(the walk `src/builtSite.test.ts` does). Measured 2026-12-01 in job 021. On the same files, Vite's build report
+said 89.1 kB for the index page where this method says 88.3 kB; Astro prints no gzip sizes.
 
-- JS: 89.1 kB across the index page's bundled chunks.
-  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.9 kB, and a 0.7 kB `fonts` chunk fetched beside it.
+- JS: 87.3 kB across the index page's chunks, 67.7 kB of it React and React DOM. It was 88.3 kB before Astro,
+  when the header, footer and page counting also ran in React.
+  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.4 kB, and a 0.7 kB `fonts` chunk fetched beside it.
     Both load only after a drop or a lookup.
-  - FAQ page 72.2 kB, privacy page 72.1 kB.
+  - FAQ page 0.5 kB (the page-count script), privacy page 1.0 kB (page count plus opt-out). Both were about 71 kB with React.
+    `src/builtSite.test.ts` fails if either loads React or reaches 2 kB.
   - The vendored Umami tracker (`public/umami.js`, 4.5 kB) loads async when counting is on.
     The owner chose analytics, so it is outside the 2 kB rule.
   - Direction: must not grow by more than 2 kB without a reason in the PR.
     Report the lazy `VideoStudio` chunk in the PR when it changes.
 - CSS: 4.72 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
+  The rules match the pre-Astro build's (4.71 kB by this method); only the asset URLs changed.
   Direction: report in the PR when it changes.
 - Fonts: three self-hosted families, `font-display: swap`, latin downloads.
   - Fredoka: display, variable, 29.7 kB woff2.
@@ -148,7 +172,7 @@ Sizes are gzip.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 281. Direction: must not fall.
+- Test count: 306. Direction: must not fall.
 
 ## Not enforced (and why)
 
