@@ -2,7 +2,6 @@ import type { Vendor } from '../domain'
 
 const and = new Intl.ListFormat('en', { type: 'conjunction' })
 
-/** "Netflix, Uber and DoorDash", each name a link to its guide. */
 export function GuideLinks({ vendors }: { vendors: Vendor[] }) {
   return and.formatToParts(vendors.map((v) => v.name)).map((part) =>
     part.type === 'element' ? (
