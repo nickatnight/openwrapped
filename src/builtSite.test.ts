@@ -57,6 +57,7 @@ describe.each([
     (file) => {
       const scripts = scriptSrcs(dir, file)
       const preloads = [...parse(dir, file).head.querySelectorAll('link[rel="modulepreload"]')]
+      expect(preloads.length).toBeGreaterThan(0)
       expect(preloads.map((link) => link.getAttribute('href')).sort()).toEqual(
         [...staticScripts(dir, file).keys()].filter((path) => !scripts.includes(path)).sort(),
       )
@@ -72,6 +73,11 @@ describe.each([
       expect.stringMatching(/\/dm-sans-latin-wght-normal\.\w+\.woff2$/),
     ])
     for (const href of hrefs) expect(builtCss(dir)).toContain(`url(${href})`)
+    // Fonts are fetched in CORS mode; a preload without crossorigin isn't reused and downloads twice.
+    for (const link of parse(dir, file).head.querySelectorAll('link[as="font"]')) {
+      expect(link.hasAttribute('crossorigin')).toBe(true)
+      expect(link.getAttribute('type')).toBe('font/woff2')
+    }
   })
 
   test.each(pages)('%s has no inline script or style, so the CSP needs no hashes', (file) => {

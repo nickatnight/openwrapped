@@ -137,6 +137,7 @@ test('a browser that sends Do Not Track is told it is never counted', () => {
   setDoNotTrack('1')
   page()
   expect(screen.queryByRole('checkbox')).toBeNull()
+  expect(document.getElementById(optOutIds.status)).toBeNull()
   expect(signal().hidden).toBe(false)
 })
 
@@ -145,6 +146,7 @@ test('a browser that sends Global Privacy Control is told it is never counted', 
   setGlobalPrivacyControl(true)
   page()
   expect(screen.queryByRole('checkbox')).toBeNull()
+  expect(document.getElementById(optOutIds.status)).toBeNull()
   expect(signal().hidden).toBe(false)
 })
 
