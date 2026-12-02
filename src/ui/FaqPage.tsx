@@ -43,8 +43,8 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     a: (
       <p>
         Ask the service for a copy of your data. It lets you download the file when it's ready. The
-        guides for <GuideLinks vendors={vendors} /> show where to ask and which file to drop.{' '}
-        <GuideLinks vendors={handleSources} /> need no export: type your handle.
+        guides for <GuideLinks sources={vendors} /> show where to ask and which file to drop.{' '}
+        <GuideLinks sources={handleSources} /> need no export: type your handle.
       </p>
     ),
   },

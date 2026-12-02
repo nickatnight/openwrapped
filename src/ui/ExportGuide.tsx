@@ -4,21 +4,21 @@ import { handleSources } from '../vendors/handles'
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' })
 
-export function GuideLinks({ vendors }: { vendors: { name: string; guide?: Vendor['guide'] }[] }) {
+export function GuideLinks({ sources }: { sources: { name: string; guide?: Vendor['guide'] }[] }) {
   const links = new Map(
-    vendors.map((v) => [
-      v.name,
-      v.guide ? (
-        <a key={v.name} href={`${base}${v.guide}`}>
-          {v.name}
+    sources.map((s) => [
+      s.name,
+      s.guide ? (
+        <a key={s.name} href={`${base}${s.guide}`}>
+          {s.name}
         </a>
       ) : (
-        v.name
+        s.name
       ),
     ]),
   )
   return and
-    .formatToParts(vendors.map((v) => v.name))
+    .formatToParts(sources.map((s) => s.name))
     .map((part) => (part.type === 'element' ? links.get(part.value) : part.value))
 }
 
@@ -33,10 +33,10 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
         <li>
           <h3>Request your export</h3>
           <p>
-            Follow the step-by-step guide for <GuideLinks vendors={vendors} />.
+            Follow the step-by-step guide for <GuideLinks sources={vendors} />.
           </p>
           <p>
-            <GuideLinks vendors={handleSources} /> need no export: type your handle under the drop
+            <GuideLinks sources={handleSources} /> need no export: type your handle under the drop
             zone.
           </p>
         </li>
