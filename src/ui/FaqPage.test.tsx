@@ -26,6 +26,7 @@ test('the FAQ has one title and a heading for each question', () => {
     'How does the GitHub wrap work?',
     'How does the GitLab wrap work?',
     'How does the Hacker News wrap work?',
+    'How does the Bluesky wrap work?',
     'Are my files uploaded anywhere?',
     'Why only 2026?',
     'Which browsers can make the video?',
@@ -168,10 +169,27 @@ test('the Hacker News answer says who runs HN Search, that case matters, what is
   ).toEqual([['Hacker News guide', `${import.meta.env.BASE_URL}how-to/hacker-news/`]])
 })
 
-test('the intro names Hacker News beside GitHub and GitLab', () => {
+test('the Bluesky answer says who runs the AppView, what is read and left out, the opt-out, and links the guide', () => {
+  render(<FaqPage />)
+  const answer = answerTo('How does the Bluesky wrap work?')
+  expect(answer.textContent).toMatch(/public\.api\.bsky\.app, which Bluesky Social PBC runs/)
+  expect(answer.textContent).toMatch(/full handle/)
+  expect(answer.textContent).toMatch(/public posts and replies/)
+  expect(answer.textContent).toMatch(/Reposts .* are left out/)
+  expect(answer.textContent).toMatch(/as of today/)
+  expect(answer.textContent).toMatch(/logged-out/)
+  expect(answer.textContent).toMatch(/at most 20/)
+  expect(
+    within(answer)
+      .getAllByRole('link')
+      .map((a) => [a.textContent, a.getAttribute('href')]),
+  ).toEqual([['Bluesky guide', `${import.meta.env.BASE_URL}how-to/bluesky/`]])
+})
+
+test('the intro names Hacker News and Bluesky beside GitHub and GitLab', () => {
   render(<FaqPage />)
   expect(answerTo('What is OpenWrapped?').textContent).toMatch(
-    /your public GitHub, GitLab or Hacker News activity/,
+    /your public GitHub, GitLab, Hacker News or Bluesky activity/,
   )
 })
 
@@ -180,17 +198,17 @@ test('the uploads answer says a GitHub lookup sends the handle, and the policy a
   render(<FaqPage />)
   const counted = answerTo('Are my files uploaded anywhere?').textContent
   expect(counted).toMatch(
-    /A lookup sends the handle you type to the one service you picked: GitHub, GitLab or Hacker News Search, which Algolia runs\./,
+    /A lookup sends the handle you type to the one service you picked: GitHub, GitLab, Bluesky, or Hacker News Search, which Algolia runs\./,
   )
   expect(counted).toMatch(/sees your IP address and that the request came from OpenWrapped/)
   expect(counted).toMatch(
-    /except the GitHub, GitLab and Hacker News Search APIs and Umami's page counter/,
+    /except the GitHub, GitLab, Hacker News Search and Bluesky APIs and Umami's page counter/,
   )
 
   cleanup()
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   render(<FaqPage />)
   const uncounted = answerTo('Are my files uploaded anywhere?').textContent
-  expect(uncounted).toMatch(/except the GitHub, GitLab and Hacker News Search APIs,/)
+  expect(uncounted).toMatch(/except the GitHub, GitLab, Hacker News Search and Bluesky APIs,/)
   expect(uncounted).not.toMatch(/umami/i)
 })

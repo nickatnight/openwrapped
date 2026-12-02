@@ -16,10 +16,10 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     q: 'What is OpenWrapped?',
     a: (
       <p>
-        A web page that turns your {and} data exports, or your public GitHub, GitLab or Hacker News
-        activity, into a video about your {year} that you can save and post, and its cards as PNG
-        images. You drop the files on the page, or type your handle, and the video appears right
-        below.
+        A web page that turns your {and} data exports, or your public GitHub, GitLab, Hacker News or
+        Bluesky activity, into a video about your {year} that you can save and post, and its cards
+        as PNG images. You drop the files on the page, or type your handle, and the video appears
+        right below.
       </p>
     ),
   },
@@ -119,21 +119,42 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     ),
   },
   {
+    q: 'How does the Bluesky wrap work?',
+    a: (
+      <>
+        <p>
+          Pick Bluesky under the drop zone and type your full handle, such as name.bsky.social or
+          your own domain. Your browser asks Bluesky's public AppView at public.api.bsky.app, which
+          Bluesky Social PBC runs, for your feed. There's no sign-in. It reads your public posts and
+          replies from {year}: their text, time, hashtags, likes and reposts. Reposts of other
+          people's posts are left out. The <a href={`${base}how-to/bluesky/`}>Bluesky guide</a> has
+          the details.
+        </p>
+        <p>
+          Likes and reposts are counted as of today. Bluesky can't be asked for one year, so the
+          lookup reads your feed back from today, 100 items a request and at most 20 requests. Past
+          that, the counts say "at least". If you turned on Bluesky's setting that discourages apps
+          from showing your account to logged-out users, there's no wrap.
+        </p>
+      </>
+    ),
+  },
+  {
     q: 'Are my files uploaded anywhere?',
     a: (
       <>
         <p>
           No. Your browser reads the files in this tab and builds the video and its cards there.
           Nothing from your files is sent to a server, and nothing is kept after you close the tab.
-          A lookup sends the handle you type to the one service you picked: GitHub, GitLab or Hacker
-          News Search, which Algolia runs. That service sees your IP address and that the request
-          came from OpenWrapped, as with any site that uses its API.
+          A lookup sends the handle you type to the one service you picked: GitHub, GitLab, Bluesky,
+          or Hacker News Search, which Algolia runs. That service sees your IP address and that the
+          request came from OpenWrapped, as with any site that uses its API.
         </p>
         <p>
           The page's security policy also tells your browser to block connections to other servers
           {analyticsOn
-            ? ", except the GitHub, GitLab and Hacker News Search APIs and Umami's page counter, which never get your files or anything read from them."
-            : ', except the GitHub, GitLab and Hacker News Search APIs, which never get your files or anything read from them.'}
+            ? ", except the GitHub, GitLab, Hacker News Search and Bluesky APIs and Umami's page counter, which never get your files or anything read from them."
+            : ', except the GitHub, GitLab, Hacker News Search and Bluesky APIs, which never get your files or anything read from them.'}
         </p>
       </>
     ),

@@ -6,7 +6,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
 </p>
 
-Wrapped-style recaps, as an MP4 video and PNG cards, made from your own data exports or a GitHub, GitLab or Hacker News handle. Every card and the video carry openwrapped.com in a pill. Your browser reads your files and never uploads them. Try it at [openwrapped.com](https://openwrapped.com).
+Wrapped-style recaps, as an MP4 video and PNG cards, made from your own data exports or a GitHub, GitLab, Hacker News or Bluesky handle. Every card and the video carry openwrapped.com in a pill. Your browser reads your files and never uploads them. Try it at [openwrapped.com](https://openwrapped.com).
 
 ## Supported sources
 
@@ -18,6 +18,9 @@ Wrapped-style recaps, as an MP4 video and PNG cards, made from your own data exp
 - GitLab (gitlab.com): no export. Pick GitLab and type a username to see a year of public pushes, merge requests and issues.
 - Hacker News: no export. Pick Hacker News and type a username (case-sensitive) to see a year of stories, their points,
   and comments. Its [guide](https://openwrapped.com/how-to/hacker-news/) says what a lookup sends and what the wrap reads.
+- Bluesky: no export. Pick Bluesky and type a full handle (`name.bsky.social` or a custom domain) to see a year of public
+  posts and replies, their likes and reposts, and hashtags. Its [guide](https://openwrapped.com/how-to/bluesky/) says
+  what a lookup sends and what the wrap reads.
 
 Each file-based source has a guide that says how to request the export, which file to drop, and what the wrap reads
 from it: [Netflix](https://openwrapped.com/how-to/netflix/), [Uber](https://openwrapped.com/how-to/uber/) and
@@ -25,7 +28,7 @@ from it: [Netflix](https://openwrapped.com/how-to/netflix/), [Uber](https://open
 
 ## Privacy
 
-The app parses your files in the browser and never uploads them. A GitHub lookup sends only the handle and the year to GitHub's user, commit and issue search endpoints, and GitHub sees your IP address, as with any site that uses its API. A GitLab lookup sends only the username, the account number GitLab returns for it, and the year to gitlab.com's users API (`/api/v4/users`, then the user's events and contributed projects), with no cookies, and GitLab sees your IP address ([GitLab's privacy statement](https://about.gitlab.com/privacy/)). A Hacker News lookup sends only the username and the start and end of the year to Hacker News Search, which Algolia runs (`https://hn.algolia.com/api/v1/search_by_date`), with no cookies, and Algolia sees your IP address ([Algolia's privacy policy](https://www.algolia.com/policies/privacy)). The production build's Content Security Policy lets pages load only the site's own files and connect only to those three GitHub search paths, GitLab's users API and that one HN Search path, plus Umami Cloud's page-view endpoint when an Umami website ID is set at build time. Page-view counting skips visitors who send Do Not Track or Global Privacy Control or who opt out. Read the full policy at [openwrapped.com/privacy/](https://openwrapped.com/privacy/).
+The app parses your files in the browser and never uploads them. A GitHub lookup sends only the handle and the year to GitHub's user, commit and issue search endpoints, and GitHub sees your IP address, as with any site that uses its API. A GitLab lookup sends only the username, the account number GitLab returns for it, and the year to gitlab.com's users API (`/api/v4/users`, then the user's events and contributed projects), with no cookies, and GitLab sees your IP address ([GitLab's privacy statement](https://about.gitlab.com/privacy/)). A Hacker News lookup sends only the username and the start and end of the year to Hacker News Search, which Algolia runs (`https://hn.algolia.com/api/v1/search_by_date`), with no cookies, and Algolia sees your IP address ([Algolia's privacy policy](https://www.algolia.com/policies/privacy)). A Bluesky lookup sends only the handle, the feed filter and page size, and the page cursor Bluesky returned to Bluesky's public AppView, which Bluesky Social PBC runs (`https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`), with no cookies, and Bluesky sees your IP address ([Bluesky's privacy policy](https://bsky.social/about/support/privacy-policy)). The production build's Content Security Policy lets pages load only the site's own files and connect only to those three GitHub search paths, GitLab's users API, that one HN Search path and that one Bluesky feed path, plus Umami Cloud's page-view endpoint when an Umami website ID is set at build time. Page-view counting skips visitors who send Do Not Track or Global Privacy Control or who opt out. Read the full policy at [openwrapped.com/privacy/](https://openwrapped.com/privacy/).
 
 ## Develop
 
@@ -49,5 +52,5 @@ The build counts page views only when `VITE_UMAMI_WEBSITE_ID` is set to an Umami
 ## Contributing
 
 To add a vendor, write a parser in `src/vendors/` whose `wrap()` returns `{ slides }` (Netflix also returns `profiles`, one wrap per person on a shared export; see `Vendor` in `src/domain.ts`), register it in `src/vendors/index.ts`, and add its name to the page description in `src/pages/index.astro`, which the layout in `src/layouts/Base.astro` uses for both the meta description and `og:description`. Add a fixture test like `src/vendors/doordash.test.ts`; shared fixtures live in `src/vendors/fixtures.ts`.
-A vendor that reads a file also needs a guide: set its `guide` to `how-to/<source>/`, add `src/pages/how-to/<source>.astro` and a component with its test like `src/ui/HowToDoorDash.tsx`. Then list the component in `src/ui/HowTo.test.tsx`. A handle source in `src/vendors/handles.ts` can set `guide` the same way, as Hacker News does. `src/builtSite.test.ts` and `src/meta.test.ts` take their guide pages from `vendors` and `handleSources`, so they need no entry.
+A vendor that reads a file also needs a guide: set its `guide` to `how-to/<source>/`, add `src/pages/how-to/<source>.astro` and a component with its test like `src/ui/HowToDoorDash.tsx`. Then list the component in `src/ui/HowTo.test.tsx`. A handle source in `src/vendors/handles.ts` can set `guide` the same way, as Hacker News and Bluesky do. `src/builtSite.test.ts` and `src/meta.test.ts` take their guide pages from `vendors` and `handleSources`, so they need no entry.
 The quality bar for every change is in [CONSTRAINTS.md](CONSTRAINTS.md).

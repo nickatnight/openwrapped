@@ -71,8 +71,8 @@ pass. This file explains how the repo and its checks work.
 
 - `VideoStudio` (renderer, encoder, mediabunny) loads behind `React.lazy`, with a small `fonts` chunk beside it, only
   after a drop or a lookup.
-- `github`, `gitlab` and `hackernews` load behind `import()` in `src/vendors/handles.ts`, each on the first lookup for
-  its source.
+- `github`, `gitlab`, `hackernews` and `bluesky` load behind `import()` in `src/vendors/handles.ts`, each on the first
+  lookup for its source.
 - `load` (the file reader) and the `browser` chunk it imports (fflate) load behind `import()` in `src/ui/useWraps.ts` on
   the first drop. `VideoStudio` imports the same `browser` chunk, so a lookup with no drop fetches it with the studio.
 

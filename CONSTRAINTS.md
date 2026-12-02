@@ -142,20 +142,20 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 ## Measured, not yet enforced
 
 Current numbers only; how they're measured is in [CLAUDE.md](CLAUDE.md#measuring-sizes), past values in git history.
-Last measured 2026-12-02 (job 027; job 028 for `VideoStudio` and the test count).
+Last measured 2026-12-02 (job 029).
 
-| What                                    | Size                                           | Direction                                                |
-| --------------------------------------- | ---------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 85.021 kB chunks + 2.057 kB loader = 87.078 kB | must not grow > 2 kB without a reason in the PR          |
-| Lazy `VideoStudio` chunk                | 67.647 kB, plus 0.7 kB `fonts`                 | report in the PR when it changes                         |
-| Lazy `github` / `gitlab` / `hackernews` | 1.689 / 1.783 / 1.676 kB                       | —                                                        |
-| Lazy `load` + `browser` (fflate)        | 0.325 + 4.192 = 4.517 kB                       | —                                                        |
-| FAQ / privacy / each how-to page JS     | 0.5 / 1.0 / 0.5 kB                             | 2 kB cap (Tests and build)                               |
-| Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on        | outside the 2 kB rule (owner's choice)                   |
-| CSS                                     | 4.927 kB                                       | report in the PR when it changes                         |
-| Hero sample cards (`public/samples/`)   | 8.6 + 12.0 + 9.5 = 30.2 kB WebP                | report in the PR when they change                        |
-| Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                    | no remote fonts; another family needs a reason in the PR |
-| Test count                              | 644                                            | must not fall                                            |
+| What                                                | Size                                           | Direction                                                |
+| --------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------- |
+| Index page JS (with Umami ID)                       | 85.178 kB chunks + 2.057 kB loader = 87.235 kB | must not grow > 2 kB without a reason in the PR          |
+| Lazy `VideoStudio` chunk                            | 67.648 kB, plus 0.7 kB `fonts`                 | report in the PR when it changes                         |
+| Lazy `github` / `gitlab` / `hackernews` / `bluesky` | 1.691 / 1.783 / 1.676 / 2.021 kB               | —                                                        |
+| Lazy `load` + `browser` (fflate)                    | 0.325 + 4.192 = 4.517 kB                       | —                                                        |
+| FAQ / privacy / each how-to page JS                 | 0.5 / 1.0 / 0.5 kB                             | 2 kB cap (Tests and build)                               |
+| Umami tracker (`public/umami.js`)                   | 4.5 kB, async, only when counting is on        | outside the 2 kB rule (owner's choice)                   |
+| CSS                                                 | 4.927 kB                                       | report in the PR when it changes                         |
+| Hero sample cards (`public/samples/`)               | 8.6 + 12.0 + 9.5 = 30.2 kB WebP                | report in the PR when they change                        |
+| Fonts (Fredoka / DM Sans / DM Mono)                 | 29.7 / 36.9 / 15.0 kB woff2                    | no remote fonts; another family needs a reason in the PR |
+| Test count                                          | 768                                            | must not fall                                            |
 
 ## Not enforced (and why)
 
