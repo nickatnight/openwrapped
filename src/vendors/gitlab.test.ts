@@ -325,6 +325,17 @@ test('a year with no public events says a private profile may hide it', async ()
   )
 })
 
+test('a year whose pushes carried no commits, with no merge requests or issues, says there is no activity', async () => {
+  const { get } = gitlab({
+    pushes: [[gitlabBranchDeleted(utcOf('2026-03-02T10:00:00'))]],
+    mergeRequests: [[]],
+    issues: [[]],
+  })
+  await expect(fetchGitlab(handle('stanhu'), 2026, get)).rejects.toThrow(
+    'No public GitLab activity for stanhu in 2026. A private profile hides it.',
+  )
+})
+
 test('a year with only merge requests still makes a wrap', async () => {
   const { get } = gitlab({ pushes: [[]], issues: [[]] })
   expect(summary(await fetchGitlab(handle('stanhu'), 2026, get))).toEqual([

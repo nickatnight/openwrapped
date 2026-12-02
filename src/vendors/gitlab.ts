@@ -195,11 +195,7 @@ export async function fetchGitlab(handle: GitlabHandle, year: number, get: Get):
     stop.abort()
     throw error
   })
-  if (!pushes.items.length && !mergeRequests.items.length && !issues.items.length)
-    throw new Error(
-      `No public GitLab activity for ${username} in ${year}. A private profile hides it.`,
-    )
-  return gitlabSlides({
+  const slides = gitlabSlides({
     pushes: pushes.items,
     projectNames: new Map(projects.items),
     mergeRequests: mergeRequests.items.length,
@@ -210,4 +206,10 @@ export async function fetchGitlab(handle: GitlabHandle, year: number, get: Get):
       issues: issues.capped,
     },
   })
+  // Pushes that carried no commits, such as branch deletions, make no slide either.
+  if (!slides.length)
+    throw new Error(
+      `No public GitLab activity for ${username} in ${year}. A private profile hides it.`,
+    )
+  return slides
 }
