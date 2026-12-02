@@ -25,8 +25,7 @@ const imageAlt = 'OpenWrapped logo and wordmark with the tagline: Your year, wra
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    {/* Build-only: dev HMR needs a websocket. */}
-    {import.meta.env.PROD && (
+    {import.meta.env.CSP && (
       <meta
         http-equiv="Content-Security-Policy"
         content={cspFor(import.meta.env.VITE_UMAMI_WEBSITE_ID)}

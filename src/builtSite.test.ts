@@ -76,6 +76,13 @@ describe.each([
   })
 })
 
+test('a build under any other NODE_ENV still carries the CSP', () => {
+  const head = parse(site.underTestNodeEnv, 'index.html').head
+  expect(
+    head.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content'),
+  ).toBe(cspFor(''))
+})
+
 test.each([
   ['faq.html', 'faq/'],
   ['privacy.html', 'privacy/'],

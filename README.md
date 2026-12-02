@@ -26,7 +26,7 @@ You need Node 24 and pnpm (the version is pinned by `packageManager` in `package
 ```sh
 pnpm install
 pnpm dev        # Astro dev server
-pnpm test       # Vitest, after two test builds of the site
+pnpm test       # Vitest, after three test builds of the site
 pnpm lint       # Biome, then a check for TypeScript suppression comments
 pnpm format     # apply Biome formatting and safe fixes
 pnpm exec tsc   # type check

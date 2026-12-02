@@ -26,8 +26,8 @@ Read this before writing code. Do not weaken it to make a change pass.
   - GitHub defines only GET on the three paths, so code on the page can't post to GitHub's write endpoints.
   - The Umami path is the one endpoint the tracker posts to.
   - The tracker is vendored, so `script-src` stays `'self'`. Its `data-domains` limits counting to openwrapped.com.
-  - The CSP is a `<meta>` that `src/layouts/Base.astro` writes from `cspFor()` in `src/csp.ts`, in production builds only
-    (dev needs a websocket for hot reload).
+  - The CSP is a `<meta>` that `src/layouts/Base.astro` writes from `cspFor()` in `src/csp.ts`, in every `astro build`
+    whatever `NODE_ENV` is, and never in dev (it needs a websocket for hot reload).
   - Built HTML carries no inline `<script>`, `<style>` or `style` attribute, so `script-src` and `style-src` stay `'self'`
     with no hashes. `astro.config.ts` turns off stylesheet and script inlining; no page uses a `client:*` island,
     whose runtime is an inline script. `src/builtSite.test.ts` checks the meta and the absence of inline code on a real build.
@@ -82,8 +82,8 @@ Read this before writing code. Do not weaken it to make a change pass.
 - `pnpm test`: all pass. `pnpm build` (`tsc && astro build`): succeeds.
 - Every build environment targets Vite's default, `baseline-widely-available`, not Astro's `esnext`, so CSS keeps
   its prefixes and fallbacks (`astro.config.ts`). `src/builtSite.test.ts` checks one prefix.
-- `pnpm test` first runs two real `astro build`s into a temp dir (Vitest global setup `src/builtSite.setup.ts`),
-  with and without an Umami ID, for the tests that read the built pages.
+- `pnpm test` first runs three real `astro build`s into a temp dir (Vitest global setup `src/builtSite.setup.ts`),
+  with and without an Umami ID and under `NODE_ENV=test`, for the tests that read the built pages.
 
 ### Accessibility
 
