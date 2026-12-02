@@ -9,7 +9,7 @@ Read this before writing code. Do not weaken it to make a change pass.
 - No new suppression comments: `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error`, `biome-ignore`.
 - No unimplemented stubs: `throw new Error('Not implemented')`, or an empty `catch {}` that swallows an error the user should see.
 - No skipped (`.skip`, `.todo`) or deleted tests without a reason in the commit message.
-- No network calls from app code except these four:
+- No network calls from app code except these five:
   - Umami Cloud page views, only when a valid `VITE_UMAMI_WEBSITE_ID` is set at build and the visitor has not opted out
     or set Do Not Track or Global Privacy Control.
   - GitHub's public REST API (`https://api.github.com`), only after the user submits a GitHub handle, sending only the
@@ -18,14 +18,18 @@ Read this before writing code. Do not weaken it to make a change pass.
     only the username (or the numeric user id GitLab returns for it) and the year, with no credentials.
   - Hacker News Search, run by Algolia (`https://hn.algolia.com/api/v1/search_by_date`), only after the user submits a
     Hacker News username, sending only the username and the year's bounds, with no credentials.
-- Never sent to GitHub, GitLab, Hacker News Search or analytics:
-  - Dropped files, parsed data and other vendors' results never go to GitHub, GitLab or Hacker News Search.
-  - File contents, file names, parsed data, vendor names, the GitHub handle, the GitLab username and the Hacker News
-    username never go to analytics.
-- Every request to gitlab.com and hn.algolia.com sends no credentials (`credentials: 'omit'`), and the page holds no token.
+  - Bluesky's public AppView (`https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`), only after the user
+    submits a Bluesky handle, sending only the handle, the fixed filter and page size, and the cursor Bluesky returned,
+    with no credentials.
+- Never sent to GitHub, GitLab, Hacker News Search, Bluesky or analytics:
+  - Dropped files, parsed data and other vendors' results never go to GitHub, GitLab, Hacker News Search or Bluesky.
+  - File contents, file names, parsed data, vendor names, the GitHub handle, the GitLab username, the Hacker News
+    username and the Bluesky handle never go to analytics.
+- Every request to gitlab.com, hn.algolia.com and public.api.bsky.app sends no credentials (`credentials: 'omit'`),
+  and the page holds no token.
 - Beyond `'self'`, the build CSP's `connect-src` allows exactly these, and nothing else:
   - With a valid Umami ID:
-    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/ https://hn.algolia.com/api/v1/search_by_date https://gateway.umami.is/api/send`
+    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/ https://hn.algolia.com/api/v1/search_by_date https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed https://gateway.umami.is/api/send`
   - Without a valid Umami ID, the same without the Umami path.
   - Paths are exact, with no trailing `/`. The one exception is the prefix `https://gitlab.com/api/v4/users/`
     (see Amendments). `src/csp.test.ts` checks that it stays the only one.
@@ -133,6 +137,7 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
   `https://gitlab.com/api/v4/users/`, because GitLab puts the user id mid-path. With no credentials sent, the write
   endpoints under the prefix can't act for anyone.
 - Job 027, approved 2026-12-02: `connect-src` adds `https://hn.algolia.com/api/v1/search_by_date`, exact.
+- Job 029, approved 2026-12-02: `connect-src` adds `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`, exact.
 
 ## Measured, not yet enforced
 

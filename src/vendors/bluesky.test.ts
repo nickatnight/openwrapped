@@ -1,5 +1,6 @@
 import { assert, expect, test, vi } from 'vitest'
 
+import { cspFor } from '../csp'
 import type { Slide } from '../domain'
 import { type Activity, blueskySlides, fetchBluesky } from './bluesky'
 import { bskyNotFound, bskyOptOut, bskyPage, bskyPost, bskyRepost } from './fixtures'
@@ -597,4 +598,19 @@ test('an answer whose body stalls past 15 seconds says Bluesky could not be reac
   } finally {
     vi.useRealTimers()
   }
+})
+
+test("every URL a lookup requests is allowed by the build's connect-src", async () => {
+  const pages = Array.from({ length: 3 }, (_, i) => [
+    bskyPost(new Date(Date.UTC(2026, 11, 20 - i)).toISOString()),
+  ])
+  const { get, calls } = feed(...pages)
+  await fetchBluesky(handle('bsky.app'), 2026, get)
+  const sources = (/connect-src ([^;]*)/.exec(cspFor(undefined).join('; '))?.[1] ?? '').split(' ')
+  const cspAllows = (url: string) => {
+    const bare = url.split('?')[0] ?? url
+    return sources.some((s) => (s.endsWith('/') ? bare.startsWith(s) : bare === s))
+  }
+  expect(calls).toHaveLength(3)
+  expect(calls.map((c) => c.url).filter((u) => !cspAllows(u))).toEqual([])
 })

@@ -29,6 +29,8 @@ pass. This file explains how the repo and its checks work.
   - GitLab's write endpoints under `https://gitlab.com/api/v4/users/` need a signed-in token or session; requests omit
     credentials and the page holds no token.
   - The Hacker News Search path is a read-only search endpoint that needs no key.
+  - The Bluesky path is a read-only XRPC query (GET only) on Bluesky's public AppView, which takes no sign-in;
+    requests omit credentials and the page holds no token.
   - The Umami path is the one endpoint the tracker posts to. The tracker is vendored (`public/umami.js`), so
     `script-src` needs no host, and its `data-domains` limits counting to openwrapped.com.
 
