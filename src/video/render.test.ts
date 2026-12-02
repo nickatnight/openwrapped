@@ -552,10 +552,10 @@ test.each(formats)(
       const pill = defined(shapes.find(({ what }) => what === sitePill))
       const { top, bottom } = bounds(pill.points)
       const pillMiddle = format.h - (top + bottom) / 2
-      const wipe = Number(calls.find((c) => c[0] === 'arc')?.[3] ?? 0)
-      if (wipe > 0 && wipe <= pillMiddle) wipedShortOfPill++
+      const wipeRadius = Number(calls.find((c) => c[0] === 'arc')?.[3] ?? 0)
+      if (wipeRadius > 0 && wipeRadius <= pillMiddle) wipedShortOfPill++
       const colours = { pill: pill.fill, text: shapes.find(({ what }) => what === site)?.fill }
-      expect(colours, `at ${t.toFixed(2)} s`).toEqual(wipe > pillMiddle ? after : before)
+      expect(colours, `at ${t.toFixed(2)} s`).toEqual(wipeRadius > pillMiddle ? after : before)
     }
     expect(wipedShortOfPill).toBeGreaterThan(0)
   },
@@ -972,7 +972,6 @@ test("the wipe covers the outgoing scene's content, and the footer stays on top 
     .map((c) => c[0] === 'roundRect')
     .lastIndexOf(true)
   expect(wipe).toBeGreaterThan(lastText)
-  expect(wipe).toBeGreaterThan(-1)
   expect(pill).toBeGreaterThan(wipe)
   expect(footer).toBeGreaterThan(pill)
 })
