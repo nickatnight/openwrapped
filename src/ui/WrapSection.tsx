@@ -26,6 +26,8 @@ const VideoStudio = lazy(() => {
   )
 })
 
+const nbsp = '\u00a0'
+
 const slideKey = (s: Slide) => `${s.title} ${s.kind === 'stat' ? s.detail : s.unit}`
 
 function CanvasTextAlternative({ id, slides }: { id: string; slides: Slide[] }) {
@@ -77,7 +79,7 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
       {wrap.slides.length > 0 && (
         <Suspense fallback={<p className="callout">Loading the video studio…</p>}>
           <VideoStudio
-            vendor={profile ? `${wrap.name}\u00a0· ${profile.name}` : wrap.name}
+            vendor={profile ? `${wrap.name}${nbsp}· ${profile.name}` : wrap.name}
             year={year}
             slides={shown.slides}
             textAlternativeId={statsId}
