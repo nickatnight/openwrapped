@@ -108,7 +108,8 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
         <p>
           The counts are what HN Search has indexed, which leaves out dead and deleted posts, so
           they can differ a little from your profile. With more than 5,000 stories or comments in
-          the year, the points and the timing cards come from your latest 5,000 of each.
+          the year, the points, the top story and the timing cards come from your latest 5,000 of
+          each.
         </p>
         <p>
           HN Search allows 10,000 requests an hour from one IP address, and a lookup takes 2 for

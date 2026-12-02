@@ -61,7 +61,7 @@ export function HowToHackerNews() {
           Only posts from {year} count, and times are read in your device's time zone. The counts
           are what HN Search has indexed, which leaves out dead and deleted posts, so they can
           differ a little from your profile. With more than 5,000 stories or comments in the year,
-          the points and the timing cards come from your latest 5,000 of each.
+          the points, the top story and the timing cards come from your latest 5,000 of each.
         </p>
       </Section>
 
