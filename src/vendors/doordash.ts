@@ -1,4 +1,4 @@
-import type { Vendor } from '../domain'
+import type { Slide, Vendor } from '../domain'
 import { csv, currencyCode, num } from '../ingest/csv'
 import { busiestMonth, funFacts, monthBlocks, ranking } from '../ingest/stats'
 
@@ -20,7 +20,7 @@ export const doordash: Vendor = {
       .flatMap(csv)
       .map((r) => Object.assign({}, r, { at: parseTime(r.CREATED_AT) }))
       .filter((r) => r.at.getFullYear() === year)
-    if (!rows.length) return []
+    if (!rows.length) return { slides: [] }
 
     // shortcut: the export has one row per item and no order ID, so an order is a store + CREATED_AT pair; two orders from one store in the same second count once.
     const orderKey = (r: (typeof rows)[number]) => `${r.STORE_NAME}\u0000${r.CREATED_AT}`
@@ -31,7 +31,7 @@ export const doordash: Vendor = {
     const spent = rows.reduce((s, r) => s + num(r.UNIT_PRICE) * (num(r.QUANTITY) || 1), 0)
     // shortcut: the export has no currency column, so totals are shown in USD; read the country from DELIVERY_ADDRESS if non-US users matter.
     const currency = currencyCode()
-    return [
+    const slides: Slide[] = [
       {
         kind: 'stat',
         title: 'Orders placed',
@@ -78,5 +78,6 @@ export const doordash: Vendor = {
         'orders',
       ),
     ]
+    return { slides }
   },
 }

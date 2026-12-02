@@ -10,7 +10,8 @@ Wrapped-style recaps, as an MP4 video and PNG cards, made from your own data exp
 
 ## Supported sources
 
-- Netflix: viewing history from your personal information download.
+- Netflix: viewing history from your personal information download. When two or more profiles watched in the year,
+  the wrap compares them and you can pick one profile to get its own wrap and video.
 - Uber: rides and Uber Eats orders, either or both, from your data download.
 - DoorDash: orders from your copy of your data.
 - GitHub: no export. Type a handle to see a year of public commits, pull requests and issues.
@@ -45,6 +46,6 @@ The build counts page views only when `VITE_UMAMI_WEBSITE_ID` is set to an Umami
 
 ## Contributing
 
-To add a vendor, write a parser in `src/vendors/`, register it in `src/vendors/index.ts`, and add its name to the page description in `src/pages/index.astro`, which the layout in `src/layouts/Base.astro` uses for both the meta description and `og:description`. Add a fixture test like `src/vendors/doordash.test.ts`; shared fixtures live in `src/vendors/fixtures.ts`.
+To add a vendor, write a parser in `src/vendors/` whose `wrap()` returns `{ slides }` (Netflix also returns `profiles`, one wrap per person on a shared export; see `Vendor` in `src/domain.ts`), register it in `src/vendors/index.ts`, and add its name to the page description in `src/pages/index.astro`, which the layout in `src/layouts/Base.astro` uses for both the meta description and `og:description`. Add a fixture test like `src/vendors/doordash.test.ts`; shared fixtures live in `src/vendors/fixtures.ts`.
 A vendor that reads a file also needs a guide: set its `guide` to `how-to/<source>/`, add `src/pages/how-to/<source>.astro` and a component with its test like `src/ui/HowToDoorDash.tsx`. Then list the component in `src/ui/HowTo.test.tsx`. `src/builtSite.test.ts` and `src/meta.test.ts` take their guide pages from `vendors`, so they need no entry.
 The quality bar for every change is in [CONSTRAINTS.md](CONSTRAINTS.md).

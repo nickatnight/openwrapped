@@ -1,6 +1,6 @@
-import { lazy, Suspense, useId } from 'react'
+import { lazy, Suspense, useId, useState } from 'react'
 
-import type { Slide } from '../domain'
+import type { ProfileWrap, Slide } from '../domain'
 import type { VideoStudio as Studio } from '../video/VideoStudio'
 import { SlideView } from './SlideView'
 import type { Wrap } from './useWraps'
@@ -26,6 +26,8 @@ const VideoStudio = lazy(() => {
   )
 })
 
+const nbsp = '\u00a0'
+
 const slideKey = (s: Slide) => `${s.title} ${s.kind === 'stat' ? s.detail : s.unit}`
 
 function CanvasTextAlternative({ id, slides }: { id: string; slides: Slide[] }) {
@@ -40,11 +42,31 @@ function CanvasTextAlternative({ id, slides }: { id: string; slides: Slide[] }) 
 
 export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
   const statsId = useId()
+  const [picked, setPicked] = useState<ProfileWrap>()
+  const profile = wrap.profiles?.find((p) => p === picked)
+  const slides = (profile ?? wrap).slides
   return (
     <section className="wrap">
       <h2>
         {wrap.name} {year}
       </h2>
+      {wrap.profiles && (
+        <fieldset className="profiles">
+          <legend>Profile</legend>
+          {[undefined, ...wrap.profiles].map((p) => (
+            <label key={p?.name ?? ''}>
+              <input
+                type="radio"
+                name={statsId}
+                className="visually-hidden"
+                checked={p === profile}
+                onChange={() => setPicked(p)}
+              />
+              {p?.name ?? 'Everyone'}
+            </label>
+          ))}
+        </fieldset>
+      )}
       {wrap.error && (
         <p role="alert" className="callout callout-error">
           Couldn't parse this export: {wrap.error}
@@ -53,13 +75,13 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
       {!wrap.error && !wrap.slides.length && (
         <p className="callout">No activity found for {year}.</p>
       )}
-      <CanvasTextAlternative id={statsId} slides={wrap.slides} />
+      <CanvasTextAlternative id={statsId} slides={slides} />
       {wrap.slides.length > 0 && (
         <Suspense fallback={<p className="callout">Loading the video studio…</p>}>
           <VideoStudio
-            vendor={wrap.name}
+            vendor={profile ? `${wrap.name}${nbsp}· ${profile.name}` : wrap.name}
             year={year}
-            slides={wrap.slides}
+            slides={slides}
             textAlternativeId={statsId}
           />
         </Suspense>

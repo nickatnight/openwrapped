@@ -126,6 +126,9 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`).
 - `src/ui/**` imports `src/video/**` only as types (`import type`/`export type`; tests excepted).
   The GritQL plugin `no-static-video-in-ui.grit` checks this, because `noRestrictedImports` also flags type-only imports.
 - The studio loads with `import()`, so it stays out of the index page. `src/builtSite.test.ts` checks this on the build.
+- The file reader (`src/ingest/load.ts`, with fflate's unzip code) loads with `import()` on the first drop, so it
+  stays out of the index page too. If its chunk fails to load, the drop shows an error callout that asks for a reload
+  (`src/ui/ReaderLoadFailure.test.tsx`).
 - `src/analytics.ts` and `src/csp.ts` import nothing from `react`, `src/ui/**`, `src/video/**` or `src/vendors/**`.
 - `src/pages/**` and `src/layouts/**` may import `src/ui/**` but nothing from `src/video/**`.
   They render at build time; the studio stays behind `import()` in `src/ui`.
@@ -188,21 +191,34 @@ Measured 2026-12-01 in job 021. On the same files, Vite's build report said 89.1
 where this method says 88.3 kB; Astro prints no gzip sizes.
 Measured again 2026-12-02 in job 024, for the index page JS, the lazy lookup chunks, CSS and the test count.
 The index page JS, CSS and test count were measured again on 2026-12-02, after job 023 was merged with main (jobs 022
-and 024).
+and 024), and again on 2026-12-02 in job 025, after its round 1 review fixes and after its rework moved the file
+reader behind `import()` and parsed a Netflix export once per drop.
 
-- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 88.621 kB across the
-  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 90.678 kB in all, 0.422 kB under
-  the 91.1 kB cap. Main before job 023 measured 88.721 + 2.057 kB on the same build; job 023's guide links in place of
+- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 84.854 kB across the
+  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 86.911 kB in all, 4.189 kB under
+  the 91.1 kB cap. Job 025's rework took off 4.202 kB by loading the file reader and fflate on the first drop
+  (see the lazy chunks below), then added 0.021 kB to parse a Netflix export once per drop, not twice: one
+  `wrap()` call returns the slides and the per-profile wraps together. The polish pass took 0.007 kB off: 0.001 kB
+  through the VideoStudio chunk's new hash, and 0.006 kB by adding both comparison slides in one `splice`. Before that, job 025's Netflix profiles added 0.421 kB to main's 88.621 kB: 0.131 kB
+  for the per-profile wraps, 0.148 kB for the two comparison slides, and 0.141 kB for the profile picker and its
+  wiring, 0.010 kB of that from the polish pass's clearer names and its spelled-out two-or-more rule, and 0.001 kB
+  for the VideoStudio chunk's new hash in the index page's import (round 1 changed the renderer).
+  Main before job 023 measured 88.721 + 2.057 kB on the same build; job 023's guide links in place of
   the export cards took off 0.100 kB. The build without an ID is 0.008 kB smaller on both. Job 021 measured 91.0 kB, 68.7 kB of it React, React DOM and
   Astro's React renderer. Job 024 moved the GitHub fetcher behind `import()`, beside the new GitLab one, and the
   index page came out 0.2 kB smaller. Job 022's image hero cards took off another 0.018 kB. Before Astro it was 88.3 kB, when the header, footer
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
   (87.3 kB): the inline loader, and 1.7 kB of chunks for the renderer and React split across more files. In return the
   app's HTML is rendered at build time and hydrated. The 91.1 kB cap is under "Tests and build".
-  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.4 kB, and a 0.7 kB `fonts` chunk fetched beside it.
+  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.513 kB (job 025's
+    download name rule, end card heading fit and playhead reset, and its import of the `browser` chunk once the
+    file reader moved out of the index page), and a 0.7 kB `fonts` chunk fetched beside it.
     Both load only after a drop or a lookup.
   - Lazy, behind `import()` in `src/vendors/handles.ts`: the `github` (1.690 kB) and `gitlab` (1.783 kB) lookup
     chunks. Each loads on the first lookup for its source.
+  - Lazy, behind `import()` in `src/ui/useWraps.ts` (job 025): the `load` chunk (the file reader, 0.325 kB) and the
+    `browser` chunk it imports (fflate, 4.192 kB), 4.517 kB in all, fetched on the first drop. The `VideoStudio`
+    chunk imports the same `browser` chunk, so a lookup with no drop fetches it with the studio.
   - FAQ page 0.5 kB (the page-count script), privacy page 1.0 kB (page count plus opt-out). Both were about 71 kB with React.
     Each how-to guide (DoorDash, Netflix, Uber) is 0.5 kB, the page-count script only (job 023).
     Their 2 kB cap is under "Tests and build".
@@ -210,8 +226,9 @@ and 024).
     The owner chose analytics, so it is outside the 2 kB rule.
   - Direction: must not grow by more than 2 kB without a reason in the PR.
     Report the lazy `VideoStudio` chunk in the PR when it changes.
-- CSS: 4.818 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the handle form and its
-  GitHub/GitLab source picker, the stitched corner ribbon). Job 023 added 0.104 kB to main's 4.714 kB: linked
+- CSS: 4.902 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the handle form and its
+  GitHub/GitLab source picker, the Netflix profile picker, the stitched corner ribbon). Job 025's profile picker
+  added 0.084 kB, sharing the source picker's option rules, with its own ink-mixed hover. Job 023 added 0.104 kB to main's 4.714 kB: linked
   works-with pills with an arrow, subheadings and ordered lists in the guide pages, wrapping file paths and file names,
   underlined guide links in step 1, less the export cards' rules.
   The pre-Astro build's was 4.71 kB by this method. Job 021 added one `@media (scripting: none)` block, which hides
@@ -230,7 +247,9 @@ and 024).
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports, never for the home page's sample cards.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 508 (job 023 merged with main; main had 423). Job 023 deleted names.test.ts once vendorNames and
+- Test count: 533 (job 025 added 25 to main's 508). Job 025's polish dropped a test that guarded a parse cache,
+  when `wrap()` started returning the profiles and the cache went away, and added one for the playhead. Before that, 508 (job 023 merged with main; main had 423).
+  Job 023 deleted names.test.ts once vendorNames and
   sourceNames became the registry's and the handle sources' own names, so its tests could no longer fail.
   Direction: must not fall.
 

@@ -16,6 +16,9 @@ function defined<T>(x: T | null | undefined): T {
   return x
 }
 
+// The fake contexts below measure every character as this fraction of the font size.
+const charWidth = 0.6
+
 function recordingCtx() {
   const calls: unknown[][] = []
   let props: Record<string, unknown> = { font: '10px sans-serif', globalAlpha: 1 }
@@ -37,7 +40,7 @@ function recordingCtx() {
               const spacing = parseFloat(String(props.letterSpacing ?? '0')) || 0
               if (key === 'measureText') {
                 measured += String(args[0]).length
-                return { width: String(args[0]).length * (size * 0.6 + spacing) }
+                return { width: String(args[0]).length * (size * charWidth + spacing) }
               }
             },
       set: (_, key: string, value: unknown) => {
@@ -209,7 +212,7 @@ function placed(calls: unknown[][]) {
       })
     if (name === 'fillText') {
       const width = Math.min(
-        String(args[0]).length * (size * 0.6 + spacing),
+        String(args[0]).length * (size * charWidth + spacing),
         Number(args[3] ?? Infinity),
       )
       const x0 = align === 'center' ? q - width / 2 : align === 'right' ? q - width : q
@@ -1013,4 +1016,41 @@ test.each(formats)('in $name every card frame shows its scene settled, with no w
     const fills = calls.filter((c) => c[0] === 'fillStyle').map((c) => c[1])
     if (i < times.length - 1) expect(fills, `card ${i}`).not.toContain(pairFor(i + 1).bg)
   })
+})
+
+test.each(formats)(
+  "in $name a long profile name shrinks the end card's heading to fit",
+  (format) => {
+    const long = buildScenes('Netflix · Grandma and Grandpa', 2026, [
+      { kind: 'stat', title: 'Hours watched', value: 12 },
+    ])
+    const { ctx, calls } = recordingCtx()
+    createRenderer(long, format)(ctx, totalDuration(long))
+    const heading = calls.findIndex(
+      (c) => c[0] === 'fillText' && c[1] === 'Netflix · Grandma and Grandpa 2026',
+    )
+    const font = String(
+      calls
+        .slice(0, heading)
+        .filter((c) => c[0] === 'font')
+        .at(-1)?.[1],
+    )
+    const size = parseFloat(font.match(/([0-9.]+)px/)?.[1] ?? 'NaN')
+    const floatError = 1
+    expect('Netflix · Grandma and Grandpa 2026'.length * size * charWidth).toBeLessThan(
+      format.w * 0.8 + floatError,
+    )
+  },
+)
+
+test('a short end card heading keeps its full size', () => {
+  const { ctx, calls } = recordingCtx()
+  createRenderer(scenes, formats[0])(ctx, totalDuration(scenes))
+  const heading = calls.findIndex((c) => c[0] === 'fillText' && c[1] === 'Netflix 2026')
+  expect(
+    calls
+      .slice(0, heading)
+      .filter((c) => c[0] === 'font')
+      .at(-1)?.[1],
+  ).toMatch(/^700 88px /)
 })

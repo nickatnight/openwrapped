@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 
-import type { Slide, Vendor } from '../domain'
+import type { ProfileWrap, Slide, Vendor } from '../domain'
 import { errorMessage } from '../errorMessage'
-import { type Loaded, load } from '../ingest/load'
+import type { Loaded } from '../ingest/load'
 import type { Lookup } from '../vendors/handles'
 
-export type Wrap = { name: string; slides: Slide[]; error?: string }
+export type Wrap = { name: string; slides: Slide[]; error?: string; profiles?: ProfileWrap[] }
 
 export const unsupportedFile = "Didn't find a supported export in that file."
 
@@ -21,7 +21,12 @@ export function useWraps(vendors: Vendor[], year: number) {
     setBusy(true)
     setFileError('')
     try {
-      const found = await load(files, vendors)
+      const reader = await import('../ingest/load').catch(() => undefined)
+      if (!reader) {
+        setFileError("The file reader couldn't load. Reload the page to try again.")
+        return
+      }
+      const found = await reader.load(files, vendors)
       if (!found.length)
         setFileError(
           `${unsupportedFile} Pick your service under Works with for its step-by-step guide.`,
@@ -29,8 +34,9 @@ export function useWraps(vendors: Vendor[], year: number) {
       setLoaded(found)
     } catch (e) {
       setFileError(`Couldn't read that file: ${errorMessage(e)}`)
+    } finally {
+      setBusy(false)
     }
-    setBusy(false)
   }
 
   async function addHandle(name: string, lookup: Lookup) {
@@ -49,7 +55,7 @@ export function useWraps(vendors: Vendor[], year: number) {
     () =>
       loaded.map(({ vendor, files }): Wrap => {
         try {
-          return { name: vendor.name, slides: vendor.wrap(files, year) }
+          return { name: vendor.name, ...vendor.wrap(files, year) }
         } catch (e) {
           return { name: vendor.name, slides: [], error: errorMessage(e) }
         }

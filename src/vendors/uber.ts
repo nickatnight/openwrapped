@@ -102,6 +102,6 @@ export const uber: Vendor = {
   wrap(files, year) {
     const rows = (file: RegExp) =>
       Object.entries(files).flatMap(([path, text]) => (file.test(path) ? csv(text) : []))
-    return [...rideSlides(rows(tripsFile), year), ...eatsSlides(rows(eatsFile), year)]
+    return { slides: [...rideSlides(rows(tripsFile), year), ...eatsSlides(rows(eatsFile), year)] }
   },
 }

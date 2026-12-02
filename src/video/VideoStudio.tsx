@@ -20,6 +20,9 @@ function cardLabel(s: Scene) {
     .replace(/^-|-$/g, '')
 }
 
+export const downloadName = (vendor: string, year: number) =>
+  `${vendor}-${year}-wrapped`.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+
 const cardName = (s: Scene, i: number) => `${String(i + 1).padStart(2, '0')}-${cardLabel(s)}.png`
 
 export function VideoStudio({
@@ -46,7 +49,7 @@ export function VideoStudio({
     fontText,
   })
   const { progress, saving, start, saveCards } = useExport(setError, fontText)
-  const name = `${vendor}-${year}-wrapped`.toLowerCase()
+  const name = downloadName(vendor, year)
 
   function onSaveCards() {
     pause()

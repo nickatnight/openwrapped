@@ -50,11 +50,14 @@ test('every file the guide says to drop is one the Netflix parser picks up', () 
   for (const name of names) expect(name).toMatch(netflix.filePattern)
 })
 
-test('the guide says what is skipped, how time is read, and that nothing is uploaded', () => {
+test('the guide says what is skipped, how profiles count, how time is read, and that nothing is uploaded', () => {
   render(<HowToNetflix />)
   const reads = section('What the wrap reads').textContent
   expect(reads).toMatch(/trailers and previews/)
   expect(reads).toMatch(/every profile/i)
+  expect(reads).not.toMatch(/doesn't split/i)
+  expect(reads).toMatch(/two or more profiles/i)
+  expect(reads).toMatch(/pick one profile/i)
   expect(reads).toMatch(/UTC/)
   expect(reads).toMatch(/2026/)
   expect(reads).toMatch(/nothing is uploaded/i)

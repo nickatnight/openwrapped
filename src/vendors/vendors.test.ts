@@ -9,16 +9,16 @@ import { netflix } from './netflix'
 import { uber } from './uber'
 
 test('netflix', () => {
-  const s = netflix.wrap({ 'ViewingActivity.csv': netflixCsv }, 2026)
+  const s = netflix.wrap({ 'ViewingActivity.csv': netflixCsv }, 2026).slides
   expect(headline(s, 'Hours watched')).toBe('2')
   expect(headline(s, 'Top shows')).toBe('Stranger Things')
   expect(headline(s, 'Late-night sessions')).toBe('1')
   expect(headline(s, 'Favorite device')).toBe('Apple TV')
-  expect(netflix.wrap({ 'ViewingActivity.csv': netflixCsv }, 2020)).toEqual([])
+  expect(netflix.wrap({ 'ViewingActivity.csv': netflixCsv }, 2020).slides).toEqual([])
 })
 
 test('every Netflix slide opens with a lead line', () => {
-  const s = netflix.wrap({ 'ViewingActivity.csv': netflixCsv }, 2026)
+  const s = netflix.wrap({ 'ViewingActivity.csv': netflixCsv }, 2026).slides
   expect(s.filter((slide) => !slide.lead).map((slide) => slide.title)).toEqual([])
 })
 
@@ -26,7 +26,7 @@ test('netflix marks late-night as a fun fact and adds a streak of 3 viewing days
   const facts = (csv: string) =>
     netflix
       .wrap({ 'ViewingActivity.csv': csv }, 2026)
-      .filter((s) => s.kind === 'stat' && s.funFact)
+      .slides.filter((s) => s.kind === 'stat' && s.funFact)
       .map((s) => s.title)
   expect(facts(netflixCsv)).toEqual(['Late-night sessions'])
   const day4 = 'Sam,2026-03-03 20:00:00,00:30:00,,Dark: Season 1: Secrets,,iPhone,,,US'
