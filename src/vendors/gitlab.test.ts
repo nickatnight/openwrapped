@@ -284,11 +284,25 @@ test("a lookup asks for the user, the year's pushes, merge requests and issues, 
 })
 
 test("push times arrive in UTC and are read on the viewer's clock", async () => {
-  const { get } = gitlab({
-    pushes: [[gitlabPush(utcOf('2026-03-02T01:30:00')), gitlabPush(utcOf('2026-03-02T13:30:00'))]],
-  })
-  const slides = await fetchGitlab(handle('stanhu'), 2026, get)
-  expect(slides.find((s) => s.title === 'Late-night pushes')).toMatchObject({ value: 1 })
+  const tz = process.env.TZ
+  process.env.TZ = 'America/Los_Angeles'
+  try {
+    const { get } = gitlab({
+      pushes: [
+        [
+          // 01:30 and 02:30 in Los Angeles count; 01:30 UTC is 17:30 the day before there.
+          gitlabPush('2026-03-02T09:30:00.000Z'),
+          gitlabPush('2026-03-02T10:30:00.000Z'),
+          gitlabPush('2026-03-02T01:30:00.000Z'),
+        ],
+      ],
+    })
+    const slides = await fetchGitlab(handle('stanhu'), 2026, get)
+    expect(slides.find((s) => s.title === 'Late-night pushes')).toMatchObject({ value: 2 })
+  } finally {
+    if (tz === undefined) delete process.env.TZ
+    else process.env.TZ = tz
+  }
 })
 
 test('every request sends no credentials, skips the cache, refuses redirects and has a deadline', async () => {
