@@ -722,7 +722,7 @@ main {
   font-size: 0.9em;
 }
 /* A file name with a hyphen would otherwise break there and read as a word hyphenated to fit. */
-.qa code span {
+.qa code:not(:has(wbr)) {
   white-space: nowrap;
 }
 

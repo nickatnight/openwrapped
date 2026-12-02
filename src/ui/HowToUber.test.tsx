@@ -37,9 +37,18 @@ test('the guide says to drop the ZIP, or the rides file, the Eats file, or both'
   render(<HowToUber />)
   const drop = section('What to drop').textContent
   expect(drop).toMatch(/ZIP/)
-  expect(drop).toContain('Rider/rider_lifetime_trips-0.csv')
-  expect(drop).toContain('Eats/eats_order_details-0.csv')
   expect(drop).toMatch(/either or both/)
+  expect(drop).toMatch(/from inside the ZIP/)
+  expect(
+    within(section('What to drop'))
+      .getAllByRole('code')
+      .map((c) => c.textContent),
+  ).toEqual(['rider_lifetime_trips-0.csv', 'eats_order_details-0.csv'])
+})
+
+test('the guide names no folder inside the ZIP, since Uber does not document one', () => {
+  render(<HowToUber />)
+  expect(document.body.textContent).not.toMatch(/Rider\/|Eats\/|Eater\//)
 })
 
 test('the guide says what is skipped, how money and time are read, and that nothing is uploaded', () => {

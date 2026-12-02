@@ -1,20 +1,8 @@
 import { year } from '../domain'
 import { MakeYourWrap, Section } from './HowTo'
 
-const rides = (
-  <code>
-    Rider/
-    <wbr />
-    <span>rider_lifetime_trips-0.csv</span>
-  </code>
-)
-const eats = (
-  <code>
-    Eats/
-    <wbr />
-    <span>eats_order_details-0.csv</span>
-  </code>
-)
+const rides = <code>rider_lifetime_trips-0.csv</code>
+const eats = <code>eats_order_details-0.csv</code>
 
 export function HowToUber() {
   return (
@@ -41,8 +29,8 @@ export function HowToUber() {
 
       <Section heading="What to drop">
         <p>
-          Drop the ZIP as it arrives. Or drop just {rides} for rides and {eats} for Uber Eats,
-          either or both: each makes its own part of the wrap.
+          Drop the ZIP as it arrives. Or take just {rides} for rides and {eats} for Uber Eats from
+          inside the ZIP, and drop either or both: each makes its own part of the wrap.
         </p>
       </Section>
 
