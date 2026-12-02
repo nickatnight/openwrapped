@@ -89,7 +89,8 @@ Read this before writing code. Do not weaken it to make a change pass.
   with and without an Umami ID and under `NODE_ENV=test`, for the tests that read the built pages.
 - Page JS caps, gzip as defined under "Measured, not yet enforced", checked by `src/builtSite.test.ts`:
   - index page: at most 91.1 kB, Astro's inline island loader included (the cap job 021's spec set);
-  - FAQ and privacy pages: under 2 kB each, and no React.
+  - FAQ, privacy and the three how-to guide pages (`/how-to/doordash/`, `/how-to/netflix/`, `/how-to/uber/`):
+    under 2 kB each, and no React.
 
 ### Accessibility
 
@@ -101,6 +102,8 @@ Read this before writing code. Do not weaken it to make a change pass.
   - `src/ui/FaqPage.test.tsx`: the FAQ page with page counting on and off.
   - `src/ui/PrivacyPage.test.tsx`: the privacy page with counting on (box ticked and unticked) and off,
     rendered as shipped: the static page, then the opt-out script (`src/optOut.ts`) run on it.
+  - `src/ui/HowToDoorDash.test.tsx`, `src/ui/HowToNetflix.test.tsx`, `src/ui/HowToUber.test.tsx`: each how-to guide
+    inside `Layout`.
 - jsdom has no layout, so on UI changes check contrast in Chrome, by hand or script: every text pair AA in light and dark, on every page.
 
 ### Architecture
@@ -118,10 +121,11 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`).
 - `src/analytics.ts` and `src/csp.ts` import nothing from `react`, `src/ui/**`, `src/video/**` or `src/vendors/**`.
 - `src/pages/**` and `src/layouts/**` may import `src/ui/**` but nothing from `src/video/**`.
   They render at build time; the studio stays behind `import()` in `src/ui`.
-- The page scripts `src/count.ts` and `src/optOut.ts` import only `src/analytics.ts`, so FAQ and Privacy stay small.
+- The page scripts `src/count.ts` and `src/optOut.ts` import only `src/analytics.ts`, so FAQ, Privacy and the how-to
+  guides stay small.
 - Only the home page uses a `client:*` directive: `<App client:load />`, rendered at build time and hydrated.
-  FAQ and Privacy load no React. `src/builtSite.test.ts` checks both, and `src/homeHydration.test.tsx` hydrates
-  the built home page and fails on any React error.
+  FAQ, Privacy and the how-to guides load no React. `src/builtSite.test.ts` checks both, and
+  `src/homeHydration.test.tsx` hydrates the built home page and fails on any React error.
 - Why a lint rule: dependency direction (UI → video → domain/ingest, never back) is the SOLID property this repo most needs,
   and Biome already ships `noRestrictedImports`, so it costs no new tool.
 
@@ -178,12 +182,16 @@ where this method says 88.3 kB; Astro prints no gzip sizes.
   - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.4 kB, and a 0.7 kB `fonts` chunk fetched beside it.
     Both load only after a drop or a lookup.
   - FAQ page 0.5 kB (the page-count script), privacy page 1.0 kB (page count plus opt-out). Both were about 71 kB with React.
+    Each how-to guide (DoorDash, Netflix, Uber) is 0.5 kB, the page-count script only (job 023).
     Their 2 kB cap is under "Tests and build".
   - The vendored Umami tracker (`public/umami.js`, 4.5 kB) loads async when counting is on.
     The owner chose analytics, so it is outside the 2 kB rule.
   - Direction: must not grow by more than 2 kB without a reason in the PR.
     Report the lazy `VideoStudio` chunk in the PR when it changes.
-- CSS: 4.76 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
+- Job 023, measured 2026-12-01 by the same walk: index page 88.8 kB of chunks plus 2.1 kB inline, 90.9 kB in all;
+  `main` measured the same way the same day gave 88.9 kB plus 2.1 kB. Dropping the export cards saved 0.1 kB.
+- CSS: 4.81 kB in job 023, up from 4.76 kB: linked works-with pills with an arrow, subheadings and ordered lists in
+  the guide pages, less the export cards' rules. Before that, 4.76 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
   The pre-Astro build's was 4.71 kB by this method. Job 021 added one `@media (scripting: none)` block, which hides
   the opt-out without JS.
   Direction: report in the PR when it changes.
@@ -194,7 +202,7 @@ where this method says 88.3 kB; Astro prints no gzip sizes.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 340. Direction: must not fall.
+- Test count: 414 (job 023; was 340). Direction: must not fall.
 
 ## Not enforced (and why)
 
