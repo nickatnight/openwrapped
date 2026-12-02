@@ -173,9 +173,10 @@ const guides = [
   ['Netflix', 'how-to/netflix/'],
   ['Uber', 'how-to/uber/'],
   ['DoorDash', 'how-to/doordash/'],
+  ['Hacker News', 'how-to/hacker-news/'],
 ]
 
-test('each works-with pill links to its guide, and every handle source stays plain text', () => {
+test('each works-with pill with a guide links to it, and the other handle sources stay plain text', () => {
   render(<App />)
   const worksWith = screen.getByText('Works with').parentElement
   assert(worksWith)
@@ -186,7 +187,7 @@ test('each works-with pill links to its guide, and every handle source stays pla
         .getByRole('link', { name: `${name} guide` })
         .getAttribute('href'),
     ).toBe(`${import.meta.env.BASE_URL}${path}`)
-  for (const { name } of handleSources)
+  for (const { name } of handleSources.filter((s) => !s.guide))
     expect(within(worksWith).getByText(name).closest('a'), name).toBeNull()
 })
 

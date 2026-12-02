@@ -55,6 +55,7 @@ test('the FAQ points to each guide and to the privacy page, and says every handl
     ['Netflix', `${base}how-to/netflix/`],
     ['Uber', `${base}how-to/uber/`],
     ['DoorDash', `${base}how-to/doordash/`],
+    ['Hacker News', `${base}how-to/hacker-news/`],
   ])
   expect(answerTo('How do I get my data?').textContent).not.toMatch(/don't need to unzip/)
   expect(answerTo('How do I get my data?').textContent).toMatch(

@@ -101,8 +101,8 @@ Read this before writing code. Do not weaken it to make a change pass.
   with and without an Umami ID and under `NODE_ENV=test`, for the tests that read the built pages.
 - Page JS caps, gzip as defined under "Measured, not yet enforced", checked by `src/builtSite.test.ts`:
   - index page: at most 91.1 kB, Astro's inline island loader included (the cap job 021's spec set);
-  - FAQ, privacy and the three how-to guide pages (`/how-to/doordash/`, `/how-to/netflix/`, `/how-to/uber/`):
-    under 2 kB each, and no React.
+  - FAQ, privacy and the four how-to guide pages (`/how-to/doordash/`, `/how-to/hacker-news/`, `/how-to/netflix/`,
+    `/how-to/uber/`): under 2 kB each, and no React.
 
 ### Accessibility
 
@@ -114,8 +114,8 @@ Read this before writing code. Do not weaken it to make a change pass.
   - `src/ui/FaqPage.test.tsx`: the FAQ page with page counting on and off.
   - `src/ui/PrivacyPage.test.tsx`: the privacy page with counting on (box ticked and unticked) and off,
     rendered as shipped: the static page, then the opt-out script (`src/optOut.ts`) run on it.
-  - `src/ui/HowToDoorDash.test.tsx`, `src/ui/HowToNetflix.test.tsx`, `src/ui/HowToUber.test.tsx`: each how-to guide
-    inside `Layout`.
+  - `src/ui/HowToDoorDash.test.tsx`, `src/ui/HowToHackerNews.test.tsx`, `src/ui/HowToNetflix.test.tsx`,
+    `src/ui/HowToUber.test.tsx`: each how-to guide inside `Layout`.
 - jsdom has no layout, so on UI changes check contrast in Chrome, by hand or script: every text pair AA in light and dark, on every page.
   In the same pass, check that no page scrolls sideways at 320, 340, 360, 375 and 390 px (WCAG 1.4.10 Reflow).
 

@@ -1,4 +1,4 @@
-import type { Slide } from '../domain'
+import type { Slide, Vendor } from '../domain'
 
 export type GithubHandle = string & { readonly brand: 'GithubHandle' }
 export type GitlabHandle = string & { readonly brand: 'GitlabHandle' }
@@ -43,6 +43,7 @@ export type HandleSource = {
   label: string
   placeholder: string
   malformed: string
+  guide?: Vendor['guide']
   parse: (raw: string) => Lookup | undefined
 }
 
@@ -78,6 +79,7 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
     label: 'Hacker News username',
     placeholder: 'pg',
     malformed: 'A Hacker News username is 2 to 15 letters, digits, hyphens and underscores.',
+    guide: 'how-to/hacker-news/',
     parse: (raw) => {
       const handle = parseHackerNewsHandle(raw)
       return handle === undefined

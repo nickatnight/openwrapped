@@ -10,9 +10,6 @@ import { GuideLinks } from './ExportGuide'
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(vendorNames)
 const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(sourceNames)
-const handles = new Intl.ListFormat('en', { type: 'conjunction' }).format(
-  handleSources.map((s) => s.name),
-)
 
 const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   {
@@ -47,7 +44,7 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
       <p>
         Ask the service for a copy of your data. It lets you download the file when it's ready. The
         guides for <GuideLinks vendors={vendors} /> show where to ask and which file to drop.{' '}
-        {handles} need no export: type your handle.
+        <GuideLinks vendors={handleSources} /> need no export: type your handle.
       </p>
     ),
   },

@@ -44,15 +44,19 @@ export default function App() {
           <div className="chips">
             <span>Works with</span>
             <ul>
-              {vendors.map((v) => (
-                <li key={v.name}>
-                  <a href={`${import.meta.env.BASE_URL}${v.guide}`} aria-label={`${v.name} guide`}>
-                    {v.name}
-                  </a>
+              {[...vendors, ...handleSources].map((s) => (
+                <li key={s.name}>
+                  {s.guide ? (
+                    <a
+                      href={`${import.meta.env.BASE_URL}${s.guide}`}
+                      aria-label={`${s.name} guide`}
+                    >
+                      {s.name}
+                    </a>
+                  ) : (
+                    s.name
+                  )}
                 </li>
-              ))}
-              {handleSources.map((s) => (
-                <li key={s.name}>{s.name}</li>
               ))}
             </ul>
           </div>

@@ -82,7 +82,7 @@ export function hackerNewsSlides({
 const api = 'https://hn.algolia.com/api/v1/search_by_date'
 // HN Search returns at most 1000 hits a query, whatever the page, so older posts are read by moving the time window.
 const perPage = 1000
-// HN Search allows 10,000 requests an hour per IP, so a lookup's 11 at most is far under it.
+// HN Search allows 10,000 requests an hour per IP; a lookup makes at most 10 (3 when the year is empty).
 const maxPages = 5
 
 const unreadable = () => new Error("Hacker News search sent an answer this page can't read.")
