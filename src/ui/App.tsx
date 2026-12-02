@@ -36,10 +36,10 @@ export default function App() {
               {fileError}
             </p>
           )}
-          <HandleForm busy={lookingUp} lookupError={lookupError} onHandle={addHandle} />
+          <HandleForm busy={lookingUp} lookupError={lookupError} onLookup={addHandle} />
           <p className="privacy">
-            Files are read in your browser and never uploaded. A GitHub lookup sends only your
-            handle to GitHub.
+            Files are read in your browser and never uploaded. A GitHub or GitLab lookup sends only
+            your handle, to that site alone.
           </p>
           <div className="chips">
             <span>Works with</span>

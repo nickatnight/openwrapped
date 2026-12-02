@@ -34,7 +34,11 @@ test('the FAQ has one title and a heading for each question', () => {
 test('the services answer lists every supported service', () => {
   render(<FaqPage />)
   const items = within(answerTo('Which services work?')).getAllByRole('listitem')
-  expect(items.map((li) => li.textContent)).toEqual([...vendors.map((v) => v.name), 'GitHub'])
+  expect(items.map((li) => li.textContent)).toEqual([
+    ...vendors.map((v) => v.name),
+    'GitHub',
+    'GitLab',
+  ])
 })
 
 test('the FAQ points to the export steps and to the privacy page', () => {

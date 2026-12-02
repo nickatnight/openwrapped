@@ -9,7 +9,8 @@ import {
   gitlabPush,
   gitlabUser,
 } from './fixtures'
-import { type Activity, fetchGitlab, gitlabSlides, parseHandle } from './gitlab'
+import { type Activity, fetchGitlab, gitlabSlides } from './gitlab'
+import { parseGitlabHandle as parseHandle } from './handles'
 
 test('a plain username is accepted as typed', () => {
   expect(parseHandle('stanhu')).toBe('stanhu')

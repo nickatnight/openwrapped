@@ -1,18 +1,6 @@
 import type { Slide, StatSlide } from '../domain'
 import { busiestMonth, funFacts, lateNight, monthBlocks, ranking } from '../ingest/stats'
-
-export type GitlabHandle = string & { readonly brand: 'GitlabHandle' }
-
-// Gitlab::PathRegex::NAMESPACE_FORMAT_REGEX: no leading '-', no trailing '.', and no '.git' or '.atom' suffix.
-const handlePattern = /^(?:[a-z\d_.][a-z\d_.-]*[a-z\d_-]|[a-z\d_])$/i
-const suffix = /\.(?:git|atom)$/
-
-export function parseHandle(raw: string): GitlabHandle | undefined {
-  const handle = raw.trim().replace(/^@/, '')
-  return handle.length <= 255 && handlePattern.test(handle) && !suffix.test(handle)
-    ? (handle as GitlabHandle)
-    : undefined
-}
+import type { GitlabHandle } from './handles'
 
 export type Activity = {
   pushes: { at: Date; project: number; commits: number }[]

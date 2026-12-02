@@ -2,7 +2,8 @@ import { assert, expect, test, vi } from 'vitest'
 
 import { cspFor } from '../csp'
 import type { Slide } from '../domain'
-import { type Activity, fetchGithub, githubSlides, parseHandle } from './github'
+import { type Activity, fetchGithub, githubSlides } from './github'
+import { parseGithubHandle as parseHandle } from './handles'
 
 test('a plain handle is accepted as typed', () => {
   expect(parseHandle('octocat')).toBe('octocat')

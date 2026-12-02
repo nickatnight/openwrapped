@@ -190,9 +190,9 @@ test('the privacy page says what a GitHub lookup sends, and that the policy allo
   expect(screen.getByText(/except GitHub's API,/)).toBeTruthy()
 })
 
-test('the footer names GitHub among the services OpenWrapped is not affiliated with', () => {
+test('the footer names GitHub and GitLab among the services OpenWrapped is not affiliated with', () => {
   page()
   expect(screen.getByRole('contentinfo').textContent).toMatch(
-    /Not affiliated with Netflix, Uber, DoorDash, or GitHub\./,
+    /Not affiliated with Netflix, Uber, DoorDash, GitHub, or GitLab\./,
   )
 })
