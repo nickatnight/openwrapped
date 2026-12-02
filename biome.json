@@ -5,6 +5,7 @@
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "javascript": { "formatter": { "semicolons": "asNeeded", "quoteStyle": "single" } },
   "css": { "formatter": { "quoteStyle": "single" } },
+  "html": { "experimentalFullSupportEnabled": true },
   "linter": {
     "rules": {
       "preset": "recommended",

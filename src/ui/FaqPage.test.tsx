@@ -44,7 +44,7 @@ test('the FAQ points to the export steps and to the privacy page', () => {
   )
   expect(
     within(answerTo('What does the analytics collect?')).getByRole('link').getAttribute('href'),
-  ).toBe(`${import.meta.env.BASE_URL}privacy.html`)
+  ).toBe(`${import.meta.env.BASE_URL}privacy/`)
 })
 
 test('the FAQ page has no axe violations, with page counting on and off', async () => {

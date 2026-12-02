@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-import { expect, test } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
-import faqHtml from '../faq.html?raw'
-import indexHtml from '../index.html?raw'
-import privacyHtml from '../privacy.html?raw'
+import { expect, inject, test } from 'vitest'
 
 const publicPngs = Object.fromEntries(
   Object.entries(
@@ -15,11 +14,13 @@ const publicPngs = Object.fromEntries(
   ).map(([path, dataUrl]) => [path.replace('../public', ''), dataUrl]),
 )
 
+// The tags come from one layout, so the test reads the pages the build wrote.
+const dist = inject('builtSite').counted
 const pages = [
-  { file: 'index.html', html: indexHtml, url: 'https://openwrapped.com/' },
-  { file: 'faq.html', html: faqHtml, url: 'https://openwrapped.com/faq.html' },
-  { file: 'privacy.html', html: privacyHtml, url: 'https://openwrapped.com/privacy.html' },
-]
+  { file: 'index.html', url: 'https://openwrapped.com/' },
+  { file: 'faq/index.html', url: 'https://openwrapped.com/faq/' },
+  { file: 'privacy/index.html', url: 'https://openwrapped.com/privacy/' },
+].map((page) => ({ ...page, html: readFileSync(join(dist, page.file), 'utf8') }))
 
 function parse(html: string) {
   const doc = new DOMParser().parseFromString(html, 'text/html')

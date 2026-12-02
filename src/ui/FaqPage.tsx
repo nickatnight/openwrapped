@@ -115,13 +115,13 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
         (country, region and city). It counts page views from one browser as one visitor for about a
         month, using a hash of your IP address and browser. It sets no cookies and doesn't store
         your IP address. It never gets your files, what's in them, their names, or which services
-        you used. The <a href={`${base}privacy.html`}>privacy page</a> has the details and a box to
-        opt out.
+        you used. The <a href={`${base}privacy/`}>privacy page</a> has the details and a box to opt
+        out.
       </p>
     ) : (
       <p>
         Nothing. The site doesn't count your visits. The{' '}
-        <a href={`${base}privacy.html`}>privacy page</a> lists everything it does with your data.
+        <a href={`${base}privacy/`}>privacy page</a> lists everything it does with your data.
       </p>
     ),
   },

@@ -1,5 +1,5 @@
 // public/umami.js is vendored. After refreshing it, check that data-errors and data-performance are still opt-in, then re-hash its header.
-const SCRIPT = 'umami.js'
+const SCRIPT = `${import.meta.env.BASE_URL}umami.js`
 export const UMAMI_HOST = 'https://gateway.umami.is'
 // Umami's own opt-out key: the tracker checks it too, so an opt-out holds even with the tracker already on the page.
 const OPT_OUT = 'umami.disabled'

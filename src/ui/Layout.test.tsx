@@ -4,7 +4,6 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { Layout } from './Layout'
 
-// The build uses base './' (relative links for sub-path hosting); tests run with '/'.
 const base = import.meta.env.BASE_URL
 
 afterEach(() => {
@@ -29,8 +28,8 @@ test('the header links home, to the export steps, the FAQ, the privacy page and 
   expect(hrefs(screen.getByRole('banner'))).toEqual({
     OpenWrapped: base,
     'Get your data': `${base}#how`,
-    FAQ: `${base}faq.html`,
-    Privacy: `${base}privacy.html`,
+    FAQ: `${base}faq/`,
+    Privacy: `${base}privacy/`,
     'Fork me on GitHub': 'https://github.com/nickatnight/openwrapped',
   })
 })
@@ -57,8 +56,8 @@ test('the footer links to the FAQ and the privacy page', () => {
     </Layout>,
   )
   expect(hrefs(screen.getByRole('contentinfo'))).toMatchObject({
-    FAQ: `${base}faq.html`,
-    Privacy: `${base}privacy.html`,
+    FAQ: `${base}faq/`,
+    Privacy: `${base}privacy/`,
   })
 })
 

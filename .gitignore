@@ -3,3 +3,4 @@ dist
 /PLAN.md
 /docs/
 coverage
+.astro

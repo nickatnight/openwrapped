@@ -1,0 +1,52 @@
+// @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+import { describe, expect, inject, test } from 'vitest'
+
+import { TEST_UMAMI_ID } from './builtSite.setup'
+import { cspFor } from './csp'
+
+const site = inject('builtSite')
+const pages = ['index.html', 'faq/index.html', 'privacy/index.html']
+
+const parse = (dir: string, file: string) =>
+  new DOMParser().parseFromString(readFileSync(join(dir, file), 'utf8'), 'text/html')
+
+describe.each([
+  { build: 'with an Umami ID', dir: site.counted, id: TEST_UMAMI_ID },
+  { build: 'without an Umami ID', dir: site.uncounted, id: '' },
+])('the site built $build', ({ dir, id }) => {
+  test.each(pages)('%s carries the CSP from cspFor() before anything it governs', (file) => {
+    const head = parse(dir, file).head
+    const csp = head.querySelectorAll('meta[http-equiv="Content-Security-Policy"]')
+    expect(csp).toHaveLength(1)
+    expect(csp[0]?.getAttribute('content')).toBe(cspFor(id))
+    // A meta CSP covers only what comes after it.
+    expect(head.querySelector('meta[charset] + meta')).toBe(csp[0])
+  })
+
+  test.each(pages)('%s has no inline script or style, so the CSP needs no hashes', (file) => {
+    const doc = parse(dir, file)
+    const inlineScripts = [...doc.querySelectorAll('script')].filter(
+      (s) => !s.src && s.type !== 'application/ld+json',
+    )
+    expect(inlineScripts.map((s) => s.outerHTML)).toEqual([])
+    expect([...doc.querySelectorAll('style')].map((s) => s.outerHTML)).toEqual([])
+    expect([...doc.querySelectorAll('[style]')].map((e) => e.outerHTML)).toEqual([])
+  })
+})
+
+test.each([
+  ['faq.html', 'faq/'],
+  ['privacy.html', 'privacy/'],
+])('the old %s address sends visitors on to %s', (file, to) => {
+  const doc = parse(site.counted, file)
+  expect(doc.querySelector('meta[http-equiv="refresh"]')?.getAttribute('content')).toBe(
+    `0; url=${to}`,
+  )
+  expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+    `https://openwrapped.com/${to}`,
+  )
+  expect(doc.querySelector('script')).toBeNull()
+})
