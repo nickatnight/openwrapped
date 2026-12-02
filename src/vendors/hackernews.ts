@@ -13,8 +13,9 @@ const counted = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
 export function hackerNewsSlides({ stories, comments }: Activity): Slide[] {
   const dates = [...stories.read.map((s) => s.at), ...comments.read]
   const posts = stories.total + comments.total
+  const partial = dates.length < posts
   const read = `${dates.length} of your ${posts} posts`
-  const note = dates.length < posts ? `, in ${read}` : ''
+  const note = partial ? `, in ${read}` : ''
   const points = stories.read.reduce((sum, s) => sum + s.points, 0)
   const top = stories.read.reduce<Story | undefined>(
     (a, s) => (s.points > (a?.points ?? 0) ? s : a),
@@ -58,7 +59,7 @@ export function hackerNewsSlides({ stories, comments }: Activity): Slide[] {
           kind: 'stat',
           title: 'Busiest month',
           value: busiestMonth(dates),
-          ...(note && { detail: `In ${read}` }),
+          ...(partial && { detail: `In ${read}` }),
           lead: 'When did you post the most?',
           blocks: monthBlocks(dates),
           funFact: true,
