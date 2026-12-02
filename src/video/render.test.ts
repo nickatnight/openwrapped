@@ -554,7 +554,6 @@ test.each(formats)(
     const [before, after] = [pairFor(0), pairFor(1)].map((p) => ({ pill: p.text, text: p.bg }))
     const end = scenes[0].duration
     expect(footer(end - 0.4)).toEqual(before)
-    // The wipe has started but its radius is still under the pill's middle, 56 px up.
     expect(footer(end - 0.28)).toEqual(before)
     expect(footer(end - 0.22)).toEqual(after)
     expect(footer(end - 0.15)).toEqual(after)
