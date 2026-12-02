@@ -101,11 +101,12 @@ export function useSoundtrack(setError: (message: string) => void, duration: num
     [audio, context],
   )
 
+  const defaultBeatExportsSilent = picked === 'default' && typeof AudioEncoder === 'undefined'
+
   return {
     name: selected ?? null,
     loading: picked === 'default' && beat.available && !beat.buffer,
-    exportAudio:
-      picked === 'default' && typeof AudioEncoder === 'undefined' ? null : (audio?.buffer ?? null),
+    exportAudio: defaultBeatExportsSilent ? null : (audio?.buffer ?? null),
     canPickDefault: beat.available && picked !== 'default',
     load,
     remove: () => setPicked(null),
