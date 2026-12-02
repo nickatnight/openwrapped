@@ -192,12 +192,12 @@ where this method says 88.3 kB; Astro prints no gzip sizes.
 Measured again 2026-12-02 in job 024, for the index page JS, the lazy lookup chunks, CSS and the test count.
 The index page JS, CSS and test count were measured again on 2026-12-02, after job 023 was merged with main (jobs 022
 and 024), and again on 2026-12-02 in job 025, after its round 1 review fixes and after its rework moved the file
-reader behind `import()`.
+reader behind `import()` and parsed a Netflix export once per drop.
 
-- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 84.840 kB across the
-  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 86.897 kB in all, 4.203 kB under
+- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 84.901 kB across the
+  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 86.958 kB in all, 4.142 kB under
   the 91.1 kB cap. Job 025's rework took off 4.202 kB by loading the file reader and fflate on the first drop
-  (see the lazy chunks below). Before that, job 025's Netflix profiles added 0.421 kB to main's 88.621 kB: 0.131 kB
+  (see the lazy chunks below), then added 0.061 kB to parse a Netflix export once per drop, not twice. Before that, job 025's Netflix profiles added 0.421 kB to main's 88.621 kB: 0.131 kB
   for the per-profile wraps, 0.148 kB for the two comparison slides, and 0.141 kB for the profile picker and its
   wiring, 0.010 kB of that from the polish pass's clearer names and its spelled-out two-or-more rule, and 0.001 kB
   for the VideoStudio chunk's new hash in the index page's import (round 1 changed the renderer).
@@ -245,7 +245,7 @@ reader behind `import()`.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports, never for the home page's sample cards.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 532 (job 025 added 24 to main's 508). Before that, 508 (job 023 merged with main; main had 423).
+- Test count: 533 (job 025 added 25 to main's 508). Before that, 508 (job 023 merged with main; main had 423).
   Job 023 deleted names.test.ts once vendorNames and
   sourceNames became the registry's and the handle sources' own names, so its tests could no longer fail.
   Direction: must not fall.

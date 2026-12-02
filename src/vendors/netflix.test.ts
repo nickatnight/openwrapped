@@ -37,6 +37,15 @@ test('netflix.profiles gives a one-profile file one entry, the same as its wrap'
   ])
 })
 
+test('the same files give the same wraps on every call, whatever year came before', () => {
+  const files = { 'ViewingActivity.csv': netflixHouseholdCsv }
+  const fresh = () => ({ 'ViewingActivity.csv': netflixHouseholdCsv })
+  const first = [netflix.wrap(files, 2026), netflix.profiles?.(files, 2026)]
+  netflix.wrap(files, 2025)
+  expect([netflix.wrap(files, 2026), netflix.profiles?.(files, 2026)]).toEqual(first)
+  expect(first).toEqual([netflix.wrap(fresh(), 2026), netflix.profiles?.(fresh(), 2026)])
+})
+
 test('netflix.profiles is empty for a year with no viewing', () => {
   expect(netflix.profiles?.(household, 2020)).toEqual([])
 })

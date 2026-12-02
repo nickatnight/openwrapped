@@ -4,16 +4,23 @@ import { funFacts, lateNight, mostCommon, ranking, rankingOf, top } from '../ing
 
 const seconds = (d = '') => d.split(':').reduce((s, part) => s * 60 + Number(part), 0)
 
-const rowsOf = (files: Record<string, string>, year: number) =>
+const parse = (files: Record<string, string>) =>
   Object.values(files)
     .flatMap(csv)
     .filter((r) => !r['Supplemental Video Type'])
     .map((r) =>
       Object.assign({}, r, { at: new Date(`${(r['Start Time'] ?? '').replace(' ', 'T')}Z`) }),
     ) // Netflix times are UTC
-    .filter((r) => r.at.getFullYear() === year)
 
-type Row = ReturnType<typeof rowsOf>[number]
+type Row = ReturnType<typeof parse>[number]
+
+// A drop calls wrap() and profiles() on the same files, so they share one parse.
+const parsed = new WeakMap<Record<string, string>, Row[]>()
+function rowsOf(files: Record<string, string>, year: number) {
+  const rows = parsed.get(files) ?? parse(files)
+  parsed.set(files, rows)
+  return rows.filter((r) => r.at.getFullYear() === year)
+}
 
 const hoursOf = (rows: Row[]) => rows.reduce((s, r) => s + seconds(r.Duration), 0) / 3600
 // shortcut: a show is the title up to its first ':', so a movie with a colon in its name is cut short; parse the
@@ -63,7 +70,9 @@ function byProfile(rows: Row[]) {
     if (group) group.push(r)
     else groups.set(name, [r])
   }
-  return [...groups].sort((a, b) => hoursOf(b[1]) - hoursOf(a[1]))
+  return [...groups]
+    .map(([name, rows]) => ({ name, rows, hours: hoursOf(rows) }))
+    .sort((a, b) => b.hours - a.hours)
 }
 
 export const netflix: Vendor = {
@@ -77,12 +86,9 @@ export const netflix: Vendor = {
     // shortcut: the comparison rankings show the top 5 groups, so with 5 named profiles plus blank names (Unknown
     // profile) the smallest drops off; give rankingOf a size when a real export shows 6 groups.
     if (profiles.length > 1) {
-      const hours = profiles.map(([name, profileRows]): [string, number] => [
-        name,
-        Math.round(hoursOf(profileRows)),
-      ])
-      const favorites = profiles.flatMap(([name, profileRows]) =>
-        top(showsOf(profileRows), 1).map(([show, n]): [string, number] => [`${name}: ${show}`, n]),
+      const hours = profiles.map(({ name, hours }): [string, number] => [name, Math.round(hours)])
+      const favorites = profiles.flatMap(({ name, rows }) =>
+        top(showsOf(rows), 1).map(([show, n]): [string, number] => [`${name}: ${show}`, n]),
       )
       slides.splice(2, 0, {
         ...rankingOf('Who watched most', new Map(hours), 'hours'),
@@ -96,5 +102,5 @@ export const netflix: Vendor = {
     return slides
   },
   profiles: (files, year) =>
-    byProfile(rowsOf(files, year)).map(([name, rows]) => ({ name, slides: slidesOf(rows) })),
+    byProfile(rowsOf(files, year)).map(({ name, rows }) => ({ name, slides: slidesOf(rows) })),
 }
