@@ -181,23 +181,29 @@ for every chunk it imports.
 
 Measured 2026-12-01 in job 021. On the same files, Vite's build report said 89.1 kB for the index page
 where this method says 88.3 kB; Astro prints no gzip sizes.
+Measured again 2026-12-02 in job 024, for the index page JS, the lazy lookup chunks, CSS and the test count.
 
-- JS: 89.0 kB across the index page's chunks, 68.7 kB of it React, React DOM and Astro's React renderer, plus 2.0 kB
-  of Astro's inline island loader in the HTML: 91.0 kB in all. It was 88.3 kB before Astro, when the header, footer
+- JS: 88.739 kB across the index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML:
+  90.796 kB in all, 0.304 kB under the 91.1 kB cap. Job 021 measured 91.0 kB, 68.7 kB of it React, React DOM and
+  Astro's React renderer. Job 024 moved the GitHub fetcher behind `import()`, beside the new GitLab one, and the
+  index page came out 0.2 kB smaller. Before Astro it was 88.3 kB, when the header, footer
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
   (87.3 kB): the inline loader, and 1.7 kB of chunks for the renderer and React split across more files. In return the
   app's HTML is rendered at build time and hydrated. The 91.1 kB cap is under "Tests and build".
   - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.4 kB, and a 0.7 kB `fonts` chunk fetched beside it.
     Both load only after a drop or a lookup.
+  - Lazy, behind `import()` in `src/vendors/handles.ts`: the `github` (1.690 kB) and `gitlab` (1.783 kB) lookup
+    chunks. Each loads on the first lookup for its source.
   - FAQ page 0.5 kB (the page-count script), privacy page 1.0 kB (page count plus opt-out). Both were about 71 kB with React.
     Their 2 kB cap is under "Tests and build".
   - The vendored Umami tracker (`public/umami.js`, 4.5 kB) loads async when counting is on.
     The owner chose analytics, so it is outside the 2 kB rule.
   - Direction: must not grow by more than 2 kB without a reason in the PR.
     Report the lazy `VideoStudio` chunk in the PR when it changes.
-- CSS: 4.76 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
+- CSS: 4.951 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the handle form and its
+  GitHub/GitLab source picker, the stitched corner ribbon).
   The pre-Astro build's was 4.71 kB by this method. Job 021 added one `@media (scripting: none)` block, which hides
-  the opt-out without JS.
+  the opt-out without JS, for 4.76 kB. Job 024's source picker and its forced-colors rules added 0.19 kB.
   Direction: report in the PR when it changes.
 - Fonts: three self-hosted families, `font-display: swap`, latin downloads. Every page preloads the latin Fredoka
   and DM Sans files, because its text is static HTML and would otherwise paint in the fallback and shift on swap.
@@ -206,7 +212,7 @@ where this method says 88.3 kB; Astro prints no gzip sizes.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 340. Direction: must not fall.
+- Test count: 421. Direction: must not fall.
 
 ## Not enforced (and why)
 
