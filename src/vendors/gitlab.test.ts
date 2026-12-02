@@ -358,7 +358,7 @@ test('a year with only merge requests still makes a wrap', async () => {
 })
 
 test('pushes stop at the first short page', async () => {
-  const { get, calls } = gitlab({ pushes: [fullPage(), fullPage(50), fullPage()] })
+  const { get, calls } = gitlab({ pushes: [fullPage(), fullPage(99), fullPage()] })
   await fetchGitlab(handle('stanhu'), 2026, get)
   expect(calls.filter((c) => c.url.includes('action=pushed'))).toHaveLength(2)
 })
