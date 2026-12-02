@@ -24,20 +24,18 @@ export function usePlayback(
   )
 
   useEffect(() => {
-    if (time.current >= duration) time.current = 0
-  }, [duration])
-
-  useEffect(() => {
     if (playing) return
+    if (time.current >= duration) time.current = 0
     let live = true
     void loadFonts(fontText).then(() => live && draw(time.current || posterTime))
     return () => {
       live = false
     }
-  }, [playing, draw, posterTime, fontText])
+  }, [playing, draw, posterTime, fontText, duration])
 
   useEffect(() => {
     if (!playing) return
+    if (time.current >= duration) time.current = 0
     const startedAt = performance.now() - time.current * 1000
     const src = playAudio?.(time.current, duration)
     let raf = 0

@@ -194,11 +194,12 @@ The index page JS, CSS and test count were measured again on 2026-12-02, after j
 and 024), and again on 2026-12-02 in job 025, after its round 1 review fixes and after its rework moved the file
 reader behind `import()` and parsed a Netflix export once per drop.
 
-- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 84.861 kB across the
-  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 86.918 kB in all, 4.182 kB under
+- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 84.860 kB across the
+  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 86.917 kB in all, 4.183 kB under
   the 91.1 kB cap. Job 025's rework took off 4.202 kB by loading the file reader and fflate on the first drop
   (see the lazy chunks below), then added 0.021 kB to parse a Netflix export once per drop, not twice: one
-  `wrap()` call returns the slides and the per-profile wraps together. Before that, job 025's Netflix profiles added 0.421 kB to main's 88.621 kB: 0.131 kB
+  `wrap()` call returns the slides and the per-profile wraps together. The polish pass's playhead change took
+  0.001 kB off, through the VideoStudio chunk's new hash. Before that, job 025's Netflix profiles added 0.421 kB to main's 88.621 kB: 0.131 kB
   for the per-profile wraps, 0.148 kB for the two comparison slides, and 0.141 kB for the profile picker and its
   wiring, 0.010 kB of that from the polish pass's clearer names and its spelled-out two-or-more rule, and 0.001 kB
   for the VideoStudio chunk's new hash in the index page's import (round 1 changed the renderer).
@@ -209,7 +210,7 @@ reader behind `import()` and parsed a Netflix export once per drop.
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
   (87.3 kB): the inline loader, and 1.7 kB of chunks for the renderer and React split across more files. In return the
   app's HTML is rendered at build time and hydrated. The 91.1 kB cap is under "Tests and build".
-  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.516 kB (job 025's
+  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.513 kB (job 025's
     download name rule, end card heading fit and playhead reset, and its import of the `browser` chunk once the
     file reader moved out of the index page), and a 0.7 kB `fonts` chunk fetched beside it.
     Both load only after a drop or a lookup.
@@ -246,8 +247,8 @@ reader behind `import()` and parsed a Netflix export once per drop.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports, never for the home page's sample cards.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 532 (job 025 added 24 to main's 508). It was 533 until job 025's polish dropped a test that guarded
-  a parse cache when `wrap()` started returning the profiles and the cache went away. Before that, 508 (job 023 merged with main; main had 423).
+- Test count: 533 (job 025 added 25 to main's 508). Job 025's polish dropped a test that guarded a parse cache,
+  when `wrap()` started returning the profiles and the cache went away, and added one for the playhead. Before that, 508 (job 023 merged with main; main had 423).
   Job 023 deleted names.test.ts once vendorNames and
   sourceNames became the registry's and the handle sources' own names, so its tests could no longer fail.
   Direction: must not fall.
