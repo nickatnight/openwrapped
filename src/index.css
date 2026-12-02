@@ -715,15 +715,16 @@ main {
   font-weight: 600;
 }
 .qa code {
+  display: inline-block;
+  max-width: 100%;
   padding: 0.1em 0.35em;
   overflow-wrap: anywhere;
   border-radius: 6px;
   background: var(--surface);
   font-size: 0.9em;
 }
-.qa code:not(:has(wbr)) {
-  display: inline-block;
-  max-width: 100%;
+.qa code.path {
+  display: inline;
 }
 
 @media (scripting: none) {
