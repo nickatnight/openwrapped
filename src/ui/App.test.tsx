@@ -16,6 +16,7 @@ import {
   uberTrips,
   uberTripsCsv,
 } from '../vendors/fixtures'
+import { handleSources } from '../vendors/handles'
 import App from './App'
 import { Layout } from './Layout'
 
@@ -170,7 +171,7 @@ const guides = [
   ['DoorDash', 'how-to/doordash/'],
 ]
 
-test('each works-with pill links to its guide, and GitHub stays plain text', () => {
+test('each works-with pill links to its guide, and every handle source stays plain text', () => {
   render(<App />)
   const worksWith = screen.getByText('Works with').parentElement
   assert(worksWith)
@@ -181,7 +182,8 @@ test('each works-with pill links to its guide, and GitHub stays plain text', () 
         .getByRole('link', { name: `${name} guide` })
         .getAttribute('href'),
     ).toBe(`${import.meta.env.BASE_URL}${path}`)
-  expect(within(worksWith).getByText('GitHub').closest('a')).toBeNull()
+  for (const { name } of handleSources)
+    expect(within(worksWith).getByText(name).closest('a'), name).toBeNull()
 })
 
 test('the drop zone says it is reading while files load', async () => {
