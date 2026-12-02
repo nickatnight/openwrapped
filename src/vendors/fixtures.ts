@@ -252,3 +252,24 @@ export const gitlabProjects = [
   { id: 2009901, name: 'Gitaly', path_with_namespace: 'gitlab-org/gitaly' },
   { id: 13284652, name: 'git', path_with_namespace: 'gitlab-org/git' },
 ]
+
+// Trimmed from hn.algolia.com search_by_date answers for a public account, 2026-12-02.
+export const hnPage = (hits: unknown[], nbHits = hits.length) => ({
+  exhaustive: { nbHits: true, typo: true },
+  exhaustiveNbHits: true,
+  exhaustiveTypo: true,
+  hits,
+  hitsPerPage: 1000,
+  nbHits,
+  nbPages: Math.ceil(nbHits / 1000),
+  page: 0,
+  query: '',
+})
+
+export const hnStory = (
+  created_at_i: number,
+  points: number | null = 120,
+  title = 'Confusion Attacks: Exploiting Hidden Semantic Ambiguity in Apache HTTP Server',
+) => ({ created_at_i, objectID: '41199092', points, title })
+
+export const hnComment = (created_at_i: number) => ({ created_at_i, objectID: '42562532' })

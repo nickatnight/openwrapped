@@ -1,5 +1,6 @@
 import type { Slide, StatSlide } from '../domain'
 import { busiestMonth, funFacts, lateNight, monthBlocks } from '../ingest/stats'
+import type { HackerNewsHandle } from './handles'
 
 type Story = { at: Date; title: string; points: number }
 
@@ -76,4 +77,127 @@ export function hackerNewsSlides({
       ]
     : []
   return [...storied, ...topped, ...commented, ...timed]
+}
+
+const api = 'https://hn.algolia.com/api/v1/search_by_date'
+// HN Search returns at most 1000 hits a query, whatever the page, so older posts are read by moving the time window.
+const perPage = 1000
+// HN Search allows 10,000 requests an hour per IP, so a lookup's 11 at most is far under it.
+const maxPages = 5
+
+const unreadable = () => new Error("Hacker News search sent an answer this page can't read.")
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
+const isCount = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
+
+function totalOf(body: unknown) {
+  if (!isRecord(body) || !isCount(body.nbHits)) throw unreadable()
+  return body.nbHits
+}
+
+function hitsOf(body: unknown) {
+  const hits = isRecord(body) ? body.hits : undefined
+  if (!Array.isArray(hits)) throw unreadable()
+  return hits
+}
+
+function timeOf(hit: unknown) {
+  const seconds = isRecord(hit) ? hit.created_at_i : undefined
+  if (!isCount(seconds)) throw unreadable()
+  return new Date(seconds * 1000)
+}
+
+function storyOf(hit: unknown): Story {
+  const at = timeOf(hit)
+  const points = isRecord(hit) ? hit.points : undefined
+  const title = isRecord(hit) ? hit.title : undefined
+  if (typeof title !== 'string' || !(points === null || isCount(points))) throw unreadable()
+  return { at, title, points: points ?? 0 }
+}
+
+type Get = (url: string, init: RequestInit) => Promise<Response>
+
+export async function fetchHackerNews(
+  handle: HackerNewsHandle,
+  year: number,
+  get: Get,
+): Promise<Slide[]> {
+  const stop = new AbortController()
+  const json = async (query: Record<string, string>): Promise<unknown> => {
+    stop.signal.throwIfAborted()
+    const deadline = setTimeout(() => stop.abort(), 15_000)
+    try {
+      let res: Response
+      try {
+        res = await get(`${api}?${new URLSearchParams(query)}`, {
+          credentials: 'omit',
+          cache: 'no-store',
+          redirect: 'error',
+          signal: stop.signal,
+        })
+      } catch {
+        throw new Error("Couldn't reach Hacker News search.")
+      }
+      if (res.status === 403 || res.status === 429)
+        throw new Error("Hacker News search's limit for lookups was hit. Try again later.")
+      if (!res.ok) throw new Error(`Hacker News search answered ${res.status}.`)
+      try {
+        return await res.json()
+      } catch {
+        if (stop.signal.aborted) throw new Error("Couldn't reach Hacker News search.")
+        throw unreadable()
+      }
+    } finally {
+      clearTimeout(deadline)
+    }
+  }
+
+  const start = Date.UTC(year, 0, 1) / 1000
+  // shortcut: posts sharing the oldest second of a full page but left off it are skipped; the counts stay exact. Read with <= and drop repeats by objectID if timing slides look short.
+  async function stream<T extends { at: Date }>(
+    tag: 'story' | 'comment',
+    attributes: string,
+    read: (hit: unknown) => T,
+  ) {
+    const items: T[] = []
+    let total = 0
+    let before = Date.UTC(year + 1, 0, 1) / 1000
+    for (let page = 0; page < maxPages; page++) {
+      const body = await json({
+        tags: `${tag},author_${handle}`,
+        numericFilters: `created_at_i>=${start},created_at_i<${before}`,
+        hitsPerPage: String(perPage),
+        attributesToRetrieve: attributes,
+        attributesToHighlight: 'none',
+      })
+      if (page === 0) total = totalOf(body)
+      const hits = hitsOf(body).map(read)
+      items.push(...hits)
+      if (hits.length < perPage || items.length >= total) break
+      before = Math.min(...hits.map((h) => h.at.getTime() / 1000))
+    }
+    return { items, total }
+  }
+
+  const [stories, comments] = await Promise.all([
+    stream('story', 'title,points,created_at_i', storyOf),
+    stream('comment', 'created_at_i', (hit) => ({ at: timeOf(hit) })),
+  ]).catch((error: unknown) => {
+    stop.abort()
+    throw error
+  })
+  if (!stories.total && !comments.total) {
+    const ever = totalOf(await json({ tags: `author_${handle}`, hitsPerPage: '0' }))
+    throw new Error(
+      ever
+        ? `No Hacker News stories or comments by ${handle} in ${year}.`
+        : `No Hacker News user named ${handle}. Usernames are case-sensitive.`,
+    )
+  }
+  return hackerNewsSlides({
+    stories: stories.items,
+    comments: comments.items.map((c) => c.at),
+    storyCount: stories.total,
+    commentCount: comments.total,
+  })
 }
