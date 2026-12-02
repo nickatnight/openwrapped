@@ -91,7 +91,7 @@ Read this before writing code. Do not weaken it to make a change pass.
 
 - `pnpm test`: all pass. `pnpm build` (`tsc && astro build`): succeeds.
 - Every build environment targets Vite's default, `baseline-widely-available`, not Astro's `esnext`, so CSS keeps
-  its prefixes and fallbacks (`astro.config.ts`). `src/builtSite.test.ts` checks one prefix.
+  its prefixes and fallbacks (`astro.config.ts`). `src/builtSite.test.ts` checks one fallback.
 - `pnpm test` first runs three real `astro build`s into a temp dir (Vitest global setup `src/builtSite.setup.ts`),
   with and without an Umami ID and under `NODE_ENV=test`, for the tests that read the built pages.
 - Page JS caps, gzip as defined under "Measured, not yet enforced", checked by `src/builtSite.test.ts`:
@@ -182,11 +182,12 @@ for every chunk it imports.
 Measured 2026-12-01 in job 021. On the same files, Vite's build report said 89.1 kB for the index page
 where this method says 88.3 kB; Astro prints no gzip sizes.
 Measured again 2026-12-02 in job 024, for the index page JS, the lazy lookup chunks, CSS and the test count.
+The index page JS, CSS and test count were measured again on 2026-12-02, after job 022 was merged with job 024.
 
-- JS: 88.739 kB across the index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML:
-  90.796 kB in all, 0.304 kB under the 91.1 kB cap. Job 021 measured 91.0 kB, 68.7 kB of it React, React DOM and
+- JS: 88.721 kB across the index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML:
+  90.778 kB in all, 0.322 kB under the 91.1 kB cap. Job 021 measured 91.0 kB, 68.7 kB of it React, React DOM and
   Astro's React renderer. Job 024 moved the GitHub fetcher behind `import()`, beside the new GitLab one, and the
-  index page came out 0.2 kB smaller. Before Astro it was 88.3 kB, when the header, footer
+  index page came out 0.2 kB smaller. Job 022's image hero cards took off another 0.018 kB. Before Astro it was 88.3 kB, when the header, footer
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
   (87.3 kB): the inline loader, and 1.7 kB of chunks for the renderer and React split across more files. In return the
   app's HTML is rendered at build time and hydrated. The 91.1 kB cap is under "Tests and build".
@@ -200,19 +201,25 @@ Measured again 2026-12-02 in job 024, for the index page JS, the lazy lookup chu
     The owner chose analytics, so it is outside the 2 kB rule.
   - Direction: must not grow by more than 2 kB without a reason in the PR.
     Report the lazy `VideoStudio` chunk in the PR when it changes.
-- CSS: 4.951 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the handle form and its
+- CSS: 4.714 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the handle form and its
   GitHub/GitLab source picker, the stitched corner ribbon).
   The pre-Astro build's was 4.71 kB by this method. Job 021 added one `@media (scripting: none)` block, which hides
   the opt-out without JS, for 4.76 kB. Job 024's source picker and its forced-colors rules added 0.19 kB.
+  Job 022 cut it by 0.237 kB, by deleting the HTML-card rules of the hero fan and the `.slide` look.
   Direction: report in the PR when it changes.
+- Hero sample cards (job 022): three 432x768 WebP frames from the video renderer in `public/samples/`,
+  8.6, 12.0 and 9.5 kB, 30.2 kB in all, fetched by the home page only. They replaced HTML cards, and the index
+  page's JS did not grow (it fell by 0.018 kB; the JS line above has the total). They are pictures, so their DM Mono
+  labels download no font. Remake them after a card design change, with the steps in the commit that added them.
+  Direction: report in the PR when they change.
 - Fonts: three self-hosted families, `font-display: swap`, latin downloads. Every page preloads the latin Fredoka
   and DM Sans files, because its text is static HTML and would otherwise paint in the fallback and shift on swap.
   - Fredoka: display, variable, 29.7 kB woff2.
   - DM Sans: body and small video text, variable, 36.9 kB.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
-    but the file downloads only when the video studio draws or exports.
+    but the file downloads only when the video studio draws or exports, never for the home page's sample cards.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 421. Direction: must not fall.
+- Test count: 423. Direction: must not fall.
 
 ## Not enforced (and why)
 

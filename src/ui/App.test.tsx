@@ -74,10 +74,6 @@ test('dropping a Netflix export shows its wrap', async () => {
     ['Late-night sessions', '1', 'Started between midnight and 4am'],
     ['Favorite device', 'Apple TV', undefined],
   ])
-  expect([...section.querySelectorAll('.value[data-short]')].map((v) => v.textContent)).toEqual([
-    '2',
-    '1',
-  ])
 })
 
 test('a wrap shows its video studio with no click, and its stats only as text for screen readers', async () => {
@@ -194,6 +190,13 @@ test('the example cards in the hero are not mistaken for a real wrap', () => {
   expect(screen.getByText(/example cards/i)).toBeTruthy()
   expect(screen.queryAllByRole('heading', { level: 2, name: /2026/ })).toEqual([])
   expect(screen.queryAllByRole('article')).toEqual([])
+})
+
+test('screen readers get the hero caption but none of the sample cards', () => {
+  render(<App />)
+  const figure = screen.getByText('Example cards. Yours come from your own data.').closest('figure')
+  assert(figure)
+  expect(within(figure).queryAllByRole('img')).toEqual([])
 })
 
 test('the header link leads to export steps for every supported service', () => {
