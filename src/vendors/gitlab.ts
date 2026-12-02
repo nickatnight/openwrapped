@@ -25,7 +25,7 @@ export function gitlabSlides({
   const commits = withCommits.reduce((sum, p) => sum + p.commits, 0)
   const latest = `in your latest ${pushes.length} pushes`
   const note = capped.pushes ? `, ${latest}` : ''
-  // shortcut: a project missing from the first 200 contributed projects is left out of the ranking; read more pages if users report gaps.
+  // shortcut: a project missing from the first 200 contributed projects is left out of the ranking, read more pages if users report gaps.
   const named = withCommits.flatMap((p) => {
     const name = projectNames.get(p.project)
     return name ? Array<string>(p.commits).fill(name) : []
