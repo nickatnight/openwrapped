@@ -31,7 +31,10 @@ pnpm lint       # Biome, then a check for TypeScript suppression comments
 pnpm format     # apply Biome formatting and safe fixes
 pnpm exec tsc   # type check
 pnpm build      # type check, then build to dist/
+pnpm preview    # serve dist/; the Content Security Policy is only in built pages
 ```
+
+Astro builds three static pages, `/`, `/faq/` and `/privacy/`, from `src/pages/` and one layout, `src/layouts/Base.astro`. The old `/faq.html` and `/privacy.html` addresses redirect to them. Only the home page loads React; the FAQ and privacy pages ship a script of about 1 kB. A fork served from a sub-path sets `base` in `astro.config.ts`, with a trailing slash (`/openwrapped/`). Astro's telemetry, update check and dev toolbar are off.
 
 The build counts page views only when `VITE_UMAMI_WEBSITE_ID` is set to an Umami website ID, as in `VITE_UMAMI_WEBSITE_ID=<id> pnpm build`. CI reads it from the `VITE_UMAMI_WEBSITE_ID` repository variable, so a fork builds without analytics unless it sets its own.
 
