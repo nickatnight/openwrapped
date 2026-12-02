@@ -199,6 +199,9 @@ main {
   transform: translate(50%, -50%) rotate(45deg);
   pointer-events: auto;
 }
+.fork-me a:hover {
+  background-image: linear-gradient(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.2));
+}
 .fork-me a::before {
   content: '';
   position: absolute;
