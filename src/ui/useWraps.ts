@@ -21,7 +21,6 @@ export function useWraps(vendors: Vendor[], year: number) {
     setBusy(true)
     setFileError('')
     try {
-      // Loaded on the first drop, so the unzip code stays out of the index page.
       const reader = await import('../ingest/load').catch(() => undefined)
       if (!reader) {
         setFileError("The file reader couldn't load. Reload the page to try again.")

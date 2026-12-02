@@ -14,7 +14,6 @@ const parse = (files: Record<string, string>) =>
 
 type Row = ReturnType<typeof parse>[number]
 
-// A drop calls wrap() and profiles() on the same files, so they share one parse.
 const parsed = new WeakMap<Record<string, string>, Row[]>()
 function rowsOf(files: Record<string, string>, year: number) {
   const rows = parsed.get(files) ?? parse(files)
@@ -23,8 +22,6 @@ function rowsOf(files: Record<string, string>, year: number) {
 }
 
 const hoursOf = (rows: Row[]) => rows.reduce((s, r) => s + seconds(r.Duration), 0) / 3600
-// shortcut: a show is the title up to its first ':', so a movie with a colon in its name is cut short; parse the
-// "Show: Season N: Episode" shape when a cut movie title shows up in Top shows or Everyone's favorite.
 const showsOf = (rows: Row[]) => rows.map((r) => (r.Title ?? '').split(':')[0]?.trim() ?? '')
 
 function slidesOf(rows: Row[]): Slide[] {
@@ -83,8 +80,6 @@ export const netflix: Vendor = {
     const rows = rowsOf(files, year)
     const slides = slidesOf(rows)
     const profiles = byProfile(rows)
-    // shortcut: the comparison rankings show the top 5 groups, so with 5 named profiles plus blank names (Unknown
-    // profile) the smallest drops off; give rankingOf a size when a real export shows 6 groups.
     if (profiles.length > 1) {
       const hours = profiles.map(({ name, hours }): [string, number] => [name, Math.round(hours)])
       const favorites = profiles.flatMap(({ name, rows }) =>

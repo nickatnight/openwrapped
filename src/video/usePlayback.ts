@@ -23,7 +23,6 @@ export function usePlayback(
     [render],
   )
 
-  // Declared first, so the effects below see the playhead inside a shorter video (another profile's).
   useEffect(() => {
     if (time.current >= duration) time.current = 0
   }, [duration])

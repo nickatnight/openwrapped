@@ -596,7 +596,6 @@ main {
   font-weight: 700;
   overflow-wrap: anywhere;
 }
-/* The chips sit on the page, not in a track, so hover darkens toward the ink in both schemes. */
 .profiles label:not(:has(:checked)):hover {
   background: color-mix(in srgb, var(--ink) 12%, var(--surface));
 }

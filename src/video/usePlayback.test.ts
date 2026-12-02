@@ -14,7 +14,6 @@ afterEach(() => {
 test('a shorter video, as when another profile is picked, starts from its poster frame', async () => {
   vi.useFakeTimers({ toFake: ['performance', 'requestAnimationFrame'] })
   const drawn: number[] = []
-  // Picking another profile gives the studio a new renderer and a new duration together.
   const recorder = (): Render => (_ctx, t) => {
     drawn.push(t)
   }

@@ -1033,7 +1033,6 @@ test.each(formats)(
         .at(-1)?.[1],
     )
     const size = parseFloat(font.match(/([0-9.]+)px/)?.[1] ?? 'NaN')
-    // The recording ctx measures a character as 0.6 of the font size. The fit is exact, so allow float error.
     expect('Netflix · Grandma and Grandpa 2026'.length * size * 0.6).toBeLessThan(
       format.w * 0.8 + 1,
     )
