@@ -40,9 +40,9 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     q: 'How do I get my data?',
     a: (
       <p>
-        Ask the service for a copy of your data. It emails you a download link when the file is
-        ready. The guides for <GuideLinks vendors={vendors} /> show where to ask and which file to
-        drop. GitHub needs no export: type your handle.
+        Ask the service for a copy of your data. It lets you download the file when it's ready. The
+        guides for <GuideLinks vendors={vendors} /> show where to ask and which file to drop. GitHub
+        needs no export: type your handle.
       </p>
     ),
   },

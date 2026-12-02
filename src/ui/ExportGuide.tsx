@@ -20,7 +20,7 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
     <section id="how" className="how">
       <h2>Don't have your data yet?</h2>
       <p className="lede">
-        Ask the service for a copy. It emails you a download link when the file is ready.
+        Ask the service for a copy. It lets you download the file when it's ready.
       </p>
       <ol className="steps">
         <li>
