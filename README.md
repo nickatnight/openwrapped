@@ -45,5 +45,5 @@ The build counts page views only when `VITE_UMAMI_WEBSITE_ID` is set to an Umami
 ## Contributing
 
 To add a vendor, write a parser in `src/vendors/`, register it in `src/vendors/index.ts`, and add its name to the page description in `src/pages/index.astro`, which the layout in `src/layouts/Base.astro` uses for both the meta description and `og:description`. Add a fixture test like `src/vendors/doordash.test.ts`; shared fixtures live in `src/vendors/fixtures.ts`.
-A vendor that reads a file also needs a guide: set its `guide` to `how-to/<source>/`, add `src/pages/how-to/<source>.astro` and a component with its test like `src/ui/HowToDoorDash.tsx`, and list the page in `src/builtSite.test.ts` and `src/meta.test.ts`.
+A vendor that reads a file also needs a guide: set its `guide` to `how-to/<source>/`, add `src/pages/how-to/<source>.astro` and a component with its test like `src/ui/HowToDoorDash.tsx`. Then list the page in `src/meta.test.ts` and the component in `src/ui/HowTo.test.tsx`. `src/builtSite.test.ts` takes its guide pages from `vendors`, so it needs no entry.
 The quality bar for every change is in [CONSTRAINTS.md](CONSTRAINTS.md).
