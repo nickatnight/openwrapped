@@ -35,7 +35,7 @@ function place(out: Stereo, at: number, pan: PanMinus1To1, sound: Float32Array) 
   const from = Math.round(at * sampleRate)
   const left = Math.cos(((pan + 1) * Math.PI) / 4)
   const right = Math.sin(((pan + 1) * Math.PI) / 4)
-  for (let j = Math.max(0, -from); j < sound.length && from + j < l.length; j++) {
+  for (let j = 0; j < sound.length && from + j < l.length; j++) {
     const v = sound[j] ?? 0
     l[from + j] = (l[from + j] ?? 0) + v * left
     r[from + j] = (r[from + j] ?? 0) + v * right
@@ -78,9 +78,9 @@ function read(table: Float32Array, cycles: number) {
 const padWave = bandLimitedWavetable([1, 0.5, 0.33, 0.25, 0.2, 0.16, 0.12, 0.1])
 const pluckWave = bandLimitedWavetable([1, 0.35, 0.12, 0.05])
 
-function lowpassInPlace(x: Float32Array, cutoff: number, q = Math.SQRT1_2) {
+function lowpassInPlace(x: Float32Array, cutoff: number) {
   const w = (tau * cutoff) / sampleRate
-  const alpha = Math.sin(w) / (2 * q)
+  const alpha = Math.sin(w) / (2 * Math.SQRT1_2)
   const cos = Math.cos(w)
   const a0 = 1 + alpha
   const b0 = (1 - cos) / 2 / a0
