@@ -10,6 +10,15 @@ import { HowToNetflix } from './HowToNetflix'
 import { HowToUber } from './HowToUber'
 import { PrivacyPage } from './PrivacyPage'
 
+// The first text after the code in document order, so a chip inside a link or emphasis is still checked.
+const textAfter = (code: Element) => {
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  walker.currentNode = code
+  let next = walker.nextNode()
+  while (next && code.contains(next)) next = walker.nextNode()
+  return next?.textContent ?? ''
+}
+
 afterEach(() => {
   cleanup()
   vi.unstubAllEnvs()
@@ -30,8 +39,8 @@ test.each<[string, () => ReactNode]>([
     expect(codes.length).toBeGreaterThan(0)
     expect(
       codes
-        .filter((code) => /^[.,;:!?)]/.test(code.nextSibling?.textContent ?? ''))
-        .map((code) => `${code.textContent}${code.nextSibling?.textContent?.slice(0, 20)}`),
+        .filter((code) => /^[.,;:!?)\]"”’]/.test(textAfter(code)))
+        .map((code) => `${code.textContent}${textAfter(code).slice(0, 20)}`),
     ).toEqual([])
   },
 )
