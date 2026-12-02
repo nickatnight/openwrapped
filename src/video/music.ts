@@ -26,16 +26,21 @@ type PanMinus1To1 = number
 const tau = 2 * Math.PI
 const hz = (note: number) => 440 * 2 ** ((note - 69) / 12)
 
-function place(out: Stereo, at: number, length: number, pan: PanMinus1To1, voice: Voice) {
+function clip(length: number, voice: Voice) {
+  const out = new Float32Array(Math.round(length * sampleRate))
+  for (let i = 0; i < out.length; i++) out[i] = voice(i / sampleRate, i)
+  return out
+}
+
+function place(out: Stereo, at: number, pan: PanMinus1To1, sound: Float32Array) {
   const [l, r] = out
   const from = Math.round(at * sampleRate)
-  const to = Math.min(l.length, from + Math.round(length * sampleRate))
   const left = Math.cos(((pan + 1) * Math.PI) / 4)
   const right = Math.sin(((pan + 1) * Math.PI) / 4)
-  for (let i = Math.max(0, from); i < to; i++) {
-    const v = voice((i - from) / sampleRate, i)
-    l[i] = (l[i] ?? 0) + v * left
-    r[i] = (r[i] ?? 0) + v * right
+  for (let j = Math.max(0, -from); j < sound.length && from + j < l.length; j++) {
+    const v = sound[j] ?? 0
+    l[from + j] = (l[from + j] ?? 0) + v * left
+    r[from + j] = (r[from + j] ?? 0) + v * right
   }
 }
 
@@ -51,7 +56,9 @@ function mulberry32(seed: number) {
 
 function seededNoise(length: number, seed: number) {
   const random = mulberry32(seed)
-  return Float32Array.from({ length }, () => random() * 2 - 1)
+  const out = new Float32Array(length)
+  for (let i = 0; i < length; i++) out[i] = random() * 2 - 1
+  return out
 }
 
 function highpass(x: Float32Array) {
@@ -106,10 +113,8 @@ const kick: Voice = (t) =>
   Math.exp(-t * 7) *
   Math.sin(tau * (45 * t + 2.2 * (1 - Math.exp(-t * 35))))
 
-const hat =
-  (hiss: Float32Array): Voice =>
-  (t, i) =>
-    0.08 * Math.exp(-t * 50) * (hiss[i] ?? 0)
+const hatHiss = highpass(seededNoise(Math.round(0.05 * sampleRate), 0x5eed))
+const hat: Voice = (t, i) => 0.08 * Math.exp(-t * 50) * (hatHiss[i] ?? 0)
 
 const bassNote = (note: number, length: number): Voice => {
   const f = hz(note)
@@ -136,16 +141,19 @@ const boom: Voice = (t) =>
   Math.exp(-t * 6) *
   Math.sin(tau * (50 * t + 1.5 * (1 - Math.exp(-t * 25))))
 
-function cardChangeHit(chord: Triad): Stereo {
-  const length = 1.2 * sampleRate
-  const hiss = highpass(seededNoise(length + 1, 0xc4a5)).subarray(1)
+function thumpAndCrash() {
+  const hiss = highpass(seededNoise(1.2 * sampleRate + 1, 0xc4a5)).subarray(1)
   lowpassInPlace(hiss, 7000)
   const crash: Voice = (t, i) => 0.1 * Math.min(1, t / 0.002) * Math.exp(-t * 3.5) * (hiss[i] ?? 0)
+  return [clip(0.6, boom), clip(1.2, crash)]
+}
+
+function cardChangeHit(chord: Triad, impact: Float32Array[]): Stereo {
+  const length = 1.2 * sampleRate
   const out: Stereo = [new Float32Array(length), new Float32Array(length)]
-  place(out, 0, 0.6, 0, boom)
-  place(out, 0, 1.2, 0, crash)
+  for (const sound of impact) place(out, 0, 0, sound)
   chord.forEach((note, v) => {
-    place(out, 0, 0.6, (v - 1) * 0.5, pluck(note + 24))
+    place(out, 0, (v - 1) * 0.5, clip(0.6, pluck(note + 24)))
   })
   return out
 }
@@ -167,10 +175,8 @@ function mix(out: Stereo, clip: Stereo, atSample: number) {
 }
 
 function sidechainPump(pad: Float32Array, kickPeriod: number) {
-  for (let i = 0; i < pad.length; i++) {
-    const sinceKick = (i / sampleRate) % kickPeriod
-    pad[i] = (pad[i] ?? 0) * (1 - 0.3 * Math.exp(-sinceKick * 8))
-  }
+  const pump = clip(kickPeriod, (sinceKick) => 1 - 0.3 * Math.exp(-sinceKick * 8))
+  for (let i = 0; i < pad.length; i++) pad[i] = (pad[i] ?? 0) * (pump[i % pump.length] ?? 1)
 }
 
 const loopLength = progression.length * bar
@@ -180,23 +186,30 @@ function groove(): Stereo {
   const length = Math.round((loopLength + tail) * sampleRate)
   const out: Stereo = [new Float32Array(length), new Float32Array(length)]
   const pad: Stereo = [new Float32Array(length), new Float32Array(length)]
-  const hiss = highpass(seededNoise(length, 0x5eed))
+  const rendered = new Map<string, Float32Array>()
+  const once = (key: string, length: number, voice: Voice) => {
+    const sound = rendered.get(key) ?? clip(length, voice)
+    rendered.set(key, sound)
+    return sound
+  }
+  const padLength = bar + tail
 
   progression.forEach(({ root, chord }, b) => {
     const start = b * bar
-    chord.forEach((note, v) => {
-      place(pad, start, bar + tail, -0.6, padNote(note, -7, v / 3, bar + tail))
-      place(pad, start, bar + tail, 0.6, padNote(note, 7, v / 5, bar + tail))
-    })
+    for (const note of chord) {
+      place(pad, start, -0.6, once(`pad ${note} L`, padLength, padNote(note, -7, 0, padLength)))
+      place(pad, start, 0.6, once(`pad ${note} R`, padLength, padNote(note, 7, 0.25, padLength)))
+    }
     arpeggio.forEach((voice, e) => {
       const at = start + e * eighth
       const onBeat = e % 2 === 0
-      if (onBeat) place(out, at, 0.4, 0, kick)
+      if (onBeat) place(out, at, 0, once('kick', 0.4, kick))
       else {
-        place(out, at, 0.05, 0.2, hat(hiss))
-        place(out, at, 0.22, 0, bassNote(root, 0.22))
+        place(out, at, 0.2, once('hat', 0.05, hat))
+        place(out, at, 0, once(`bass ${root}`, 0.22, bassNote(root, 0.22)))
       }
-      place(out, at, 0.45, onBeat ? -0.35 : 0.35, pluck(chord[voice] + 12))
+      const note = chord[voice] + 12
+      place(out, at, onBeat ? -0.35 : 0.35, once(`pluck ${note}`, 0.45, pluck(note)))
     })
   })
 
@@ -211,7 +224,13 @@ function groove(): Stereo {
 let cachedParts: { loop: Stereo; hits: Stereo[] } | undefined
 
 function sceneIndependentParts() {
-  cachedParts ??= { loop: groove(), hits: progression.map(({ chord }) => cardChangeHit(chord)) }
+  if (!cachedParts) {
+    const impact = thumpAndCrash()
+    cachedParts = {
+      loop: groove(),
+      hits: progression.map(({ chord }) => cardChangeHit(chord, impact)),
+    }
+  }
   return cachedParts
 }
 

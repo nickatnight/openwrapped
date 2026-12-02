@@ -82,7 +82,12 @@ export function VideoStudio({
           <button type="button" className="button secondary" onClick={onSaveCards} disabled={busy}>
             {saving ? 'Making cards…' : 'Download cards'}
           </button>
-          <button type="button" className="button primary" onClick={onExport} disabled={busy}>
+          <button
+            type="button"
+            className="button primary"
+            onClick={onExport}
+            disabled={busy || soundtrack.loading}
+          >
             {exporting ? 'Exporting…' : 'Export MP4'}
           </button>
         </div>
@@ -115,14 +120,14 @@ export function VideoStudio({
           />
           <span className="button secondary">Choose audio</span>
         </label>
-        {soundtrack.audio && (
+        {soundtrack.name && (
           <button
             type="button"
             className="button secondary"
             onClick={soundtrack.remove}
             disabled={busy}
           >
-            Remove {soundtrack.audio.name}
+            Remove {soundtrack.name}
           </button>
         )}
         {soundtrack.canPickDefault && (
