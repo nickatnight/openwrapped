@@ -12,7 +12,12 @@ import { useSoundtrack } from './useSoundtrack'
 function cardLabel(s: Scene) {
   if (s.kind === 'intro') return 'intro'
   if (s.kind === 'outro') return 'share'
-  return s.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+  return s.title
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
 }
 
 const cardName = (s: Scene, i: number) => `${String(i + 1).padStart(2, '0')}-${cardLabel(s)}.png`
@@ -21,10 +26,13 @@ export function VideoStudio({
   vendor,
   year,
   slides,
+  textAlternativeId,
 }: {
   vendor: string
   year: number
   slides: Slide[]
+  /** The element that holds the video's stats as text, since the canvas has none. */
+  textAlternativeId: string
 }) {
   const scenes = useMemo(() => buildScenes(vendor, year, slides), [vendor, year, slides])
   const duration = totalDuration(scenes)
@@ -58,7 +66,9 @@ export function VideoStudio({
         ref={canvas}
         width={format.w}
         height={format.h}
+        role="img"
         aria-label={`${vendor} ${year} video preview`}
+        aria-describedby={textAlternativeId}
       />
       <div className="controls">
         <label className="field">

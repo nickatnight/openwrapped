@@ -25,7 +25,7 @@ export function SampleStack() {
           <SlideView key={s.title} slide={s} />
         ))}
       </div>
-      <figcaption>Example slides. Yours come from your own data.</figcaption>
+      <figcaption>Example cards. Yours come from your own data.</figcaption>
     </figure>
   )
 }

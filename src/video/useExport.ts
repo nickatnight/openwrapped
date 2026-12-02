@@ -55,7 +55,7 @@ export function useExport(setError: (message: string) => void, fontText: string)
   return { progress, saving, start, saveCards }
 }
 
-// Stored, not deflated: zipSync would pull fflate's deflate code into the index page's chunk.
+// fflate shares the index chunk with ingest: Zip adds 1.5 kB gzip there, zipSync's deflate 3.4 kB.
 function storedZip(files: [string, Uint8Array][]) {
   const parts: Uint8Array<ArrayBuffer>[] = []
   const zip = new Zip((err, chunk) => {

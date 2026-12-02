@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useId } from 'react'
 
 import type { Slide } from '../domain'
 import type { VideoStudio as Studio } from '../video/VideoStudio'
@@ -28,9 +28,9 @@ const VideoStudio = lazy(() => {
 
 const slideKey = (s: Slide) => `${s.title} ${s.kind === 'stat' ? s.detail : s.unit}`
 
-function CanvasTextAlternative({ slides }: { slides: Slide[] }) {
+function CanvasTextAlternative({ id, slides }: { id: string; slides: Slide[] }) {
   return (
-    <div className="visually-hidden">
+    <div id={id} className="visually-hidden">
       {slides.map((s) => (
         <SlideView key={slideKey(s)} slide={s} />
       ))}
@@ -39,6 +39,7 @@ function CanvasTextAlternative({ slides }: { slides: Slide[] }) {
 }
 
 export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
+  const statsId = useId()
   return (
     <section className="wrap">
       <h2>
@@ -52,10 +53,15 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
       {!wrap.error && !wrap.slides.length && (
         <p className="callout">No activity found for {year}.</p>
       )}
-      <CanvasTextAlternative slides={wrap.slides} />
+      <CanvasTextAlternative id={statsId} slides={wrap.slides} />
       {wrap.slides.length > 0 && (
         <Suspense fallback={<p className="callout">Loading the video studio…</p>}>
-          <VideoStudio vendor={wrap.name} year={year} slides={wrap.slides} />
+          <VideoStudio
+            vendor={wrap.name}
+            year={year}
+            slides={wrap.slides}
+            textAlternativeId={statsId}
+          />
         </Suspense>
       )}
     </section>

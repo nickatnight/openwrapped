@@ -111,7 +111,7 @@ export function PrivacyPage() {
         <>
           <p>
             Your browser reads the files you drop, in this tab. They are never uploaded, and the
-            slides and the video are made on your device.
+            video and its cards are made on your device.
           </p>
           <p>Nothing from your files is stored. Close the tab and they're gone.</p>
           <p>

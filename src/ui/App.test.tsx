@@ -77,7 +77,7 @@ test('a wrap shows its video studio with no click, and its stats only as text fo
   })
   const netflix = await sectionNamed('Netflix 2026')
   expect(await within(netflix).findByRole('button', { name: 'Export MP4' })).toBeTruthy()
-  expect(within(netflix).getByLabelText('Netflix 2026 video preview')).toBeTruthy()
+  const preview = within(netflix).getByRole('img', { name: 'Netflix 2026 video preview' })
   expect(within(netflix).queryByText('Make a video')).toBeNull()
   expect(netflix.querySelector('details')).toBeNull()
   const stats = within(netflix).getAllByRole('article')
@@ -88,6 +88,8 @@ test('a wrap shows its video studio with no click, and its stats only as text fo
     'Favorite device',
   ])
   for (const a of stats) expect(a.closest('.visually-hidden')).toBeTruthy()
+  const description = document.getElementById(String(preview.getAttribute('aria-describedby')))
+  for (const a of stats) expect(description?.contains(a)).toBe(true)
 })
 
 test('the page brings the results into view after a load', async () => {
@@ -173,9 +175,9 @@ test('the drop zone says it is reading while files load', async () => {
   expect(within(dropZone).queryByText(/reading/i)).toBeNull()
 })
 
-test('the example slides in the hero are not mistaken for a real wrap', () => {
+test('the example cards in the hero are not mistaken for a real wrap', () => {
   render(<App />)
-  expect(screen.getByText(/example slides/i)).toBeTruthy()
+  expect(screen.getByText(/example cards/i)).toBeTruthy()
   expect(screen.queryAllByRole('heading', { level: 2, name: /2026/ })).toEqual([])
   expect(screen.queryAllByRole('article')).toEqual([])
 })
@@ -756,9 +758,9 @@ test('typing after a refused handle clears the error until the next submit', () 
   expect(screen.queryByRole('alert')).toBeNull()
 })
 
-test('the hero caption does not say slides come only from files', () => {
+test('the hero caption does not say cards come only from files', () => {
   render(<App />)
-  expect(screen.getByText('Example slides. Yours come from your own data.')).toBeTruthy()
+  expect(screen.getByText('Example cards. Yours come from your own data.')).toBeTruthy()
 })
 
 test.each([

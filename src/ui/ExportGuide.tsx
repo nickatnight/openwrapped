@@ -17,8 +17,8 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
           <p>The ZIP, or the CSV your service's card names below.</p>
         </li>
         <li>
-          <h3>Get slides and a video</h3>
-          <p>Save the MP4 and post it wherever you like.</p>
+          <h3>Get a video and its cards</h3>
+          <p>Save the MP4, or download every card as a PNG, and post them wherever you like.</p>
         </li>
       </ol>
       <ul className="vendors">
