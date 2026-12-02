@@ -18,6 +18,11 @@ const page = () => {
   wireOptOut(document)
 }
 const toggle = () => screen.getByRole<HTMLInputElement>('checkbox', { name: /count my visits/i })
+const status = () => screen.getByRole('status').textContent
+const signal = () =>
+  screen.getByText(/do not track or global privacy control\), so your visits are never counted/i)
+const OPTED_OUT = "You're opted out. This browser won't be counted."
+const COUNTED = 'This browser is counted, with no cookies. Untick the box to stop.'
 const headings = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
 const setDoNotTrack = (value: string | null) =>
   Object.defineProperty(navigator, 'doNotTrack', { value, configurable: true })
@@ -69,6 +74,7 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
     screen.getByText(/page views from one browser count as one visitor for about a month/),
   ).toBeTruthy()
   expect(toggle().checked).toBe(true)
+  expect(signal().hidden).toBe(true)
 })
 
 test('without a website ID the page says nothing is counted and offers no switch', () => {
@@ -90,14 +96,12 @@ test('before the script runs, the box shows the state most visitors get: ticked 
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   staticPage()
   expect(toggle().checked).toBe(true)
-  const status = document.getElementById(optOutIds.status)
-  expect(status?.textContent).toBe(
-    'This browser is counted, with no cookies. Untick the box to stop.',
-  )
+  const line = document.getElementById(optOutIds.status)
+  expect(line?.textContent).toBe(COUNTED)
   // Not yet a live region, so the script's first write on load isn't announced.
   expect(screen.queryByRole('status')).toBeNull()
   wireOptOut(document)
-  expect(screen.getByRole('status')).toBe(status)
+  expect(screen.getByRole('status')).toBe(line)
 })
 
 test('the privacy page has no axe violations before the script runs', async () => {
@@ -111,16 +115,21 @@ test('opting out sticks across page loads and can be switched back', () => {
   page()
   fireEvent.click(toggle())
   expect(toggle().checked).toBe(false)
+  expect(status()).toBe(OPTED_OUT)
 
   cleanup()
   page()
   expect(toggle().checked).toBe(false)
+  // The static page says "counted"; the script has to overwrite it.
+  expect(status()).toBe(OPTED_OUT)
   fireEvent.click(toggle())
   expect(toggle().checked).toBe(true)
+  expect(status()).toBe(COUNTED)
 
   cleanup()
   page()
   expect(toggle().checked).toBe(true)
+  expect(status()).toBe(COUNTED)
 })
 
 test('a browser that sends Do Not Track is told it is never counted', () => {
@@ -128,9 +137,7 @@ test('a browser that sends Do Not Track is told it is never counted', () => {
   setDoNotTrack('1')
   page()
   expect(screen.queryByRole('checkbox')).toBeNull()
-  expect(
-    screen.getByText(/do not track or global privacy control\), so your visits are never counted/i),
-  ).toBeTruthy()
+  expect(signal().hidden).toBe(false)
 })
 
 test('a browser that sends Global Privacy Control is told it is never counted', () => {
@@ -138,9 +145,7 @@ test('a browser that sends Global Privacy Control is told it is never counted', 
   setGlobalPrivacyControl(true)
   page()
   expect(screen.queryByRole('checkbox')).toBeNull()
-  expect(
-    screen.getByText(/do not track or global privacy control\), so your visits are never counted/i),
-  ).toBeTruthy()
+  expect(signal().hidden).toBe(false)
 })
 
 test('when the browser refuses to save the opt-out, the page says it will not last', () => {
@@ -151,7 +156,7 @@ test('when the browser refuses to save the opt-out, the page says it will not la
   page()
   fireEvent.click(toggle())
   expect(toggle().checked).toBe(false)
-  expect(screen.getByRole('status').textContent).toMatch(/couldn't save/i)
+  expect(status()).toMatch(/couldn't save/i)
 })
 
 test('the privacy page has no axe violations, with page counting on and off', async () => {
@@ -160,6 +165,12 @@ test('the privacy page has no axe violations, with page counting on and off', as
   expect(await violations()).toEqual([])
   fireEvent.click(toggle())
   expect(await violations()).toEqual([])
+
+  cleanup()
+  setDoNotTrack('1')
+  page()
+  expect(await violations()).toEqual([])
+  setDoNotTrack(null)
 
   cleanup()
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')

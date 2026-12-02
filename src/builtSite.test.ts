@@ -37,6 +37,12 @@ describe.each([
     )
   })
 
+  test.each(pages)('%s declares its language and a title', (file) => {
+    const doc = parse(dir, file)
+    expect(doc.documentElement.lang).toBe('en')
+    expect(doc.title).toMatch(/OpenWrapped/)
+  })
+
   test.each(pages)('%s carries the CSP from cspFor() before anything it governs', (file) => {
     const head = parse(dir, file).head
     const csp = head.querySelectorAll('meta[http-equiv="Content-Security-Policy"]')
@@ -111,9 +117,21 @@ test.each(['faq/index.html', 'privacy/index.html'])(
   (file) => {
     const scripts = staticScripts(site.counted, file)
     expect(hasReact(scripts)).toBe(false)
+    expect(gzipKb(scripts)).toBeGreaterThan(0)
     expect(gzipKb(scripts)).toBeLessThan(2)
   },
 )
+
+const shipped = (file: string) => [...staticScripts(site.counted, file).values()].join('')
+
+// The build inlines the ID into count.ts's call, so it is in the page's code only if the page runs it.
+test.each(pages)('%s counts the visit', (file) => {
+  expect(shipped(file)).toContain(TEST_UMAMI_ID)
+})
+
+test('the privacy page runs the opt-out script', () => {
+  expect(shipped('privacy/index.html')).toContain(optOutIds.box)
+})
 
 const builtCss = (dir = site.counted) => {
   const assets = join(dir, '_astro')
