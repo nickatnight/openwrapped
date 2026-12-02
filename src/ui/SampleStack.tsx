@@ -1,28 +1,20 @@
-import type { Slide } from '../domain'
-import { SlideView } from './SlideView'
-
-// The middle slide is the front card; the back cards only show a slice, so they carry a title and a short number.
-const sample: Slide[] = [
-  { kind: 'stat', title: 'Rides taken', value: 86 },
-  {
-    kind: 'ranking',
-    title: 'Top restaurants',
-    items: [
-      { label: 'Pho Ha', count: 14 },
-      { label: 'Taqueria Sol', count: 9 },
-      { label: 'Golden Wok', count: 6 },
-    ],
-    unit: 'orders',
-  },
-  { kind: 'stat', title: 'Late-night sessions', value: 23 },
-]
+// Frames from the video renderer, exported once; the commit that added public/samples/ says how to remake them.
+// The middle image is the front card.
+const cards = ['rides-taken', 'top-restaurants', 'late-night-sessions']
 
 export function SampleStack() {
   return (
     <figure className="sample">
       <div className="fan" aria-hidden="true">
-        {sample.map((s) => (
-          <SlideView key={s.title} slide={s} />
+        {cards.map((name) => (
+          <img
+            key={name}
+            src={`/samples/${name}.webp`}
+            alt=""
+            width={432}
+            height={768}
+            decoding="async"
+          />
         ))}
       </div>
       <figcaption>Example cards. Yours come from your own data.</figcaption>

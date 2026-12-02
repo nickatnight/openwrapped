@@ -174,6 +174,22 @@ test('the home page runs React, with the video studio left out until import()', 
   expect([...scripts.values()].some((code) => /import\(["'`]\.\/VideoStudio/.test(code))).toBe(true)
 })
 
+// An extended (VP8X) WebP stores canvas width and height, minus one, as 24-bit little-endian at bytes 24 and 27.
+const webpSize = (file: Buffer) => {
+  expect(file.toString('latin1', 8, 16)).toBe('WEBPVP8X')
+  return [file.readUIntLE(24, 3) + 1, file.readUIntLE(27, 3) + 1]
+}
+
+test('the home page hero shows three sample card images that ship with the site, at their real size', () => {
+  const images = [...parse(site.counted, 'index.html').querySelectorAll('figure img')]
+  expect(images).toHaveLength(3)
+  for (const img of images) {
+    const file = readFileSync(join(site.counted, img.getAttribute('src') ?? ''))
+    expect(webpSize(file)).toEqual([432, 768])
+    expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['432', '768'])
+  }
+})
+
 test.each(['faq/index.html', 'privacy/index.html'])(
   '%s loads no React and under 2 kB of JS',
   (file) => {
