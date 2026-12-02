@@ -3,12 +3,16 @@ import type { ReactNode } from 'react'
 import { analyticsOn } from '../analytics'
 import { year } from '../domain'
 import { vendors } from '../vendors'
+import { handleSources } from '../vendors/handles'
 import { sourceNames, vendorNames } from '../vendors/names'
 import { GuideLinks } from './ExportGuide'
 
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(vendorNames)
 const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(sourceNames)
+const handles = new Intl.ListFormat('en', { type: 'conjunction' }).format(
+  handleSources.map((s) => s.name),
+)
 
 const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   {
@@ -42,8 +46,8 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     a: (
       <p>
         Ask the service for a copy of your data. It lets you download the file when it's ready. The
-        guides for <GuideLinks vendors={vendors} /> show where to ask and which file to drop. GitHub
-        needs no export: type your handle.
+        guides for <GuideLinks vendors={vendors} /> show where to ask and which file to drop.{' '}
+        {handles} need no export: type your handle.
       </p>
     ),
   },

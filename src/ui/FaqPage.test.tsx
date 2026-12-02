@@ -4,6 +4,7 @@ import axe from 'axe-core'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { vendors } from '../vendors'
+import { handleSources } from '../vendors/handles'
 import { FaqPage } from './FaqPage'
 import { Layout } from './Layout'
 
@@ -42,7 +43,7 @@ test('the services answer lists every supported service', () => {
   ])
 })
 
-test('the FAQ points to each guide and to the privacy page', () => {
+test('the FAQ points to each guide and to the privacy page, and says every handle source needs no export', () => {
   render(<FaqPage />)
   const base = import.meta.env.BASE_URL
   expect(
@@ -59,6 +60,11 @@ test('the FAQ points to each guide and to the privacy page', () => {
     /lets you download the file when it's ready/,
   )
   expect(answerTo('How do I get my data?').textContent).not.toMatch(/email/i)
+  expect(answerTo('How do I get my data?').textContent).toMatch(
+    /GitHub and GitLab need no export: type your handle\./,
+  )
+  for (const { name } of handleSources)
+    expect(answerTo('How do I get my data?').textContent).toContain(name)
   expect(
     within(answerTo('What does the analytics collect?')).getByRole('link').getAttribute('href'),
   ).toBe(`${import.meta.env.BASE_URL}privacy/`)
