@@ -203,6 +203,7 @@ The index page JS, CSS and test count were measured again on 2026-12-02, after j
 and 024), and again on 2026-12-02 in job 025, after its round 1 review fixes and after its rework moved the file
 reader behind `import()` and parsed a Netflix export once per drop. Job 027 measured them again on 2026-12-02, after
 adding Hacker News, and again after its round 1 review fixes.
+Job 028 (2026-12-02) measured only the `VideoStudio` chunk and the test count, after merging main with job 027.
 
 - JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 85.021 kB across the
   index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 87.078 kB in all, 4.022 kB under
@@ -223,10 +224,11 @@ adding Hacker News, and again after its round 1 review fixes.
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
   (87.3 kB): the inline loader, and 1.7 kB of chunks for the renderer and React split across more files. In return the
   app's HTML is rendered at build time and hydrated. The 91.1 kB cap is under "Tests and build".
-  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.593 kB (job 025's
+  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.647 kB (job 025's
     download name rule, end card heading fit and playhead reset, and its import of the `browser` chunk once the
     file reader moved out of the index page; job 027's round 1 added 0.080 kB to wrap a stat's detail onto two
-    lines), and a 0.7 kB `fonts` chunk fetched beside it.
+    lines; job 028's openwrapped.com pill on every scene but the outro added 0.054 kB to main's 67.593 kB, both
+    builds measured side by side), and a 0.7 kB `fonts` chunk fetched beside it.
     Both load only after a drop or a lookup.
   - Lazy, behind `import()` in `src/vendors/handles.ts`: the `github` (1.689 kB), `gitlab` (1.783 kB) and
     `hackernews` (1.676 kB, job 027) lookup chunks. Each loads on the first lookup for its source.
@@ -265,7 +267,8 @@ adding Hacker News, and again after its round 1 review fixes.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports, never for the home page's sample cards.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 635 (job 027 added 102 to main's 533). Before that, 533 (job 025 added 25 to main's 508). Job 025's polish dropped a test that guarded a parse cache,
+- Test count: 644 (job 028 added 9 to main's 635: the footer on each card, its colour under the wipe, and its
+  band kept clear, each in three formats). Before that, 635 (job 027 added 102 to main's 533). Before that, 533 (job 025 added 25 to main's 508). Job 025's polish dropped a test that guarded a parse cache,
   when `wrap()` started returning the profiles and the cache went away, and added one for the playhead. Before that, 508 (job 023 merged with main; main had 423).
   Job 023 deleted names.test.ts once vendorNames and
   sourceNames became the registry's and the handle sources' own names, so its tests could no longer fail.

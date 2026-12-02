@@ -5,10 +5,11 @@ import {
   type Ctx,
   cornerCardSize,
   createRenderer,
+  footerLift,
   lineHalfHeight,
   progressBarHeight,
 } from './render'
-import { pairFor } from './theme'
+import { pairFor, theme } from './theme'
 import { buildScenes, cardTimes, type Scenes, totalDuration } from './timeline'
 
 function defined<T>(x: T | null | undefined): T {
@@ -24,6 +25,16 @@ function recordingCtx() {
   let props: Record<string, unknown> = { font: '10px sans-serif', globalAlpha: 1 }
   const saved: (typeof props)[] = []
   const alphas: number[] = []
+  const drawn: {
+    text: string
+    x: number
+    y: number
+    font: string
+    fill: string
+    alpha: number
+    align: string
+    baseline: string
+  }[] = []
   let measured = 0
   const ctx = new Proxy(
     {},
@@ -35,7 +46,19 @@ function recordingCtx() {
               calls.push([key, ...args])
               if (key === 'save') saved.push({ ...props })
               if (key === 'restore') props = saved.pop() ?? props
-              if (key === 'fillText') alphas.push(Number(props.globalAlpha))
+              if (key === 'fillText') {
+                alphas.push(Number(props.globalAlpha))
+                drawn.push({
+                  text: String(args[0]),
+                  x: Number(args[1]),
+                  y: Number(args[2]),
+                  font: String(props.font),
+                  fill: String(props.fillStyle),
+                  alpha: Number(props.globalAlpha),
+                  align: String(props.textAlign),
+                  baseline: String(props.textBaseline),
+                })
+              }
               const size = parseFloat(String(props.font).match(/([0-9.]+)px/)?.[1] ?? '10')
               const spacing = parseFloat(String(props.letterSpacing ?? '0')) || 0
               if (key === 'measureText') {
@@ -51,8 +74,12 @@ function recordingCtx() {
     },
   )
   const texts = () => calls.filter((c) => c[0] === 'fillText').map((c) => c[1])
-  return { ctx: ctx as Ctx, calls, texts, alphas, measured: () => measured }
+  return { ctx: ctx as Ctx, calls, texts, alphas, drawn, measured: () => measured }
 }
+
+const site = 'openwrapped.com'
+const sitePill = 'openwrapped.com pill'
+const notFooter = (text: unknown) => text !== site && text !== sitePill
 
 const scenes = buildScenes('Netflix', 2026, [
   { kind: 'stat', title: 'Hours watched', value: 110, detail: '3 viewing sessions' },
@@ -75,7 +102,7 @@ const textAt = (t: number) => {
 }
 
 test('a stat scene draws its title, counted-up value and detail', () => {
-  expect(textAt(into(scenes, 1, 2))).toEqual(['HOURS WATCHED', '110', '3 viewing sessions'])
+  expect(textAt(into(scenes, 1, 2))).toEqual(['HOURS WATCHED', '110', '3 viewing sessions', site])
 })
 
 test('a stat scene shows a partly counted value mid-count', () => {
@@ -184,21 +211,26 @@ const times = ([a, b, c, d, e, f]: Matrix, [p, q, r, s, t, u]: Matrix): Matrix =
   b * t + d * u + f,
 ]
 
+type Shape = { what: string; points: [number, number][]; fill: string }
+
 function placed(calls: unknown[][]) {
   let m: Matrix = [1, 0, 0, 1, 0, 0]
   let align = 'start'
   let size = 10
   let spacing = 0
-  const stack: [Matrix, string, number, number][] = []
-  const shapes: { what: string; points: [number, number][] }[] = []
+  let fill = ''
+  const stack: [Matrix, string, number, number, string][] = []
+  const shapes: Shape[] = []
   const at = (x: number, y: number): [number, number] => [
     m[0] * x + m[2] * y + m[4],
     m[1] * x + m[3] * y + m[5],
   ]
   for (const [name, ...args] of calls) {
     const [p, q, r, s] = args.map(Number) as [number, number, number, number]
-    if (name === 'save') stack.push([m, align, size, spacing])
-    if (name === 'restore') [m, align, size, spacing] = stack.pop() ?? [m, align, size, spacing]
+    if (name === 'save') stack.push([m, align, size, spacing, fill])
+    if (name === 'restore')
+      [m, align, size, spacing, fill] = stack.pop() ?? [m, align, size, spacing, fill]
+    if (name === 'fillStyle') fill = String(args[0])
     if (name === 'translate') m = times(m, [1, 0, 0, 1, p, q])
     if (name === 'scale') m = times(m, [p, 0, 0, q, 0, 0])
     if (name === 'rotate') m = times(m, [Math.cos(p), Math.sin(p), -Math.sin(p), Math.cos(p), 0, 0])
@@ -209,6 +241,7 @@ function placed(calls: unknown[][]) {
       shapes.push({
         what: isCornerCard([name, ...args]) ? 'corner' : 'card',
         points: [at(p, q), at(p + r, q), at(p + r, q + s), at(p, q + s)],
+        fill,
       })
     if (name === 'fillText') {
       const width = Math.min(
@@ -217,22 +250,38 @@ function placed(calls: unknown[][]) {
       )
       const x0 = align === 'center' ? q - width / 2 : align === 'right' ? q - width : q
       const [top, bottom] = [r - size * lineHalfHeight, r + size * lineHalfHeight]
+      const pill = shapes.at(-1)
+      if (args[0] === site && pill?.what === 'card') pill.what = sitePill
       shapes.push({
         what: String(args[0]),
         points: [at(x0, top), at(x0 + width, top), at(x0 + width, bottom), at(x0, bottom)],
+        fill,
       })
     }
   }
   return shapes
 }
 
+const bounds = (points: [number, number][]) => ({
+  left: Math.min(...points.map(([x]) => x)),
+  right: Math.max(...points.map(([x]) => x)),
+  top: Math.min(...points.map(([, y]) => y)),
+  bottom: Math.max(...points.map(([, y]) => y)),
+})
+
 const isCornerCard = (c: unknown[]) =>
   c[0] === 'roundRect' && c[3] === cornerCardSize && c[4] === cornerCardSize
 const isProgress = (c: unknown[]) => c[0] === 'fillRect' && c[4] === progressBarHeight
 
+const isFooter = ({ w, h }: { w: number; h: number }, { what, points }: Shape) => {
+  const { top, bottom } = bounds(points)
+  const footerMiddle = h - footerLift * (Math.min(w, h) / 1080)
+  return !notFooter(what) && Math.abs((top + bottom) / 2 - footerMiddle) < 0.5
+}
+
 const outside = ({ w, h }: { w: number; h: number }, calls: unknown[][]) =>
   placed(calls)
-    .filter(({ what }) => what !== 'corner')
+    .filter((shape) => shape.what !== 'corner' && !isFooter({ w, h }, shape))
     .filter(({ points }) =>
       points.some(
         ([x, y]) =>
@@ -379,16 +428,12 @@ test('a top list draws its title, then a pill per item with rank, label and coun
     '2',
     'The Bear',
     '1 sessions',
+    site,
   ])
 })
 
-function pillFills(calls: unknown[][]) {
-  let style: unknown
-  return calls.flatMap((c) => {
-    if (c[0] === 'fillStyle') style = c[1]
-    return c[0] === 'roundRect' && !isCornerCard(c) ? [style] : []
-  })
-}
+const sceneCards = (calls: unknown[][]) => placed(calls).filter(({ what }) => what === 'card')
+const pillFills = (calls: unknown[][]) => sceneCards(calls).map(({ fill }) => fill)
 
 test('the first pill is the accent and the rest share one quieter tint', () => {
   const { ctx, calls } = recordingCtx()
@@ -463,10 +508,70 @@ const end = totalDuration(share)
 test('the intro shows the year above the vendor name on a tilted card', () => {
   const { ctx, calls, texts } = recordingCtx()
   createRenderer(share, formats[0])(ctx, 2)
-  expect(texts()).toEqual(['Your 2026', 'DoorDash'])
+  expect(texts()).toEqual(['Your 2026', 'DoorDash', site])
   expect(card(calls, pairFor(0).accent).texts).toEqual(['DoorDash'])
   expect(card(calls, pairFor(0).accent).degrees).not.toBe(0)
 })
+
+test.each(formats)(
+  'in $name every card but the end card carries openwrapped.com in a pill along the bottom',
+  (format) => {
+    const draw = createRenderer(share, format)
+    const times = cardTimes(share)
+    times.forEach(({ t }, i) => {
+      const { ctx, calls, drawn } = recordingCtx()
+      draw(ctx, t)
+      const footers = drawn.filter((d) => d.text === site)
+      expect(footers, `card ${i}`).toHaveLength(1)
+      if (i === times.length - 1) return
+      expect(defined(footers[0]), `card ${i}`).toMatchObject({
+        x: format.w / 2,
+        font: `700 32px ${theme.fonts.body}`,
+        fill: pairFor(i).bg,
+        alpha: 1,
+        align: 'center',
+        baseline: 'middle',
+      })
+      const shapes = placed(calls)
+      const pill = defined(shapes.find(({ what }) => what === sitePill))
+      const text = bounds(defined(shapes.find(({ what }) => what === site)).points)
+      const box = bounds(pill.points)
+      expect(pill.fill, `card ${i}`).toBe(pairFor(i).text)
+      expect(box.left + box.right, `card ${i}`).toBeCloseTo(format.w, 6)
+      expect(box.top, `card ${i}`).toBeGreaterThan(format.h * 0.9)
+      expect(box.bottom, `card ${i}`).toBeLessThan(format.h)
+      expect(text.left, `card ${i}`).toBeGreaterThan(box.left)
+      expect(text.right, `card ${i}`).toBeLessThan(box.right)
+      expect(text.top, `card ${i}`).toBeGreaterThan(box.top)
+      expect(text.bottom, `card ${i}`).toBeLessThan(box.bottom)
+    })
+  },
+)
+
+test.each(formats)(
+  "in $name the footer pill takes the next scene's colours once the wipe passes its middle",
+  (format) => {
+    const [before, after] = [pairFor(0), pairFor(1)].map((p) => ({ pill: p.text, text: p.bg }))
+    const sceneEnd = scenes[0].duration
+    let wipedShortOfPill = 0
+    let wipedPastPill = 0
+    for (let t = sceneEnd - 0.4; t < sceneEnd; t += 0.01) {
+      const { ctx, calls } = recordingCtx()
+      createRenderer(scenes, format)(ctx, t)
+      const shapes = placed(calls)
+      const pill = defined(shapes.find(({ what }) => what === sitePill))
+      const { top, bottom } = bounds(pill.points)
+      const pillMiddle = format.h - (top + bottom) / 2
+      const wipeRadius = Number(calls.find((c) => c[0] === 'arc')?.[3] ?? 0)
+      if (wipeRadius > 0 && wipeRadius <= pillMiddle) wipedShortOfPill++
+      if (wipeRadius > pillMiddle) wipedPastPill++
+      const colours = { pill: pill.fill, text: shapes.find(({ what }) => what === site)?.fill }
+      expect(colours, `at ${t.toFixed(2)} s`).toEqual(wipeRadius > pillMiddle ? after : before)
+    }
+    expect(wipedShortOfPill).toBeGreaterThan(0)
+    expect(wipedPastPill).toBeGreaterThan(0)
+  },
+)
 
 test('the outro shows the wrap, its headline stat, top 3 and where to get one', () => {
   const { ctx, texts } = recordingCtx()
@@ -530,11 +635,10 @@ const month = defined(counted[1])
 test('during the lead-in only the label and the lead line show', () => {
   const { ctx, texts, calls } = recordingCtx()
   createRenderer(counted, formats[0])(ctx, into(counted, 1, month.leadIn * 0.6))
-  const [label, ...lead] = texts()
+  const [label, ...lead] = texts().filter(notFooter)
   expect(label).toBe('BUSIEST MONTH')
   expect(lead.join(' ')).toBe('When did you order the most?')
-  const content = calls.filter((c) => c[0] === 'roundRect')
-  expect(content.filter((c) => !isCornerCard(c))).toEqual([])
+  expect(sceneCards(calls)).toEqual([])
 })
 
 function squares(calls: unknown[][]) {
@@ -763,12 +867,12 @@ test("during a top list's lead-in only its label and lead show, and pills come a
   const at = (sceneTime: number) => {
     const { ctx, calls, texts } = recordingCtx()
     createRenderer(listed, formats[0])(ctx, list.start + sceneTime)
-    return { calls, texts: texts() }
+    return { calls, texts: texts().filter(notFooter) }
   }
   const lead = at(list.leadIn * 0.6)
   expect(lead.texts[0]).toBe('TOP SHOWS')
   expect(lead.texts.slice(1).join(' ')).toBe('What did you keep coming back to?')
-  expect(lead.calls.filter((c) => c[0] === 'roundRect' && !isCornerCard(c))).toEqual([])
+  expect(sceneCards(lead.calls)).toEqual([])
   const firstPill = [...Array(100).keys()]
     .map((i) => i * 0.03)
     .find((t) => at(t).texts.includes('1'))
@@ -825,7 +929,9 @@ const textsWithSize = (calls: unknown[][]) => {
   let size = 10
   return calls.flatMap((c) => {
     if (c[0] === 'font') size = parseFloat(String(c[1]).match(/([0-9.]+)px/)?.[1] ?? '10')
-    return c[0] === 'fillText' ? [{ text: String(c[1]), size, y: Number(c[3]) }] : []
+    return c[0] === 'fillText' && notFooter(c[1])
+      ? [{ text: String(c[1]), size, y: Number(c[3]) }]
+      : []
   })
 }
 
@@ -867,12 +973,19 @@ test('a portrait top list sets its pills larger than a square one', () => {
   expect(pillText(formats[0])).toBeGreaterThan(pillText(defined(formats[1])))
 })
 
-test("the wipe covers the outgoing scene's content rather than sitting under it", () => {
+test("the wipe covers the outgoing scene's content, and the footer stays on top of it", () => {
   const { ctx, calls } = recordingCtx()
   render(ctx, scenes[0].duration - 0.15)
-  const lastText = calls.map((c) => c[0]).lastIndexOf('fillText')
+  const lastText = calls.map((c) => c[0] === 'fillText' && notFooter(c[1])).lastIndexOf(true)
   const wipe = calls.findIndex((c) => c[0] === 'fillStyle' && c[1] === lavender)
+  const footer = calls.findIndex((c) => c[0] === 'fillText' && c[1] === site)
+  const pill = calls
+    .slice(0, footer)
+    .map((c) => c[0] === 'roundRect')
+    .lastIndexOf(true)
   expect(wipe).toBeGreaterThan(lastText)
+  expect(pill).toBeGreaterThan(wipe)
+  expect(footer).toBeGreaterThan(pill)
 })
 
 test('a huge label from a bad file is cut short quickly instead of stalling the frame', () => {
@@ -998,11 +1111,11 @@ test.each(formats)('in $name every card frame shows its scene settled, with no w
     },
   ])
   const expected = [
-    ['Your 2026', 'DoorDash'],
-    ['ORDERS PLACED', '128', '342 items'],
-    ['BUSIEST DAY', 'Fun fact', 'Sunday'],
-    ['TOP RESTAURANTS', ...restaurants, '9 orders', '5 orders'],
-    ['DoorDash 2026', 'ORDERS PLACED', '128', 'openwrapped.com'],
+    ['Your 2026', 'DoorDash', site],
+    ['ORDERS PLACED', '128', '342 items', site],
+    ['BUSIEST DAY', 'Fun fact', 'Sunday', site],
+    ['TOP RESTAURANTS', ...restaurants, '9 orders', '5 orders', site],
+    ['DoorDash 2026', 'ORDERS PLACED', '128', site],
   ]
   const draw = createRenderer(cards, format)
   const times = cardTimes(cards)
@@ -1054,6 +1167,29 @@ test('a short end card heading keeps its full size', () => {
       .at(-1)?.[1],
   ).toMatch(/^700 88px /)
 })
+
+test.each(formats)(
+  "in $name no card puts any other text or card in the footer pill's band",
+  (format) => {
+    for (const video of [share, statScenes, fiveShows, longList, counted, listed]) {
+      const draw = createRenderer(video, format)
+      cardTimes(video)
+        .filter(({ scene }) => scene.kind !== 'outro')
+        .forEach(({ scene, t }, i) => {
+          const { ctx, calls } = recordingCtx()
+          draw(ctx, t)
+          const shapes = placed(calls)
+          const pill = defined(shapes.find(({ what }) => what === sitePill))
+          const bandTop = bounds(pill.points).top
+          const intruders = shapes
+            .filter(({ what }) => what !== 'corner' && notFooter(what))
+            .filter(({ points }) => points.some(([, y]) => y > bandTop))
+            .map(({ what }) => what)
+          expect(intruders, `${scene.kind} card ${i}`).toEqual([])
+        })
+    }
+  },
+)
 
 test.each(formats)(
   'in $name a long detail, such as a story title, wraps onto two lines that fit without squeezing, cut short only past two',

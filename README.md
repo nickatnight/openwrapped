@@ -6,7 +6,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
 </p>
 
-Wrapped-style recaps, as an MP4 video and PNG cards, made from your own data exports or a GitHub, GitLab or Hacker News handle. Your browser reads your files and never uploads them. Try it at [openwrapped.com](https://openwrapped.com).
+Wrapped-style recaps, as an MP4 video and PNG cards, made from your own data exports or a GitHub, GitLab or Hacker News handle. Every card and the video carry openwrapped.com in a pill. Your browser reads your files and never uploads them. Try it at [openwrapped.com](https://openwrapped.com).
 
 ## Supported sources
 
