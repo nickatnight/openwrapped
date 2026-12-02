@@ -36,7 +36,7 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
         {handleSources.map((s) => (
           <li key={s.name}>
             <h3>{s.name}</h3>
-            <p>Nothing to export. Type your handle under the drop zone.</p>
+            <p>Nothing to export. Pick {s.name} and type your handle under the drop zone.</p>
           </li>
         ))}
       </ul>

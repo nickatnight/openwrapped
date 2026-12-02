@@ -173,8 +173,8 @@ test('each service card shows its export steps in full', () => {
   const cards = document.querySelectorAll('#how .vendors li')
   expect([...cards].map((li) => li.querySelector('p')?.textContent)).toEqual([
     ...vendors.map((v) => v.how),
-    'Nothing to export. Type your handle under the drop zone.',
-    'Nothing to export. Type your handle under the drop zone.',
+    'Nothing to export. Pick GitHub and type your handle under the drop zone.',
+    'Nothing to export. Pick GitLab and type your handle under the drop zone.',
   ])
 })
 
