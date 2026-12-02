@@ -1,10 +1,20 @@
+import { fileURLToPath } from 'node:url'
+
 import react from '@astrojs/react'
 import { defineConfig } from 'astro/config'
+
+import { preloadStaticImports } from './src/modulePreload'
 
 export default defineConfig({
   site: 'https://openwrapped.com',
   base: '/',
-  integrations: [react()],
+  integrations: [
+    react(),
+    {
+      name: 'modulepreload',
+      hooks: { 'astro:build:done': ({ dir }) => preloadStaticImports(fileURLToPath(dir)) },
+    },
+  ],
   build: { inlineStylesheets: 'never' },
   vite: {
     envPrefix: 'VITE_',

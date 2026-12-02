@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { readdirSync, readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
 import { describe, expect, inject, test } from 'vitest'
 
 import { TEST_UMAMI_ID } from './builtSite.setup'
 import { cspFor } from './csp'
+import { staticImports } from './modulePreload'
 import { optOutIds } from './optOut'
 
 const site = inject('builtSite')
@@ -15,21 +16,9 @@ const pages = ['index.html', 'faq/index.html', 'privacy/index.html']
 const parse = (dir: string, file: string) =>
   new DOMParser().parseFromString(readFileSync(join(dir, file), 'utf8'), 'text/html')
 
-// `import("./a.js")` has a `(` before the quote, so dynamic imports never match.
-const STATIC_IMPORT = /(?:\bfrom|\bimport)\s*["'`](\.{1,2}\/[^"'`]+)["'`]/g
-
-function staticScripts(dir: string, file: string) {
-  const seen = new Map<string, string>()
-  const visit = (path: string) => {
-    if (seen.has(path)) return
-    const code = readFileSync(join(dir, path), 'utf8')
-    seen.set(path, code)
-    for (const [, spec] of code.matchAll(STATIC_IMPORT)) visit(join(dirname(path), spec ?? ''))
-  }
-  for (const s of parse(dir, file).querySelectorAll('script[src]'))
-    visit(s.getAttribute('src') ?? '')
-  return seen
-}
+const scriptSrcs = (dir: string, file: string) =>
+  [...parse(dir, file).querySelectorAll('script[src]')].map((s) => s.getAttribute('src') ?? '')
+const staticScripts = (dir: string, file: string) => staticImports(dir, scriptSrcs(dir, file))
 // React's production builds link every error code to this page.
 const hasReact = (scripts: Map<string, string>) =>
   [...scripts.values()].some((code) => code.includes('https://react.dev/errors/'))
@@ -57,6 +46,28 @@ describe.each([
     expect(head.querySelector('meta[charset] + meta')).toBe(csp[0])
   })
 
+  test.each(pages)(
+    '%s preloads every chunk its scripts import, so none waits on another',
+    (file) => {
+      const scripts = scriptSrcs(dir, file)
+      const preloads = [...parse(dir, file).head.querySelectorAll('link[rel="modulepreload"]')]
+      expect(preloads.map((link) => link.getAttribute('href')).sort()).toEqual(
+        [...staticScripts(dir, file).keys()].filter((path) => !scripts.includes(path)).sort(),
+      )
+    },
+  )
+
+  test.each(pages)('%s preloads the latin fonts its CSS uses, so text does not swap', (file) => {
+    const hrefs = [...parse(dir, file).head.querySelectorAll('link[rel="preload"][as="font"]')].map(
+      (link) => link.getAttribute('href') ?? '',
+    )
+    expect(hrefs).toEqual([
+      expect.stringMatching(/\/fredoka-latin-wght-normal\.\w+\.woff2$/),
+      expect.stringMatching(/\/dm-sans-latin-wght-normal\.\w+\.woff2$/),
+    ])
+    for (const href of hrefs) expect(builtCss(dir)).toContain(`url(${href})`)
+  })
+
   test.each(pages)('%s has no inline script or style, so the CSP needs no hashes', (file) => {
     const doc = parse(dir, file)
     expect([...doc.querySelectorAll('script:not([src])')].map((s) => s.outerHTML)).toEqual([])
@@ -77,6 +88,8 @@ test.each([
     `https://openwrapped.com/${to}`,
   )
   expect(doc.querySelector('script')).toBeNull()
+  // Without it the browser asks for /favicon.ico, which 404s.
+  expect(doc.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe('/favicon.svg')
 })
 
 test('the home page runs React, with the video studio left out until import()', () => {
@@ -95,8 +108,8 @@ test.each(['faq/index.html', 'privacy/index.html'])(
   },
 )
 
-const builtCss = () => {
-  const assets = join(site.counted, '_astro')
+const builtCss = (dir = site.counted) => {
+  const assets = join(dir, '_astro')
   return readdirSync(assets)
     .filter((file) => file.endsWith('.css'))
     .map((file) => readFileSync(join(assets, file), 'utf8'))
