@@ -161,7 +161,6 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
       ctx.restore()
     }
     drawProgress(ctx, scenes, i, t, frame)
-    // The outro's pill already shows the address.
     if (!isLast)
       drawFooter(ctx, frame, wipeRadius > footerLift * unit ? pairFor(i + 1).text : pair.text)
   }
