@@ -8,6 +8,7 @@ export default defineConfig({
   build: { inlineStylesheets: 'never' },
   vite: {
     envPrefix: 'VITE_',
+    // Astro inlines small import-free scripts, which the CSP (script-src 'self') would block.
     build: { assetsInlineLimit: (file) => (file.endsWith('.js') ? false : undefined) },
     plugins: [
       {
