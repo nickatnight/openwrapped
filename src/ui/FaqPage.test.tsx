@@ -192,3 +192,10 @@ test('the uploads answer says a GitHub lookup sends the handle, and the policy a
   expect(uncounted).toMatch(/except the GitHub, GitLab and Hacker News Search APIs,/)
   expect(uncounted).not.toMatch(/umami/i)
 })
+
+test('the who-makes-it answer names Spotify and every source as not affiliated, and the Wrapped trademark', () => {
+  render(<FaqPage />)
+  expect(answerTo('Is it free, and who makes it?').textContent).toContain(
+    "It's an independent project, not affiliated with Spotify, Netflix, Uber, DoorDash, GitHub, GitLab, or Hacker News. Wrapped® is a registered trademark of Spotify AB.",
+  )
+})
