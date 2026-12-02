@@ -161,7 +161,8 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
       ctx.restore()
     }
     drawProgress(ctx, scenes, i, t, frame)
-    if (!isLast)
+    const hasSitePill = s.kind === 'outro'
+    if (!hasSitePill)
       drawFooter(ctx, frame, wipeRadius > footerLift * unit ? pairFor(i + 1).text : pair.text)
   }
 }
