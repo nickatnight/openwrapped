@@ -190,9 +190,9 @@ Measured again 2026-12-02 in job 024, for the index page JS, the lazy lookup chu
 The index page JS, CSS and test count were measured again on 2026-12-02, after job 023 was merged with main (jobs 022
 and 024).
 
-- JS: 88.609 kB across the index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML:
-  90.666 kB in all, 0.434 kB under the 91.1 kB cap. Main before job 023 measured 88.721 + 2.057 kB; job 023's guide
-  links in place of the export cards took off 0.112 kB. Job 021 measured 91.0 kB, 68.7 kB of it React, React DOM and
+- JS: 88.613 kB across the index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML:
+  90.670 kB in all, 0.430 kB under the 91.1 kB cap. Main before job 023 measured 88.721 + 2.057 kB; job 023's guide
+  links in place of the export cards took off 0.108 kB. Job 021 measured 91.0 kB, 68.7 kB of it React, React DOM and
   Astro's React renderer. Job 024 moved the GitHub fetcher behind `import()`, beside the new GitLab one, and the
   index page came out 0.2 kB smaller. Job 022's image hero cards took off another 0.018 kB. Before Astro it was 88.3 kB, when the header, footer
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
