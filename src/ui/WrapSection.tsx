@@ -44,7 +44,7 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
   const statsId = useId()
   const [picked, setPicked] = useState<Wrap>()
   const profile = wrap.profiles?.find((p) => p === picked)
-  const shown = profile ?? wrap
+  const slides = (profile ?? wrap).slides
   return (
     <section className="wrap">
       <h2>
@@ -75,13 +75,13 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
       {!wrap.error && !wrap.slides.length && (
         <p className="callout">No activity found for {year}.</p>
       )}
-      <CanvasTextAlternative id={statsId} slides={shown.slides} />
+      <CanvasTextAlternative id={statsId} slides={slides} />
       {wrap.slides.length > 0 && (
         <Suspense fallback={<p className="callout">Loading the video studio…</p>}>
           <VideoStudio
             vendor={profile ? `${wrap.name}${nbsp}· ${profile.name}` : wrap.name}
             year={year}
-            slides={shown.slides}
+            slides={slides}
             textAlternativeId={statsId}
           />
         </Suspense>
