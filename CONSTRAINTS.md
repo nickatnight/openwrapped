@@ -132,15 +132,15 @@ All approved by the user on 2026-12-01 in job 010.
 
 Sizes are gzip.
 
-- JS: 87.6 kB across the index page's bundled chunks.
-  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.6 kB, and a 0.7 kB `fonts` chunk fetched beside it.
+- JS: 89.1 kB across the index page's bundled chunks.
+  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 67.9 kB, and a 0.7 kB `fonts` chunk fetched beside it.
     Both load only after a drop or a lookup.
   - FAQ page 72.2 kB, privacy page 72.1 kB.
   - The vendored Umami tracker (`public/umami.js`, 4.5 kB) loads async when counting is on.
     The owner chose analytics, so it is outside the 2 kB rule.
   - Direction: must not grow by more than 2 kB without a reason in the PR.
     Report the lazy `VideoStudio` chunk in the PR when it changes.
-- CSS: 4.92 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
+- CSS: 4.72 kB (candy tokens, large radii, the DM Sans and DM Mono `@font-face` rules, the GitHub handle form, the stitched corner ribbon).
   Direction: report in the PR when it changes.
 - Fonts: three self-hosted families, `font-display: swap`, latin downloads.
   - Fredoka: display, variable, 29.7 kB woff2.
@@ -148,7 +148,7 @@ Sizes are gzip.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 270. Direction: must not fall.
+- Test count: 281. Direction: must not fall.
 
 ## Not enforced (and why)
 
