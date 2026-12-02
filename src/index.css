@@ -337,8 +337,10 @@ main {
 }
 .handle-sources {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   padding: 0.25rem;
-  border-radius: 999px;
+  border-radius: 1.25rem;
   background: var(--surface);
 }
 .handle-sources label,
@@ -350,6 +352,14 @@ main {
   transition:
     background-color 150ms var(--ease-out),
     color 150ms var(--ease-out);
+}
+.handle-sources label {
+  white-space: nowrap;
+}
+@media (max-width: 399px) {
+  .handle-sources label {
+    padding-inline: 0.55rem;
+  }
 }
 .handle-sources label:has(:checked),
 .profiles label:has(:checked) {
