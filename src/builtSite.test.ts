@@ -13,7 +13,6 @@ import { optOutIds } from './optOut'
 import { vendors } from './vendors'
 
 const site = inject('builtSite')
-// From the vendor list, so a vendor whose guide page isn't built fails here.
 const guides = vendors.map((v) => `${v.guide}index.html`)
 const pages = ['index.html', 'faq/index.html', 'privacy/index.html', ...guides]
 

@@ -50,7 +50,6 @@ test('the FAQ points to each guide and to the privacy page', () => {
     ['DoorDash', `${base}how-to/doordash/`],
   ])
   expect(answerTo('How do I get my data?').textContent).not.toMatch(/don't need to unzip/)
-  // Only DoorDash says it emails; the answer covers every service, so it claims no delivery method.
   expect(answerTo('How do I get my data?').textContent).toMatch(
     /lets you download the file when it's ready/,
   )

@@ -721,7 +721,6 @@ main {
   background: var(--surface);
   font-size: 0.9em;
 }
-/* A file name moves to the next line whole rather than break at its hyphen, and wraps inside only when wider than the column (large text). */
 .qa code:not(:has(wbr)) {
   display: inline-block;
   max-width: 100%;

@@ -75,7 +75,6 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
   ).toBeTruthy()
   expect(toggle().checked).toBe(true)
   expect(signal().hidden).toBe(true)
-  // A guide's path names a service, so the page says that path is counted too.
   expect(screen.getByText(/the page's path and title/).textContent).toMatch(
     /opening a how-to guide records that guide's path, such as \/how-to\/uber\//,
   )

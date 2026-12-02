@@ -216,7 +216,6 @@ test('the header link leads to export steps for every supported service', () => 
       `${import.meta.env.BASE_URL}${path}`,
     )
   expect(firstStep.textContent).toMatch(/GitHub needs no export/)
-  // Only DoorDash says it emails; the shared lede claims no delivery method.
   expect(guide.textContent).toMatch(/lets you download the file when it's ready/)
   expect(guide.textContent).not.toMatch(/email/i)
 })

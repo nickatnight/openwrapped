@@ -9,7 +9,6 @@ export function GuideLinks({ vendors }: { vendors: Vendor[] }) {
       {v.name}
     </a>
   ))
-  // formatToParts yields the names in the order given, so each element part takes the next link.
   return and
     .formatToParts(vendors.map((v) => v.name))
     .map((part) => (part.type === 'element' ? links.shift() : part.value))
