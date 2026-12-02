@@ -4,15 +4,15 @@ const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' })
 
 export function GuideLinks({ vendors }: { vendors: Vendor[] }) {
-  return and.formatToParts(vendors.map((v) => v.name)).map((part) =>
-    part.type === 'element' ? (
-      <a key={part.value} href={`${base}${vendors.find((v) => v.name === part.value)?.guide}`}>
-        {part.value}
-      </a>
-    ) : (
-      part.value
-    ),
-  )
+  const links = vendors.map((v) => (
+    <a key={v.name} href={`${base}${v.guide}`}>
+      {v.name}
+    </a>
+  ))
+  // formatToParts yields the names in the order given, so each element part takes the next link.
+  return and
+    .formatToParts(vendors.map((v) => v.name))
+    .map((part) => (part.type === 'element' ? links.shift() : part.value))
 }
 
 export function ExportGuide({ vendors }: { vendors: Vendor[] }) {

@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import axe from 'axe-core'
 import { afterEach, expect, test } from 'vitest'
 
+import { year } from '../domain'
 import { HowToUber } from './HowToUber'
 import { Layout } from './Layout'
 
@@ -45,7 +46,9 @@ test('the guide says what is skipped, how money and time are read, and that noth
   render(<HowToUber />)
   const reads = section('What the wrap reads').textContent
   expect(reads).toMatch(/not completed/)
-  expect(reads).toMatch(/currency of the first/)
+  expect(reads).toContain(`currency of your first completed ride of ${year}`)
+  expect(reads).toContain(`currency of your first completed order of ${year}`)
+  expect(reads).not.toMatch(/in the file/)
   expect(reads).toMatch(/local time/)
   expect(reads).toMatch(/2026/)
   expect(reads).toMatch(/nothing is uploaded/i)
@@ -62,6 +65,9 @@ test('troubleshooting covers an unsupported file, an empty year and the currency
     '"No activity found for 2026."',
     'A total is in the wrong currency',
   ])
+  expect(section('If it goes wrong').textContent).toContain(
+    `currency of your first completed ride, or first Eats order, of ${year}`,
+  )
 })
 
 test("the guide links to the drop zone, the privacy page and Uber's own instructions", () => {
