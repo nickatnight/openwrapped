@@ -68,12 +68,10 @@ test('the default beat is the soundtrack until it is removed, and comes back on 
   expect(screen.queryByRole('button', { name: 'Use default beat' })).toBeNull()
   const beat = await exportedAudio()
   expect(beat).toBeInstanceOf(StubAudioBuffer)
-  expect((beat as unknown as StubAudioBuffer).options).toMatchObject({
-    numberOfChannels: 2,
-    sampleRate: 48000,
-    length: Math.ceil(duration * 48000),
+  expect(beat).toMatchObject({
+    options: { numberOfChannels: 2, sampleRate: 48000, length: Math.ceil(duration * 48000) },
+    channels: [expect.any(Float32Array), expect.any(Float32Array)],
   })
-  expect((beat as unknown as StubAudioBuffer).channels).toHaveLength(2)
 
   fireEvent.click(screen.getByRole('button', { name: 'Remove Default beat' }))
   expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull()

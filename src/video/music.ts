@@ -3,7 +3,9 @@ import { type Scenes, totalDuration } from './timeline'
 export const sampleRate = 48000
 const bpm = 120
 const beat = 60 / bpm
+const eighth = beat / 2
 const bar = 4 * beat
+const arpeggio = [0, 1, 2, 1, 0, 1, 2, 1] as const
 const peakLevel = 0.75
 
 const [C, D, E, F, G, A, B] = [0, 2, 4, 5, 7, 9, 11]
@@ -186,16 +188,16 @@ function groove(): Stereo {
       place(pad, start, bar + tail, -0.6, padNote(note, -7, v / 3, bar + tail))
       place(pad, start, bar + tail, 0.6, padNote(note, 7, v / 5, bar + tail))
     })
-    for (let e = 0; e < 8; e++) {
-      const at = start + (e * beat) / 2
-      if (e % 2 === 0) place(out, at, 0.4, 0, kick)
+    arpeggio.forEach((voice, e) => {
+      const at = start + e * eighth
+      const onBeat = e % 2 === 0
+      if (onBeat) place(out, at, 0.4, 0, kick)
       else {
         place(out, at, 0.05, 0.2, hat(hiss))
         place(out, at, 0.22, 0, bassNote(root, 0.22))
       }
-      const tone = chord[[0, 1, 2, 1][e % 4] ?? 0] ?? chord[0]
-      place(out, at, 0.45, e % 2 ? 0.35 : -0.35, pluck(tone + 12))
-    }
+      place(out, at, 0.45, onBeat ? -0.35 : 0.35, pluck(chord[voice] + 12))
+    })
   })
 
   for (const p of pad) {
@@ -217,11 +219,12 @@ export function composeSoundtrack(scenes: Scenes): Stereo {
   const length = Math.ceil(totalDuration(scenes) * sampleRate)
   const parts = sceneIndependentParts()
   const out: Stereo = [new Float32Array(length), new Float32Array(length)]
-  for (let at = 0; at < length; at += loopLength * sampleRate) mix(out, parts.loop, at)
+  for (let atSample = 0; atSample < length; atSample += loopLength * sampleRate)
+    mix(out, parts.loop, atSample)
   for (const { start } of scenes) {
     dipBeforeCardChange(out, start)
-    const h = parts.hits[Math.floor(start / bar) % progression.length]
-    if (h) mix(out, h, Math.round(start * sampleRate))
+    const hit = parts.hits[Math.floor(start / bar) % progression.length]
+    if (hit) mix(out, hit, Math.round(start * sampleRate))
   }
 
   let peak = 0
