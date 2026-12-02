@@ -73,14 +73,14 @@ export const netflix: Vendor = {
   wrap(files, year) {
     const rows = rowsOf(files, year)
     const slides = slidesOf(rows)
-    const people = byProfile(rows)
-    if (people.length > 1) {
-      const hours = people.map(([name, rows]): [string, number] => [
+    const profiles = byProfile(rows)
+    if (profiles.length > 1) {
+      const hours = profiles.map(([name, profileRows]): [string, number] => [
         name,
-        Math.round(hoursOf(rows)),
+        Math.round(hoursOf(profileRows)),
       ])
-      const favorites = people.flatMap(([name, rows]) =>
-        top(showsOf(rows), 1).map(([show, n]): [string, number] => [`${name}: ${show}`, n]),
+      const favorites = profiles.flatMap(([name, profileRows]) =>
+        top(showsOf(profileRows), 1).map(([show, n]): [string, number] => [`${name}: ${show}`, n]),
       )
       slides.splice(1, 0, {
         ...rankingOf('Who watched most', new Map(hours), 'hours'),
