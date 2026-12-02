@@ -57,7 +57,7 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
           Commits come from GitHub's commit search. It reads only the default branches of public
           repositories, and it counts a commit again in every fork or mirror that has it. So your
           count can differ from the contribution graph on your profile either way, and can be far
-          higher. With more than 500 commits in the year, the top repos and the timing slides come
+          higher. With more than 500 commits in the year, the top repos and the timing cards come
           from your latest 500.
         </p>
         <p>

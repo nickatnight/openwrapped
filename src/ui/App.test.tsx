@@ -391,7 +391,7 @@ test('export waits for the fonts that cover its text before it starts', async ()
   }
 })
 
-test('Download cards keeps the studio controls disabled until it ends, and reports a failure', async () => {
+test('Download cards pauses the preview, keeps the studio controls disabled until it ends, and reports a failure', async () => {
   let fontsLoaded = () => {}
   const pending = new Promise<void>((resolve) => (fontsLoaded = resolve))
   Object.defineProperty(document, 'fonts', { value: { load: () => pending }, configurable: true })
@@ -402,16 +402,21 @@ test('Download cards keeps the studio controls disabled until it ends, and repor
     })
     await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
     const download = await screen.findByRole('button', { name: 'Download cards' })
+    const play = screen.getByRole('button', { name: 'Play' })
+    fireEvent.click(play)
+    expect(play.textContent).toBe('Pause')
     const controls = [
       download,
       screen.getByRole('button', { name: 'Export MP4' }),
-      screen.getByRole('button', { name: 'Play' }),
+      play,
       screen.getByRole('combobox', { name: 'Size' }),
       screen.getByLabelText(/^Soundtrack/),
     ]
     fireEvent.click(download)
     expect(controls.map((c) => c.hasAttribute('disabled'))).toEqual(controls.map(() => true))
     expect(download.textContent).toBe('Making cards…')
+    // The preview stops, since its Pause button is disabled until the cards are done.
+    expect(play.textContent).toBe('Play')
     fontsLoaded()
     // jsdom can't draw, so the download ends in an error, and the controls come back.
     expect((await screen.findByRole('alert')).textContent).toMatch(/^Saving the cards failed: /)

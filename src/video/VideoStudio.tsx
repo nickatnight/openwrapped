@@ -49,6 +49,7 @@ export function VideoStudio({
   const name = `${vendor}-${year}-wrapped`.toLowerCase()
 
   function onSaveCards() {
+    pause()
     const cards = cardTimes(scenes).map(({ scene, t }, i) => ({ name: cardName(scene, i), t }))
     void saveCards(render, format, cards, `${name}-cards.zip`)
   }
