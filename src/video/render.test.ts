@@ -554,6 +554,7 @@ test.each(formats)(
     const [before, after] = [pairFor(0), pairFor(1)].map((p) => ({ pill: p.text, text: p.bg }))
     const sceneEnd = scenes[0].duration
     let wipedShortOfPill = 0
+    let wipedPastPill = 0
     for (let t = sceneEnd - 0.4; t < sceneEnd; t += 0.01) {
       const { ctx, calls } = recordingCtx()
       createRenderer(scenes, format)(ctx, t)
@@ -563,10 +564,12 @@ test.each(formats)(
       const pillMiddle = format.h - (top + bottom) / 2
       const wipeRadius = Number(calls.find((c) => c[0] === 'arc')?.[3] ?? 0)
       if (wipeRadius > 0 && wipeRadius <= pillMiddle) wipedShortOfPill++
+      if (wipeRadius > pillMiddle) wipedPastPill++
       const colours = { pill: pill.fill, text: shapes.find(({ what }) => what === site)?.fill }
       expect(colours, `at ${t.toFixed(2)} s`).toEqual(wipeRadius > pillMiddle ? after : before)
     }
     expect(wipedShortOfPill).toBeGreaterThan(0)
+    expect(wipedPastPill).toBeGreaterThan(0)
   },
 )
 
