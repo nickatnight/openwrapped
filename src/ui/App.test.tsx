@@ -5,7 +5,17 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
 import { vendors } from '../vendors'
-import { netflixCsv, uberEats, uberEatsCsv, uberTrips, uberTripsCsv } from '../vendors/fixtures'
+import {
+  gitlabOpened,
+  gitlabProjects,
+  gitlabPush,
+  gitlabUser,
+  netflixCsv,
+  uberEats,
+  uberEatsCsv,
+  uberTrips,
+  uberTripsCsv,
+} from '../vendors/fixtures'
 import App from './App'
 import { Layout } from './Layout'
 
@@ -163,7 +173,8 @@ test('each service card shows its export steps in full', () => {
   const cards = document.querySelectorAll('#how .vendors li')
   expect([...cards].map((li) => li.querySelector('p')?.textContent)).toEqual([
     ...vendors.map((v) => v.how),
-    'Nothing to export. Type your handle under the drop zone.',
+    'Nothing to export. Pick GitHub and type your handle under the drop zone.',
+    'Nothing to export. Pick GitLab and type your handle under the drop zone.',
   ])
 })
 
@@ -196,7 +207,7 @@ test('the header link leads to export steps for every supported service', () => 
   const guide = document.querySelector<HTMLElement>(href)
   assert(guide)
   expect(within(guide).getAllByRole('list')[0]?.children).toHaveLength(3)
-  for (const name of [...vendors.map((v) => v.name), 'GitHub'])
+  for (const name of [...vendors.map((v) => v.name), 'GitHub', 'GitLab'])
     expect(within(guide).getByRole('heading', { name })).toBeTruthy()
 })
 
@@ -623,8 +634,8 @@ function stubGithub({
   return { fetch, urls }
 }
 
-const lookUp = (handle: string) => {
-  fireEvent.change(screen.getByLabelText('Or use your GitHub handle'), {
+const lookUp = (handle: string, field = 'GitHub handle') => {
+  fireEvent.change(screen.getByLabelText(field), {
     target: { value: handle },
   })
   fireEvent.click(screen.getByRole('button', { name: 'Look up' }))
@@ -653,7 +664,7 @@ test('an invalid handle says why under the field and asks GitHub nothing', () =>
   const { fetch } = stubGithub()
   render(<App />)
   lookUp('octo--cat')
-  const field = screen.getByLabelText('Or use your GitHub handle')
+  const field = screen.getByLabelText('GitHub handle')
   expect(field.getAttribute('aria-invalid')).toBe('true')
   const message = field.getAttribute('aria-describedby')
   assert(message)
@@ -691,9 +702,7 @@ test('a lookup error shows in the form, under the field it is about', async () =
   const alert = await screen.findByRole('alert')
   expect(alert.textContent).toBe('No GitHub user named octocat.')
   expect(alert.closest('form')).toBeTruthy()
-  const described = screen
-    .getByLabelText('Or use your GitHub handle')
-    .getAttribute('aria-describedby')
+  const described = screen.getByLabelText('GitHub handle').getAttribute('aria-describedby')
   assert(described)
   expect(document.getElementById(described)?.textContent).toBe('No GitHub user named octocat.')
 })
@@ -722,7 +731,7 @@ test('typing after a lookup error hides it until the next submit', async () => {
   render(<App />)
   lookUp('octocat')
   await screen.findByRole('alert')
-  fireEvent.change(screen.getByLabelText('Or use your GitHub handle'), {
+  fireEvent.change(screen.getByLabelText('GitHub handle'), {
     target: { value: 'octocat2' },
   })
   expect(screen.queryByRole('alert')).toBeNull()
@@ -730,15 +739,14 @@ test('typing after a lookup error hides it until the next submit', async () => {
 
 test('typing while a lookup runs still shows the error it ends with', async () => {
   let answer = (_: Response) => {}
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(() => new Promise<Response>((r) => (answer = r))),
-  )
+  const fetch = vi.fn(() => new Promise<Response>((r) => (answer = r)))
+  vi.stubGlobal('fetch', fetch)
   render(<App />)
   lookUp('octocat')
-  fireEvent.change(screen.getByLabelText('Or use your GitHub handle'), {
+  fireEvent.change(screen.getByLabelText('GitHub handle'), {
     target: { value: 'octocat2' },
   })
+  await waitFor(() => expect(fetch).toHaveBeenCalled())
   answer(new Response('{}', { status: 422 }))
   expect((await screen.findByRole('alert')).textContent).toBe('No GitHub user named octocat.')
 })
@@ -762,7 +770,7 @@ test('an empty submit asks for a handle instead of quoting the rules', () => {
 test('typing after a refused handle clears the error until the next submit', () => {
   render(<App />)
   lookUp('-bad')
-  const field = screen.getByLabelText('Or use your GitHub handle')
+  const field = screen.getByLabelText('GitHub handle')
   fireEvent.change(field, { target: { value: '-bad-' } })
   expect(field.getAttribute('aria-invalid')).toBeNull()
   expect(screen.queryByRole('alert')).toBeNull()
@@ -866,13 +874,14 @@ test('a lookup sends the handle only to GitHub and leaves the page address and t
   expect(document.title).toBe(title)
 })
 
-test('the services next to the drop zone include GitHub', () => {
+test('the services next to the drop zone include GitHub and GitLab', () => {
   render(<App />)
   const chips = screen.getByText('Works with').nextElementSibling
   assert(chips)
   expect([...chips.children].map((li) => li.textContent)).toEqual([
     ...vendors.map((v) => v.name),
     'GitHub',
+    'GitLab',
   ])
 })
 
@@ -894,7 +903,193 @@ test('the home page says files stay in the browser and a lookup sends only the h
   render(<App />)
   expect(
     screen.getByText(
-      'Files are read in your browser and never uploaded. A GitHub lookup sends only your handle to GitHub.',
+      'Files are read in your browser and never uploaded. A GitHub or GitLab lookup sends only your handle, to that site alone.',
     ),
   ).toBeTruthy()
+})
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+
+function stubGitlab({ users = gitlabUser as unknown, status = 200, hang = false } = {}) {
+  const urls: string[] = []
+  const fetch = vi.fn(async (url: string) => {
+    urls.push(url)
+    if (hang) return new Promise<Response>(() => {})
+    const { pathname, searchParams } = new URL(url)
+    if (status !== 200) return json({ message: 'x' }, status)
+    if (pathname === '/api/v4/users') return json(users)
+    if (pathname.endsWith('/contributed_projects')) return json(gitlabProjects)
+    if (searchParams.get('action') === 'pushed')
+      return json([
+        gitlabPush('2026-04-01T09:00:00.000Z', 278964, 2),
+        gitlabPush('2026-04-02T09:00:00.000Z', 2009901, 1),
+      ])
+    return json([gitlabOpened('MergeRequest', '2026-04-03T09:00:00.000Z')])
+  })
+  vi.stubGlobal('fetch', fetch)
+  return { fetch, urls }
+}
+
+const pickGitlab = () => fireEvent.click(screen.getByRole('radio', { name: 'GitLab' }))
+
+test('the handle form offers GitHub and GitLab as radios in one group, GitHub first and picked', () => {
+  render(<App />)
+  const group = screen.getByRole('group', { name: 'Or use your handle on' })
+  const radios = within(group).getAllByRole('radio')
+  expect(radios.map((r) => [r.getAttribute('value'), (r as HTMLInputElement).checked])).toEqual([
+    ['GitHub', true],
+    ['GitLab', false],
+  ])
+  // Arrow keys move between native radios only when they share a name.
+  expect(new Set(radios.map((r) => r.getAttribute('name')))).toEqual(new Set(['source']))
+  expect(within(group).getByLabelText('GitHub handle').getAttribute('placeholder')).toBe('octocat')
+  expect(within(group).getByRole('button', { name: 'Look up' })).toBeTruthy()
+})
+
+test('picking GitLab names the field for a GitLab username and changes its placeholder', () => {
+  render(<App />)
+  pickGitlab()
+  expect(screen.getByRole<HTMLInputElement>('radio', { name: 'GitLab' }).checked).toBe(true)
+  expect(screen.getByLabelText('GitLab username').getAttribute('placeholder')).toBe('tanuki')
+  expect(screen.queryByLabelText('GitHub handle')).toBeNull()
+})
+
+test('looking up a GitLab username shows a GitLab wrap and asks only gitlab.com', async () => {
+  const { urls } = stubGitlab()
+  render(<App />)
+  pickGitlab()
+  lookUp('@stanhu', 'GitLab username')
+  const gitlab = await sectionNamed('GitLab 2026')
+  expect(
+    within(gitlab)
+      .getAllByRole('heading', { level: 3 })
+      .map((h) => h.textContent),
+  ).toEqual([
+    'Commits pushed',
+    'Merge requests',
+    'Top projects',
+    'Busiest month',
+    'Late-night pushes',
+  ])
+  expect(urls.every((u) => u.startsWith('https://gitlab.com/api/v4/users'))).toBe(true)
+})
+
+test('a GitHub lookup then a GitLab lookup shows both wraps', async () => {
+  stubGithub()
+  render(<App />)
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  stubGitlab()
+  pickGitlab()
+  lookUp('stanhu', 'GitLab username')
+  await sectionNamed('GitLab 2026')
+  expect(screen.getByRole('heading', { level: 2, name: 'GitHub 2026' })).toBeTruthy()
+})
+
+test('a repeat GitHub lookup after a GitLab one keeps each wrap in the place it first took', async () => {
+  stubGithub({ repo: 'octocat/first' })
+  render(<App />)
+  lookUp('octocat')
+  await screen.findByText('octocat/first')
+  stubGitlab()
+  pickGitlab()
+  lookUp('stanhu', 'GitLab username')
+  await sectionNamed('GitLab 2026')
+  stubGithub({ repo: 'octocat/second' })
+  fireEvent.click(screen.getByRole('radio', { name: 'GitHub' }))
+  lookUp('octocat')
+  await screen.findByText('octocat/second')
+  expect(
+    screen
+      .getAllByRole('heading', { level: 2, name: /^Git(Hub|Lab) 2026$/ })
+      .map((h) => h.textContent),
+  ).toEqual(['GitHub 2026', 'GitLab 2026'])
+})
+
+test('a refused GitLab username says why in GitLab terms and asks nothing', () => {
+  const { fetch } = stubGitlab()
+  render(<App />)
+  pickGitlab()
+  lookUp('name.git', 'GitLab username')
+  const field = screen.getByLabelText('GitLab username')
+  expect(field.getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByRole('alert').textContent).toBe(
+    "A GitLab username is up to 255 letters, digits, underscores, hyphens and dots. It doesn't start with a hyphen or end with a dot, .git or .atom.",
+  )
+  lookUp('  ', 'GitLab username')
+  expect(screen.getByRole('alert').textContent).toBe('Type your GitLab username.')
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('a GitLab username GitHub would refuse is looked up on GitLab', async () => {
+  const { urls } = stubGitlab({ users: [{ id: 64248, username: 'jane.doe_' }] })
+  render(<App />)
+  pickGitlab()
+  lookUp('jane.doe_', 'GitLab username')
+  await sectionNamed('GitLab 2026')
+  expect(urls[0]).toBe('https://gitlab.com/api/v4/users?username=jane.doe_')
+})
+
+test('switching source clears the shown error and keeps what was typed', async () => {
+  stubGithub({ userStatus: 422 })
+  render(<App />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  pickGitlab()
+  expect(screen.queryByRole('alert')).toBeNull()
+  const field = screen.getByLabelText<HTMLInputElement>('GitLab username')
+  expect(field.value).toBe('octocat')
+  expect(field.getAttribute('aria-invalid')).toBeNull()
+})
+
+test('a GitLab lookup in progress is announced by name, and the source stays put until it ends', async () => {
+  stubGitlab({ hang: true })
+  render(<App />)
+  pickGitlab()
+  lookUp('stanhu', 'GitLab username')
+  expect(screen.getByRole('status').textContent).toBe('Looking up your GitLab activity…')
+  const github = screen.getByRole<HTMLInputElement>('radio', { name: 'GitHub' })
+  expect(github.getAttribute('aria-disabled')).toBe('true')
+  fireEvent.click(github)
+  expect(github.checked).toBe(false)
+  expect(screen.getByLabelText('GitLab username')).toBeTruthy()
+})
+
+test.each([
+  ['an unknown user', { users: [] }, 'No GitLab user named stanhu.'],
+  [
+    'a rate limit',
+    { status: 429 },
+    "GitLab's limit for signed-out lookups was hit. Try again later.",
+  ],
+])('a GitLab lookup with %s shows the error in the form', async (_, failure, message) => {
+  stubGitlab(failure)
+  render(<App />)
+  pickGitlab()
+  lookUp('stanhu', 'GitLab username')
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toBe(message)
+  expect(alert.closest('form')).toBeTruthy()
+})
+
+test('the page has no axe violations with GitLab picked, a GitLab error, and both wraps', async () => {
+  render(
+    <Layout page="home">
+      <App />
+    </Layout>,
+  )
+  pickGitlab()
+  expect(await violations()).toEqual([])
+  stubGitlab({ users: [] })
+  lookUp('stanhu', 'GitLab username')
+  await screen.findByRole('alert')
+  expect(await violations()).toEqual([])
+  stubGitlab()
+  lookUp('stanhu', 'GitLab username')
+  await sectionNamed('GitLab 2026')
+  stubGithub()
+  fireEvent.click(screen.getByRole('radio', { name: 'GitHub' }))
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  expect(await violations()).toEqual([])
 })

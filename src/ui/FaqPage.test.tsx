@@ -23,6 +23,7 @@ test('the FAQ has one title and a heading for each question', () => {
     'Which services work?',
     'How do I get my data?',
     'How does the GitHub wrap work?',
+    'How does the GitLab wrap work?',
     'Are my files uploaded anywhere?',
     'Why only 2026?',
     'Which browsers can make the video?',
@@ -34,7 +35,11 @@ test('the FAQ has one title and a heading for each question', () => {
 test('the services answer lists every supported service', () => {
   render(<FaqPage />)
   const items = within(answerTo('Which services work?')).getAllByRole('listitem')
-  expect(items.map((li) => li.textContent)).toEqual([...vendors.map((v) => v.name), 'GitHub'])
+  expect(items.map((li) => li.textContent)).toEqual([
+    ...vendors.map((v) => v.name),
+    'GitHub',
+    'GitLab',
+  ])
 })
 
 test('the FAQ points to the export steps and to the privacy page', () => {
@@ -95,18 +100,31 @@ test('the GitHub answer says only public activity counts and why commits can dif
   expect(answer).toMatch(/latest 500/)
 })
 
+test('the GitLab answer says only public gitlab.com activity counts, and that pushes count every commit they carry', () => {
+  render(<FaqPage />)
+  const answer = answerTo('How does the GitLab wrap work?').textContent
+  expect(answer).toMatch(/only public activity counts/i)
+  expect(answer).toMatch(/private profile/)
+  expect(answer).toMatch(/not self-managed GitLab/)
+  expect(answer).toMatch(/every commit a push carried/)
+  expect(answer).toMatch(
+    /With 500 or more pushes in the year, the cards come from your latest 500 pushes/,
+  )
+  expect(answer).toMatch(/each hour.*up to 14 .*If you hit the limit, try again later/)
+})
+
 test('the uploads answer says a GitHub lookup sends the handle, and the policy allows only what the build allows', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   render(<FaqPage />)
   const counted = answerTo('Are my files uploaded anywhere?').textContent
-  expect(counted).toMatch(/sends the handle you type to GitHub/)
+  expect(counted).toMatch(/A GitHub or GitLab lookup sends the handle you type to that site alone/)
   expect(counted).toMatch(/sees your IP address and that the request came from OpenWrapped/)
-  expect(counted).toMatch(/except GitHub's API and Umami's page counter/)
+  expect(counted).toMatch(/except GitHub's and GitLab's APIs and Umami's page counter/)
 
   cleanup()
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   render(<FaqPage />)
   const uncounted = answerTo('Are my files uploaded anywhere?').textContent
-  expect(uncounted).toMatch(/except GitHub's API,/)
+  expect(uncounted).toMatch(/except GitHub's and GitLab's APIs,/)
   expect(uncounted).not.toMatch(/umami/i)
 })

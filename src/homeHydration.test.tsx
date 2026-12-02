@@ -29,7 +29,7 @@ test('the built home page hydrates its pre-rendered app without a mismatch or ax
   expect(errors.mock.calls).toEqual([])
   expect(screen.getByRole('heading', { level: 1 })).toBe(heading)
   expect(await violations()).toEqual([])
-  const form = screen.getByLabelText('Or use your GitHub handle').closest('form')
+  const form = screen.getByLabelText('GitHub handle').closest('form')
   assert(form)
   fireEvent.submit(form)
   expect(screen.getByRole('alert').textContent).toBe('Type your GitHub handle.')
