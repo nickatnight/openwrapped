@@ -204,9 +204,9 @@ and 024), and again on 2026-12-02 in job 025, after its round 1 review fixes and
 reader behind `import()` and parsed a Netflix export once per drop. Job 027 measured them again on 2026-12-02, after
 adding Hacker News.
 
-- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 84.995 kB across the
-  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 87.052 kB in all, 4.048 kB under
-  the 91.1 kB cap. Job 027 added 0.141 kB to main's 86.911 kB: the Hacker News handle source (its parser, picker
+- JS, on the build with an Umami ID (the one `src/builtSite.test.ts` checks against the cap): 85.003 kB across the
+  index page's chunks, plus 2.057 kB of Astro's inline island loader in the HTML: 87.060 kB in all, 4.040 kB under
+  the 91.1 kB cap. Job 027 added 0.149 kB to main's 86.911 kB: the Hacker News handle source (its parser, picker
   entry and guide link), the works-with pills that link a handle source's guide, and the new home page note.
   The fetcher itself is lazy (below). Job 025's rework took off 4.202 kB by loading the file reader and fflate on the first drop
   (see the lazy chunks below), then added 0.021 kB to parse a Netflix export once per drop, not twice: one
@@ -226,8 +226,8 @@ adding Hacker News.
     download name rule, end card heading fit and playhead reset, and its import of the `browser` chunk once the
     file reader moved out of the index page), and a 0.7 kB `fonts` chunk fetched beside it.
     Both load only after a drop or a lookup.
-  - Lazy, behind `import()` in `src/vendors/handles.ts`: the `github` (1.689 kB), `gitlab` (1.783 kB) and
-    `hackernews` (1.598 kB, job 027) lookup chunks. Each loads on the first lookup for its source.
+  - Lazy, behind `import()` in `src/vendors/handles.ts`: the `github` (1.690 kB), `gitlab` (1.783 kB) and
+    `hackernews` (1.644 kB, job 027) lookup chunks. Each loads on the first lookup for its source.
   - Lazy, behind `import()` in `src/ui/useWraps.ts` (job 025): the `load` chunk (the file reader, 0.325 kB) and the
     `browser` chunk it imports (fflate, 4.192 kB), 4.517 kB in all, fetched on the first drop. The `VideoStudio`
     chunk imports the same `browser` chunk, so a lookup with no drop fetches it with the studio.
@@ -262,7 +262,7 @@ adding Hacker News.
   - DM Mono: video scene labels, weight 500 only, 15.0 kB. Every page carries its `@font-face` rule for the canvas,
     but the file downloads only when the video studio draws or exports, never for the home page's sample cards.
   - Direction: no remote fonts (CSP). Another family needs a reason in the PR.
-- Test count: 627 (job 027 added 94 to main's 533). Before that, 533 (job 025 added 25 to main's 508). Job 025's polish dropped a test that guarded a parse cache,
+- Test count: 630 (job 027 added 97 to main's 533). Before that, 533 (job 025 added 25 to main's 508). Job 025's polish dropped a test that guarded a parse cache,
   when `wrap()` started returning the profiles and the cache went away, and added one for the playhead. Before that, 508 (job 023 merged with main; main had 423).
   Job 023 deleted names.test.ts once vendorNames and
   sourceNames became the registry's and the handle sources' own names, so its tests could no longer fail.
