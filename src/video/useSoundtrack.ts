@@ -21,7 +21,11 @@ export function useSoundtrack(setError: (message: string) => void, scenes: Scene
   const beat = useMemo(() => defaultBeat(scenes), [scenes])
   const [picked, setPicked] = useState<Audio | 'default' | null>('default')
   const audio = picked === 'default' ? beat : picked
-  const context = useCallback(() => (ctx.current ??= new AudioContext()), [])
+  const context = useCallback(() => {
+    ctx.current ??= new AudioContext()
+    if (ctx.current.state === 'suspended') void ctx.current.resume()
+    return ctx.current
+  }, [])
 
   useEffect(
     () => () => {
@@ -54,6 +58,9 @@ export function useSoundtrack(setError: (message: string) => void, scenes: Scene
 
   return {
     audio,
+    // The user didn't ask for the default beat, so a browser that can't encode audio exports it silent instead of failing.
+    exportAudio:
+      picked === 'default' && typeof AudioEncoder === 'undefined' ? null : (audio?.buffer ?? null),
     canPickDefault: beat !== null && picked !== 'default',
     load,
     remove: () => setPicked(null),

@@ -59,7 +59,7 @@ export function VideoStudio({
 
   function onExport() {
     pause()
-    void start({ render, duration, format, audio: soundtrack.audio?.buffer ?? null }, `${name}.mp4`)
+    void start({ render, duration, format, audio: soundtrack.exportAudio }, `${name}.mp4`)
   }
 
   const exporting = progress !== null

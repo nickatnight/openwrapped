@@ -15,7 +15,7 @@ test('a download is named for the vendor and year', () => {
 
 test("a profile's download adds the profile, lowercased, with other characters as one dash", () => {
   expect(downloadName('Netflix · Sam', 2026)).toBe('netflix-sam-2026-wrapped')
-  expect(downloadName('Netflix · Sam', 2026)).toBe('netflix-sam-2026-wrapped')
+  expect(downloadName('Netflix\u00a0· Sam', 2026)).toBe('netflix-sam-2026-wrapped')
   expect(downloadName('Netflix · Mary Jo (kids)', 2026)).toBe('netflix-mary-jo-kids-2026-wrapped')
   expect(downloadName('Netflix · Zoë', 2026)).toBe('netflix-zo-2026-wrapped')
 })
@@ -31,6 +31,7 @@ const uploaded = new StubAudioBuffer({ length: 1, sampleRate: 48000 })
 
 beforeEach(() => {
   vi.stubGlobal('AudioBuffer', StubAudioBuffer)
+  vi.stubGlobal('AudioEncoder', class {})
   vi.stubGlobal(
     'AudioContext',
     class {
@@ -94,4 +95,17 @@ test('an uploaded file replaces the default beat, which can be brought back', as
   fireEvent.click(screen.getByRole('button', { name: 'Use default beat' }))
   await screen.findByRole('button', { name: 'Remove Default beat' })
   expect(await exportedAudio()).toBeInstanceOf(StubAudioBuffer)
+})
+
+test('without an audio encoder the default beat exports silent, but an uploaded file is still sent', async () => {
+  vi.stubGlobal('AudioEncoder', undefined)
+  render(<VideoStudio vendor="Uber" year={2026} slides={slides} textAlternativeId="stats" />)
+
+  expect(await exportedAudio()).toBeNull()
+
+  fireEvent.change(screen.getByLabelText(/^Soundtrack/), {
+    target: { files: [new File(['ID3'], 'song.mp3', { type: 'audio/mpeg' })] },
+  })
+  await screen.findByRole('button', { name: 'Remove song.mp3' })
+  expect(await exportedAudio()).toBe(uploaded)
 })
