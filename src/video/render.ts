@@ -167,7 +167,7 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
   }
 }
 
-const footerLift = 56
+export const footerLift = 56
 
 function drawFooter(ctx: Ctx, { w, h, unit }: Frame, { text, bg }: Pair) {
   ctx.globalAlpha = 1

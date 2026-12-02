@@ -5,6 +5,7 @@ import {
   type Ctx,
   cornerCardSize,
   createRenderer,
+  footerLift,
   lineHalfHeight,
   progressBarHeight,
 } from './render'
@@ -210,6 +211,8 @@ const times = ([a, b, c, d, e, f]: Matrix, [p, q, r, s, t, u]: Matrix): Matrix =
   b * t + d * u + f,
 ]
 
+type Shape = { what: string; points: [number, number][]; fill: string }
+
 function placed(calls: unknown[][]) {
   let m: Matrix = [1, 0, 0, 1, 0, 0]
   let align = 'start'
@@ -217,7 +220,7 @@ function placed(calls: unknown[][]) {
   let spacing = 0
   let fill = ''
   const stack: [Matrix, string, number, number, string][] = []
-  const shapes: { what: string; points: [number, number][]; fill: string }[] = []
+  const shapes: Shape[] = []
   const at = (x: number, y: number): [number, number] => [
     m[0] * x + m[2] * y + m[4],
     m[1] * x + m[3] * y + m[5],
@@ -270,9 +273,15 @@ const isCornerCard = (c: unknown[]) =>
   c[0] === 'roundRect' && c[3] === cornerCardSize && c[4] === cornerCardSize
 const isProgress = (c: unknown[]) => c[0] === 'fillRect' && c[4] === progressBarHeight
 
+const isFooter = ({ w, h }: { w: number; h: number }, { what, points }: Shape) => {
+  const { top, bottom } = bounds(points)
+  const footerMiddle = h - footerLift * (Math.min(w, h) / 1080)
+  return !notFooter(what) && Math.abs((top + bottom) / 2 - footerMiddle) < 0.5
+}
+
 const outside = ({ w, h }: { w: number; h: number }, calls: unknown[][]) =>
   placed(calls)
-    .filter(({ what }) => what !== 'corner' && notFooter(what))
+    .filter((shape) => shape.what !== 'corner' && !isFooter({ w, h }, shape))
     .filter(({ points }) =>
       points.some(
         ([x, y]) =>
