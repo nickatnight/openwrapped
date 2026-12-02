@@ -41,7 +41,6 @@ function CanvasTextAlternative({ id, slides }: { id: string; slides: Slide[] }) 
 export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
   const statsId = useId()
   const [picked, setPicked] = useState<Wrap>()
-  // A new drop brings new profile objects, so an older pick falls back to Everyone.
   const shown = picked && wrap.profiles?.includes(picked) ? picked : wrap
   return (
     <section className="wrap">
@@ -77,7 +76,6 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
       {wrap.slides.length > 0 && (
         <Suspense fallback={<p className="callout">Loading the video studio…</p>}>
           <VideoStudio
-            // A no-break space keeps the dot beside the vendor when the video wraps the name.
             vendor={shown === wrap ? wrap.name : `${wrap.name}\u00a0· ${shown.name}`}
             year={year}
             slides={shown.slides}

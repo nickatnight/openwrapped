@@ -7,7 +7,7 @@ const seconds = (d = '') => d.split(':').reduce((s, part) => s * 60 + Number(par
 const rowsOf = (files: Record<string, string>, year: number) =>
   Object.values(files)
     .flatMap(csv)
-    .filter((r) => !r['Supplemental Video Type']) // trailers, previews, recaps
+    .filter((r) => !r['Supplemental Video Type'])
     .map((r) =>
       Object.assign({}, r, { at: new Date(`${(r['Start Time'] ?? '').replace(' ', 'T')}Z`) }),
     ) // Netflix times are UTC
@@ -16,7 +16,6 @@ const rowsOf = (files: Record<string, string>, year: number) =>
 type Row = ReturnType<typeof rowsOf>[number]
 
 const hoursOf = (rows: Row[]) => rows.reduce((s, r) => s + seconds(r.Duration), 0) / 3600
-// shortcut: show = text before the first ':', so movies with a colon in the name get cut; fine for a top-5 list.
 const showsOf = (rows: Row[]) => rows.map((r) => (r.Title ?? '').split(':')[0]?.trim() ?? '')
 
 function slidesOf(rows: Row[]): Slide[] {
@@ -54,7 +53,6 @@ function slidesOf(rows: Row[]): Slide[] {
   ]
 }
 
-/** Each profile's rows, most hours first. A blank name counts as one profile. */
 function byProfile(rows: Row[]) {
   const groups = new Map<string, Row[]>()
   for (const r of rows) {

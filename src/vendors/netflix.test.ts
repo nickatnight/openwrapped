@@ -5,7 +5,6 @@ import { netflix } from './netflix'
 
 const household = { 'ViewingActivity.csv': netflixHouseholdCsv }
 const header = netflixHouseholdCsv.split('\n')[0]
-// The household file cut down to the rows whose line starts with `prefix`.
 const only = (prefix: string) => ({
   'ViewingActivity.csv': [
     header,

@@ -5,7 +5,6 @@ import { errorMessage } from '../errorMessage'
 import { type Loaded, load } from '../ingest/load'
 import type { Lookup } from '../vendors/handles'
 
-/** `profiles` holds one wrap per profile when the export has two or more. */
 export type Wrap = { name: string; slides: Slide[]; error?: string; profiles?: Wrap[] }
 
 export const unsupportedFile = "Didn't find a supported export in that file."
