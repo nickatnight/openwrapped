@@ -11,6 +11,8 @@ import { preloadStaticImports } from './src/modulePreload'
 process.env.ASTRO_TELEMETRY_DISABLED ??= '1'
 process.env.ASTRO_DISABLE_UPDATE_CHECK ??= 'true'
 
+const neverInlineScripts = (file: string) => (file.endsWith('.js') ? false : undefined)
+
 function modulePreload(): AstroIntegration {
   let base = '/'
   return {
@@ -39,7 +41,7 @@ export default defineConfig({
   build: { inlineStylesheets: 'never' },
   vite: {
     envPrefix: 'VITE_',
-    build: { assetsInlineLimit: (file) => (file.endsWith('.js') ? false : undefined) },
+    build: { assetsInlineLimit: neverInlineScripts },
     plugins: [
       {
         // Astro builds for 'esnext'; keep Vite's default so JS and CSS (extracted in the server
