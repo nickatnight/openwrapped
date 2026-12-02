@@ -75,8 +75,8 @@ export function HowToDoorDash() {
         </p>
         <h3>"{unsupportedFile}"</h3>
         <p>
-          The page found no {file}. You may have dropped another file from the archive, or renamed
-          it. Drop it under the name DoorDash gave it.
+          The page found no {file} in what you dropped. That can mean another file from the archive,
+          or a renamed one. Drop it under the name DoorDash gave it.
         </p>
         <h3>"No activity found for {year}."</h3>
         <p>

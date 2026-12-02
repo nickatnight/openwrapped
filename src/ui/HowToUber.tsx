@@ -77,8 +77,9 @@ export function HowToUber() {
       <Section heading="If it goes wrong">
         <h3>"{unsupportedFile}"</h3>
         <p>
-          The page found neither {rides} nor {eats}. You may have dropped another file from the
-          download, or renamed one. If your ZIP holds neither file, the wrap has nothing to read.
+          The page found neither {rides} nor {eats} in what you dropped. That can mean another file
+          from the download, or a renamed one. If your ZIP holds neither file, the wrap has nothing
+          to read.
         </p>
         <h3>"No activity found for {year}."</h3>
         <p>The files have no completed rides or orders dated {year}, in local time.</p>

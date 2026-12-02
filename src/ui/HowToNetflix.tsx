@@ -70,9 +70,9 @@ export function HowToNetflix() {
       <Section heading="If it goes wrong">
         <h3>"{unsupportedFile}"</h3>
         <p>
-          The page found no {file}. You may have dropped another file from the download, or renamed
-          it. The file from the Download all link on Netflix's Viewing activity page is a different
-          one, and the wrap doesn't read it.
+          The page found no {file} in what you dropped. That can mean another file from the
+          download, or a renamed one. The file from the Download all link on Netflix's Viewing
+          activity page is a different one, and the wrap doesn't read it.
         </p>
         <h3>"No activity found for {year}."</h3>
         <p>
