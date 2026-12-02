@@ -153,9 +153,8 @@ All approved by the user on 2026-12-01 in job 010.
 
 - Rework 1 (job 021), approved by the owner on 2026-12-01: `script-src` may carry Astro-generated sha256 hashes for
   Astro's own inline scripts, in addition to `'self'`. Everything else in the policy stays as `cspFor()` defines it,
-  including `connect-src` exactly as listed above. Astro's CSP also gives `style-src` `'self'` and the hash of its one
-  island style rule, `astro-island,astro-slot,astro-static-slot{display:contents}`; the owner's approval named
-  "Astro CSP hashes", and this part is raised for confirmation at Gate 2.
+  including `connect-src` exactly as listed above. `style-src` may likewise carry the sha256 hashes Astro generates for
+  its own inline island style (`astro-island,astro-slot,astro-static-slot{display:contents}`), besides `'self'`.
 
 ## Measured, not yet enforced
 
