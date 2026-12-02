@@ -189,10 +189,7 @@ main {
   justify-content: center;
   gap: 0.4em;
   padding-block: 0.65em;
-  background: linear-gradient(
-    color-mix(in srgb, var(--c2), white 8%),
-    color-mix(in srgb, var(--c2), black 10%)
-  );
+  background: linear-gradient(rgb(255 255 255 / 0.08), rgb(0 0 0 / 0.1)) var(--c2);
   color: var(--c2-ink);
   font-weight: 700;
   text-decoration: none;
