@@ -1143,7 +1143,7 @@ test('a shared Netflix account gets a profile picker that swaps the wrap and its
   const options = within(picker).getAllByRole('radio')
   expect(options.map((o) => o.closest('label')?.textContent)).toEqual([
     'Everyone',
-    'Alex',
+    'Zed',
     'Sam',
     'Unknown profile',
   ])
@@ -1184,8 +1184,8 @@ test('dropping a new file sets the profile picker back to Everyone', async () =>
   render(<App />)
   dropHousehold()
   const netflix = await sectionNamed('Netflix 2026')
-  fireEvent.click(within(netflix).getByRole('radio', { name: 'Alex' }))
-  await within(netflix).findByRole('img', { name: 'Netflix\u00a0· Alex 2026 video preview' })
+  fireEvent.click(within(netflix).getByRole('radio', { name: 'Zed' }))
+  await within(netflix).findByRole('img', { name: 'Netflix\u00a0· Zed 2026 video preview' })
   dropHousehold()
   await within(netflix).findByRole('img', { name: 'Netflix 2026 video preview' })
   expect(within(netflix).getByRole('radio', { name: 'Everyone' })).toHaveProperty('checked', true)
@@ -1206,4 +1206,71 @@ test('the page has no axe violations with the profile picker, before and after p
     name: 'Netflix\u00a0· Unknown profile 2026 video preview',
   })
   expect(await violations()).toEqual([])
+})
+
+test("Download cards with a profile picked saves that profile's cards under its name", async () => {
+  const drawn = stubCanvas()
+  const drawnFor = new Map<string, string[]>()
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
+    this: HTMLCanvasElement,
+    done,
+  ) {
+    const id = `card ${drawnFor.size}`
+    drawnFor.set(id, drawn.get(this)?.splice(0) ?? [])
+    done(new Blob([id], { type: 'image/png' }))
+  })
+  const saved: { name: string; blob: Blob }[] = []
+  const blobs: Blob[] = []
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    const blob = blobs.at(-1)
+    if (blob) saved.push({ name: this.download, blob })
+  })
+  URL.createObjectURL = (blob: Blob) => {
+    blobs.push(blob)
+    return 'blob:cards'
+  }
+  URL.revokeObjectURL = () => {}
+  try {
+    render(<App />)
+    dropHousehold()
+    const netflix = await sectionNamed('Netflix 2026')
+    fireEvent.click(within(netflix).getByRole('radio', { name: 'Sam' }))
+    await within(netflix).findByRole('img', { name: 'Netflix · Sam 2026 video preview' })
+    fireEvent.click(within(netflix).getByRole('button', { name: 'Download cards' }))
+    await waitFor(() =>
+      expect(saved.map((s) => s.name)).toEqual(['netflix-sam-2026-wrapped-cards.zip']),
+    )
+
+    const zip = saved[0]?.blob
+    assert(zip)
+    const entries = Object.entries(unzipSync(new Uint8Array(await zip.arrayBuffer())))
+    expect(entries.map(([name]) => name)).toEqual([
+      '01-intro.png',
+      '02-hours-watched.png',
+      '03-top-shows.png',
+      '04-late-night-sessions.png',
+      '05-favorite-device.png',
+      '06-share.png',
+    ])
+    const texts = entries.map(([, bytes]) => drawnFor.get(strFromU8(bytes))?.join(' ') ?? '')
+    expect(texts[0]).toContain('Netflix · Sam')
+    expect(texts.at(-1)).toContain('Netflix · Sam 2026')
+  } finally {
+    vi.restoreAllMocks()
+    Reflect.deleteProperty(URL, 'createObjectURL')
+    Reflect.deleteProperty(URL, 'revokeObjectURL')
+  }
+})
+
+test('a profile name that looks like HTML shows as plain text', async () => {
+  render(<App />)
+  const csv = `${netflixCsv}<b>x</b>,2026-03-05 20:00:00,00:30:00,,Dark: Season 1: Secrets,,iPhone,00:30:00,00:30:00,US (United States)\n`
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: { files: [new File([csv], 'ViewingActivity.csv')] },
+  })
+  const picker = within(await sectionNamed('Netflix 2026')).getByRole('group', { name: 'Profile' })
+  expect(within(picker).getByRole('radio', { name: '<b>x</b>' })).toBeTruthy()
+  expect(picker.querySelector('b')).toBeNull()
 })

@@ -75,6 +75,6 @@ test("a shared Netflix account's end card shows its top shows, not its profiles"
   const slides = netflix.wrap({ 'ViewingActivity.csv': netflixHouseholdCsv }, 2026)
   expect(buildScenes('Netflix', 2026, slides).at(-1)).toMatchObject({
     kind: 'outro',
-    tops: ['Stranger Things', 'The Bear', 'Dark'],
+    tops: ['Wednesday', 'Stranger Things', 'The Bear'],
   })
 })

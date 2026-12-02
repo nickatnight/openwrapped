@@ -14,7 +14,7 @@ const householdRowsStartingWith = (...prefixes: string[]) => ({
 
 test('netflix.profiles gives each profile with 2026 viewing, most hours first, blank names grouped', () => {
   expect(netflix.profiles?.(household, 2026).map((p) => p.name)).toEqual([
-    'Alex',
+    'Zed',
     'Sam',
     'Unknown profile',
   ])
@@ -23,9 +23,9 @@ test('netflix.profiles gives each profile with 2026 viewing, most hours first, b
 test("each profile's wrap is the wrap of that profile's rows alone", () => {
   const profiles = netflix.profiles?.(household, 2026) ?? []
   expect(profiles.map((p) => p.slides)).toEqual([
-    netflix.wrap(householdRowsStartingWith('Alex,'), 2026),
+    netflix.wrap(householdRowsStartingWith('Zed,'), 2026),
     netflix.wrap(householdRowsStartingWith('Sam,'), 2026),
-    netflix.wrap(householdRowsStartingWith(','), 2026),
+    netflix.wrap(householdRowsStartingWith(',', ' '), 2026),
   ])
   expect(profiles[0]?.slides.map((s) => s.title)).toContain('Longest streak')
 })
@@ -56,9 +56,9 @@ test('the household wrap adds who watched most and each favorite after the top s
     lead: 'Who watched the most?',
     unit: 'hours',
     items: [
-      { label: 'Alex', count: 4 },
+      { label: 'Zed', count: 4 },
       { label: 'Sam', count: 2 },
-      { label: 'Unknown profile', count: 0 },
+      { label: 'Unknown profile', count: 1 },
     ],
   })
   expect(slides[3]).toEqual({
@@ -67,9 +67,9 @@ test('the household wrap adds who watched most and each favorite after the top s
     lead: 'What did each profile love?',
     unit: 'sessions',
     items: [
-      { label: 'Alex: Dark', count: 2 },
+      { label: 'Unknown profile: Wednesday', count: 3 },
+      { label: 'Zed: Dark', count: 2 },
       { label: 'Sam: Stranger Things', count: 2 },
-      { label: 'Unknown profile: Wednesday', count: 1 },
     ],
   })
 })
@@ -77,7 +77,7 @@ test('the household wrap adds who watched most and each favorite after the top s
 test('the household wrap counts every profile in its hours', () => {
   expect(netflix.wrap(household, 2026)[0]).toMatchObject({
     value: 7,
-    detail: '7 viewing sessions',
+    detail: '9 viewing sessions',
   })
 })
 
@@ -86,4 +86,16 @@ test('a profile seen only in another year adds no comparison slides', () => {
   const withJo = netflix.wrap(householdRowsStartingWith('Sam,', 'Jo,'), 2026)
   expect(withJo.map((s) => s.title)).toEqual(titles)
   expect(titles).not.toContain('Who watched most')
+})
+
+test('a profile whose only rows in the year are trailers is no profile', () => {
+  const files = householdRowsStartingWith('Sam,', 'Kim,')
+  expect(netflix.profiles?.(files, 2026).map((p) => p.name)).toEqual(['Sam'])
+  expect(netflix.wrap(files, 2026).map((s) => s.title)).not.toContain('Who watched most')
+})
+
+test('blank and whitespace-only profile names make one Unknown profile with all their rows', () => {
+  const unknown = netflix.profiles?.(household, 2026).filter((p) => p.name === 'Unknown profile')
+  expect(unknown).toHaveLength(1)
+  expect(unknown?.[0]?.slides[0]).toMatchObject({ value: 1, detail: '3 viewing sessions' })
 })

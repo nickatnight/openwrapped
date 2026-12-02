@@ -16,11 +16,14 @@ export const netflixHouseholdCsv = `Profile Name,Start Time,Duration,Attributes,
 Sam,2026-03-01 02:10:00,01:00:00,,Stranger Things: Season 4: Chapter One,,Apple TV,01:00:00,01:00:00,US (United States)
 Sam,2026-03-02 20:00:00,00:30:00,,Stranger Things: Season 4: Chapter Two,,Apple TV,00:30:00,00:30:00,US (United States)
 Sam,2026-03-02 21:00:00,00:30:00,,The Bear: Season 1: System,,iPhone,00:30:00,00:30:00,US (United States)
-Alex,2026-04-01 19:00:00,02:00:00,,Dark: Season 1: Secrets,,Smart TV,02:00:00,02:00:00,US (United States)
-Alex,2026-04-02 19:00:00,01:30:00,,Dark: Season 1: Lies,,Smart TV,01:30:00,01:30:00,US (United States)
-Alex,2026-04-03 19:00:00,00:45:00,,The Bear: Season 1: Hands,,Smart TV,00:45:00,00:45:00,US (United States)
-Alex,2026-04-03 21:00:00,03:00:00,,Trailer Thing,TRAILER,Smart TV,03:00:00,03:00:00,US (United States)
+Zed,2026-04-01 19:00:00,02:00:00,,Dark: Season 1: Secrets,,Smart TV,02:00:00,02:00:00,US (United States)
+Zed,2026-04-02 19:00:00,01:30:00,,Dark: Season 1: Lies,,Smart TV,01:30:00,01:30:00,US (United States)
+Zed,2026-04-03 19:00:00,00:45:00,,The Bear: Season 1: Hands,,Smart TV,00:45:00,00:45:00,US (United States)
+Zed,2026-04-03 21:00:00,03:00:00,,Trailer Thing,TRAILER,Smart TV,03:00:00,03:00:00,US (United States)
 ,2026-05-01 20:00:00,00:20:00,,Wednesday: Season 1: Woe,,Web Browser,00:20:00,00:20:00,US (United States)
+,2026-05-02 20:00:00,00:20:00,,Wednesday: Season 1: Child,,Web Browser,00:20:00,00:20:00,US (United States)
+  ,2026-05-03 20:00:00,00:20:00,,Wednesday: Season 1: Friday,,Web Browser,00:20:00,00:20:00,US (United States)
+Kim,2026-06-01 20:00:00,00:02:00,,Coming Soon,TRAILER,iPhone,00:02:00,00:02:00,US (United States)
 Jo,2025-12-31 21:00:00,09:00:00,,Old Show: Season 1: Pilot,,iPhone,09:00:00,09:00:00,US (United States)
 `
 
