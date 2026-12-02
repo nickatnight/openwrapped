@@ -508,6 +508,20 @@ test.each(formats)(
   },
 )
 
+test.each(formats)(
+  "in $name the footer takes the next scene's text colour once the wipe covers it",
+  (format) => {
+    const footerFill = (t: number) => {
+      const { ctx, drawn } = recordingCtx()
+      createRenderer(scenes, format)(ctx, t)
+      return drawn.find((d) => d.text === site)?.fill
+    }
+    const end = scenes[0].duration
+    expect(footerFill(end - 0.4)).toBe(pairFor(0).text)
+    expect(footerFill(end - 0.15)).toBe(pairFor(1).text)
+  },
+)
+
 test('the outro shows the wrap, its headline stat, top 3 and where to get one', () => {
   const { ctx, texts } = recordingCtx()
   createRenderer(share, formats[0])(ctx, end)

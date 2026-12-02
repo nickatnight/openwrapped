@@ -151,25 +151,29 @@ export function createRenderer(scenes: Scenes, { w, h }: Format): Render {
     renderScene(s.kind, ctx, s, frame)
     ctx.globalAlpha = 1
     const wipe = clamp((sceneTime - s.duration + sceneExitSeconds) / sceneExitSeconds) ** 2
+    const wipeRadius = wipe * Math.hypot(w / 2, h)
     if (wipe > 0 && !isLast) {
       ctx.save()
       ctx.beginPath()
-      ctx.arc(w / 2, h, wipe * Math.hypot(w / 2, h), 0, Math.PI * 2)
+      ctx.arc(w / 2, h, wipeRadius, 0, Math.PI * 2)
       ctx.clip()
       drawBackground(ctx, i + 1, sceneTime - s.duration, w, h)
       ctx.restore()
     }
     drawProgress(ctx, scenes, i, t, frame)
     // The outro's pill already shows the address.
-    if (!isLast) drawFooter(ctx, frame)
+    if (!isLast)
+      drawFooter(ctx, frame, wipeRadius > footerLift * unit ? pairFor(i + 1).text : pair.text)
   }
 }
 
-function drawFooter(ctx: Ctx, { pair, w, h, unit }: Frame) {
+const footerLift = 56
+
+function drawFooter(ctx: Ctx, { w, h, unit }: Frame, color: string) {
   ctx.globalAlpha = 1
   ctx.font = labelFont(28 * unit)
-  ctx.fillStyle = pair.text
-  ctx.fillText('openwrapped.com', w / 2, h - 56 * unit)
+  ctx.fillStyle = color
+  ctx.fillText('openwrapped.com', w / 2, h - footerLift * unit)
 }
 
 function drawProgress(
