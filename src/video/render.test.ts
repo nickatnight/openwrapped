@@ -24,8 +24,16 @@ function recordingCtx() {
   let props: Record<string, unknown> = { font: '10px sans-serif', globalAlpha: 1 }
   const saved: (typeof props)[] = []
   const alphas: number[] = []
-  const drawn: { text: string; x: number; y: number; font: string; fill: string; alpha: number }[] =
-    []
+  const drawn: {
+    text: string
+    x: number
+    y: number
+    font: string
+    fill: string
+    alpha: number
+    align: string
+    baseline: string
+  }[] = []
   let measured = 0
   const ctx = new Proxy(
     {},
@@ -46,6 +54,8 @@ function recordingCtx() {
                   font: String(props.font),
                   fill: String(props.fillStyle),
                   alpha: Number(props.globalAlpha),
+                  align: String(props.textAlign),
+                  baseline: String(props.textBaseline),
                 })
               }
               const size = parseFloat(String(props.font).match(/([0-9.]+)px/)?.[1] ?? '10')
@@ -501,6 +511,8 @@ test.each(formats)(
         font: theme.fonts.label(28),
         fill: pairFor(i).text,
         alpha: 1,
+        align: 'center',
+        baseline: 'middle',
       })
       expect(footer.y, `card ${i}`).toBeGreaterThan(format.h * 0.9)
       expect(footer.y, `card ${i}`).toBeLessThan(format.h)
@@ -518,6 +530,9 @@ test.each(formats)(
     }
     const end = scenes[0].duration
     expect(footerFill(end - 0.4)).toBe(pairFor(0).text)
+    // The wipe has started but its radius is still under the footer's 56 px lift.
+    expect(footerFill(end - 0.28)).toBe(pairFor(0).text)
+    expect(footerFill(end - 0.22)).toBe(pairFor(1).text)
     expect(footerFill(end - 0.15)).toBe(pairFor(1).text)
   },
 )
