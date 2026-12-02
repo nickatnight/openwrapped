@@ -3,7 +3,7 @@ import { type Scenes, totalDuration } from './timeline'
 export const sampleRate = 48000
 const beat = 0.5 // 120 BPM
 const bar = 4 * beat
-const peakLevel = 0.6
+const peakLevel = 0.75
 
 // I–V–vi–IV in C major, one chord a bar, voiced close so the pad barely moves between them.
 const progression = [
@@ -121,6 +121,47 @@ const padNote = (midi: number, cents: number, offset: number, length: number): V
   return (t) => 0.045 * fade(t, length, 0.3, 0.5) * read(padWave, f * t + offset)
 }
 
+const boom: Voice = (t) =>
+  0.2 *
+  Math.min(1, t / 0.003) *
+  Math.exp(-t * 6) *
+  Math.sin(tau * (50 * t + 1.5 * (1 - Math.exp(-t * 25))))
+
+/** Marks a card change: a low thump, a soft crash and the chord up high. */
+function hit(chord: readonly number[]): Stereo {
+  const length = 1.2 * sampleRate
+  // The crash is noise with its low end cut and its harsh top lowpassed.
+  const n = noise(length + 1, 0xc4a5)
+  const crash = n.subarray(1).map((s, i) => s - (n[i] ?? 0))
+  lowpass(crash, 7000)
+  const ring: Voice = (t, i) => 0.1 * Math.min(1, t / 0.002) * Math.exp(-t * 3.5) * (crash[i] ?? 0)
+  const out: Stereo = [new Float32Array(length), new Float32Array(length)]
+  place(out, 0, 0.6, 0, boom)
+  place(out, 0, 1.2, 0, ring)
+  chord.forEach((midi, v) => {
+    place(out, 0, 0.6, (v - 1) * 0.5, pluck(midi + 24))
+  })
+  return out
+}
+
+/** Pulls the groove down just before a card change, so its hit lands in a gap. */
+function gap(out: Stereo, at: number) {
+  const from = at - 0.15
+  const to = at + 0.005
+  for (const c of out)
+    for (let i = Math.max(0, Math.round(from * sampleRate)); i < to * sampleRate; i++)
+      c[i] = (c[i] ?? 0) * (1 - 0.8 * fade(i / sampleRate - from, to - from, 0.04, 0.005))
+}
+
+/** Adds `clip` into `out` from sample `at` on, as far as `out` goes. */
+function mix(out: Stereo, clip: Stereo, at: number) {
+  for (const ch of [0, 1] as const) {
+    const [c, s] = [out[ch], clip[ch]]
+    for (let j = 0; j < s.length && at + j < c.length; j++)
+      c[at + j] = (c[at + j] ?? 0) + (s[j] ?? 0)
+  }
+}
+
 /** The pad dips after each kick, the usual pop pump. */
 function duck(pad: Float32Array) {
   for (let i = 0; i < pad.length; i++) {
@@ -157,36 +198,31 @@ function groove(): Stereo {
     }
   })
 
-  out.forEach((c, ch) => {
-    const p = pad[ch] ?? c
+  for (const p of pad) {
     lowpass(p, 1600)
     duck(p)
-    for (let i = 0; i < length; i++) c[i] = (c[i] ?? 0) + (p[i] ?? 0)
-  })
+  }
+  mix(out, pad, 0)
   return out
 }
 
-/** Repeats the loop to `length` samples, each pass's ring adding into the next. */
-function tile(loop: Float32Array, length: number) {
-  const out = new Float32Array(length)
-  const step = loopLength * sampleRate
-  for (let at = 0; at < length; at += step)
-    for (let j = 0; j < loop.length && at + j < length; j++)
-      out[at + j] = (out[at + j] ?? 0) + (loop[j] ?? 0)
-  return out
-}
-
-// The loop doesn't depend on the scenes, so a page builds it once.
-let loop: Stereo | undefined
+// Neither the loop nor the hits depend on the scenes, so a page renders them once.
+let parts: { loop: Stereo; hits: Stereo[] } | undefined
 
 export function composeSoundtrack(scenes: Scenes): Stereo {
   const length = Math.ceil(totalDuration(scenes) * sampleRate)
-  loop ??= groove()
-  const [left, right] = loop
-  const out: Stereo = [tile(left, length), tile(right, length)]
+  parts ??= { loop: groove(), hits: progression.map(({ chord }) => hit(chord)) }
+  const out: Stereo = [new Float32Array(length), new Float32Array(length)]
+  for (let at = 0; at < length; at += loopLength * sampleRate) mix(out, parts.loop, at)
+  for (const { start } of scenes) {
+    gap(out, start)
+    const h = parts.hits[Math.floor(start / bar) % progression.length]
+    if (h) mix(out, h, Math.round(start * sampleRate))
+  }
 
   let peak = 0
   for (const c of out) for (const s of c) peak = Math.max(peak, Math.abs(s))
-  for (const c of out) for (let i = 0; i < length; i++) c[i] = ((c[i] ?? 0) * peakLevel) / peak
+  const gain = peakLevel / peak
+  for (const c of out) for (let i = 0; i < length; i++) c[i] = (c[i] ?? 0) * gain
   return out
 }

@@ -11,9 +11,11 @@ const slides: Slide[] = [
     kind: 'ranking',
     title: 'Top cities',
     unit: 'rides',
-    items: ['A', 'B', 'C', 'D', 'E'].map((label) => ({ label, count: 1 })),
+    items: ['A', 'B', 'C'].map((label) => ({ label, count: 1 })),
+    lead: 'Where to?',
   },
 ]
+// A three-item ranking and its lead last 4.4 s, so the outro starts off the beat, at 16.4 s.
 const scenes = buildScenes('Uber', 2026, slides)
 const duration = totalDuration(scenes)
 
@@ -43,4 +45,13 @@ test('no second before the fade-out is silent', () => {
 
 test('the same scenes give the same samples', () => {
   expect(composeSoundtrack(scenes)).toEqual(composeSoundtrack(scenes))
+})
+
+test('a hit marks every card change, on the beat or off it', () => {
+  expect(scenes.map((s) => s.start)).toContain(16.4)
+  const [left, right] = composeSoundtrack(scenes)
+  // The intro's hit starts the track, with nothing before it to compare.
+  for (const { start } of scenes.slice(1))
+    for (const c of [left, right])
+      expect(rms(c, start, start + 0.05)).toBeGreaterThan(2 * rms(c, start - 0.05, start))
 })
