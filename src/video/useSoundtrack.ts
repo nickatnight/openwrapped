@@ -104,7 +104,6 @@ export function useSoundtrack(setError: (message: string) => void, duration: num
   return {
     name: selected ?? null,
     loading: picked === 'default' && beat.available && !beat.buffer,
-    // The user didn't ask for the default beat, so a browser that can't encode audio exports it silent instead of failing.
     exportAudio:
       picked === 'default' && typeof AudioEncoder === 'undefined' ? null : (audio?.buffer ?? null),
     canPickDefault: beat.available && picked !== 'default',

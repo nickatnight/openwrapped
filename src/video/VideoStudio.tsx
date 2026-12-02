@@ -130,7 +130,6 @@ export function VideoStudio({
               />
               <span className="button secondary">Choose audio</span>
             </label>
-            {/* One button swaps between Remove and Use default beat, so focus stays on it. */}
             {(soundtrack.name || soundtrack.canPickDefault) && (
               <button
                 ref={firstSoundtrackButton}

@@ -91,7 +91,6 @@ const slides: Slide[] = [
 ]
 const duration = totalDuration(buildScenes('Uber', 2026, slides))
 const composed = composeSoundtrack(duration)
-/** The generated beat for `slides`, sample for sample in both channels. */
 function expectTheBeat(audio: unknown) {
   assert(audio instanceof StubAudioBuffer, 'expected the generated beat')
   expect(audio.options).toMatchObject({ numberOfChannels: 2, sampleRate: 48000 })
