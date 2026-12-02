@@ -13,7 +13,7 @@ const progression = [
   { root: 41, chord: [57, 60, 65] },
 ] as const
 
-type Stereo = [Float32Array, Float32Array]
+type Stereo = [Float32Array<ArrayBuffer>, Float32Array<ArrayBuffer>]
 type Voice = (t: number, i: number) => number
 
 const tau = 2 * Math.PI

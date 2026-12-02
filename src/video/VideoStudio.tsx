@@ -42,7 +42,7 @@ export function VideoStudio({
   const [format, setFormat] = useState(formats[0])
   const [error, setError] = useState('')
   const render = useMemo(() => createRenderer(scenes, format), [scenes, format])
-  const soundtrack = useSoundtrack(setError)
+  const soundtrack = useSoundtrack(setError, scenes)
   const fontText = useMemo(() => glyphsDrawn(scenes), [scenes])
   const { canvas, playing, toggle, pause } = usePlayback(render, duration, soundtrack.play, {
     posterTime: scenes[0].duration / 2,
@@ -123,6 +123,16 @@ export function VideoStudio({
             disabled={busy}
           >
             Remove {soundtrack.audio.name}
+          </button>
+        )}
+        {soundtrack.canPickDefault && (
+          <button
+            type="button"
+            className="button secondary"
+            onClick={soundtrack.pickDefault}
+            disabled={busy}
+          >
+            Use default beat
           </button>
         )}
       </div>
