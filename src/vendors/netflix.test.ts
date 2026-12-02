@@ -5,10 +5,10 @@ import { netflix } from './netflix'
 
 const household = { 'ViewingActivity.csv': netflixHouseholdCsv }
 const header = netflixHouseholdCsv.split('\n')[0]
-const only = (prefix: string) => ({
+const householdRowsStartingWith = (...prefixes: string[]) => ({
   'ViewingActivity.csv': [
     header,
-    ...netflixHouseholdCsv.split('\n').filter((line) => line.startsWith(prefix)),
+    ...netflixHouseholdCsv.split('\n').filter((line) => prefixes.some((p) => line.startsWith(p))),
   ].join('\n'),
 })
 
@@ -23,9 +23,9 @@ test('netflix.profiles gives each profile with 2026 viewing, most hours first, b
 test("each profile's wrap is the wrap of that profile's rows alone", () => {
   const profiles = netflix.profiles?.(household, 2026) ?? []
   expect(profiles.map((p) => p.slides)).toEqual([
-    netflix.wrap(only('Alex,'), 2026),
-    netflix.wrap(only('Sam,'), 2026),
-    netflix.wrap(only(','), 2026),
+    netflix.wrap(householdRowsStartingWith('Alex,'), 2026),
+    netflix.wrap(householdRowsStartingWith('Sam,'), 2026),
+    netflix.wrap(householdRowsStartingWith(','), 2026),
   ])
   expect(profiles[0]?.slides.map((s) => s.title)).toContain('Longest streak')
 })
@@ -82,13 +82,8 @@ test('the household wrap counts every profile in its hours', () => {
 })
 
 test('a profile seen only in another year adds no comparison slides', () => {
-  const titles = netflix.wrap(only('Sam,'), 2026).map((s) => s.title)
-  const withJo = netflix.wrap(
-    {
-      'ViewingActivity.csv': `${only('Sam,')['ViewingActivity.csv']}\n${netflixHouseholdCsv.split('\n').find((l) => l.startsWith('Jo,'))}\n`,
-    },
-    2026,
-  )
+  const titles = netflix.wrap(householdRowsStartingWith('Sam,'), 2026).map((s) => s.title)
+  const withJo = netflix.wrap(householdRowsStartingWith('Sam,', 'Jo,'), 2026)
   expect(withJo.map((s) => s.title)).toEqual(titles)
   expect(titles).not.toContain('Who watched most')
 })
