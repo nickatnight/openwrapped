@@ -1,4 +1,5 @@
 import type { Vendor } from '../domain'
+import { handleSources } from '../vendors/handles'
 
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' })
@@ -30,7 +31,10 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
           <p>
             Follow the step-by-step guide for <GuideLinks vendors={vendors} />.
           </p>
-          <p>GitHub needs no export: type your handle under the drop zone.</p>
+          <p>
+            {and.format(handleSources.map((s) => s.name))} need no export: type your handle under
+            the drop zone.
+          </p>
         </li>
         <li>
           <h3>Drop the file up top</h3>
