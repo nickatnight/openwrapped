@@ -408,10 +408,12 @@ test('Download cards keeps the studio controls disabled until it ends, and repor
     ]
     fireEvent.click(download)
     expect(controls.map((c) => c.hasAttribute('disabled'))).toEqual(controls.map(() => true))
+    expect(download.textContent).toBe('Making cards…')
     fontsLoaded()
     // jsdom can't draw, so the download ends in an error, and the controls come back.
     expect((await screen.findByRole('alert')).textContent).toMatch(/^Saving the cards failed: /)
     expect(controls.map((c) => c.hasAttribute('disabled'))).toEqual(controls.map(() => false))
+    expect(download.textContent).toBe('Download cards')
   } finally {
     Reflect.deleteProperty(document, 'fonts')
   }

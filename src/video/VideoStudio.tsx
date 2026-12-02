@@ -109,7 +109,7 @@ export function VideoStudio({
             {playing ? 'Pause' : 'Play'}
           </button>
           <button type="button" className="button secondary" onClick={onSaveCards} disabled={busy}>
-            Download cards
+            {saving ? 'Making cards…' : 'Download cards'}
           </button>
           <button type="button" className="button primary" onClick={onExport} disabled={busy}>
             {exporting ? 'Exporting…' : 'Export MP4'}

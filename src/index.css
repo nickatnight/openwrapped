@@ -802,6 +802,8 @@ main {
   .video {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
+    width: fit-content;
+    max-width: 100%;
   }
 }
 .video canvas {
@@ -811,6 +813,11 @@ main {
   width: auto;
   height: auto;
   border-radius: var(--radius-m);
+}
+@media (max-width: 599px) {
+  .video canvas {
+    max-height: min(50vh, 560px);
+  }
 }
 
 .controls {
