@@ -540,23 +540,24 @@ test.each(formats)(
 )
 
 test.each(formats)(
-  "in $name the footer pill takes the next scene's colours once the wipe covers it",
+  "in $name the footer pill takes the next scene's colours once the wipe passes its middle",
   (format) => {
-    const footer = (t: number) => {
+    const [before, after] = [pairFor(0), pairFor(1)].map((p) => ({ pill: p.text, text: p.bg }))
+    const end = scenes[0].duration
+    let wipedShortOfPill = 0
+    for (let t = end - 0.4; t < end; t += 0.01) {
       const { ctx, calls } = recordingCtx()
       createRenderer(scenes, format)(ctx, t)
       const shapes = placed(calls)
-      return {
-        pill: shapes.find(({ what }) => what === sitePill)?.fill,
-        text: shapes.find(({ what }) => what === site)?.fill,
-      }
+      const pill = defined(shapes.find(({ what }) => what === sitePill))
+      const { top, bottom } = bounds(pill.points)
+      const pillMiddle = format.h - (top + bottom) / 2
+      const wipe = Number(calls.find((c) => c[0] === 'arc')?.[3] ?? 0)
+      if (wipe > 0 && wipe <= pillMiddle) wipedShortOfPill++
+      const colours = { pill: pill.fill, text: shapes.find(({ what }) => what === site)?.fill }
+      expect(colours, `at ${t.toFixed(2)} s`).toEqual(wipe > pillMiddle ? after : before)
     }
-    const [before, after] = [pairFor(0), pairFor(1)].map((p) => ({ pill: p.text, text: p.bg }))
-    const end = scenes[0].duration
-    expect(footer(end - 0.4)).toEqual(before)
-    expect(footer(end - 0.28)).toEqual(before)
-    expect(footer(end - 0.22)).toEqual(after)
-    expect(footer(end - 0.15)).toEqual(after)
+    expect(wipedShortOfPill).toBeGreaterThan(0)
   },
 )
 
