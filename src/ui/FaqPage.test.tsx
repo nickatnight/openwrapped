@@ -108,7 +108,7 @@ test('the analytics answer names Umami only when page counting is on', () => {
   expect(screen.queryByText(/umami/i)).toBeNull()
 })
 
-test('the analytics answer says a guide visit is counted by its path, as the privacy page does, only when counting is on', () => {
+test('the analytics answer says opening a guide records its path, only when counting is on', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   render(<FaqPage />)
   const counted = answerTo('What does the analytics collect?')
