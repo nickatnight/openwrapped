@@ -1,5 +1,23 @@
 import type { Vendor } from '../domain'
 
+const and = new Intl.ListFormat('en', { type: 'conjunction' })
+
+/** "Netflix, Uber and DoorDash", each name a link to its guide. */
+export function GuideLinks({ vendors }: { vendors: Vendor[] }) {
+  return and.formatToParts(vendors.map((v) => v.name)).map((part) =>
+    part.type === 'element' ? (
+      <a
+        key={part.value}
+        href={`${import.meta.env.BASE_URL}${vendors.find((v) => v.name === part.value)?.guide}`}
+      >
+        {part.value}
+      </a>
+    ) : (
+      part.value
+    ),
+  )
+}
+
 export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
   return (
     <section id="how" className="how">
@@ -10,33 +28,20 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
       <ol className="steps">
         <li>
           <h3>Request your export</h3>
-          <p>Follow the steps for your service below.</p>
+          <p>
+            Follow the step-by-step guide for <GuideLinks vendors={vendors} />.
+          </p>
+          <p>GitHub needs no export: type your handle under the drop zone.</p>
         </li>
         <li>
           <h3>Drop the file up top</h3>
-          <p>The ZIP, or the CSV your service's card names below.</p>
+          <p>The ZIP, or the CSV your service's guide names.</p>
         </li>
         <li>
           <h3>Get a video and its cards</h3>
           <p>Save the MP4, or download every card as a PNG, and post them wherever you like.</p>
         </li>
       </ol>
-      <ul className="vendors">
-        {vendors.map((v) => (
-          <li key={v.name}>
-            <h3>{v.name}</h3>
-            <p>
-              {v.how
-                .split('/')
-                .flatMap((part, i) => (i ? ['/', <wbr key={part} />, part] : [part]))}
-            </p>
-          </li>
-        ))}
-        <li>
-          <h3>GitHub</h3>
-          <p>Nothing to export. Type your handle under the drop zone.</p>
-        </li>
-      </ul>
     </section>
   )
 }

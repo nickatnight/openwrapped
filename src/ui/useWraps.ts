@@ -21,7 +21,9 @@ export function useWraps(vendors: Vendor[], year: number) {
     try {
       const found = await load(files, vendors)
       if (!found.length)
-        setFileError("Didn't find a supported export in that file. Check the export steps below.")
+        setFileError(
+          "Didn't find a supported export in that file. Pick your service under Works with for its step-by-step guide.",
+        )
       setLoaded(found)
     } catch (e) {
       setFileError(`Couldn't read that file: ${errorMessage(e)}`)

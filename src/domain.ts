@@ -26,7 +26,8 @@ export type ByKind<U extends { kind: string }> = { [K in U['kind']]: Extract<U, 
 export type Vendor = {
   name: string
   filePattern: RegExp
-  how: string
+  /** Site-relative path of the source's how-to page, e.g. `how-to/doordash/`. */
+  guide: string
   /** Throws a readable message on a malformed export; the page shows it on this vendor's section. */
   wrap: (files: Record<string, string>, year: number) => Slide[]
 }

@@ -422,6 +422,27 @@ main {
   color: var(--ink);
   font-weight: 700;
 }
+.chips li:has(> a) {
+  padding: 0;
+}
+.chips a {
+  display: flex;
+  font-weight: inherit;
+  gap: 0.35rem;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+}
+.chips a::after {
+  content: '→' / '';
+  transition: transform 150ms var(--ease-out);
+}
+.chips a:hover::after,
+.chips a:focus-visible::after {
+  transform: translateX(3px);
+}
+.chips a:focus-visible {
+  text-decoration: underline 3px;
+}
 
 .sample {
   margin: 0;
@@ -625,31 +646,6 @@ main {
   font-family: var(--font-display);
   font-size: 1.75rem;
   font-weight: 700;
-}
-
-.vendors {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: var(--s2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.vendors li {
-  display: grid;
-  gap: var(--s2);
-  align-content: start;
-  padding: var(--s3);
-  border-radius: var(--radius-l);
-  background: var(--surface);
-}
-.vendors h3 {
-  justify-self: start;
-  padding: 0.3rem 0.9rem;
-  border-radius: 999px;
-  background: var(--raised);
-  color: var(--ink);
-  font-size: 1.25rem;
 }
 
 .doc {

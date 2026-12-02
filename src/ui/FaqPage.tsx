@@ -2,7 +2,9 @@ import type { ReactNode } from 'react'
 
 import { analyticsOn } from '../analytics'
 import { year } from '../domain'
+import { vendors } from '../vendors'
 import { sourceNames, vendorNames } from '../vendors/names'
+import { GuideLinks } from './ExportGuide'
 
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(vendorNames)
@@ -39,8 +41,8 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     a: (
       <p>
         Ask the service for a copy of your data. It emails you a download link when the file is
-        ready. The steps for each service are under <a href={`${base}#how`}>Get your data</a>. Drop
-        the ZIP as it arrives. You don't need to unzip it. GitHub needs no export: type your handle.
+        ready. The guides for <GuideLinks vendors={vendors} /> show where to ask and which file to
+        drop. GitHub needs no export: type your handle.
       </p>
     ),
   },

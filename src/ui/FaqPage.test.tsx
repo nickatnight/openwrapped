@@ -37,11 +37,19 @@ test('the services answer lists every supported service', () => {
   expect(items.map((li) => li.textContent)).toEqual([...vendors.map((v) => v.name), 'GitHub'])
 })
 
-test('the FAQ points to the export steps and to the privacy page', () => {
+test('the FAQ points to each guide and to the privacy page', () => {
   render(<FaqPage />)
-  expect(within(answerTo('How do I get my data?')).getByRole('link').getAttribute('href')).toBe(
-    `${import.meta.env.BASE_URL}#how`,
-  )
+  const base = import.meta.env.BASE_URL
+  expect(
+    within(answerTo('How do I get my data?'))
+      .getAllByRole('link')
+      .map((a) => [a.textContent, a.getAttribute('href')]),
+  ).toEqual([
+    ['Netflix', `${base}how-to/netflix/`],
+    ['Uber', `${base}how-to/uber/`],
+    ['DoorDash', `${base}how-to/doordash/`],
+  ])
+  expect(answerTo('How do I get my data?').textContent).not.toMatch(/don't need to unzip/)
   expect(
     within(answerTo('What does the analytics collect?')).getByRole('link').getAttribute('href'),
   ).toBe(`${import.meta.env.BASE_URL}privacy/`)

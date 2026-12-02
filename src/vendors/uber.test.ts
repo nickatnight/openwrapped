@@ -197,12 +197,6 @@ test('uber shows Eats spend in the order currency and rejects a malformed one', 
   ).toThrow(/\$/)
 })
 
-test('the Uber export steps name the ZIP and both CSVs', () => {
-  expect(uber.how).toMatch(/ZIP/)
-  expect(uber.how).toContain('Rider/rider_lifetime_trips-0.csv')
-  expect(uber.how).toContain('Eats/eats_order_details-0.csv')
-})
-
 const ride = (at: string) => ({
   status: 'completed',
   begintrip_timestamp_local: at,

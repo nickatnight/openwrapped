@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react'
 
 import { year } from '../domain'
 import { vendors } from '../vendors'
-import { sourceNames } from '../vendors/names'
 import { DropZone } from './DropZone'
 import { ExportGuide } from './ExportGuide'
 import { HandleForm } from './HandleForm'
@@ -44,9 +43,14 @@ export default function App() {
           <div className="chips">
             <span>Works with</span>
             <ul>
-              {sourceNames.map((name) => (
-                <li key={name}>{name}</li>
+              {vendors.map((v) => (
+                <li key={v.name}>
+                  <a href={`${import.meta.env.BASE_URL}${v.guide}`} aria-label={`${v.name} guide`}>
+                    {v.name}
+                  </a>
+                </li>
               ))}
+              <li>GitHub</li>
             </ul>
           </div>
         </div>

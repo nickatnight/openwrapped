@@ -98,7 +98,7 @@ function eatsSlides(rows: Row[], year: number): Slide[] {
 export const uber: Vendor = {
   name: 'Uber',
   filePattern: /(rider_lifetime_trips|eats_order_details)[^/]*\.csv$/,
-  how: 'Uber app → Account → Privacy → Download your data (or myprivacy.uber.com). Drop the ZIP, or Rider/rider_lifetime_trips-0.csv for rides and Eats/eats_order_details-0.csv for Eats (either or both).',
+  guide: 'how-to/uber/',
   wrap(files, year) {
     const rows = (file: RegExp) =>
       Object.entries(files).flatMap(([path, text]) => (file.test(path) ? csv(text) : []))
