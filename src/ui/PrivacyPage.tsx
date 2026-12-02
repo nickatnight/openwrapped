@@ -11,6 +11,12 @@ const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(sourceNames
 function OptOut() {
   return (
     <>
+      <noscript>
+        <p>
+          Scripts are off in this browser, so your visits are never counted. There is nothing to
+          change.
+        </p>
+      </noscript>
       <p id={optOutIds.signal} hidden>
         Your browser asks sites not to track you (Do Not Track or Global Privacy Control), so your
         visits are never counted. There is nothing to change.
@@ -22,9 +28,7 @@ function OptOut() {
           Count my visits
         </label>
       </div>
-      <p id={optOutIds.status} role="status">
-        {optOutStatus(false)}
-      </p>
+      <p id={optOutIds.status}>{optOutStatus(false)}</p>
     </>
   )
 }

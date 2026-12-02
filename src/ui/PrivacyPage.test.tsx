@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import axe from 'axe-core'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { wireOptOut } from '../optOut'
+import { optOutIds, wireOptOut } from '../optOut'
 import { Layout } from './Layout'
 import { PrivacyPage } from './PrivacyPage'
 
@@ -90,9 +90,20 @@ test('before the script runs, the box shows the state most visitors get: ticked 
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   staticPage()
   expect(toggle().checked).toBe(true)
-  expect(screen.getByRole('status').textContent).toBe(
+  const status = document.getElementById(optOutIds.status)
+  expect(status?.textContent).toBe(
     'This browser is counted, with no cookies. Untick the box to stop.',
   )
+  // Not yet a live region, so the script's first write on load isn't announced.
+  expect(screen.queryByRole('status')).toBeNull()
+  wireOptOut(document)
+  expect(screen.getByRole('status')).toBe(status)
+})
+
+test('the privacy page has no axe violations before the script runs', async () => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
+  staticPage()
+  expect(await violations()).toEqual([])
 })
 
 test('opting out sticks across page loads and can be switched back', () => {

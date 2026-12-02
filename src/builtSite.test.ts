@@ -7,6 +7,7 @@ import { describe, expect, inject, test } from 'vitest'
 
 import { TEST_UMAMI_ID } from './builtSite.setup'
 import { cspFor } from './csp'
+import { optOutIds } from './optOut'
 
 const site = inject('builtSite')
 const pages = ['index.html', 'faq/index.html', 'privacy/index.html']
@@ -94,12 +95,28 @@ test.each(['faq/index.html', 'privacy/index.html'])(
   },
 )
 
-test("the built CSS is lowered for Vite's default browser targets, as before Astro", () => {
+const builtCss = () => {
   const assets = join(site.counted, '_astro')
-  const css = readdirSync(assets)
+  return readdirSync(assets)
     .filter((file) => file.endsWith('.css'))
     .map((file) => readFileSync(join(assets, file), 'utf8'))
     .join('')
+}
+
+test("the built CSS is lowered for Vite's default browser targets, as before Astro", () => {
   // Safari before 17 needs the prefix; an 'esnext' build drops it.
-  expect(css).toContain('-webkit-hyphens:auto')
+  expect(builtCss()).toContain('-webkit-hyphens:auto')
+})
+
+test('the home page holds a screen of space until the app mounts, so the static footer does not jump', () => {
+  expect(parse(site.counted, 'index.html').querySelector('#root')?.childNodes).toHaveLength(0)
+  expect(builtCss()).toContain('#root:empty{min-height:100vh}')
+})
+
+test('without scripts, the privacy page hides the box and says visits are not counted', () => {
+  const noscript = parse(site.counted, 'privacy/index.html').querySelector('noscript')
+  expect(noscript?.textContent).toContain('your visits are never counted')
+  expect(builtCss()).toContain(
+    `@media (scripting:none){#${optOutIds.choice},#${optOutIds.status}{display:none}`,
+  )
 })

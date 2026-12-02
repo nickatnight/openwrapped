@@ -32,5 +32,7 @@ export function wireOptOut(page: ParentNode) {
     status.textContent = optOutStatus(out, saved)
   }
   show(optedOut(), true)
+  // Only now, so the load-time text isn't announced; changes after a click are.
+  status.setAttribute('role', 'status')
   box.addEventListener('change', () => show(!box.checked, trySaveOptOut(!box.checked)))
 }

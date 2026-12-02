@@ -707,6 +707,17 @@ main {
   font-size: 0.9em;
 }
 
+/* Without scripts nothing is counted and the box can't save; the <noscript> note says so instead. */
+@media (scripting: none) {
+  #count-choice,
+  #count-status {
+    display: none;
+  }
+  .qa noscript p {
+    margin-bottom: 0;
+  }
+}
+
 .choice {
   display: flex;
   margin: 0 0 var(--s3);
@@ -748,6 +759,11 @@ main {
 }
 .choice input:focus-visible {
   outline: none;
+}
+
+/* The footer is static HTML; until the home page's app mounts, keep it below the fold so it doesn't jump. */
+#root:empty {
+  min-height: 100vh;
 }
 
 /* The light theme's focus blue is 2.85:1 on the ink footer; the dark theme's blue clears 3:1 on both footers. */

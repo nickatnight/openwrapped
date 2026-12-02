@@ -4,6 +4,9 @@ import '@fontsource-variable/dm-sans/wght.css'
 import '@fontsource-variable/fredoka/wght.css'
 import '../index.css'
 
+import dmSansLatin from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url'
+import fredokaLatin from '@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2?url'
+
 import { cspFor } from '../csp'
 import { Layout, type Page } from '../ui/Layout'
 
@@ -45,6 +48,9 @@ const imageAlt = 'OpenWrapped logo and wordmark with the tagline: Your year, wra
     <meta name="theme-color" content="#fff4f6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#1b1030" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+    {/* Text is static HTML now, so without these it paints in the fallback font and shifts on swap. */}
+    <link rel="preload" href={fredokaLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={dmSansLatin} as="font" type="font/woff2" crossorigin />
     <title>{title}</title>
   </head>
   <body>
