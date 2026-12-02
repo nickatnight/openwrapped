@@ -217,7 +217,7 @@ adding Hacker News, and again after its round 1 review fixes.
   wiring, 0.010 kB of that from the polish pass's clearer names and its spelled-out two-or-more rule, and 0.001 kB
   for the VideoStudio chunk's new hash in the index page's import (round 1 changed the renderer).
   Main before job 023 measured 88.721 + 2.057 kB on the same build; job 023's guide links in place of
-  the export cards took off 0.100 kB. The build without an ID is 0.008 kB smaller on both. Job 021 measured 91.0 kB, 68.7 kB of it React, React DOM and
+  the export cards took off 0.100 kB. The build without an ID is 0.012 kB smaller on both (job 027's measure; it was 0.008 kB for job 023). Job 021 measured 91.0 kB, 68.7 kB of it React, React DOM and
   Astro's React renderer. Job 024 moved the GitHub fetcher behind `import()`, beside the new GitLab one, and the
   index page came out 0.2 kB smaller. Job 022's image hero cards took off another 0.018 kB. Before Astro it was 88.3 kB, when the header, footer
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
