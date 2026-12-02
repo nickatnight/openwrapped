@@ -33,6 +33,15 @@ test('the request steps are ordered lists, for the web and for the app', () => {
   expect(request.textContent).toMatch(/emails? you/)
 })
 
+test("on the web, the guide links the Manage Account page DoorDash's privacy policy gives", () => {
+  render(<HowToDoorDash />)
+  expect(
+    within(section('Request your data'))
+      .getByRole('link', { name: 'Manage Account page' })
+      .getAttribute('href'),
+  ).toBe('https://www.doordash.com/consumer/privacy/manage_account')
+})
+
 test('the guide names the one file to drop', () => {
   render(<HowToDoorDash />)
   expect(section('What to drop').textContent).toContain('consumer_order_details.csv')

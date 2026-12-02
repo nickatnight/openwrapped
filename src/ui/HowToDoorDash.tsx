@@ -16,6 +16,11 @@ export function HowToDoorDash() {
           <li>Click Manage Account at the top right of your profile box.</li>
           <li>Select Request Archive and follow the steps.</li>
         </ol>
+        <p>
+          DoorDash's privacy policy also links straight to the{' '}
+          <a href="https://www.doordash.com/consumer/privacy/manage_account">Manage Account page</a>{' '}
+          for desktop.
+        </p>
         <h3>In the app</h3>
         <ol>
           <li>Go to your account.</li>
