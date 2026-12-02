@@ -212,12 +212,12 @@ Measured again 2026-12-02 in job 026 (the default soundtrack), for the index pag
   and page counting also ran in React. The `client:load` island costs 3.7 kB over mounting the app from a bundled script
   (87.3 kB): the inline loader, and 1.7 kB of chunks for the renderer and React split across more files. In return the
   app's HTML is rendered at build time and hydrated. The 91.1 kB cap is under "Tests and build".
-  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 68.160 kB, and a 0.7 kB
-    `fonts` chunk fetched beside it. Both load only after a drop or a lookup. Job 026 added 0.647 kB to main's
+  - Lazy, behind `React.lazy`: the `VideoStudio` chunk (renderer, encoder, mediabunny), 68.143 kB, and a 0.7 kB
+    `fonts` chunk fetched beside it. Both load only after a drop or a lookup. Job 026 added 0.630 kB to main's
     67.513 kB for the default beat's worker loader and the soundtrack fieldset. The 67.513 kB came from job 025's
     download name rule, end card heading fit and playhead reset, and its import of the `browser` chunk once the
     file reader moved out of the index page.
-  - Lazy, a module worker (job 026): the `soundtrack.worker` chunk, 1.504 kB, which composes the default beat. It
+  - Lazy, a module worker (job 026): the `soundtrack.worker` chunk, 1.493 kB, which composes the default beat. It
     imports nothing, and loads only when the studio mounts with the default beat selected. It was 2.129 kB before
     rework 1 dropped the card-change hits.
   - Lazy, behind `import()` in `src/vendors/handles.ts`: the `github` (1.690 kB) and `gitlab` (1.783 kB) lookup
