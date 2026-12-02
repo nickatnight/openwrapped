@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import axe from 'axe-core'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, assert, expect, test, vi } from 'vitest'
 
 import { optOutIds, wireOptOut } from '../optOut'
 import { Layout } from './Layout'
@@ -47,7 +47,7 @@ test('the privacy page names its date and how to reach a person', () => {
   expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
     'Privacy',
   ])
-  expect(screen.getByText(/last updated/i).textContent).toMatch(/1 December 2026/)
+  expect(screen.getByText(/last updated/i).textContent).toMatch(/2 December 2026/)
   for (const a of screen.getAllByRole('link', { name: 'support@openwrapped.com' }))
     expect(a.getAttribute('href')).toBe('mailto:support@openwrapped.com')
 })
@@ -59,6 +59,7 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
     'Who runs OpenWrapped',
     'Your files',
     'GitHub lookups',
+    'GitLab lookups',
     'Analytics',
     'Storage on your device',
     'Your choices',
@@ -84,6 +85,7 @@ test('without a website ID the page says nothing is counted and offers no switch
     'Who runs OpenWrapped',
     'Your files',
     'GitHub lookups',
+    'GitLab lookups',
     'Analytics',
     'Storage on your device',
     'Contact',
@@ -187,7 +189,31 @@ test('the privacy page says what a GitHub lookup sends, and that the policy allo
   expect(lookups).toMatch(/sees your IP address and that the request came from OpenWrapped/)
   expect(lookups).toMatch(/OpenWrapped doesn't store or count the handle/)
   expect(lookups).not.toMatch(/it's gone/)
-  expect(screen.getByText(/except GitHub's API,/)).toBeTruthy()
+  expect(screen.getByText(/except GitHub's and GitLab's APIs,/)).toBeTruthy()
+})
+
+test("the privacy page says what a GitLab lookup sends, to whom, and links GitLab's privacy statement", () => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
+  page()
+  const section = screen.getByRole('heading', {
+    level: 2,
+    name: 'GitLab lookups',
+  }).nextElementSibling
+  assert(section)
+  expect(section.textContent).toMatch(/gitlab\.com/)
+  expect(section.textContent).toMatch(
+    /only the username, the number GitLab gives the account, and the year/,
+  )
+  expect(section.textContent).toMatch(/no cookies/)
+  expect(section.textContent).toMatch(
+    /sees your IP address and that the request came from OpenWrapped/,
+  )
+  expect(section.textContent).toMatch(/OpenWrapped doesn't store or count the username/)
+  expect(
+    within(section as HTMLElement)
+      .getByRole('link', { name: "GitLab's privacy statement" })
+      .getAttribute('href'),
+  ).toBe('https://about.gitlab.com/privacy/')
 })
 
 test('the footer names GitHub and GitLab among the services OpenWrapped is not affiliated with', () => {
