@@ -182,7 +182,9 @@ test('a year with no pushes, merge requests or issues gives no slides', () => {
   expect(gitlabSlides(activity({ pushes: [], mergeRequests: 0, issues: 0 }))).toEqual([])
 })
 
-type Reply = { status: number; body?: unknown; raw?: string } | 'offline'
+type Reply =
+  | { status: number; body?: unknown; raw?: string; headers?: Record<string, string> }
+  | 'offline'
 
 function stubFetch(answer: (url: URL) => Reply) {
   const calls: { url: string; init: RequestInit }[] = []
@@ -190,7 +192,10 @@ function stubFetch(answer: (url: URL) => Reply) {
     calls.push({ url, init })
     const reply = answer(new URL(url))
     if (reply === 'offline') throw new TypeError('Failed to fetch')
-    return new Response(reply.raw ?? JSON.stringify(reply.body ?? []), { status: reply.status })
+    return new Response(reply.raw ?? JSON.stringify(reply.body ?? []), {
+      status: reply.status,
+      headers: reply.headers,
+    })
   }
   return { get, calls }
 }
@@ -379,7 +384,7 @@ test('every URL a lookup requests is under the users API and carries only the us
 
 test.each([
   [401, 'GitLab now needs a sign-in for this lookup.'],
-  [429, "GitLab's limit for signed-out lookups was hit. Try again in a minute."],
+  [429, "GitLab's limit for signed-out lookups was hit. Try again later."],
   [502, 'GitLab answered 502.'],
 ])('a %i on the user lookup is reported and asks for no events', async (status, message) => {
   const { get, calls } = stubFetch(() => ({ status, body: { message: 'x' } }))
@@ -387,14 +392,43 @@ test.each([
   expect(calls).toHaveLength(1)
 })
 
-test('a 429 on an event page says the signed-out limit was hit', async () => {
+// Headers as gitlab.com sent them on 2026-12-02, when its hourly per-IP limit for signed-out traffic was hit.
+const throttled = (retryAfter?: string) => ({
+  status: 429,
+  body: { message: 'Retry later' },
+  headers: {
+    ...(retryAfter !== undefined && { 'Retry-After': retryAfter }),
+    'RateLimit-Name': 'unauthenticated_traffic_per_ip',
+    'RateLimit-ResetTime': 'Wed, 02 Dec 2026 09:00:00 GMT',
+  },
+})
+
+test('a 429 on an event page says the signed-out limit was hit and how long GitLab asks to wait', async () => {
   const { get } = stubFetch((url) =>
-    url.pathname === '/api/v4/users'
-      ? { status: 200, body: gitlabUser }
-      : { status: 429, body: { message: '429 Too Many Requests' } },
+    url.pathname === '/api/v4/users' ? { status: 200, body: gitlabUser } : throttled('2627'),
   )
   await expect(fetchGitlab(handle('stanhu'), 2026, get)).rejects.toThrow(
-    "GitLab's limit for signed-out lookups was hit. Try again in a minute.",
+    "GitLab's limit for signed-out lookups was hit. Try again in about 44 minutes.",
+  )
+})
+
+test.each([
+  ['2627', 'Try again in about 44 minutes.'],
+  ['61', 'Try again in about 2 minutes.'],
+  ['60', 'Try again in a minute.'],
+  ['59', 'Try again in a minute.'],
+  ['0', 'Try again in a minute.'],
+  [undefined, 'Try again later.'],
+  ['', 'Try again later.'],
+  ['soon', 'Try again later.'],
+  ['-5', 'Try again later.'],
+  ['1.5', 'Try again later.'],
+  ['Wed, 02 Dec 2026 09:00:00 GMT', 'Try again later.'],
+  ['9'.repeat(400), 'Try again later.'],
+])('a 429 with Retry-After %j says: %s', async (retryAfter, wait) => {
+  const { get } = stubFetch(() => throttled(retryAfter))
+  await expect(fetchGitlab(handle('stanhu'), 2026, get)).rejects.toThrow(
+    `GitLab's limit for signed-out lookups was hit. ${wait}`,
   )
 })
 

@@ -1058,7 +1058,7 @@ test.each([
   [
     'a rate limit',
     { status: 429 },
-    "GitLab's limit for signed-out lookups was hit. Try again in a minute.",
+    "GitLab's limit for signed-out lookups was hit. Try again later.",
   ],
 ])('a GitLab lookup with %s shows the error in the form', async (_, failure, message) => {
   stubGitlab(failure)

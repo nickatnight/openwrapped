@@ -85,9 +85,9 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
           the year, the cards come from your latest 1,000 pushes.
         </p>
         <p>
-          GitLab limits how much signed-out visitors can ask from one IP address. A lookup takes 5
-          requests for most people and up to 33 for a very busy year. If you hit the limit, wait and
-          try again.
+          GitLab limits how much signed-out visitors can ask from one IP address each hour. A lookup
+          takes 5 requests for most people and up to 33 for a very busy year. If you hit the limit,
+          try again later.
         </p>
       </>
     ),
