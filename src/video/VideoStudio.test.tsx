@@ -93,7 +93,7 @@ const studio = () => (
   </main>
 )
 const upload = (name: string) =>
-  fireEvent.change(screen.getByLabelText(/^Soundtrack/), {
+  fireEvent.change(screen.getByLabelText('Choose audio'), {
     target: { files: [new File(['ID3'], name, { type: 'audio/mpeg' })] },
   })
 const violations = async () =>
@@ -201,4 +201,29 @@ test('the beat is made in a worker: Export waits for it, and a reply for replace
   expect(await exportedAudio()).toMatchObject({
     options: { length: Math.ceil(totalDuration(buildScenes('Uber', 2026, longer)) * 48000) },
   })
+})
+
+test('the soundtrack line says what plays, and focus stays on a soundtrack button', async () => {
+  render(studio())
+  const status = screen.getByRole('status')
+  const focusAndClick = (name: string) => {
+    const button = screen.getByRole('button', { name })
+    button.focus()
+    fireEvent.click(button)
+  }
+  expect(status.textContent).toBe('Default beat')
+
+  focusAndClick('Remove Default beat')
+  expect(status.textContent).toBe('None. The video is silent.')
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Use default beat' }))
+
+  focusAndClick('Use default beat')
+  expect(status.textContent).toBe('Default beat')
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove Default beat' }))
+
+  upload('song.mp3')
+  await screen.findByRole('button', { name: 'Remove song.mp3' })
+  expect(status.textContent).toBe('song.mp3')
+  focusAndClick('Use default beat')
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Remove Default beat' }))
 })

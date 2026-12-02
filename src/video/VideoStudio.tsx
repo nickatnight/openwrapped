@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 
 import type { Slide } from '../domain'
 import { glyphsDrawn } from './fonts'
@@ -43,6 +43,7 @@ export function VideoStudio({
   const [error, setError] = useState('')
   const render = useMemo(() => createRenderer(scenes, format), [scenes, format])
   const soundtrack = useSoundtrack(setError, scenes)
+  const firstSoundtrackButton = useRef<HTMLButtonElement>(null)
   const fontText = useMemo(() => glyphsDrawn(scenes), [scenes])
   const { canvas, playing, toggle, pause } = usePlayback(render, duration, soundtrack.play, {
     posterTime: scenes[0].duration / 2,
@@ -109,37 +110,53 @@ export function VideoStudio({
             ))}
           </select>
         </label>
-        <label className="field file">
-          <span>Soundtrack (optional)</span>
-          <input
-            className="visually-hidden"
-            type="file"
-            accept="audio/*"
-            onChange={(e) => soundtrack.load(e.target.files?.[0])}
-            disabled={busy}
-          />
-          <span className="button secondary">Choose audio</span>
-        </label>
-        {soundtrack.name && (
-          <button
-            type="button"
-            className="button secondary"
-            onClick={soundtrack.remove}
-            disabled={busy}
-          >
-            Remove {soundtrack.name}
-          </button>
-        )}
-        {soundtrack.canPickDefault && (
-          <button
-            type="button"
-            className="button secondary"
-            onClick={soundtrack.pickDefault}
-            disabled={busy}
-          >
-            Use default beat
-          </button>
-        )}
+        <fieldset className="field soundtrack">
+          <legend>Soundtrack</legend>
+          <p className="soundtrack-now" role="status">
+            {soundtrack.name ?? 'None. The video is silent.'}
+          </p>
+          <div className="actions">
+            <label className="file">
+              <input
+                className="visually-hidden"
+                type="file"
+                accept="audio/*"
+                onChange={(e) => {
+                  void soundtrack.load(e.target.files?.[0])
+                  e.target.value = ''
+                }}
+                disabled={busy}
+              />
+              <span className="button secondary">Choose audio</span>
+            </label>
+            {/* One button swaps between Remove and Use default beat, so focus stays on it. */}
+            {(soundtrack.name || soundtrack.canPickDefault) && (
+              <button
+                ref={firstSoundtrackButton}
+                type="button"
+                className="button secondary"
+                onClick={soundtrack.name ? soundtrack.remove : soundtrack.pickDefault}
+                aria-label={soundtrack.name ? `Remove ${soundtrack.name}` : undefined}
+                disabled={busy}
+              >
+                {soundtrack.name ? 'Remove' : 'Use default beat'}
+              </button>
+            )}
+            {soundtrack.name && soundtrack.canPickDefault && (
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => {
+                  soundtrack.pickDefault()
+                  firstSoundtrackButton.current?.focus()
+                }}
+                disabled={busy}
+              >
+                Use default beat
+              </button>
+            )}
+          </div>
+        </fieldset>
       </div>
     </div>
   )
