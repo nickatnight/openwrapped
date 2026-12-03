@@ -103,7 +103,7 @@ export function HowToHackerNews() {
           zone, so a post in the first or last hours of the year can count toward the year before or
           after.
         </p>
-        <h3>"Hacker News Search's limit for lookups was hit."</h3>
+        <h3>"Hacker News Search limits lookups, and the limit is used up."</h3>
         <p>
           Too many requests came from your IP address this hour, perhaps from other people on your
           network. Try again later.

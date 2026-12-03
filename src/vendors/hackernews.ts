@@ -85,7 +85,8 @@ const api = 'https://hn.algolia.com/api/v1/search_by_date'
 const perPage = 1000
 const maxPages = 5
 
-const unreadable = () => new Error("Hacker News Search sent an answer this page can't read.")
+const unreadable = () =>
+  new Error("Hacker News Search sent an answer this page can't read. Try again later.")
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 const isCount = (v: unknown): v is number =>
   typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
@@ -142,15 +143,19 @@ export async function fetchHackerNews(
           signal: stop.signal,
         })
       } catch {
-        throw new Error("Couldn't reach Hacker News Search.")
+        throw new Error("Couldn't reach Hacker News Search. Check your connection and try again.")
       }
       if (res.status === 403 || res.status === 429)
-        throw new Error("Hacker News Search's limit for lookups was hit. Try again later.")
-      if (!res.ok) throw new Error(`Hacker News Search answered ${res.status}.`)
+        throw new Error(
+          'Hacker News Search limits lookups, and the limit is used up. Try again later.',
+        )
+      if (!res.ok)
+        throw new Error(`Hacker News Search answered with error ${res.status}. Try again later.`)
       try {
         return await res.json()
       } catch {
-        if (stop.signal.aborted) throw new Error("Couldn't reach Hacker News Search.")
+        if (stop.signal.aborted)
+          throw new Error("Couldn't reach Hacker News Search. Check your connection and try again.")
         throw unreadable()
       }
     } finally {
@@ -204,7 +209,7 @@ export async function fetchHackerNews(
     throw new Error(
       ever
         ? `No Hacker News stories or comments by ${handle} in ${year}.`
-        : `No Hacker News user named ${handle}. Usernames are case-sensitive.`,
+        : `No Hacker News user named ${handle}. Usernames are case-sensitive, so check the capitals.`,
     )
   }
   return hackerNewsSlides({ stories, comments })

@@ -321,7 +321,7 @@ test('events are read with the id GitLab returns, whatever letter case was typed
 test('an unknown user says so and asks for no events', async () => {
   const { get, calls } = gitlab({ user: [] })
   await expect(fetchGitlab(handle('nobody-here'), 2026, get)).rejects.toThrow(
-    'No GitLab user named nobody-here.',
+    'No GitLab user named nobody-here. Check the spelling.',
   )
   expect(calls).toHaveLength(1)
 })
@@ -427,8 +427,8 @@ test('every URL a lookup requests is under the users API and carries only the us
 
 test.each([
   [401, 'GitLab now needs a sign-in for this lookup.'],
-  [429, "GitLab's limit for signed-out lookups was hit. Try again later."],
-  [502, 'GitLab answered 502.'],
+  [429, 'GitLab limits lookups without a sign-in, and the limit is used up. Try again later.'],
+  [502, 'GitLab answered with error 502. Try again later.'],
 ])('a %i on the user lookup is reported and asks for no events', async (status, message) => {
   const { get, calls } = stubFetch(() => ({ status, body: { message: 'x' } }))
   await expect(fetchGitlab(handle('stanhu'), 2026, get)).rejects.toThrow(message)
@@ -437,13 +437,15 @@ test.each([
 
 test('a network failure says GitLab could not be reached', async () => {
   const { get } = stubFetch(() => 'offline')
-  await expect(fetchGitlab(handle('stanhu'), 2026, get)).rejects.toThrow("Couldn't reach GitLab.")
+  await expect(fetchGitlab(handle('stanhu'), 2026, get)).rejects.toThrow(
+    "Couldn't reach GitLab. Check your connection and try again.",
+  )
 })
 
 test('an answer that is not JSON is reported as unreadable, not as a parser error', async () => {
   const { get } = stubFetch(() => ({ status: 200, raw: '<html>Sign in</html>' }))
   await expect(fetchGitlab(handle('stanhu'), 2026, get)).rejects.toThrow(
-    "GitLab sent an answer this page can't read.",
+    "GitLab sent an answer this page can't read. Try again later.",
   )
 })
 
@@ -475,7 +477,7 @@ test.each([
 ])('%s is reported as an answer the page cannot read', async (_, user, streams) => {
   const { get } = gitlab({ user, ...(streams as Record<string, Pages>) })
   await expect(fetchGitlab(handle('stanhu'), 2026, get)).rejects.toThrow(
-    "GitLab sent an answer this page can't read.",
+    "GitLab sent an answer this page can't read. Try again later.",
   )
 })
 
@@ -493,7 +495,7 @@ test('a request GitLab never answers gives up after 15 seconds and says GitLab c
     const calls: RequestInit[] = []
     const lookup = expect(
       fetchGitlab(handle('stanhu'), 2026, hangsUntilAborted(calls)),
-    ).rejects.toThrow("Couldn't reach GitLab.")
+    ).rejects.toThrow("Couldn't reach GitLab. Check your connection and try again.")
     await vi.advanceTimersByTimeAsync(14_999)
     expect(calls[0]?.signal?.aborted).toBe(false)
     await vi.advanceTimersByTimeAsync(1)
@@ -514,7 +516,7 @@ test('an answer whose body stalls past 15 seconds says GitLab could not be reach
         }),
       )
     const lookup = expect(fetchGitlab(handle('stanhu'), 2026, stallsBody)).rejects.toThrow(
-      "Couldn't reach GitLab.",
+      "Couldn't reach GitLab. Check your connection and try again.",
     )
     await vi.advanceTimersByTimeAsync(15_000)
     await lookup
@@ -532,7 +534,9 @@ test('the first failing stream stops the others: requests in flight are cancelle
     url.includes('action=pushed')
       ? Promise.resolve(new Response('{}', { status: 502 }))
       : get(url, init)
-  await expect(fetchGitlab(handle('stanhu'), 2026, failing)).rejects.toThrow('GitLab answered 502.')
+  await expect(fetchGitlab(handle('stanhu'), 2026, failing)).rejects.toThrow(
+    'GitLab answered with error 502. Try again later.',
+  )
   await new Promise((resolve) => setTimeout(resolve, 0))
   expect(calls.filter((c) => c.url.includes('page=2'))).toEqual([])
   expect(calls.every((c) => c.init.signal?.aborted)).toBe(true)

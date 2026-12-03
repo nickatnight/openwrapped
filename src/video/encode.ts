@@ -28,12 +28,12 @@ export async function exportMp4({ render, duration, format, audio, onProgress }:
   const { w, h } = format
   // shortcut: WebCodecs only, no MediaRecorder fallback; add one if browsers without VideoEncoder matter.
   if (typeof VideoEncoder === 'undefined')
-    throw new Error("This browser can't encode video. Try a recent Chrome, Edge or Safari.")
+    throw new Error("This browser can't make video files. Try a recent Chrome, Edge or Safari.")
   const videoCodec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], {
     width: w,
     height: h,
   })
-  if (!videoCodec) throw new Error(`This browser can't encode ${w}×${h} video.`)
+  if (!videoCodec) throw new Error(`This browser can't make a ${w}×${h} video. Try another size.`)
   const audioCodec =
     audio &&
     (await getFirstEncodableAudioCodec(['aac', 'opus'], {
@@ -41,7 +41,7 @@ export async function exportMp4({ render, duration, format, audio, onProgress }:
       sampleRate: SAMPLE_RATE,
     }))
   if (audio && !audioCodec)
-    throw new Error("This browser can't encode audio. Remove the soundtrack to export.")
+    throw new Error("This browser can't make the audio track. Remove the soundtrack to export.")
 
   let mixed: AudioBuffer | null = null
   if (audio) {
@@ -76,6 +76,6 @@ export async function exportMp4({ render, duration, format, audio, onProgress }:
     throw e
   }
   const { buffer } = output.target
-  if (!buffer) throw new Error('The video encoder returned no data.')
+  if (!buffer) throw new Error('This browser made an empty video. Try exporting again.')
   return new Blob([buffer], { type: 'video/mp4' })
 }

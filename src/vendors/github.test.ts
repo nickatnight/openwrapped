@@ -272,7 +272,9 @@ test('a rate limit on a later commit page keeps the pages that arrived and says 
 test('any other failure on a later commit page still fails the lookup', async () => {
   const full = { total: 1234, items: fullPage() }
   const { get } = github([full, { status: 502 }, full, full, full])
-  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow('GitHub answered 502.')
+  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
+    'GitHub answered with error 502. Try again later.',
+  )
 })
 
 test('commit pages stop once the total is reached, without asking for an empty page', async () => {
@@ -298,7 +300,7 @@ test('an unknown user says so and spends no search requests', async () => {
     body: { message: 'Validation Failed', errors: [{ code: 'invalid' }] },
   }))
   await expect(fetchGithub(handle('nobody-here'), 2026, get)).rejects.toThrow(
-    'No GitHub user named nobody-here.',
+    'No GitHub user named nobody-here. Check the spelling.',
   )
   expect(calls).toHaveLength(1)
 })
@@ -306,7 +308,7 @@ test('an unknown user says so and spends no search requests', async () => {
 test('a user search that finds no one also says there is no such user', async () => {
   const { get, calls } = stubFetch(() => ({ status: 200, body: found() }))
   await expect(fetchGithub(handle('nobody-here'), 2026, get)).rejects.toThrow(
-    'No GitHub user named nobody-here.',
+    'No GitHub user named nobody-here. Check the spelling.',
   )
   expect(calls).toHaveLength(1)
 })
@@ -318,7 +320,7 @@ test.each([403, 429])('a %i from GitHub says the signed-out limit was hit', asyn
       : { status, body: { message: 'API rate limit exceeded' } },
   )
   await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
-    "GitHub's limit for signed-out lookups was hit. Try again in a minute.",
+    'GitHub limits lookups without a sign-in, and the limit is used up. Try again in a minute.',
   )
 })
 
@@ -328,7 +330,7 @@ test('a rate limit on the user request spends no search requests', async () => {
     body: { message: 'API rate limit exceeded' },
   }))
   await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
-    "GitHub's limit for signed-out lookups was hit. Try again in a minute.",
+    'GitHub limits lookups without a sign-in, and the limit is used up. Try again in a minute.',
   )
   expect(calls.map((c) => c.url)).toEqual([
     'https://api.github.com/search/users?q=user:octocat&per_page=1',
@@ -337,12 +339,16 @@ test('a rate limit on the user request spends no search requests', async () => {
 
 test('any other failing status is named', async () => {
   const { get } = stubFetch(() => ({ status: 502 }))
-  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow('GitHub answered 502.')
+  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
+    'GitHub answered with error 502. Try again later.',
+  )
 })
 
 test('a network failure says GitHub could not be reached', async () => {
   const { get } = stubFetch(() => 'offline')
-  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow("Couldn't reach GitHub.")
+  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
+    "Couldn't reach GitHub. Check your connection and try again.",
+  )
 })
 
 test.each([
@@ -375,14 +381,14 @@ test.each([
       : { status: 200, body: url.includes('commits') ? commitsBody : issueCount(0) },
   )
   await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
-    "GitHub sent an answer this page can't read.",
+    "GitHub sent an answer this page can't read. Try again later.",
   )
 })
 
 test('an answer that is not JSON is reported as unreadable, not as a parser error', async () => {
   const { get } = stubFetch(() => ({ status: 200, raw: '<html>Unicorn!</html>' }))
   await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
-    "GitHub sent an answer this page can't read.",
+    "GitHub sent an answer this page can't read. Try again later.",
   )
 })
 
@@ -408,7 +414,7 @@ test('a request GitHub never answers gives up after 15 seconds and says GitHub c
         init.signal?.addEventListener('abort', () => reject(init.signal?.reason))
       })
     await expect(fetchGithub(handle('octocat'), 2026, hangsUntilAborted)).rejects.toThrow(
-      "Couldn't reach GitHub.",
+      "Couldn't reach GitHub. Check your connection and try again.",
     )
     expect(timeout).toHaveBeenCalledWith(15_000)
   } finally {

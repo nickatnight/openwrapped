@@ -516,7 +516,7 @@ test('export waits for the fonts that cover its text before it starts', async ()
     await new Promise((r) => setTimeout(r, 20))
     expect(screen.queryByRole('alert')).toBeNull()
     fontsLoaded()
-    expect((await screen.findByRole('alert')).textContent).toMatch(/can't encode video/)
+    expect((await screen.findByRole('alert')).textContent).toMatch(/can't make video files/)
   } finally {
     Reflect.deleteProperty(document, 'fonts')
   }
@@ -789,7 +789,7 @@ test('an invalid handle says why under the field and asks GitHub nothing', () =>
   const message = field.getAttribute('aria-describedby')
   assert(message)
   expect(document.getElementById(message)?.textContent).toMatch(
-    /letters, digits and single hyphens/,
+    /letters, digits and hyphens. It can't start or end with a hyphen, or have two hyphens in a row/,
   )
   expect(fetch).not.toHaveBeenCalled()
 })
@@ -820,11 +820,13 @@ test('a lookup error shows in the form, under the field it is about', async () =
   render(<App holds={holds()} />)
   lookUp('octocat')
   const alert = await screen.findByRole('alert')
-  expect(alert.textContent).toBe('No GitHub user named octocat.')
+  expect(alert.textContent).toBe('No GitHub user named octocat. Check the spelling.')
   expect(alert.closest('form')).toBeTruthy()
   const described = screen.getByLabelText('GitHub handle').getAttribute('aria-describedby')
   assert(described)
-  expect(document.getElementById(described)?.textContent).toBe('No GitHub user named octocat.')
+  expect(document.getElementById(described)?.textContent).toBe(
+    'No GitHub user named octocat. Check the spelling.',
+  )
 })
 
 test('a lookup error is scrolled into view, since the form can sit at the fold', async () => {
@@ -842,7 +844,9 @@ test('a failed lookup after a good one keeps the earlier GitHub wrap and shows t
   await screen.findByText('octocat/Hello-World')
   stubGithub({ userStatus: 422 })
   lookUp('nobody-here')
-  expect((await screen.findByRole('alert')).textContent).toBe('No GitHub user named nobody-here.')
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'No GitHub user named nobody-here. Check the spelling.',
+  )
   expect(screen.getByText('octocat/Hello-World')).toBeTruthy()
 })
 
@@ -868,7 +872,9 @@ test('typing while a lookup runs still shows the error it ends with', async () =
   })
   await waitFor(() => expect(fetch).toHaveBeenCalled())
   answer(new Response('{}', { status: 422 }))
-  expect((await screen.findByRole('alert')).textContent).toBe('No GitHub user named octocat.')
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'No GitHub user named octocat. Check the spelling.',
+  )
 })
 
 test('a file error shows directly below the drop zone', async () => {
@@ -897,13 +903,17 @@ test('typing after a refused handle clears the error until the next submit', () 
 })
 
 test.each([
-  ['an unknown user', { userStatus: 422 }, 'No GitHub user named octocat.'],
+  ['an unknown user', { userStatus: 422 }, 'No GitHub user named octocat. Check the spelling.'],
   [
     'a rate limit',
     { searchStatus: 403 },
-    "GitHub's limit for signed-out lookups was hit. Try again in a minute.",
+    'GitHub limits lookups without a sign-in, and the limit is used up. Try again in a minute.',
   ],
-  ['a network failure', { offline: true }, "Couldn't reach GitHub."],
+  [
+    'a network failure',
+    { offline: true },
+    "Couldn't reach GitHub. Check your connection and try again.",
+  ],
 ])('%s is reported as an alert and the dropped-file wraps stay', async (_, failure, message) => {
   render(<App holds={holds()} />)
   fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
@@ -1144,7 +1154,7 @@ test('a refused GitLab username says why in GitLab terms and asks nothing', () =
   const field = screen.getByLabelText('GitLab username')
   expect(field.getAttribute('aria-invalid')).toBe('true')
   expect(screen.getByRole('alert').textContent).toBe(
-    "A GitLab username is up to 255 letters, digits, underscores, hyphens and dots. It doesn't start with a hyphen or end with a dot, .git or .atom.",
+    "A GitLab username has up to 255 letters, digits, underscores, hyphens and dots. It can't start with a hyphen, or end with a dot, .git or .atom.",
   )
   lookUp('  ', 'GitLab username')
   expect(screen.getByRole('alert').textContent).toBe('Type your GitLab username.')
@@ -1188,11 +1198,11 @@ test('a GitLab lookup in progress is announced by name, and the source stays put
 })
 
 test.each([
-  ['an unknown user', { users: [] }, 'No GitLab user named stanhu.'],
+  ['an unknown user', { users: [] }, 'No GitLab user named stanhu. Check the spelling.'],
   [
     'a rate limit',
     { status: 429 },
-    "GitLab's limit for signed-out lookups was hit. Try again later.",
+    'GitLab limits lookups without a sign-in, and the limit is used up. Try again later.',
   ],
 ])('a GitLab lookup with %s shows the error in the form', async (_, failure, message) => {
   stubGitlab(failure)
@@ -1310,13 +1320,13 @@ test.each([
   [
     'an unknown user',
     { quiet: true, everPosted: 0 },
-    'No Hacker News user named tptacek. Usernames are case-sensitive.',
+    'No Hacker News user named tptacek. Usernames are case-sensitive, so check the capitals.',
   ],
   ['a quiet year', { quiet: true }, 'No Hacker News stories or comments by tptacek in 2026.'],
   [
     'a rate limit',
     { status: 429 },
-    "Hacker News Search's limit for lookups was hit. Try again later.",
+    'Hacker News Search limits lookups, and the limit is used up. Try again later.',
   ],
 ])('a Hacker News lookup with %s shows the error in the form', async (_, failure, message) => {
   stubHackerNews(failure)
