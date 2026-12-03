@@ -24,8 +24,8 @@ Wrapped-style recaps, as an MP4 video and PNG cards, made from your own data exp
 
 Each file-based source has a guide that says how to request the export, which file to drop, and what the wrap reads
 from it: [Netflix](https://openwrapped.com/how-to/netflix/), [Uber](https://openwrapped.com/how-to/uber/) and
-[DoorDash](https://openwrapped.com/how-to/doordash/). Each guide, Hacker News's and Bluesky's included, shows an example card
-from its wrap. The "Works with" list on the home page and the FAQ's list of services link to them.
+[DoorDash](https://openwrapped.com/how-to/doordash/). Each guide, Hacker News's and Bluesky's included, shows an example
+card from its wrap. The "Works with" list on the home page and the FAQ's list of services link to them.
 
 ## Privacy
 
