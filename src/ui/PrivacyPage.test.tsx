@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import axe from 'axe-core'
 import { afterEach, assert, expect, test, vi } from 'vitest'
 
+import { cspFor } from '../csp'
 import { optOutIds, wireOptOut } from '../optOut'
 import { Layout } from './Layout'
 import { PrivacyPage } from './PrivacyPage'
@@ -29,7 +30,8 @@ const setDoNotTrack = (value: string | null) =>
 const setGlobalPrivacyControl = (value: boolean | undefined) =>
   Object.defineProperty(navigator, 'globalPrivacyControl', { value, configurable: true })
 const violations = async () =>
-  (await axe.run(document.body)).violations.map(
+  // jsdom never loads the clip, so axe's media preload would wait out its 10s timeout.
+  (await axe.run(document.body, { preload: { assets: ['cssom'] } })).violations.map(
     (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
   )
 
@@ -64,6 +66,7 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   page()
   expect(headings()).toEqual([
+    'What leaves this tab',
     'Who runs OpenWrapped',
     'Your files',
     'GitHub lookups',
@@ -99,6 +102,7 @@ test('without a website ID the page says nothing is counted and offers no switch
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   page()
   expect(headings()).toEqual([
+    'What leaves this tab',
     'Who runs OpenWrapped',
     'Your files',
     'GitHub lookups',
@@ -273,4 +277,37 @@ test('who runs OpenWrapped names Spotify and every source as not affiliated, and
   expect(section.textContent).toMatch(
     /not affiliated with Spotify, Netflix, Uber, DoorDash, GitHub, GitLab, or Hacker News\. Wrapped® is a registered trademark of Spotify AB\. Questions about/,
   )
+})
+
+test.each([
+  ['on', '00000000-0000-4000-8000-000000000000'],
+  ['off', ''],
+])('with counting %s, the page shows its own connect-src, one source per row', (_, id) => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', id)
+  page()
+  const fragment = screen.getByText(/the only servers it may talk to/).closest('figure')
+  assert(fragment)
+  const rows = within(fragment)
+    .getAllByRole('listitem')
+    .map((li) => li.textContent)
+  expect(['connect-src', ...rows].join(' ')).toBe(cspFor(id)[1])
+})
+
+test.each([
+  ['on', '00000000-0000-4000-8000-000000000000', /to the page counter/],
+  ['off', '', /^Nothing\. No page on this site is counted\.$/],
+])('with counting %s, What leaves this tab says what each action sends', (_, id, opening) => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', id)
+  page()
+  const picker = screen.getByRole('group', { name: 'Pick what you do on the site' })
+  const radios = within(picker).getAllByRole<HTMLInputElement>('radio')
+  expect(radios.map((r) => r.checked)).toEqual([true, false, false, false, false])
+  const answers = [...picker.querySelectorAll('.answer')].map((a) => a.textContent ?? '')
+  expect(answers.slice(0, 4)).toEqual([
+    'Nothing. Your browser reads it here and makes the video and cards here.',
+    'The handle and the year, to api.github.com.',
+    'The username, its account number and the year, to gitlab.com.',
+    "The username and the year's start and end, to hn.algolia.com.",
+  ])
+  expect(answers[4]).toMatch(opening)
 })

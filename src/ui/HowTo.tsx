@@ -36,6 +36,26 @@ function endText(name: SampleName) {
     .join('; ')
 }
 
+/** `text` with a line-break opportunity after each `separator`, so a long name never breaks inside a word. */
+export function breakAfter(text: string, separator: string) {
+  let at = 0
+  return text.split(separator).map((part) => {
+    const start = at
+    at += part.length + separator.length
+    return (
+      <Fragment key={start}>
+        {start > 0 && (
+          <>
+            {separator}
+            <wbr />
+          </>
+        )}
+        {part}
+      </Fragment>
+    )
+  })
+}
+
 export function WrapButton() {
   return (
     <a className="button primary" href={base}>
@@ -103,7 +123,7 @@ export function GuideHero({
   lede: string
 }) {
   return (
-    <div className="guide-hero">
+    <div className="doc-hero">
       <DocTitle lines={title} slot={<Clip name={name} />} />
       <p className="lede">{lede}</p>
       <WrapButton />
@@ -122,7 +142,7 @@ export function Section({
   /** The picture or fragment that proves the section, beside or under its text. */
   proof?: ReactNode
   /** How the section is composed, when not as a heading beside its text. */
-  shape?: 'statement' | 'columns' | 'close'
+  shape?: 'statement' | 'columns' | 'close' | 'split'
 }) {
   return (
     <section className={shape ? `qa ${shape}` : 'qa'}>
@@ -190,17 +210,7 @@ export function ExportProof({
               <tr>
                 {columns.map((c) => (
                   <th key={c} scope="col" className={classOf(c)}>
-                    {c.split('_').map((part, i) => (
-                      // Long names break after an underscore, never inside a word.
-                      <Fragment key={part}>
-                        {i > 0 && (
-                          <>
-                            _<wbr />
-                          </>
-                        )}
-                        {part}
-                      </Fragment>
-                    ))}
+                    {breakAfter(c, '_')}
                   </th>
                 ))}
                 {more && (

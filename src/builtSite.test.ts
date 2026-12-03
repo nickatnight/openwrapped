@@ -95,6 +95,16 @@ describe.each([
     },
   )
 
+  test('the privacy page shows the connect-src its own policy carries', () => {
+    const shown = [...parse(dir, 'privacy/index.html').querySelectorAll('.connect li')].map(
+      (li) => li.textContent,
+    )
+    const connect = policy(dir, 'privacy/index.html').directives.find((d) =>
+      d.startsWith('connect-src '),
+    )
+    expect(['connect-src', ...shown].join(' ')).toBe(connect)
+  })
+
   test.each(pages)('%s puts the CSP before every script and stylesheet it governs', (file) => {
     const head = parse(dir, file).head
     const before = [...head.children].slice(

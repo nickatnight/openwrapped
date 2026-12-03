@@ -757,33 +757,33 @@ main {
   height: 100%;
   object-fit: cover;
 }
-.guide-hero {
+.doc-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s3) var(--s5);
   align-items: end;
   padding-bottom: var(--s4);
 }
-.guide-hero h1 {
+.doc-hero h1 {
   margin-bottom: var(--s2);
 }
-.guide-hero .lede {
+.doc-hero .lede {
   max-width: 34ch;
   margin: 0;
   font-size: var(--text-title);
   line-height: 1.25;
 }
-.guide-hero .button {
+.doc-hero .button {
   justify-self: start;
 }
 @media (min-width: 900px) {
-  .guide-hero {
+  .doc-hero {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
-  .guide-hero h1 {
+  .doc-hero h1 {
     grid-column: 1 / -1;
   }
-  .guide-hero .button {
+  .doc-hero .button {
     justify-self: end;
   }
 }
@@ -909,6 +909,20 @@ main {
   }
 }
 
+/* Statement left, proof right: the heading on its own row, the text and its proof side by side under it. */
+@media (min-width: 900px) {
+  .qa.split > h2 {
+    grid-column: 1 / -1;
+  }
+  .qa.split > div {
+    grid-column: 1;
+  }
+  .qa.split > .proof {
+    grid-column: 2;
+    align-self: start;
+  }
+}
+
 .proof {
   grid-column: 1 / -1;
   min-width: 0;
@@ -978,6 +992,102 @@ main {
   .sheet tbody {
     display: none;
   }
+}
+
+.leaves {
+  display: grid;
+  gap: var(--s1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.leaves label {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.8rem 1.1rem;
+  border-radius: var(--radius-m);
+  cursor: pointer;
+  transition:
+    background-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    translate 240ms var(--ease-out);
+}
+.leaves label:hover {
+  background: var(--surface);
+}
+.leaves label:active {
+  translate: 4px 0;
+}
+.leaves label:has(:checked) {
+  background: var(--c4);
+  color: #1b1030;
+}
+.leaves label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.leaves .action {
+  font-weight: 700;
+}
+.leaves .answer {
+  max-width: 48ch;
+}
+
+.connect {
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: var(--raised);
+}
+.connect figcaption {
+  padding: 0.8rem 1.1rem;
+  background: var(--surface);
+  font-weight: 700;
+}
+.connect ul {
+  margin: 0;
+  padding: var(--s1);
+  list-style: none;
+}
+.connect li {
+  padding: 0.55rem 0.7rem;
+  overflow-wrap: anywhere;
+  border-radius: var(--radius-s);
+  color: var(--muted);
+  font-weight: 600;
+  transition:
+    background-color 240ms var(--ease-out),
+    color 240ms var(--ease-out);
+}
+.qa:has(.leaves [value='github']:checked) .connect .github,
+.qa:has(.leaves [value='gitlab']:checked) .connect .gitlab,
+.qa:has(.leaves [value='hackernews']:checked) .connect .hackernews,
+.qa:has(.leaves [value='umami']:checked) .connect .umami {
+  background: var(--c4);
+  color: #1b1030;
+}
+
+.made-here {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s2);
+}
+.made-here .clip {
+  display: block;
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+}
+.made-here img {
+  width: 100%;
+  height: auto;
+  border-radius: 8% / calc(8% * 9 / 16);
+}
+.made-here figcaption {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--text-small);
 }
 
 .picker {
@@ -1344,8 +1454,8 @@ a.wordmark:active {
   .doc .lede {
     animation: rise-from-dim 500ms var(--ease-out) 250ms backwards;
   }
-  .guide-hero .button,
-  .guide-hero img {
+  .doc-hero .button,
+  .doc-hero img {
     animation: rise 500ms var(--ease-out) 330ms backwards;
   }
   @supports (animation-timeline: view()) {

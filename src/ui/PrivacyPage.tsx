@@ -4,7 +4,9 @@ import { analyticsOn } from '../analytics'
 import { year } from '../domain'
 import { optOutIds, optOutStatus } from '../optOut'
 import { notAffiliatedWith } from '../vendors/names'
+import { ConnectSrc } from './ConnectSrc'
 import { DocTitle } from './DocTitle'
+import { Clip, cardText, SampleCard, Section, WrapButton } from './HowTo'
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
 
@@ -32,9 +34,81 @@ function OptOut() {
   )
 }
 
-type Section = { heading: string; body: ReactNode }
+/** Pick what you do on the site; the rows of the page's own policy that it uses light up (CSS only). */
+function WhatLeaves({ counting }: { counting: boolean }) {
+  const actions = [
+    [
+      'file',
+      'Drop a file',
+      'Nothing. Your browser reads it here and makes the video and cards here.',
+    ],
+    ['github', 'Look up a GitHub handle', 'The handle and the year, to api.github.com.'],
+    [
+      'gitlab',
+      'Look up a GitLab username',
+      'The username, its account number and the year, to gitlab.com.',
+    ],
+    [
+      'hackernews',
+      'Look up a Hacker News username',
+      "The username and the year's start and end, to hn.algolia.com.",
+    ],
+    [
+      'umami',
+      'Open a page',
+      counting
+        ? 'Which page, the one you came from, your browser, system, device, screen, language and rough location, to the page counter.'
+        : 'Nothing. No page on this site is counted.',
+    ],
+  ] as const
+  return (
+    <fieldset className="leaves">
+      <legend className="visually-hidden">Pick what you do on the site</legend>
+      {actions.map(([value, action, answer], i) => (
+        <label key={value}>
+          <input
+            type="radio"
+            name="leaves"
+            value={value}
+            className="visually-hidden"
+            defaultChecked={i === 0}
+          />
+          <span className="action">{action}</span>
+          <span className="answer">{answer}</span>
+        </label>
+      ))}
+    </fieldset>
+  )
+}
 
-const counted: Section[] = [
+/** What a sample wrap made in a tab looks like: a clip of its video and three of its cards. */
+function MadeHere() {
+  const cards = [
+    ['Uber', 'Rides taken', 'rides-taken'],
+    ['DoorDash', 'Top restaurants', 'top-restaurants'],
+    ['Hacker News', 'Stories', 'stories'],
+  ] as const
+  return (
+    <figure className="proof made-here">
+      <Clip name="Netflix" />
+      {cards.map(([name, title, file]) => (
+        <SampleCard
+          key={name}
+          name={name}
+          file={file}
+          alt={`A sample ${name} card: ${cardText(name, title)}`}
+        />
+      ))}
+      <figcaption>
+        Made in a tab from sample exports: a clip of the video and three cards.
+      </figcaption>
+    </figure>
+  )
+}
+
+type Part = { heading: string; body: ReactNode; proof?: ReactNode }
+
+const counted: Part[] = [
   {
     heading: 'Analytics',
     body: (
@@ -80,7 +154,7 @@ const counted: Section[] = [
   { heading: 'Your choices', body: <OptOut /> },
 ]
 
-const uncounted: Section[] = [
+const uncounted: Part[] = [
   { heading: 'Analytics', body: <p>None. Nothing on this site counts your visits.</p> },
   {
     heading: 'Storage on your device',
@@ -90,7 +164,12 @@ const uncounted: Section[] = [
 
 export function PrivacyPage() {
   const counting = analyticsOn()
-  const sections: Section[] = [
+  const sections: Part[] = [
+    {
+      heading: 'What leaves this tab',
+      body: <WhatLeaves counting={counting} />,
+      proof: <ConnectSrc />,
+    },
     {
       heading: 'Who runs OpenWrapped',
       body: (
@@ -103,6 +182,7 @@ export function PrivacyPage() {
     },
     {
       heading: 'Your files',
+      proof: <MadeHere />,
       body: (
         <>
           <p>
@@ -186,17 +266,19 @@ export function PrivacyPage() {
   ]
   return (
     <main className="doc">
-      <DocTitle lines={['Privacy']} />
-      <p className="lede">
-        {counting
-          ? 'Your files never leave your browser. The site counts page views, with no cookies.'
-          : 'Your files never leave your browser, and nothing on this site tracks you.'}
-      </p>
-      {sections.map(({ heading, body }) => (
-        <div key={heading} className="qa">
-          <h2>{heading}</h2>
-          <div>{body}</div>
-        </div>
+      <div className="doc-hero">
+        <DocTitle lines={['Privacy']} />
+        <p className="lede">
+          {counting
+            ? 'Your files never leave your browser. The site counts page views, with no cookies.'
+            : 'Your files never leave your browser, and nothing on this site tracks you.'}
+        </p>
+        <WrapButton />
+      </div>
+      {sections.map(({ heading, body, proof }) => (
+        <Section key={heading} heading={heading} proof={proof} shape={proof ? 'split' : undefined}>
+          {body}
+        </Section>
       ))}
       <p className="updated">Last updated 2 December 2026</p>
     </main>
