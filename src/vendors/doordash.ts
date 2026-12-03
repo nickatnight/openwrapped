@@ -59,7 +59,7 @@ export const doordash: Vendor = {
         {
           ...ranking(
             'Most ordered',
-            // DoorDash's export writes MASKED for sensitive item names; those rows still count above, but have no name to rank.
+            // DoorDash's export writes MASKED for sensitive item names.
             rows.flatMap((r) => (r.ITEM && r.ITEM !== 'MASKED' ? r.ITEM : [])),
             'times',
           ),
