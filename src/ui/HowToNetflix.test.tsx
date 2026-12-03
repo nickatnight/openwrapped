@@ -61,6 +61,7 @@ test('the guide says what is skipped, how profiles count, how time is read, and 
   expect(reads).toMatch(/UTC/)
   expect(reads).toMatch(/2026/)
   expect(reads).toMatch(/nothing is uploaded/i)
+  expect(reads).toMatch(/three or more sessions in one day.*three or more days in a row/)
 })
 
 test('troubleshooting covers an unsupported file, an empty year and cut titles', () => {

@@ -137,8 +137,8 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 ## Measured, not yet enforced
 
 Current numbers only; how they're measured is in [CLAUDE.md](CLAUDE.md#measuring-sizes), past values in git history.
-Last measured 2026-12-03: the index page JS, the VideoStudio chunk and the `github` / `gitlab` / `hackernews` chunks in
-job 040; the test count in job 039; the page JS row, the CSS and the home page media in job 036; the samples chunk and
+Last measured 2026-12-03: the index page JS, the VideoStudio chunk, the `github` / `gitlab` / `hackernews` chunks and
+the test count in job 040; the page JS row, the CSS and the home page media in job 036; the samples chunk and
 the other page media in job 035, the rest in job 026.
 
 | What                                    | Size                                            | Direction                                                |
@@ -157,7 +157,7 @@ the other page media in job 035, the rest in job 026.
 | Home hero loop (in the headline)        | 120.3 kB MP4 + 9.4 kB poster                    | 300 kB cap, `src/builtSite.test.ts`                      |
 | Home page media (loop, Netflix's cards) | 159.4 kB                                        | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
-| Test count                              | 787                                             | must not fall                                            |
+| Test count                              | 788                                             | must not fall                                            |
 
 ## Not enforced (and why)
 
