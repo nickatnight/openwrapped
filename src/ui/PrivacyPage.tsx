@@ -34,7 +34,6 @@ function OptOut() {
   )
 }
 
-/** What a sample wrap made in a tab looks like: a clip of its video and three of its cards. */
 function MadeHere() {
   const cards = [
     ['Uber', 'Rides taken', 'rides-taken'],

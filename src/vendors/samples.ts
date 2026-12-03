@@ -8,7 +8,6 @@ import { hackerNewsSlides } from './hackernews'
 import { netflix } from './netflix'
 import { uber } from './uber'
 
-// A fixed seed, so every visitor and every remake of the sample cards gets the same year.
 function seeded(seed: number) {
   let s = seed
   return () => {
@@ -22,7 +21,6 @@ type Random = () => number
 const pick = <T>(random: Random, items: readonly T[]) =>
   items[Math.floor(random() * items.length)] as T
 
-// Each count in `counts` becomes that many copies of its key, shuffled.
 function deal<T>(random: Random, counts: [T, number][]) {
   const items = counts.flatMap(([item, n]) => Array<T>(n).fill(item))
   for (let i = items.length - 1; i > 0; i--) {
@@ -32,9 +30,6 @@ function deal<T>(random: Random, counts: [T, number][]) {
   return items
 }
 
-// Local wall-clock times, so the parsers (which read UTC or local times) give the same cards in every zone.
-// The first `late` fall between midnight and 4am, the rest in the evening. `busy` is the month with three times
-// the activity, and its 10th to 12th hold the next five, so the year has a busiest day and a streak of three.
 const streak = [10, 11, 12, 12, 12]
 
 function times(random: Random, count: number, late: number, busy: number) {
@@ -219,7 +214,6 @@ function hackerNewsSample() {
   const stories = times(random, 42, 2, 9).map((at, i) => ({
     at,
     title: i === 7 ? 'Show HN: A tide clock for your terminal' : `Story ${i + 1}`,
-    // 412 for the top story, 26 for one more and 22 for each of the other 40: 1,318 in all.
     points: i === 7 ? 412 : i === 8 ? 26 : 22,
   }))
   const comments = times(random, 287, 19, 9)
@@ -242,5 +236,4 @@ export type SampleName = keyof typeof samples
 
 export const sampleNames = Object.keys(samples) as SampleName[]
 
-/** A full year for one service, made from a bundled sample export or activity by the real parser. */
 export const sampleSlides = (name: SampleName): Slide[] => samples[name]()

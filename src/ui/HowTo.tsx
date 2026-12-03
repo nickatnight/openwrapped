@@ -7,12 +7,10 @@ import { DocTitle } from './DocTitle'
 
 const base = import.meta.env.BASE_URL
 
-/** Where scripts/samples.mjs puts a sample's frames and clip. */
 export const sampleDir = (name: SampleName) => name.toLowerCase().replace(/\s+/g, '-')
 const sample = (name: SampleName, file: string) => `${base}samples/${sampleDir(name)}/${file}`
 const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
-/** What one of a sample's cards shows, in words, for its alt text. */
 export function cardText(name: SampleName, title: string) {
   const slide = sampleSlides(name).find((s) => s.title === title)
   if (!slide) throw new Error(`The ${name} sample has no ${title} card.`)
@@ -21,7 +19,6 @@ export function cardText(name: SampleName, title: string) {
 
 const and = new Intl.ListFormat('en', { type: 'conjunction' })
 
-/** What a sample's last frame shows, in words: its first number and its first ranking's top three. */
 function endText(name: SampleName) {
   const slides = sampleSlides(name)
   const stat = slides.find((s) => s.kind === 'stat' && typeof s.value === 'number')
@@ -36,7 +33,6 @@ function endText(name: SampleName) {
     .join('; ')
 }
 
-/** `text` with a line-break opportunity after each `separator`, so a long name never breaks inside a word. */
 export function breakAfter(text: string, separator: string) {
   let at = 0
   return text.split(separator).map((part) => {
@@ -64,10 +60,8 @@ export function WrapButton() {
   )
 }
 
-/** The sample wrap playing, muted and looped; with reduced motion no source matches, so only the poster shows. */
 export function Clip({ name }: { name: SampleName }) {
   return (
-    // A video without controls takes no focus; the wrapper only hides it from screen readers.
     <span className="clip" aria-hidden="true">
       <video
         autoPlay
@@ -88,7 +82,6 @@ export function Clip({ name }: { name: SampleName }) {
   )
 }
 
-/** A 432x768 frame of a sample wrap: one of its cards, or its last frame. */
 export function SampleCard({ name, file, alt }: { name: SampleName; file: string; alt: string }) {
   return (
     <img
@@ -102,7 +95,6 @@ export function SampleCard({ name, file, alt }: { name: SampleName; file: string
   )
 }
 
-/** The sample wrap's last frame, the proof a guide closes on. */
 export function EndFrame({ name }: { name: SampleName }) {
   return (
     <SampleCard
@@ -139,9 +131,7 @@ export function Section({
 }: {
   heading: string
   children: ReactNode
-  /** The picture or fragment that proves the section, beside or under its text. */
   proof?: ReactNode
-  /** How the section is composed, when not as a heading beside its text. */
   shape?: 'statement' | 'columns' | 'close' | 'split' | 'aside'
 }) {
   return (
@@ -170,10 +160,6 @@ export function MakeYourWrap({ name, children }: { name: SampleName; children: R
 
 export type Card = { title: string; columns: string[] }
 
-/**
- * The export as a table, with the columns the wrap reads lit, and a picker of the cards they become:
- * picking a card lights its own columns (CSS only, so it works with scripts off).
- */
 export function ExportProof({
   name,
   file,
@@ -186,11 +172,9 @@ export function ExportProof({
   name: SampleName
   file: string
   columns: string[]
-  /** How many columns the crop leaves out, after the last one shown. */
   more?: number
   rows: string[][]
   cards: [Card, Card, Card, Card]
-  /** Columns the wrap reads that no card is named for, like a filter. */
   alsoRead?: string[]
 }) {
   const classOf = (column: string) => {

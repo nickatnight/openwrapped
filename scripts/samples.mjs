@@ -1,8 +1,3 @@
-// Remakes the sample pictures in public/samples/<service>/ from the sample wraps (src/vendors/samples.ts),
-// with the site's own renderer and encoder, in headless Chrome. Rerun after any change to the cards.
-//
-//   pnpm dev --port 5450        (in another terminal)
-//   node scripts/samples.mjs    (Node 22+, an installed Chrome; CHROME_PATH overrides the path)
 import { spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -12,7 +7,6 @@ const origin = process.env.ORIGIN ?? 'http://127.0.0.1:5450'
 const chrome =
   process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
-// The cards the pages show, by sample name. Services with a guide also get their end frame and a 16:9 clip.
 const guided = ['Netflix', 'Uber', 'DoorDash', 'Hacker News']
 const wanted = {
   Netflix: ['Hours watched', 'Top shows', 'Late-night sessions', 'Favorite device'],
@@ -23,12 +17,10 @@ const wanted = {
   GitLab: ['Commits pushed'],
 }
 
-// The home hero's loop: this sample at card size, from its intro to its second card.
 const hero = 'Netflix'
 
-// Runs in the page. Imports the app's own modules from the dev server and returns base64 files.
 async function render({ wanted, guided, hero }) {
-  const at = (path) => import(/* @vite-ignore */ path)
+  const at = (path) => import(path)
   const { sampleSlides } = await at('/src/vendors/samples.ts')
   const { buildScenes, cardTimes } = await at('/src/video/timeline.ts')
   const { createRenderer } = await at('/src/video/render.ts')
@@ -51,7 +43,6 @@ async function render({ wanted, guided, hero }) {
   }
   const webp = async (canvas) =>
     base64(await new Promise((done) => canvas.toBlob(done, 'image/webp', 0.9)))
-  // A 1080x1920 frame, drawn down to 432x768 (2x the largest CSS width a card shows at) as the studio would save it.
   const card = async (draw, t) => {
     const full = Object.assign(document.createElement('canvas'), { width: 1080, height: 1920 })
     draw(full.getContext('2d'), t)
@@ -62,7 +53,6 @@ async function render({ wanted, guided, hero }) {
     return webp(small)
   }
 
-  // Frames from..to of `draw`, as H.264 at `bitrate` and 30 fps, plus a WebP poster drawn at `still`.
   const clip = async (draw, w, h, from, to, still, bitrate) => {
     const canvas = new OffscreenCanvas(w, h)
     const ctx = canvas.getContext('2d')
@@ -106,14 +96,12 @@ async function render({ wanted, guided, hero }) {
     if (!guided.includes(name)) continue
     files[`${dir}/end.webp`] = await card(tall, times.at(-1).t)
 
-    // The clip: the first card settled, then the next one arriving, at 16:9 and 480x270 (2x the slot it plays in).
     const wide = createRenderer(scenes, { w: 480, h: 270 })
     const from = times[1].t - 1
     const small = await clip(wide, 480, 270, from, times[2].t, from, 140_000)
     files[`${dir}/clip.webp`] = small.poster
     files[`${dir}/clip.mp4`] = small.video
     if (name !== hero) continue
-    // The hero loop: intro to second card at the shipped card size, about 260 kB, its poster the first card.
     const start = times[0].t - 1
     const end = times[2].t
     const cardSized = createRenderer(scenes, { w: 432, h: 768 })

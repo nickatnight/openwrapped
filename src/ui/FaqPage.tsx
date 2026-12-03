@@ -29,7 +29,6 @@ const uploads = 'Are my files uploaded anywhere?'
 
 const guided: SampleName[] = ['Netflix', 'Uber', 'DoorDash', 'Hacker News']
 
-/** The picture that answers a question, beside it. */
 const proofs = (counting: boolean): Record<string, ReactNode> => ({
   'What is OpenWrapped?': (
     <figure className="proof">
@@ -242,7 +241,6 @@ export function FaqPage() {
         <WrapButton />
       </div>
       {faq(counting).map(({ q, a }) => (
-        // The uploads answer's proof is the picker beside the policy, too wide for the left third.
         <Section
           key={q}
           heading={q}

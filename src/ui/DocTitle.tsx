@@ -1,9 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
 
-/**
- * The page's h1, one authored line per span, so each line can rise from behind its own baseline.
- * `slot`, a picture the size of a word, opens the last line.
- */
 export function DocTitle({
   lines,
   slot,

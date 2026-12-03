@@ -122,7 +122,6 @@ test.each<[string, () => ReactNode, string[]]>([
   ).toEqual(titles)
 })
 
-// The table is the export's real shape: read back as a file, it makes the cards the picker shows.
 test.each<[string, () => ReactNode, Vendor]>([
   ['the DoorDash guide', () => <HowToDoorDash />, doordash],
   ['the Netflix guide', () => <HowToNetflix />, netflix],

@@ -10,7 +10,6 @@ export type Wrap = {
   slides: Slide[]
   error?: string
   profiles?: ProfileWrap[]
-  /** Made from a bundled sample, not the visitor's data. */
   sample?: boolean
 }
 
@@ -60,7 +59,6 @@ export function useWraps(vendors: Vendor[], year: number) {
     setLookingUp(false)
   }
 
-  // No file and no request: the sample's export or activity ships in its own lazy chunk.
   async function addSample(name: string) {
     setSampleError('')
     const samples = await import('../vendors/samples').catch(() => undefined)
