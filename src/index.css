@@ -925,10 +925,8 @@ main {
     align-self: end;
   }
   .qa.close > div {
-    align-self: start;
-  }
-  .qa.close > div {
     grid-column: 1;
+    align-self: start;
   }
   .qa.close > img {
     grid-area: 1 / 2 / 3 / 3;
@@ -963,7 +961,7 @@ main {
     align-self: start;
   }
 }
-.qa.aside > figure.proof:not(.connect) {
+.qa.aside > figure.proof {
   display: grid;
   gap: var(--s1);
   justify-items: start;
