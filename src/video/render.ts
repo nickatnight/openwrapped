@@ -558,8 +558,8 @@ function drawTopList(ctx: Ctx, s: RankingSlide, frame: Frame) {
   const pillH = pitch * 0.8
   const listH = s.items.length * pitch - (pitch - pillH)
   const [labelY, listY] = stack(h / 2, gap, [labelH, listH]) as [number, number]
-  const pillW = Math.min(safeW / settlePeak, 960 * unit)
-  drawLabel(ctx, { ...frame, safeW: pillW }, s.title, labelY)
+  const listW = Math.min(safeW / settlePeak, 960 * unit)
+  drawLabel(ctx, { ...frame, safeW: listW }, s.title, labelY)
   if (s.lead) drawLead(ctx, frame, s.lead, labelY)
 
   const size = Math.min((portrait ? 46 : 42) * unit, pillH * 0.42)
@@ -575,10 +575,10 @@ function drawTopList(ctx: Ctx, s: RankingSlide, frame: Frame) {
     ctx.globalAlpha = ease(p / 0.4) * fadeOut
     ctx.fillStyle = fill
     ctx.beginPath()
-    ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, pillH / 2)
+    ctx.roundRect(-listW / 2, -pillH / 2, listW, pillH, pillH / 2)
     ctx.fill()
     ctx.fillStyle = ink
-    const left = -pillW / 2 + pad
+    const left = -listW / 2 + pad
     ctx.textAlign = 'left'
     ctx.font = `700 ${size * 1.15}px ${display}`
     ctx.fillText(`${i + 1}`, left, 0)
@@ -587,10 +587,10 @@ function drawTopList(ctx: Ctx, s: RankingSlide, frame: Frame) {
     const countW = ctx.measureText(countText).width
     ctx.font = `600 ${size}px ${body}`
     const labelX = left + size * 1.6
-    ctx.fillText(truncate(ctx, label, pillW / 2 - pad - countW - size * 0.8 - labelX), labelX, 0)
+    ctx.fillText(truncate(ctx, label, listW / 2 - pad - countW - size * 0.8 - labelX), labelX, 0)
     ctx.textAlign = 'right'
     ctx.font = `700 ${size}px ${body}`
-    ctx.fillText(countText, pillW / 2 - pad, 0)
+    ctx.fillText(countText, listW / 2 - pad, 0)
     ctx.restore()
   })
 }
