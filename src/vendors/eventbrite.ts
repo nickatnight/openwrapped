@@ -10,7 +10,7 @@ const named: Record<string, string> = {
   gt: '>',
   quot: '"',
   apos: "'",
-  nbsp: ' ',
+  nbsp: '\u00a0',
 }
 
 // Names come HTML-escaped ("Salt &amp; Smoke").
@@ -44,6 +44,31 @@ function parse(file: string): unknown[] {
   return data
 }
 
+function toOrder(o: unknown) {
+  const event = isRecord(o) ? o.event_data : undefined
+  if (!isRecord(o) || !isRecord(event)) return []
+  return [
+    {
+      name: text(event.event_name),
+      venue: text(event.venue),
+      organizer: text(event.organizer),
+      at: parseLocal(event.start_date),
+      gross: typeof o.gross === 'string' ? num(o.gross) : 0,
+    },
+  ]
+}
+
+type Order = ReturnType<typeof toOrder>[number]
+
+function oneEventPerShow(orders: Order[]) {
+  const shows = new Map<string, Order>()
+  for (const o of orders) {
+    const key = `${o.name}\u0000${o.at.getTime()}`
+    shows.set(key, { ...o, gross: o.gross + (shows.get(key)?.gross ?? 0) })
+  }
+  return [...shows.values()]
+}
+
 export const eventbrite: Vendor = {
   name: 'Eventbrite',
   filePattern: /(^|\/)Orders\.json$/,
@@ -51,30 +76,14 @@ export const eventbrite: Vendor = {
   wrap(files, year) {
     const orders = Object.values(files)
       .flatMap(parse)
-      .flatMap((o) => {
-        const event = isRecord(o) ? o.event_data : undefined
-        if (!isRecord(o) || !isRecord(event)) return []
-        return {
-          name: text(event.event_name),
-          venue: text(event.venue),
-          organizer: text(event.organizer),
-          at: parseLocal(event.start_date),
-          gross: typeof o.gross === 'string' ? num(o.gross) : 0,
-        }
-      })
+      .flatMap(toOrder)
       .filter((o) => o.at.getFullYear() === year)
     if (!orders.length) return { slides: [] }
 
-    const events = new Map<string, (typeof orders)[number]>()
-    for (const o of orders) {
-      const key = `${o.name}\u0000${o.at.getTime()}`
-      const seen = events.get(key)
-      events.set(key, { ...o, gross: o.gross + (seen?.gross ?? 0) })
-    }
-    const list = [...events.values()]
-    const free = list.filter((e) => !e.gross).length
+    const events = oneEventPerShow(orders)
+    const free = events.filter((e) => !e.gross).length
     const spent = orders.reduce((s, o) => s + o.gross, 0)
-    const dates = list.map((e) => e.at)
+    const dates = events.map((e) => e.at)
     // shortcut: the export has no currency field, so totals are shown in USD; read the country from order_addresses if non-US buyers matter.
     const spending: Slide = {
       kind: 'stat',
@@ -88,7 +97,7 @@ export const eventbrite: Vendor = {
       {
         kind: 'stat',
         title: 'Events',
-        value: list.length,
+        value: events.length,
         ...(free ? { detail: `${free.toLocaleString()} free` } : {}),
         lead: "Let's count your events.",
       },
@@ -97,7 +106,7 @@ export const eventbrite: Vendor = {
         {
           ...ranking(
             'Top venues',
-            list.flatMap((e) => e.venue || []),
+            events.flatMap((e) => e.venue || []),
             'events',
           ),
           lead: 'Where did you go most?',
@@ -105,7 +114,7 @@ export const eventbrite: Vendor = {
         {
           ...ranking(
             'Top organizers',
-            list.flatMap((e) => e.organizer || []),
+            events.flatMap((e) => e.organizer || []),
             'events',
           ),
           lead: 'Whose events did you keep going to?',
