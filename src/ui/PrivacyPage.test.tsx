@@ -318,7 +318,11 @@ test('Your files shows the video and three cards made in a tab from sample expor
 })
 
 test.each([
-  ['on', '00000000-0000-4000-8000-000000000000', /to the page counter/],
+  [
+    'on',
+    '00000000-0000-4000-8000-000000000000',
+    /^Which page, the one you came from, your browser, system, device, screen, language and your IP address, which it turns into a rough location, to the page counter\.$/,
+  ],
   ['off', '', /^Nothing\. No page on this site is counted\.$/],
 ])('with counting %s, What leaves this tab says what each action sends', (_, id, opening) => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', id)
@@ -329,9 +333,9 @@ test.each([
   const answers = [...picker.querySelectorAll('.answer')].map((a) => a.textContent ?? '')
   expect(answers.slice(0, 4)).toEqual([
     'Nothing. Your browser reads it here and makes the video and cards here.',
-    'The handle and the year, to api.github.com.',
-    'The username, its account number and the year, to gitlab.com.',
-    "The username and the year's start and end, to hn.algolia.com.",
+    'The handle and the year, to api.github.com, which also sees your IP address.',
+    'The username, its account number and the year, to gitlab.com, which also sees your IP address.',
+    "The username and the year's start and end, to hn.algolia.com, which also sees your IP address.",
   ])
   expect(answers[4]).toMatch(opening)
 })

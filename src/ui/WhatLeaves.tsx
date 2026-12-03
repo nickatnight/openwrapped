@@ -5,22 +5,26 @@ export function WhatLeaves({ counting }: { counting: boolean }) {
       'Drop a file',
       'Nothing. Your browser reads it here and makes the video and cards here.',
     ],
-    ['github', 'Look up a GitHub handle', 'The handle and the year, to api.github.com.'],
+    [
+      'github',
+      'Look up a GitHub handle',
+      'The handle and the year, to api.github.com, which also sees your IP address.',
+    ],
     [
       'gitlab',
       'Look up a GitLab username',
-      'The username, its account number and the year, to gitlab.com.',
+      'The username, its account number and the year, to gitlab.com, which also sees your IP address.',
     ],
     [
       'hackernews',
       'Look up a Hacker News username',
-      "The username and the year's start and end, to hn.algolia.com.",
+      "The username and the year's start and end, to hn.algolia.com, which also sees your IP address.",
     ],
     [
       'umami',
       'Open a page',
       counting
-        ? 'Which page, the one you came from, your browser, system, device, screen, language and rough location, to the page counter.'
+        ? 'Which page, the one you came from, your browser, system, device, screen, language and your IP address, which it turns into a rough location, to the page counter.'
         : 'Nothing. No page on this site is counted.',
     ],
   ] as const
