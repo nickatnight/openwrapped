@@ -73,9 +73,9 @@ export default function App({ holds }: { holds: Hold[] }) {
         <div className="hero-actions">
           <HandleForm busy={lookingUp} lookupError={lookupError} onLookup={addHandle} />
           <p className="privacy">
-            A lookup sends only your handle and the year, and only to the site you pick. For Hacker
-            News, that's HN Search, which Algolia runs. A GitLab lookup also sends the account
-            number GitLab returns for your handle.
+            A lookup sends only your handle and the year (for GitLab, also the account number GitLab
+            gives your handle), and only to the site you pick. For Hacker News, that's HN Search,
+            which Algolia runs.
           </p>
         </div>
       </section>

@@ -1039,7 +1039,7 @@ test("the sentence under the headline says what the page does, and ends with the
 test("right after the handle form, the page says a lookup sends only the handle and the year, plus GitLab's account number", () => {
   render(<App holds={holds()} />)
   expect(screen.getByRole('textbox').closest('form')?.nextElementSibling?.textContent).toBe(
-    "A lookup sends only your handle and the year, and only to the site you pick. For Hacker News, that's HN Search, which Algolia runs. A GitLab lookup also sends the account number GitLab returns for your handle.",
+    "A lookup sends only your handle and the year (for GitLab, also the account number GitLab gives your handle), and only to the site you pick. For Hacker News, that's HN Search, which Algolia runs.",
   )
 })
 

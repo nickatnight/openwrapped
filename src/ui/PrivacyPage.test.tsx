@@ -100,6 +100,17 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
   ).toBeTruthy()
 })
 
+test('with page counting on, the visitor ID is one Umami makes, and nothing for it is stored on the device', () => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
+  page()
+  expect(
+    screen.getByText(
+      'a visitor ID that Umami makes from a hash of your IP address and browser, so page views from one browser count as one visitor for about a month',
+    ).tagName,
+  ).toBe('LI')
+  expect(screen.getByText(/stores nothing on your device for the visitor ID/)).toBeTruthy()
+})
+
 test('without a website ID the page says nothing is counted and offers no switch', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   page()

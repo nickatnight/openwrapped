@@ -32,7 +32,7 @@ Your browser reads your files and never uploads them. A lookup sends only the fo
 - GitLab: the username, the account number GitLab returns for it, and the year, with no cookies ([GitLab's privacy statement](https://about.gitlab.com/privacy/)).
 - Hacker News Search (`hn.algolia.com`), which Algolia runs: the username and the start and end of the year, with no cookies ([Algolia's privacy policy](https://www.algolia.com/policies/privacy)).
 
-That service also sees your IP address, as with any site that uses its API. The built site's Content Security Policy lets pages load only the site's own files. It lets them connect only to the exact endpoints a lookup uses: GitHub's user, commit and issue search, GitLab's `/api/v4/users` paths, and Hacker News Search's `/api/v1/search_by_date`. When the build sets an Umami website ID, it also allows Umami Cloud's page counter. The counter skips visitors who send Do Not Track or Global Privacy Control, or who opt out. The full policy is at [openwrapped.com/privacy/](https://openwrapped.com/privacy/).
+That service also sees your IP address, as with any site that uses its API. The built site's Content Security Policy lets pages load only the site's own files. It lets them connect only to these API paths: GitHub's user, commit and issue search, GitLab's `/api/v4/users` and every path under it, and Hacker News Search's `/api/v1/search_by_date`. When the build sets an Umami website ID, it also allows Umami Cloud's page counter. The counter skips visitors who send Do Not Track or Global Privacy Control, or who opt out. The full policy is at [openwrapped.com/privacy/](https://openwrapped.com/privacy/).
 
 ## Develop
 

@@ -91,8 +91,8 @@ const counted: (Part | Part[])[] = [
           <li>your screen size and language</li>
           <li>your country, region and city, worked out from your IP address</li>
           <li>
-            a visitor ID made from a hash of your IP address and browser, so page views from one
-            browser count as one visitor for about a month
+            a visitor ID that Umami makes from a hash of your IP address and browser, so page views
+            from one browser count as one visitor for about a month
           </li>
         </ul>
         <p>
