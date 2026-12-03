@@ -20,8 +20,6 @@
   --radius-s: 12px;
   --radius-m: 20px;
   --radius-l: 48px;
-  --glow: 0 10px 28px -8px color-mix(in srgb, var(--lavender-deep) 60%, transparent);
-  --shadow: 0 12px 32px rgb(27 16 48 / 0.16);
   --shadow-s: 0 2px 8px rgb(27 16 48 / 0.3);
   --s1: 0.5rem;
   --s2: 1rem;
@@ -49,7 +47,6 @@
     --error-bg: #3a1a12;
     --error-ink: #ffb4a1;
     --focus: #8fb0ff;
-    --shadow: 0 12px 32px rgb(0 0 0 / 0.5);
     --shadow-s: 0 2px 8px rgb(0 0 0 / 0.6);
   }
 }
@@ -293,7 +290,6 @@ main {
   border-radius: 999px;
   background: var(--ink);
   color: var(--bg);
-  box-shadow: var(--glow);
   font-weight: 700;
   transition: transform 200ms var(--ease-back);
 }
@@ -516,7 +512,6 @@ main {
   width: min(44%, 216px);
   height: auto;
   border-radius: 8% / calc(8% * 9 / 16);
-  box-shadow: var(--shadow);
   transition:
     translate 350ms var(--ease-back),
     rotate 350ms var(--ease-back);
@@ -959,7 +954,6 @@ main {
 .button.primary {
   background: var(--ink);
   color: var(--bg);
-  box-shadow: var(--glow);
 }
 .button.secondary {
   background: var(--raised);
