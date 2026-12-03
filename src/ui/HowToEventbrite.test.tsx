@@ -56,6 +56,7 @@ test('the guide says how events, money and time are read, and that nothing is up
   expect(reads).toMatch(/fees included/)
   expect(reads).toMatch(/US dollars/)
   expect(reads).toMatch(/start in 2026/)
+  expect(reads).toMatch(/three or more events in one day.*three or more days in a row/)
   expect(reads).toMatch(/nothing is uploaded/i)
 })
 

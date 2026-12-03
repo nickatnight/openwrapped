@@ -85,16 +85,19 @@ export function HowToEventbrite() {
         <ul>
           <li>Events you had tickets for, and how many of them were free.</li>
           <li>
-            What you spent on tickets: every order's total, fees included, shown in US dollars,
+            What you spent on tickets: every order's total, fees included. It's shown in US dollars,
             because the file has no currency field.
           </li>
           <li>Your top five venues and your top five organizers.</li>
           <li>Your busiest month.</li>
-          <li>Your busiest day and your longest run of days in a row, once each reaches three.</li>
+          <li>
+            Your busiest day, if you had three or more events in one day, and your longest streak,
+            if you had events on three or more days in a row.
+          </li>
         </ul>
         <p>
-          Only events that start in {year} count, by the event's own local time, whenever you bought
-          the ticket.
+          Only events that start in {year} count, whenever you bought the ticket. The wrap reads
+          each start time in the event's own local time.
         </p>
         <p>
           Your browser reads the file in its tab, and nothing is uploaded. If you drop the ZIP, the
@@ -111,9 +114,9 @@ export function HowToEventbrite() {
         </p>
         <h3>"{unsupportedFile}"</h3>
         <p>
-          The page found no {file} in what you dropped. That can mean a renamed file, or another
-          file from the export, such as <code>Event attendance.json</code> on its own. Drop the ZIP,
-          or {file} under the name Eventbrite gave it.
+          The page found no {file} in what you dropped. That happens if you dropped a different file
+          from the export, such as <code>Event attendance.json</code> on its own, or renamed it.
+          Drop the ZIP, or {file} under the name Eventbrite gave it.
         </p>
         <h3>"No activity found for {year}."</h3>
         <p>
