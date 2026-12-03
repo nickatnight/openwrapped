@@ -1,5 +1,5 @@
 import { year } from '../domain'
-import { GuideHero, Section } from './HowTo'
+import { GuideHero, Section, WrapButton } from './HowTo'
 
 const base = import.meta.env.BASE_URL
 
@@ -113,8 +113,11 @@ export function HowToBluesky() {
 
       <Section heading="Make your wrap">
         <p>
-          Go to the <a href={base}>home page</a>, pick Bluesky and type your handle. The{' '}
+          Go to the home page, pick Bluesky and type your handle. The{' '}
           <a href={`${base}privacy/`}>privacy page</a> says what the site does with your data.
+        </p>
+        <p>
+          <WrapButton />
         </p>
       </Section>
     </main>

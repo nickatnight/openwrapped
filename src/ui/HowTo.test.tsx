@@ -50,6 +50,7 @@ test.each<[string, () => ReactNode]>([
 )
 
 test.each<[string, () => ReactNode, string]>([
+  ['the Bluesky guide', () => <HowToBluesky />, 'top-hashtags'],
   ['the DoorDash guide', () => <HowToDoorDash />, 'top-restaurants'],
   ['the Hacker News guide', () => <HowToHackerNews />, 'stories'],
   ['the Netflix guide', () => <HowToNetflix />, 'late-night-sessions'],
