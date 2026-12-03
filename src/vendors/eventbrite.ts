@@ -27,6 +27,9 @@ const text = (v: unknown) => (typeof v === 'string' ? decode(v).trim() : '')
 // start_date is the event's wall-clock time with no zone, e.g. "2026-03-14 20:00:00"; "T" without "Z" reads it as local.
 const parseLocal = (v: unknown) => new Date(typeof v === 'string' ? v.replace(' ', 'T') : NaN)
 
+const isOrder = (o: unknown): o is { event_data: Record<string, unknown>; gross?: unknown } =>
+  isRecord(o) && isRecord(o.event_data)
+
 const unreadable = () => new Error("Orders.json isn't an Eventbrite order list.")
 
 function parse(file: string): unknown[] {
@@ -36,17 +39,13 @@ function parse(file: string): unknown[] {
   } catch {
     throw unreadable()
   }
-  if (
-    !Array.isArray(data) ||
-    (data.length && !data.some((o) => isRecord(o) && isRecord(o.event_data)))
-  )
-    throw unreadable()
+  if (!Array.isArray(data) || (data.length && !data.some(isOrder))) throw unreadable()
   return data
 }
 
 function toOrder(o: unknown) {
-  const event = isRecord(o) ? o.event_data : undefined
-  if (!isRecord(o) || !isRecord(event)) return []
+  if (!isOrder(o)) return []
+  const event = o.event_data
   return [
     {
       name: text(event.event_name),
