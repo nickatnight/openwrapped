@@ -5,6 +5,8 @@
   --raised: #ffffff;
   --line: #8a7385;
   --ink: #1b1030;
+  /* Words on a field that is light in both schemes (mint, the stage colours) keep the light scheme's ink. */
+  --ink-on-light: #1b1030;
   --muted: #5f4b66;
   --error-bg: #ffe1d8;
   --error-ink: #8f1d05;
@@ -809,11 +811,11 @@ main {
 }
 @media (max-width: 767px) {
   .stages li {
-    --focus: #1b1030;
+    --focus: var(--ink-on-light);
     padding: var(--s3);
     border-radius: var(--radius-s);
     background: var(--stage);
-    color: #1b1030;
+    color: var(--ink-on-light);
   }
   .stages li:first-child {
     min-height: 22rem;
@@ -834,7 +836,7 @@ main {
     padding: 20px;
     border-radius: var(--radius-s);
     background: var(--stage);
-    color: #1b1030;
+    color: var(--ink-on-light);
   }
 }
 
@@ -1275,7 +1277,7 @@ figcaption .pause {
 .export:has(.picker label:nth-of-type(3) :checked) :is(th, td).c3,
 .export:has(.picker label:nth-of-type(4) :checked) :is(th, td).c4 {
   background: var(--c4);
-  color: #1b1030;
+  color: var(--ink-on-light);
 }
 @container sheet (width < 60rem) {
   .sheet thead tr {
@@ -1321,7 +1323,7 @@ figcaption .pause {
 }
 .leaves label:has(:checked) {
   background: var(--c4);
-  color: #1b1030;
+  color: var(--ink-on-light);
 }
 .leaves label:has(:focus-visible) {
   outline: 3px solid var(--focus);
@@ -1364,7 +1366,7 @@ figcaption .pause {
 .qa:has(.leaves [value='hackernews']:checked) .connect .hackernews,
 .qa:has(.leaves [value='umami']:checked) .connect .umami {
   background: var(--c4);
-  color: #1b1030;
+  color: var(--ink-on-light);
 }
 
 .made-here {
@@ -1501,10 +1503,10 @@ figcaption .pause {
 }
 
 .site-footer {
-  --focus: #1b1030;
+  --focus: var(--ink-on-light);
   margin-top: var(--s6);
   background: var(--c4);
-  color: #1b1030;
+  color: var(--ink-on-light);
 }
 .site-footer > div {
   max-width: 1200px;
