@@ -121,8 +121,12 @@ export function HowToUber() {
           <li>Late-night rides, started between midnight and 4am.</li>
           <li>Uber Eats orders, and what you spent on them.</li>
           <li>
-            Your busiest day, if it had three or more rides or orders, and your longest streak of
-            days in a row, if it reached three. Rides and orders each get their own.
+            Your busiest day, if you took three or more rides in one day, and your longest streak,
+            if you rode on three or more days in a row.
+          </li>
+          <li>
+            The same two for Uber Eats: three or more orders in one day, or orders on three or more
+            days in a row.
           </li>
         </ul>
         <p>

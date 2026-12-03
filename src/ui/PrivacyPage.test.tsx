@@ -87,6 +87,9 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
   ).toBeTruthy()
   expect(toggle().checked).toBe(true)
   expect(signal().hidden).toBe(true)
+  expect(
+    screen.getByText(/^Nothing, unless you opt out\. Then the page saves just one thing/),
+  ).toBeTruthy()
   expect(screen.getByText(/the page's path and title/).textContent).toMatch(
     /the page's path and title, such as \/how-to\/uber\/ when you open the Uber guide/,
   )
@@ -325,7 +328,7 @@ test.each([
   [
     'on',
     '00000000-0000-4000-8000-000000000000',
-    /^Which page you opened, the page you came from, your browser, system, device, screen size, language and IP address, to the page counter\. It turns the IP address into a rough location\.$/,
+    /^Which page you opened, the page you came from, your browser, system, device, screen size, language and IP address, to the page counter\. The counter turns the IP address into a rough location\.$/,
   ],
   ['off', '', /^Nothing\. No page on this site is counted\.$/],
 ])('with counting %s, What leaves this tab says what each action sends', (_, id, opening) => {

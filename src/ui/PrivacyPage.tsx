@@ -110,8 +110,9 @@ const counted: (Part | Part[])[] = [
       heading: 'Storage on your device',
       body: (
         <p>
-          If you opt out, the page saves the setting <code>umami.disabled</code> in this browser's
-          local storage, so it stops counting you. It sets no cookies.
+          Nothing, unless you opt out. Then the page saves just one thing: the{' '}
+          <code>umami.disabled</code> setting in this browser's local storage, so it stops counting
+          you. It sets no cookies.
         </p>
       ),
     },

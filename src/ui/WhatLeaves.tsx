@@ -24,7 +24,7 @@ export function WhatLeaves({ counting }: { counting: boolean }) {
       'umami',
       'Open a page',
       counting
-        ? 'Which page you opened, the page you came from, your browser, system, device, screen size, language and IP address, to the page counter. It turns the IP address into a rough location.'
+        ? 'Which page you opened, the page you came from, your browser, system, device, screen size, language and IP address, to the page counter. The counter turns the IP address into a rough location.'
         : 'Nothing. No page on this site is counted.',
     ],
   ] as const

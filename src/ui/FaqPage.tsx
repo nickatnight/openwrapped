@@ -53,8 +53,8 @@ const faq = (analyticsOn: boolean): Answer[] => [
       <p>
         It's a web page that turns your {and} data exports into a video about your {year}. It can
         also use your public GitHub, GitLab or Hacker News activity. You can save the video and post
-        it, and save each of its cards as a PNG image. Drop your files on the page, or type your
-        handle, and the video appears right below.
+        it, and download its cards as PNG images. Drop your files on the page, or type your handle,
+        and the video appears right below.
       </p>
     ),
   },
@@ -198,8 +198,8 @@ const faq = (analyticsOn: boolean): Answer[] => [
       <p>
         The preview and the cards work in any current browser. Saving the MP4 needs a browser that
         can make video files itself. A recent Chrome, Edge or Safari can. A soundtrack also needs a
-        browser that can make AAC or Opus audio. If your browser can't, the page tells you when you
-        try to save.
+        browser that can make AAC or Opus audio. If your browser can't do one of these, the page
+        tells you when you try to save.
       </p>
     ),
   },

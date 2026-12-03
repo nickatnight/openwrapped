@@ -64,8 +64,7 @@ export function Showcase({
           <p>
             Your wrap gets a Busiest day slide if you watched, rode, ordered, committed, pushed or
             posted at least three times in one day. It gets a Longest streak slide if you did it on
-            three days in a row. Want to see one first? Pick a service and see a sample wrap. You
-            don't need a file.
+            three days in a row. Want to see a wrap first? You don't need a file.
           </p>
           <button type="submit" className="button primary">
             See a sample wrap
