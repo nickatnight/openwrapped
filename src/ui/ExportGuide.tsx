@@ -41,7 +41,7 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
         </li>
         <li>
           <h3>Drop the file up top</h3>
-          <p>The ZIP, or the CSV your service's guide names.</p>
+          <p>The ZIP, or the file your service's guide names.</p>
         </li>
         <li>
           <h3>Get a video and its cards</h3>

@@ -328,6 +328,7 @@ main {
 .drop-hint {
   font-size: var(--text-small);
   color: var(--muted);
+  text-wrap: balance;
 }
 .drop[data-state='over'] .drop-hint {
   color: inherit;

@@ -111,9 +111,9 @@ export function HowToEventbrite() {
         </p>
         <h3>"{unsupportedFile}"</h3>
         <p>
-          The page found no {file} in what you dropped. That can mean another file from the export,
-          such as Event attendance.json, or a renamed one. Drop it under the name Eventbrite gave
-          it.
+          The page found no {file} in what you dropped. That can mean a renamed file, or another
+          file from the export, such as <code>Event attendance.json</code> on its own. Drop the ZIP,
+          or {file} under the name Eventbrite gave it.
         </p>
         <h3>"No activity found for {year}."</h3>
         <p>
