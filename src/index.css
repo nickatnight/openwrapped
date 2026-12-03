@@ -231,6 +231,21 @@ main {
 .hero .clip video {
   object-position: 50% 40%;
 }
+/* On a phone the clip takes its own line at full width, and the sentence is sized to the screen, not the minimum. */
+@media (max-width: 599px) {
+  .hero h1 {
+    font-size: min(13.5vw, 4.25rem);
+  }
+  .hero .lines .clip {
+    width: 100%;
+  }
+  .hero .lede {
+    font-size: 1.1875rem;
+  }
+}
+.hero-drop > .chips {
+  margin-top: var(--s2);
+}
 @media (min-width: 960px) {
   .hero {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
