@@ -27,6 +27,8 @@
   --s4: 2rem;
   --s5: 3rem;
   --s6: 5rem;
+  --text-small: 0.9375rem;
+  --text-sub: 1.375rem;
   --font-display: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
   --font-body: 'DM Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -143,7 +145,7 @@ main {
   align-items: center;
   gap: var(--s1);
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: var(--text-sub);
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -241,7 +243,7 @@ main {
 }
 .lede {
   margin: 0 0 var(--s4);
-  font-size: 1.25rem;
+  font-size: var(--text-sub);
   max-width: 32ch;
 }
 
@@ -281,7 +283,7 @@ main {
 }
 .drop-title {
   font-family: var(--font-display);
-  font-size: clamp(1.375rem, 1.1rem + 1.5vw, 2rem);
+  font-size: clamp(var(--text-sub), 1.1rem + 1.5vw, 2rem);
   font-weight: 700;
   line-height: 1.1;
 }
@@ -300,7 +302,7 @@ main {
   visibility: hidden;
 }
 .drop-hint {
-  font-size: 0.9375rem;
+  font-size: var(--text-small);
   color: var(--muted);
 }
 .drop[data-state='over'] .drop-hint {
@@ -425,13 +427,13 @@ main {
   animation: pulse 1s ease-in-out infinite alternate;
 }
 .handle-message-slot {
-  min-height: calc(0.9375rem * 1.5);
+  min-height: calc(var(--text-small) * 1.5);
 }
 .handle-error {
   margin: 0;
   line-height: 1.5;
   color: var(--error-ink);
-  font-size: 0.9375rem;
+  font-size: var(--text-small);
   font-weight: 700;
 }
 
@@ -497,7 +499,7 @@ main {
 .sample figcaption {
   margin-top: var(--s2);
   color: var(--muted);
-  font-size: 0.9375rem;
+  font-size: var(--text-small);
   text-align: center;
 }
 .fan {
@@ -641,7 +643,7 @@ main {
 }
 .how h3 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: var(--text-sub);
 }
 .how p {
   margin: 0;
@@ -716,7 +718,7 @@ main {
 }
 .qa h3 {
   margin: var(--s3) 0 var(--s1);
-  font-size: 1.375rem;
+  font-size: var(--text-sub);
 }
 .qa h3:first-child {
   margin-top: 0;
@@ -836,7 +838,7 @@ main {
 }
 .site-footer .copyright {
   margin-top: var(--s3);
-  font-size: 0.875rem;
+  font-size: var(--text-small);
 }
 @media (prefers-color-scheme: dark) {
   .site-footer {
@@ -891,7 +893,7 @@ main {
   gap: 0.35rem;
   justify-items: start;
   font-weight: 700;
-  font-size: 0.9375rem;
+  font-size: var(--text-small);
 }
 .field select {
   width: 100%;
