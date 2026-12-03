@@ -142,7 +142,7 @@ the page JS row and the sample cards in job 034, the VideoStudio chunk in job 03
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 86.286 kB chunks + 2.057 kB loader = 88.343 kB  | must not grow > 2 kB without a reason in the PR          |
+| Index page JS (with Umami ID)           | 86.292 kB chunks + 2.057 kB loader = 88.349 kB  | must not grow > 2 kB without a reason in the PR          |
 | Lazy `VideoStudio` chunk                | 68.304 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
 | Lazy `github` / `gitlab` / `hackernews` | 1.689 / 1.783 / 1.676 kB                        | —                                                        |
@@ -150,13 +150,13 @@ the page JS row and the sample cards in job 034, the VideoStudio chunk in job 03
 | Lazy `samples` (See a sample wrap)      | 2.606 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.5 / 1.0 / 0.5 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
-| CSS                                     | 7.033 kB                                        | report in the PR when it changes                         |
+| CSS                                     | 7.035 kB                                        | report in the PR when it changes                         |
 | Sample cards (`public/samples/`)        | 10.6 + 14.7 + 12.5 + 12.0 = 49.8 kB WebP        | report in the PR when they change                        |
 | FAQ / privacy page media                | 214.8 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
 | How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.8–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
 | Home hero loop (for job 036)            | 268.5 kB MP4 + 13.8 kB poster                   | 300 kB cap, `src/builtSite.test.ts`                      |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
-| Test count                              | 798                                             | must not fall                                            |
+| Test count                              | 800                                             | must not fall                                            |
 
 ## Not enforced (and why)
 
