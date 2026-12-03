@@ -7,14 +7,16 @@ export type Activity = {
   sample: { wallClock: Date; repo: string }[]
   pulls: number
   issues: number
+  /** True when commit search had more hits than the pages we kept (after deduping SHAs). */
+  truncated?: boolean
 }
 
 const counted = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
 
-export function githubSlides({ commits, sample, pulls, issues }: Activity): Slide[] {
+export function githubSlides({ commits, sample, pulls, issues, truncated }: Activity): Slide[] {
   const dates = sample.map((c) => c.wallClock)
   // shortcut: each search page is a request against a limit of 10 a minute, so repos and timing come from the latest 500 commits; add pages or a token if heavy users want exact figures.
-  const partial = sample.length < commits
+  const partial = Boolean(truncated) || sample.length < commits
   const note = partial ? `, in your latest ${sample.length} commits` : ''
   const repos = sample.map((c) => c.repo)
   const committed: Slide[] = commits
@@ -84,20 +86,35 @@ function totalCount(body: unknown) {
   throw unreadable()
 }
 
-function commitOf(item: unknown): Activity['sample'][number] {
+type CommitHit = Activity['sample'][number] & { sha: string }
+
+function commitOf(item: unknown): CommitHit {
+  const sha = isRecord(item) && typeof item.sha === 'string' ? item.sha : ''
   const author = isRecord(item) && isRecord(item.commit) ? item.commit.author : undefined
   const date = isRecord(author) && typeof author.date === 'string' ? author.date : ''
   const clock = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d/.exec(date)?.[0]
   const repo = isRecord(item) && isRecord(item.repository) ? item.repository.full_name : undefined
   const wallClock = new Date(clock ?? NaN)
-  if (Number.isNaN(wallClock.getTime()) || typeof repo !== 'string') throw unreadable()
-  return { wallClock, repo }
+  if (!sha || Number.isNaN(wallClock.getTime()) || typeof repo !== 'string') throw unreadable()
+  return { sha, wallClock, repo }
 }
 
 function commitPage(body: unknown) {
   const items = isRecord(body) && Array.isArray(body.items) ? body.items : undefined
   if (!items) throw unreadable()
   return { total: totalCount(body), commits: items.map(commitOf) }
+}
+
+/** One entry per commit SHA so forks and mirrors of the same commit are not counted again. */
+function uniqueBySha(commits: CommitHit[]): Activity['sample'] {
+  const seen = new Set<string>()
+  const sample: Activity['sample'] = []
+  for (const { sha, wallClock, repo } of commits) {
+    if (seen.has(sha)) continue
+    seen.add(sha)
+    sample.push({ wallClock, repo })
+  }
+  return sample
 }
 
 type Get = (url: string, init: RequestInit) => Promise<Response>
@@ -160,21 +177,23 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
     const later = await Promise.allSettled(
       Array.from({ length: pages - 1 }, (_, i) => searchCommits(i + 2)),
     )
-    const sample = [...first.commits]
+    const hits = [...first.commits]
     for (const page of later) {
       if (page.status === 'rejected' && page.reason instanceof RateLimited) break
       if (page.status === 'rejected') throw page.reason
-      sample.push(...page.value.commits)
+      hits.push(...page.value.commits)
     }
-    return { total: first.total, sample }
+    // total_count counts every fork/mirror hit; the slide uses unique SHAs from the pages we got.
+    const sample = uniqueBySha(hits)
+    return { sample, truncated: hits.length < first.total }
   }
   const opened = async (type: 'pr' | 'issue') =>
     totalCount(await json(`/search/issues?q=${author}+type:${type}+created:${range}&per_page=1`))
 
-  const [{ total, sample }, pulls, issues] = await Promise.all([
+  const [{ sample, truncated }, pulls, issues] = await Promise.all([
     commits(),
     opened('pr'),
     opened('issue'),
   ])
-  return githubSlides({ commits: total, sample, pulls, issues })
+  return githubSlides({ commits: sample.length, sample, pulls, issues, truncated })
 }

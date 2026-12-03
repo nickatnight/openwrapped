@@ -720,6 +720,7 @@ const githubCommits = (n: number, repo = 'octocat/Hello-World') => ({
   total_count: n,
   incomplete_results: false,
   items: Array.from({ length: n }, (_, i) => ({
+    sha: `c${String(i).padStart(39, '0')}`,
     commit: { author: { date: `2026-04-0${i + 1}T12:00:00.000-07:00` } },
     repository: { full_name: repo },
   })),

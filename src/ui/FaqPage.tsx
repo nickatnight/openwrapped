@@ -100,10 +100,10 @@ const faq = (analyticsOn: boolean): Answer[] => [
         </p>
         <p>
           Commits come from GitHub's commit search. It reads only the default branches of public
-          repositories, and it counts a commit again in every fork or mirror that has it. So your
-          count can differ from the contribution graph on your profile either way, and can be far
-          higher. With more than 500 commits in the year, the top repos and the timing cards come
-          from your latest 500.
+          repositories. Search lists a commit once per fork or mirror that has it, so we count each
+          commit SHA once from the pages we fetch. Your count can still differ from the contribution
+          graph on your profile. With more than 500 search hits in the year, the top repos and the
+          timing cards come from your latest pages (at most 500 hits).
         </p>
         <p>
           GitHub allows signed-out visitors 10 searches a minute, and a lookup uses 4 to 8, so
