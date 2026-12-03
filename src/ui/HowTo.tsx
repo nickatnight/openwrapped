@@ -5,7 +5,7 @@ import { formatStat, topLabel } from '../format'
 import { type SampleName, sampleSlides, slug } from '../vendors/samples'
 import { breakAfter } from './breakAfter'
 import { DocTitle } from './DocTitle'
-import { Loop } from './Loop'
+import { Loop, PauseLoops } from './Loop'
 
 const base = import.meta.env.BASE_URL
 
@@ -106,6 +106,7 @@ export function GuideHero({
     <div className="doc-hero">
       <DocTitle lines={title} slot={<Clip name={name} />} />
       <p className="lede">{lede}</p>
+      <PauseLoops />
       <WrapButton />
     </div>
   )

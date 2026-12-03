@@ -17,3 +17,13 @@ export function Loop({
     </span>
   )
 }
+
+/** Pauses and plays every looping clip on the page; src/pause.ts handles the click, so it works on static pages. */
+export function PauseLoops() {
+  return (
+    <button type="button" className="pause">
+      <span>Pause the clip</span>
+      <span hidden>Play the clip</span>
+    </button>
+  )
+}

@@ -10,6 +10,7 @@ import { ConnectSrc } from './ConnectSrc'
 import { DocTitle } from './DocTitle'
 import { GuideLinks } from './ExportGuide'
 import { Clip, cardText, EndFrame, SampleCard, Section, WrapButton } from './HowTo'
+import { PauseLoops } from './Loop'
 import { WhatLeaves } from './WhatLeaves'
 
 const base = import.meta.env.BASE_URL
@@ -43,7 +44,9 @@ const faq = (analyticsOn: boolean): Answer[] => [
     proof: (
       <figure className="proof">
         <Clip name="Netflix" />
-        <figcaption>A sample Netflix wrap, playing.</figcaption>
+        <figcaption>
+          A sample Netflix wrap, playing. <PauseLoops />
+        </figcaption>
       </figure>
     ),
     a: (

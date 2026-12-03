@@ -252,8 +252,9 @@ main {
     grid-template-areas:
       'title title'
       'lede drop'
+      'pause drop'
       'actions drop';
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
     align-items: start;
   }
   .hero h1 {
@@ -267,6 +268,9 @@ main {
   }
   .hero-actions {
     grid-area: actions;
+  }
+  .hero .pause {
+    grid-area: pause;
   }
 }
 .hero .lede,
@@ -723,6 +727,47 @@ main {
   }
   .doc-hero .button {
     justify-self: end;
+  }
+}
+/* The control for the page's looping clips (src/pause.ts): a quiet text button, about 44px tall to tap. */
+.pause {
+  justify-self: start;
+  padding: 0.65rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  transition: opacity 140ms var(--ease-out);
+}
+.pause:hover {
+  text-decoration-thickness: 3px;
+}
+.pause:active {
+  opacity: 0.7;
+}
+figcaption .pause {
+  margin-left: var(--s1);
+  padding-block: 0.4rem;
+}
+@media (min-width: 900px) {
+  .doc-hero .pause {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: start;
+  }
+  .doc-hero .button.primary {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+/* Nothing loops under reduced motion (the clips have no source), and without scripts the control can't act. */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .pause {
+    display: none;
   }
 }
 .qa {

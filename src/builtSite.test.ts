@@ -279,6 +279,24 @@ test.each(['faq/index.html', 'privacy/index.html', ...guides])(
   },
 )
 
+test.each(pages)(
+  '%s gives its looping clips one pause control, with the script that drives it (WCAG 2.2.2)',
+  (file) => {
+    const doc = parse(site.counted, file)
+    const loops = doc.querySelectorAll('video[loop]')
+    const controls = [...doc.querySelectorAll('button.pause')]
+    expect(controls.map((b) => b.textContent)).toEqual(
+      loops.length ? ['Pause the clipPlay the clip'] : [],
+    )
+    if (loops.length)
+      expect(
+        [...staticScripts(site.counted, file).values()].some((code) =>
+          code.includes('video[loop]'),
+        ),
+      ).toBe(true)
+  },
+)
+
 test('the home hero loop ships within its 300 kB budget, with a card-sized poster', () => {
   expect(readFileSync(join(site.counted, 'samples/hero.mp4')).length).toBeLessThanOrEqual(300_000)
   expect(webpSize(readFileSync(join(site.counted, 'samples/hero.webp')))).toEqual([432, 768])

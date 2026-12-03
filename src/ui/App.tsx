@@ -7,7 +7,7 @@ import { DocTitle } from './DocTitle'
 import { DropZone } from './DropZone'
 import { ExportGuide } from './ExportGuide'
 import { HandleForm } from './HandleForm'
-import { Loop } from './Loop'
+import { Loop, PauseLoops } from './Loop'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
@@ -51,6 +51,7 @@ export default function App() {
           Drop an export or type a handle, and this tab makes your video and cards. Files are never
           uploaded.
         </p>
+        <PauseLoops />
         <div className="hero-drop">
           <DropZone busy={busy} onFiles={addFiles} />
           {fileError && (
