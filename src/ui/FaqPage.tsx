@@ -235,6 +235,7 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
 
 export function FaqPage() {
   const counting = analyticsOn()
+  const proofOf = proofs(counting)
   return (
     <main className="doc">
       <div className="doc-hero">
@@ -243,7 +244,7 @@ export function FaqPage() {
         <WrapButton />
       </div>
       {faq(counting).map(({ q, a }) => {
-        const { proof, shape } = proofs(counting)[q] ?? beside(undefined)
+        const { proof, shape } = proofOf[q] ?? beside(undefined)
         return (
           <Section key={q} heading={q} proof={proof} shape={shape}>
             {a}
