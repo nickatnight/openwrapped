@@ -1,7 +1,5 @@
 const base = import.meta.env.BASE_URL
 
-// The home page can't import the samples (they stay behind import() until See a sample wrap), so the slides and the
-// pictures' words are written out here. Showcase.test.tsx keeps them equal to the samples and the guides' pictures.
 const holds = [
   {
     name: 'Netflix',
@@ -135,7 +133,6 @@ export function Showcase({ onSample, error }: { onSample: (name: string) => void
             </label>
           ))}
         </fieldset>
-        {/* CSS shows the picked service's slides and card, so the picker works before hydration and without scripts. */}
         {holds.map((h) => (
           <div key={h.name} className="hold">
             <ol aria-label={`The slides of a ${h.name} wrap`}>

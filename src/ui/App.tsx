@@ -105,8 +105,6 @@ export default function App() {
   )
 }
 
-// One statement does the work of a feature grid: each sentence makes one claim, and a small picture of the thing it
-// names follows the noun. The pictures repeat the words, so screen readers skip them; their words are CSS content.
 function Features() {
   const base = import.meta.env.BASE_URL
   return (

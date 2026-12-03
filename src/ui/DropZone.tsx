@@ -40,7 +40,6 @@ export function DropZone({ busy, onFiles }: { busy: boolean; onFiles: (files: Fi
       <legend id={title} className="drop-title">
         {titles[state]}
       </legend>
-      {/* A real button, not a label around the input (a button may not sit in a label); it opens the hidden picker. */}
       <button
         type="button"
         className="button primary drop-button"

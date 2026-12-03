@@ -1,4 +1,3 @@
-// WCAG 2.2.2: the page's looping clips stop and start from one visible control (PauseLoops in src/ui/Loop.tsx).
 export function wirePause(page: Document) {
   page.addEventListener('click', ({ target }) => {
     const button = target instanceof Element ? target.closest('.pause') : null

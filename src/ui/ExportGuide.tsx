@@ -29,7 +29,6 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
       <p className="lede">
         Ask the service for a copy. It lets you download the file when it's ready.
       </p>
-      {/* The site's progress bar, enlarged: each stage as wide as it takes, the seconds kept wide enough to read. */}
       <ol className="stages" data-ui>
         <li>
           <span className="stage-time">Days</span>

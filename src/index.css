@@ -226,11 +226,9 @@ main {
   line-height: 0.95;
   letter-spacing: -0.03em;
 }
-/* The loop is a 9:16 card; the slot shows the band where its numbers and lists sit. */
 .hero .clip video {
   object-position: 50% 40%;
 }
-/* On a phone the clip takes its own line at full width, and the sentence is sized to the screen, not the minimum. */
 @media (max-width: 599px) {
   .hero h1 {
     font-size: min(13.5vw, 4.25rem);
@@ -565,8 +563,6 @@ main {
   }
 }
 
-/* What your wrap holds: the picked service's slides on the left, its card on the right. The picked .hold turns into
-   display: contents, so its list and card join the section's grid; the rest stay hidden. */
 .holds {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -635,7 +631,6 @@ main {
   font-weight: 700;
   line-height: 1.1;
 }
-/* The first card and the last, side by side; the last sits lower, as if dealt after the first. */
 .hold-cards {
   display: flex;
   align-items: start;
@@ -677,7 +672,6 @@ main {
   }
 }
 
-/* What you get: one statement, with a small picture after each noun it names. */
 .features {
   padding-block: var(--s6) 0;
 }
@@ -720,7 +714,6 @@ main {
   font-size: 0.5em;
   font-weight: 700;
 }
-/* The ribbon in the top corner, small. */
 .slot-fork::after {
   content: '';
   position: absolute;
@@ -790,8 +783,6 @@ main {
   text-decoration-thickness: 3px;
 }
 
-/* Days, then seconds: the stages as one bar. The export takes days and fills the bar; the two stages that take
-   seconds keep only the width their words need. On a phone the bar stands up, and each stage holds its words. */
 .stages {
   display: grid;
   gap: 6px;
@@ -825,7 +816,6 @@ main {
   max-width: 34ch;
 }
 @media (max-width: 767px) {
-  /* The stage colours are light in both schemes, so the words on them stay in the light scheme's ink. */
   .stages li {
     --focus: #1b1030;
     padding: var(--s3);
@@ -931,7 +921,6 @@ main {
     justify-self: end;
   }
 }
-/* The control for the page's looping clips (src/pause.ts): a quiet text button, about 44px tall to tap. */
 .pause {
   justify-self: start;
   padding: 0.65rem 0;
@@ -966,7 +955,6 @@ figcaption .pause {
     grid-row: 2;
   }
 }
-/* Nothing loops under reduced motion (the clips have no source), and without scripts the control can't act. */
 @media (prefers-reduced-motion: reduce), (scripting: none) {
   .pause {
     display: none;
@@ -1520,9 +1508,6 @@ figcaption .pause {
   outline: none;
 }
 
-/* The light theme's focus blue is 2.85:1 on the ink footer; the dark theme's blue clears 3:1 on both footers. */
-/* The close: a mint field in both schemes, the facts on top, the name as the display line, then links and the
-   copyright on one row. Mint is light in both schemes, so its words keep the light scheme's ink. */
 .site-footer {
   --focus: #1b1030;
   margin-top: var(--s6);
@@ -1718,16 +1703,13 @@ a.wordmark:active {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* After the headline's masked lines, the sentence and the actions rise together. The lede is an LCP
-     candidate on a phone, and Chrome skips paints at opacity 0, so it starts dim, not hidden. */
+  /* The lede is an LCP candidate on a phone, and Chrome skips paints at opacity 0, so it starts dim, not hidden. */
   .hero .lede {
     animation: rise-from-dim 500ms var(--ease-out) 350ms backwards;
   }
   :is(.hero-drop, .hero-actions) > * {
     animation: rise 500ms var(--ease-out) 350ms backwards;
   }
-  /* Each section's parts rise as they enter. Text is whole by the time it has risen 160px into view, so none of it
-     reads dim; the bar's stages fill from the left, as the site's own progress bar does. */
   @supports (animation-timeline: view()) {
     :is(.holds, .how) > :is(h2, .lede),
     .holds-pick,
@@ -1755,7 +1737,6 @@ a.wordmark:active {
   }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
-  /* On a wide screen only the coloured segment fills; the words below it rise. */
   @supports (animation-timeline: view()) {
     .stages li {
       animation: none;

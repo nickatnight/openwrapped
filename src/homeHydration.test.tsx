@@ -9,7 +9,6 @@ import { assert, expect, inject, onTestFinished, test, vi } from 'vitest'
 
 import App from './ui/App'
 
-// jsdom never loads media, so axe's media preload would wait out its timeout on the headline's clip.
 const violations = async () =>
   (await axe.run(document.body, { preload: { assets: ['cssom'] } })).violations.map((v) => v.id)
 
