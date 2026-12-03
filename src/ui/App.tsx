@@ -58,9 +58,8 @@ export default function App({ holds }: { holds: Hold[] }) {
         />
         <p className="lede">
           Drop an export or type a handle, and this tab makes your video and cards. Files are never
-          uploaded.
+          uploaded. <PauseLoops />
         </p>
-        <PauseLoops />
         <div className="hero-drop">
           <DropZone busy={busy} onFiles={addFiles} />
           {fileError && (
@@ -110,13 +109,12 @@ function Features() {
     <section className="features">
       <h2 className="visually-hidden">What you get</h2>
       <p className="statement">
-        Your files open in this tab
-        <span aria-hidden="true" className="slot slot-drop" /> and stay there. You get an MP4
-        <span aria-hidden="true" className="slot">
+        Your files open in this tab and stay there. You get an MP4
+        <span aria-hidden="true" className="slot slot-frame">
           <img src={`${base}samples/hero.webp`} alt="" width={480} height={270} />
         </span>{' '}
         and every card as a PNG
-        <span aria-hidden="true" className="slot">
+        <span aria-hidden="true" className="slot slot-card">
           <img
             src={`${base}samples/netflix/end.webp`}
             alt=""
@@ -125,8 +123,7 @@ function Features() {
             loading="lazy"
           />
         </span>
-        . The code is open
-        <span aria-hidden="true" className="slot slot-fork" />.
+        . The code is open.
       </p>
       <div className="features-more">
         <p>Questions about files, handles or the video? The FAQ answers them.</p>

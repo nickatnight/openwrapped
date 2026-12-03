@@ -31,7 +31,7 @@
   --s6: 5rem;
   --text-small: 0.9375rem;
   --text-sub: 1.375rem;
-  --text-title: clamp(var(--text-sub), 1.1rem + 1.5vw, 2rem);
+  --text-title: clamp(1.5rem, 1.1rem + 1.5vw, 2rem);
   --font-display: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
   --font-body: 'DM Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -249,9 +249,8 @@ main {
     grid-template-areas:
       'title title'
       'lede drop'
-      'pause drop'
       'actions drop';
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto 1fr;
     align-items: start;
   }
   .hero h1 {
@@ -260,14 +259,19 @@ main {
   .hero .lede {
     grid-area: lede;
   }
+  /* The drop zone grows so both columns end together. */
   .hero-drop {
     grid-area: drop;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .hero-drop > .drop {
+    flex: 1;
+    align-content: center;
   }
   .hero-actions {
     grid-area: actions;
-  }
-  .hero .pause {
-    grid-area: pause;
   }
 }
 .hero .lede,
@@ -326,7 +330,6 @@ main {
   cursor: progress;
 }
 .drop-hint {
-  font-size: var(--text-small);
   color: var(--muted);
 }
 .drop[data-state='over'] .drop-hint {
@@ -583,14 +586,14 @@ main {
 .holds-pick {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s1);
+  gap: 6px;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 .holds-pick label {
-  padding: 0.5rem 0.9rem;
+  padding: 0.5rem 0.8rem;
   border-radius: 999px;
   background: var(--surface);
   font-weight: 700;
@@ -675,20 +678,16 @@ main {
 .statement {
   max-width: 34em;
   margin: 0;
-  font-size: clamp(1.5rem, 1rem + 1.4vw, 2rem);
+  font-size: var(--text-title);
   font-weight: 500;
   line-height: 1.18;
   letter-spacing: -0.01em;
 }
 .slot {
-  position: relative;
   display: inline-block;
-  width: 1.9em;
-  height: 1em;
   margin-left: 0.25em;
   overflow: hidden;
   border-radius: 0.18em;
-  vertical-align: -0.12em;
   background: var(--surface);
 }
 .slot img {
@@ -696,27 +695,17 @@ main {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 40%;
 }
-.slot-drop {
-  border: 2px solid var(--muted);
+/* A frame of the clip, 16:9, and a card, 9:16; both hang below the baseline like a tall letter. */
+.slot-frame {
+  width: 2.6em;
+  aspect-ratio: 16 / 9;
+  vertical-align: -0.35em;
 }
-.slot-drop::after {
-  content: 'ZIP';
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-display);
-  font-size: 0.5em;
-  font-weight: 700;
-}
-.slot-fork::after {
-  content: '';
-  position: absolute;
-  inset: 30% -30%;
-  background: var(--c2);
-  rotate: 25deg;
+.slot-card {
+  width: 0.9em;
+  aspect-ratio: 9 / 16;
+  vertical-align: -0.5em;
 }
 .features-more {
   display: grid;
@@ -728,22 +717,14 @@ main {
   max-width: 44ch;
   margin: 0;
 }
-.features-more a {
+.features .features-more a {
   font-weight: 700;
-  text-decoration: underline 2px;
+  text-decoration: underline 2px currentColor;
+  text-underline-offset: 0.2em;
 }
 @media (max-width: 599px) {
   .statement {
-    font-size: 1.5rem;
     line-height: 1.22;
-  }
-  .slot {
-    width: 1.5em;
-  }
-}
-@media (min-width: 768px) {
-  .features-more {
-    margin-left: 50%;
   }
 }
 
@@ -782,15 +763,21 @@ main {
 
 .stages {
   display: grid;
-  gap: 6px;
+  gap: 3px;
   margin: var(--s5) 0 0;
   padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-s);
   list-style: none;
 }
 .stages li {
+  --focus: var(--ink-on-light);
   display: grid;
   align-content: start;
-  gap: var(--s2);
+  gap: var(--s1);
+  padding: var(--s3);
+  background: var(--stage);
+  color: var(--ink-on-light);
 }
 .stages li:nth-child(1) {
   --stage: var(--c1);
@@ -803,7 +790,7 @@ main {
 }
 .stage-time {
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2vw, 1.875rem);
+  font-size: var(--text-title);
   font-weight: 700;
   line-height: 1.1;
 }
@@ -812,34 +799,9 @@ main {
   gap: var(--s1);
   max-width: 34ch;
 }
-@media (max-width: 767px) {
-  .stages li {
-    --focus: var(--ink-on-light);
-    padding: var(--s3);
-    border-radius: var(--radius-s);
-    background: var(--stage);
-    color: var(--ink-on-light);
-  }
-  .stages li:first-child {
-    min-height: 22rem;
-  }
-}
 @media (min-width: 768px) {
   .stages {
-    display: flex;
-  }
-  .stages li:first-child {
-    flex: 1;
-  }
-  .stages li:not(:first-child) {
-    flex: 0 0 max(12%, 14rem);
-  }
-  .stage-time {
-    min-height: 22vh;
-    padding: 20px;
-    border-radius: var(--radius-s);
-    background: var(--stage);
-    color: var(--ink-on-light);
+    grid-template-columns: minmax(0, 3fr) minmax(9rem, 1fr) minmax(9rem, 1fr);
   }
 }
 
@@ -904,18 +866,12 @@ main {
   font-size: var(--text-title);
   line-height: 1.25;
 }
-.doc-hero .button {
-  justify-self: start;
-}
 @media (min-width: 900px) {
   .doc-hero {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
   .doc-hero h1 {
     grid-column: 1 / -1;
-  }
-  .doc-hero .button {
-    justify-self: end;
   }
 }
 .pause {
@@ -937,19 +893,18 @@ main {
 .pause:active {
   opacity: 0.7;
 }
-figcaption .pause {
-  margin-left: var(--s1);
+:is(figcaption, .lede) .pause {
   padding-block: 0.4rem;
 }
+.doc-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+}
 @media (min-width: 900px) {
-  .doc-hero .pause {
-    grid-column: 1;
-    grid-row: 3;
-    justify-self: start;
-  }
-  .doc-hero .button.primary {
-    grid-column: 2;
-    grid-row: 2;
+  .doc-hero-actions {
+    justify-self: end;
   }
 }
 @media (prefers-reduced-motion: reduce), (scripting: none) {
@@ -1524,10 +1479,19 @@ figcaption .pause {
   max-width: none;
   margin: var(--s6) 0 var(--s3);
   font-family: var(--font-display);
-  font-size: clamp(3.5rem, 0.5rem + 10vw, 9.75rem);
+  font-size: clamp(2.75rem, 0.5rem + 8.6vw, 8rem);
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: -0.035em;
+}
+/* The name matches the page's own title: the home headline is larger than the doc pages'. */
+.site-footer.home .footer-mark {
+  font-size: clamp(3.5rem, 0.5rem + 10vw, 9.75rem);
+}
+@media (max-width: 599px) {
+  .site-footer.home .footer-mark {
+    font-size: min(13.5vw, 4.25rem);
+  }
 }
 .footer-row {
   display: flex;
@@ -1535,7 +1499,6 @@ figcaption .pause {
   justify-content: space-between;
   align-items: baseline;
   gap: var(--s1) var(--s3);
-  font-size: var(--text-small);
 }
 .site-footer .footer-row p {
   margin: 0;
@@ -1711,39 +1674,21 @@ a.wordmark:active {
     :is(.holds, .how) > :is(h2, .lede),
     .holds-pick,
     .hold :is(ol, .hold-cards),
-    .holds-play,
-    .stages li > div {
+    .holds-play {
       animation: rise-from-dim linear both;
       animation-timeline: view();
       animation-range: entry 0% entry min(100%, 160px);
     }
-    .stages :is(li, .stage-time) {
+    .stages li {
       animation: fill linear both;
       animation-timeline: view();
       animation-range: entry 0% entry min(100%, 200px);
     }
-    .stages li > .stage-time {
-      animation-range: entry 0% cover 30%;
+    .stages li:nth-child(2) {
+      animation-range: entry 10% entry min(100%, 240px);
     }
-    .stages li:nth-child(2) > .stage-time {
-      animation-range: entry 10% cover 35%;
-    }
-    .stages li:nth-child(3) > .stage-time {
-      animation-range: entry 20% cover 40%;
-    }
-  }
-}
-@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
-  @supports (animation-timeline: view()) {
-    .stages li {
-      animation: none;
-    }
-  }
-}
-@media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
-  @supports (animation-timeline: view()) {
-    .stages .stage-time {
-      animation: none;
+    .stages li:nth-child(3) {
+      animation-range: entry 20% entry min(100%, 280px);
     }
   }
 }
@@ -1769,7 +1714,7 @@ a.wordmark:active {
   .doc .lede {
     animation: rise-from-dim 500ms var(--ease-out) 250ms backwards;
   }
-  .doc-hero .button {
+  .doc-hero-actions {
     animation: rise 500ms var(--ease-out) 330ms backwards;
   }
   @supports (animation-timeline: view()) {
@@ -1802,7 +1747,7 @@ a.wordmark:active {
   .holds-pick,
   .hold :is(ol, .hold-cards),
   .holds-play,
-  .stages :is(li, li > div, .stage-time) {
+  .stages li {
     animation: none;
   }
 }

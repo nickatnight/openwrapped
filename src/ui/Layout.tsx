@@ -46,7 +46,7 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
         </div>
       </header>
       {children}
-      <footer className="site-footer">
+      <footer className={page === 'home' ? 'site-footer home' : 'site-footer'}>
         <div>
           <p>
             Your files are read in this browser tab and never leave your device.{' '}

@@ -62,8 +62,8 @@ export function Showcase({
         )}
         <div className="holds-play">
           <p>
-            Busiest day and Longest streak show once each reaches three. See one played from a
-            sample export, with no file.
+            Busiest day shows once one day has three, and Longest streak once three days run in a
+            row. See one played from a sample export, with no file.
           </p>
           <button type="submit" className="button primary">
             See a sample wrap

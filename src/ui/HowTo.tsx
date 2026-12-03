@@ -103,8 +103,10 @@ export function GuideHero({
     <div className="doc-hero">
       <DocTitle lines={title} slot={<Clip name={name} />} />
       <p className="lede">{lede}</p>
-      <PauseLoops />
-      <WrapButton />
+      <div className="doc-hero-actions">
+        <WrapButton />
+        <PauseLoops />
+      </div>
     </div>
   )
 }

@@ -1013,11 +1013,15 @@ test('the page has no axe violations with a handle error and after a lookup', as
   expect(await violations()).toEqual([])
 })
 
-test('the sentence under the headline says what the page does and that files are never uploaded', () => {
+test("the sentence under the headline says what the page does, and ends with the clip's pause control", () => {
   render(<App holds={holds()} />)
-  expect(screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent).toMatch(
+  const lede = screen.getByRole('heading', { level: 1 }).nextElementSibling
+  assert(lede instanceof HTMLElement)
+  const pause = within(lede).getByRole('button', { name: 'Pause the clip' })
+  expect(lede.textContent?.replace(pause.textContent ?? '', '').trim()).toMatch(
     /^Drop an export or type a handle, and this tab makes your video and cards\. Files are never uploaded\.$/,
   )
+  expect(lede.lastElementChild).toBe(pause)
 })
 
 test('right after the handle form, the page says a lookup sends only the handle', () => {
