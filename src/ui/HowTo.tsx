@@ -130,7 +130,15 @@ export function Section({
   heading: string
   children: ReactNode
   proof?: ReactNode
-  shape?: 'statement' | 'columns' | 'close' | 'split' | 'aside' | 'numbered' | 'spread'
+  shape?:
+    | 'statement'
+    | 'columns'
+    | 'close'
+    | 'split'
+    | 'aside'
+    | 'aside mirror'
+    | 'numbered'
+    | 'spread'
 }) {
   return (
     <section className={shape ? `qa ${shape}` : 'qa'}>

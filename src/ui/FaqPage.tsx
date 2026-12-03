@@ -111,7 +111,7 @@ const faq = (analyticsOn: boolean): Answer[] => [
   },
   {
     q: 'How does the GitLab wrap work?',
-    shape: 'aside',
+    shape: 'aside mirror',
     proof: <Card name="GitLab" title="Commits pushed" />,
     a: (
       <>

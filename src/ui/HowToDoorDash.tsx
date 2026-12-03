@@ -13,7 +13,7 @@ export function HowToDoorDash() {
         lede="How to get your order history from DoorDash and turn it into a wrap."
       />
 
-      <Section heading="Request your data">
+      <Section heading="Request your data" shape="columns">
         <h3>On the web</h3>
         <ol>
           <li>On doordash.com, open Account Settings from the home page.</li>

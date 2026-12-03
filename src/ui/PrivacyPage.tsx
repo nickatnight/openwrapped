@@ -63,10 +63,15 @@ type Part = {
   body: ReactNode
   proof?: ReactNode
   shape?: ComponentProps<typeof Section>['shape']
-  band?: boolean
 }
 
-const counted: Part[] = [
+const contact: Part = {
+  heading: 'Contact',
+  body: <p>Write to {email} with any question about privacy on OpenWrapped.</p>,
+}
+
+// An array is a band: its sections side by side.
+const counted: (Part | Part[])[] = [
   {
     heading: 'Analytics',
     body: (
@@ -100,30 +105,35 @@ const counted: Part[] = [
       </>
     ),
   },
-  {
-    heading: 'Storage on your device',
-    body: (
-      <p>
-        One flag, and only if you opt out: <code>umami.disabled</code> in this browser's local
-        storage, so the page stops counting you. No cookies.
-      </p>
-    ),
-    band: true,
-  },
-  { heading: 'Your choices', body: <OptOut />, band: true },
+  [
+    {
+      heading: 'Storage on your device',
+      body: (
+        <p>
+          One flag, and only if you opt out: <code>umami.disabled</code> in this browser's local
+          storage, so the page stops counting you. No cookies.
+        </p>
+      ),
+    },
+    { heading: 'Your choices', body: <OptOut /> },
+    contact,
+  ],
 ]
 
-const uncounted: Part[] = [
-  {
-    heading: 'Analytics',
-    body: <p>None. Nothing on this site counts your visits.</p>,
-    shape: 'statement',
-  },
-  {
-    heading: 'Storage on your device',
-    body: <p>Nothing. The site sets no cookies and keeps nothing in your browser's storage.</p>,
-    shape: 'statement',
-  },
+const uncounted: (Part | Part[])[] = [
+  [
+    {
+      heading: 'Analytics',
+      body: <p>None. Nothing on this site counts your visits.</p>,
+      shape: 'statement',
+    },
+    {
+      heading: 'Storage on your device',
+      body: <p>Nothing. The site sets no cookies and keeps nothing in your browser's storage.</p>,
+      shape: 'statement',
+    },
+  ],
+  contact,
 ]
 
 const part = ({ heading, body, proof, shape }: Part) => (
@@ -231,14 +241,6 @@ export function PrivacyPage() {
       ),
     },
   ]
-  const after: Part[] = [
-    ...(counting ? counted : uncounted),
-    {
-      heading: 'Contact',
-      body: <p>Write to {email} with any question about privacy on OpenWrapped.</p>,
-      band: counting,
-    },
-  ]
   return (
     <main className="doc">
       <div className="doc-hero">
@@ -252,8 +254,15 @@ export function PrivacyPage() {
       </div>
       {before.map(part)}
       <div className="band">{lookups.map(part)}</div>
-      {after.filter((p) => !p.band).map(part)}
-      {counting && <div className="band">{after.filter((p) => p.band).map(part)}</div>}
+      {(counting ? counted : uncounted).map((p) =>
+        Array.isArray(p) ? (
+          <div className="band" key={p[0]?.heading}>
+            {p.map(part)}
+          </div>
+        ) : (
+          part(p)
+        ),
+      )}
       <p className="updated">Last updated 2 December 2026</p>
     </main>
   )
