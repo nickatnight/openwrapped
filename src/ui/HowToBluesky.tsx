@@ -86,6 +86,11 @@ export function HowToBluesky() {
           time zone, so a post in the first or last hours of the year can land in the year next to
           it.
         </p>
+        <h3>"… don't reach back to {year}."</h3>
+        <p>
+          The lookup read its 20 requests, 2,000 feed items with reposts, and all of them are newer
+          than {year}. A very busy account can't be wrapped for a year that far back.
+        </p>
         <h3>"… asked Bluesky not to show their posts to signed-out viewers"</h3>
         <p>
           The account has the logged-out setting on. Turning it off in Bluesky's privacy settings

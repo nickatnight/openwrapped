@@ -17,9 +17,13 @@ export type Activity = { posts: Post[]; hitPageCap: boolean }
 const counted = (n: number, one: string, many: string) => `${grouped(n)} ${n === 1 ? one : many}`
 
 const topTextLength = 100
+const maxTagLength = 64
+
+const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' })
+const graphemes = (text: string) => [...segmenter.segment(text)].map((s) => s.segment)
 
 function excerpt(text: string) {
-  const chars = [...text.replace(/\s+/g, ' ').trim()]
+  const chars = graphemes(text.replace(/\s+/g, ' ').trim())
   if (!chars.length) return '(no text)'
   if (chars.length <= topTextLength) return chars.join('')
   const cut = chars
@@ -148,7 +152,8 @@ function tagsOf(facets: unknown) {
     listOf(isRecord(facet) ? facet.features : undefined).flatMap((f) => {
       if (!isRecord(f) || f.$type !== 'app.bsky.richtext.facet#tag') return []
       if (typeof f.tag !== 'string') throw unreadable()
-      return [f.tag]
+      const length = graphemes(f.tag).length
+      return length && length <= maxTagLength ? [f.tag] : []
     }),
   )
 }
@@ -169,19 +174,22 @@ function postOf(post: Record<string, unknown>): Post {
   }
 }
 
-function itemOf(item: unknown) {
+type Item = { actor: Actor; post?: Record<string, unknown> }
+
+function itemOf(item: unknown): Item[] {
   const post = isRecord(item) ? item.post : undefined
   if (!isRecord(item) || !isRecord(post)) throw unreadable()
-  if (item.reason === undefined) return { actor: actorOf(post.author), post }
+  if (item.reason === undefined) return [{ actor: actorOf(post.author), post }]
   if (!isRecord(item.reason)) throw unreadable()
-  return { actor: actorOf(item.reason.by), post: undefined }
+  if (item.reason.$type !== 'app.bsky.feed.defs#reasonRepost') return []
+  return [{ actor: actorOf(item.reason.by) }]
 }
 
 function pageOf(body: unknown) {
   if (!isRecord(body)) throw unreadable()
   const { cursor } = body
   if (cursor !== undefined && typeof cursor !== 'string') throw unreadable()
-  return { items: listOf(body.feed).map(itemOf), next: cursor || undefined }
+  return { items: listOf(body.feed).flatMap(itemOf), next: cursor || undefined }
 }
 
 type Get = (url: string, init: RequestInit) => Promise<Response>
@@ -254,6 +262,10 @@ export async function fetchBluesky(
     }
     cursor = next
   }
+  if (!posts.length && hitPageCap)
+    throw new Error(
+      `${handle}'s latest ${grouped(maxPages * perPage)} feed items don't reach back to ${year}.`,
+    )
   if (!posts.length) throw new Error(`No Bluesky posts or replies by ${handle} in ${year}.`)
   return blueskySlides({ posts, hitPageCap })
 }

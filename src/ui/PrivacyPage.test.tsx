@@ -263,6 +263,7 @@ test("the privacy page says what a Bluesky lookup sends, that Bluesky Social PBC
   expect(section.textContent).toMatch(/public\.api\.bsky\.app/)
   expect(section.textContent).toMatch(/which Bluesky Social PBC runs/)
   expect(section.textContent).toMatch(/only the handle, the kind of feed and page size/)
+  expect(section.textContent).toMatch(/at most 20 requests/)
   expect(section.textContent).toMatch(/no cookies/)
   expect(section.textContent).toMatch(/Bluesky sees your IP address/)
   expect(section.textContent).toMatch(/OpenWrapped doesn't store or count the handle/)

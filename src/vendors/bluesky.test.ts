@@ -176,6 +176,19 @@ test('the top post text is cut to 100 characters, with its spacing run together'
   expect(text).toMatch(/^New in beta: the moderation inbox\. word word .*…$/)
 })
 
+test('a cut never splits an emoji made of several code points', () => {
+  const family = '👨‍👩‍👧'
+  const slides = blueskySlides({
+    posts: [
+      post('2026-03-04T12:00:00', { text: `${'a'.repeat(98)}${family.repeat(3)}`, likes: 1 }),
+    ],
+    hitPageCap: false,
+  })
+  expect(slides.find((s) => s.title === 'Likes on your top post')).toMatchObject({
+    detail: `${'a'.repeat(98)}${family}…`,
+  })
+})
+
 test('a cut never splits an emoji in two', () => {
   const text = `${'a'.repeat(98)}👇👇👇`
   const slides = blueskySlides({
@@ -593,7 +606,12 @@ test.each([
   ],
   [
     'a repost without its reposter',
-    bskyPage([{ ...bskyRepost('2026-11-01T12:00:00.000Z'), reason: {} }]),
+    bskyPage([
+      {
+        ...bskyRepost('2026-11-01T12:00:00.000Z'),
+        reason: { $type: 'app.bsky.feed.defs#reasonRepost' },
+      },
+    ]),
   ],
   ['a post without a record', bskyPage([withPost({ record: undefined })])],
   ['a post without text', bskyPage([withRecord({ text: undefined })])],
@@ -614,6 +632,38 @@ test.each([
   await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
     "Bluesky sent an answer this page can't read.",
   )
+})
+
+test('a read that hits the page cap with nothing from the year says how far it got', async () => {
+  const pages = Array.from({ length: 25 }, (_, i) => [
+    bskyPost(new Date(Date.UTC(2027, 11, 20 - i)).toISOString()),
+  ])
+  const { get, calls } = pagedFeed(...pages)
+  await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
+    "bsky.app's latest 2,000 feed items don't reach back to 2026.",
+  )
+  expect(calls).toHaveLength(20)
+})
+
+test('an item with a reason other than a repost, such as a pin, is skipped rather than failing the lookup', async () => {
+  const { get } = pagedFeed([
+    { ...bskyPost('2026-06-01T12:00:00.000Z'), reason: { $type: 'app.bsky.feed.defs#reasonPin' } },
+    bskyPost('2026-05-01T12:00:00.000Z', { likeCount: 3, repostCount: 0 }),
+  ])
+  expect(summary(await fetchBluesky(handle('bsky.app'), 2026, get)).slice(0, 2)).toEqual([
+    ['Posts', 1, 'and 0 replies'],
+    ['Likes received', 3, 'and 0 reposts'],
+  ])
+})
+
+test('an empty hashtag, or one longer than the 64 characters Bluesky allows, is skipped', async () => {
+  const { get } = pagedFeed([
+    bskyPost('2026-05-01T12:00:00.000Z', { tags: ['', 'x'.repeat(65), 'y'.repeat(64)] }),
+  ])
+  const slides = await fetchBluesky(handle('bsky.app'), 2026, get)
+  expect(slides.find((s) => s.title === 'Top hashtags')).toMatchObject({
+    items: [{ label: `#${'y'.repeat(64)}`, count: 1 }],
+  })
 })
 
 test('a post with no like or repost counts counts them as none', async () => {

@@ -184,10 +184,10 @@ export function PrivacyPage() {
           <p>
             If you pick Bluesky and type a handle, your browser asks Bluesky's public AppView
             (public.api.bsky.app), which Bluesky Social PBC runs, for that account's feed, page by
-            page, until it reaches {year - 1}. The requests carry only the handle, the kind of feed
-            and page size, and the page marker Bluesky sent back: no files, nothing read from them,
-            and no cookies or sign-in. Bluesky sees your IP address and that the request came from
-            OpenWrapped, as with any site that uses its API. Read{' '}
+            page, until it reaches {year - 1}, in at most 20 requests. The requests carry only the
+            handle, the kind of feed and page size, and the page marker Bluesky sent back: no files,
+            nothing read from them, and no cookies or sign-in. Bluesky sees your IP address and that
+            the request came from OpenWrapped, as with any site that uses its API. Read{' '}
             <a href="https://bsky.social/about/support/privacy-policy">Bluesky's privacy policy</a>.
           </p>
           <p>
