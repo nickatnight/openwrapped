@@ -287,7 +287,7 @@ test.each(pages)(
   },
 )
 
-test('every showcase picture on the home page ships with the site as a 432x768 card', () => {
+test("every showcase picture is a 432x768 card on disk, since the built page holds only Netflix's until a pick", () => {
   const pictures = holds().flatMap((h) => h.pictures.map(([src]) => src))
   expect(pictures.length).toBeGreaterThanOrEqual(holds().length)
   for (const src of pictures)
