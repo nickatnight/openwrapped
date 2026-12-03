@@ -152,8 +152,8 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
         <p>
           The page's security policy also tells your browser to block connections to other servers
           {analyticsOn
-            ? ", except the GitHub, GitLab, Hacker News Search and Bluesky APIs and Umami's page counter, which never get your files or anything read from them."
-            : ', except the GitHub, GitLab, Hacker News Search and Bluesky APIs, which never get your files or anything read from them.'}
+            ? ", except the GitHub, GitLab, Bluesky and Hacker News Search APIs and Umami's page counter, which never get your files or anything read from them."
+            : ', except the GitHub, GitLab, Bluesky and Hacker News Search APIs, which never get your files or anything read from them.'}
         </p>
       </>
     ),

@@ -83,7 +83,7 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
   )
   expect(
     screen.getByText(
-      /except the GitHub, GitLab, Hacker News Search and Bluesky APIs and Umami's page counter, and no code on the page sends any of them your files/,
+      /except the GitHub, GitLab, Bluesky and Hacker News Search APIs and Umami's page counter, and no code on the page sends any of them your files/,
     ),
   ).toBeTruthy()
 })
@@ -203,7 +203,7 @@ test('the privacy page says what a GitHub lookup sends, and that the policy allo
   expect(lookups).toMatch(/OpenWrapped doesn't store or count the handle/)
   expect(lookups).not.toMatch(/it's gone/)
   expect(
-    screen.getByText(/except the GitHub, GitLab, Hacker News Search and Bluesky APIs,/),
+    screen.getByText(/except the GitHub, GitLab, Bluesky and Hacker News Search APIs,/),
   ).toBeTruthy()
 })
 

@@ -202,14 +202,14 @@ test('the uploads answer says a GitHub lookup sends the handle, and the policy a
   )
   expect(counted).toMatch(/sees your IP address and that the request came from OpenWrapped/)
   expect(counted).toMatch(
-    /except the GitHub, GitLab, Hacker News Search and Bluesky APIs and Umami's page counter/,
+    /except the GitHub, GitLab, Bluesky and Hacker News Search APIs and Umami's page counter/,
   )
 
   cleanup()
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   render(<FaqPage />)
   const uncounted = answerTo('Are my files uploaded anywhere?').textContent
-  expect(uncounted).toMatch(/except the GitHub, GitLab, Hacker News Search and Bluesky APIs,/)
+  expect(uncounted).toMatch(/except the GitHub, GitLab, Bluesky and Hacker News Search APIs,/)
   expect(uncounted).not.toMatch(/umami/i)
 })
 

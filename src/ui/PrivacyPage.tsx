@@ -112,8 +112,8 @@ export function PrivacyPage() {
           <p>
             The page's security policy tells your browser to block connections to other servers
             {counting
-              ? ", except the GitHub, GitLab, Hacker News Search and Bluesky APIs and Umami's page counter, and no code on the page sends any of them your files, their names, what's in them, or which services you used."
-              : ", except the GitHub, GitLab, Hacker News Search and Bluesky APIs, and no code on the page sends them your files, their names or what's in them."}
+              ? ", except the GitHub, GitLab, Bluesky and Hacker News Search APIs and Umami's page counter, and no code on the page sends any of them your files, their names, what's in them, or which services you used."
+              : ", except the GitHub, GitLab, Bluesky and Hacker News Search APIs, and no code on the page sends them your files, their names or what's in them."}
           </p>
         </>
       ),
