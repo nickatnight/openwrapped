@@ -5,6 +5,7 @@ import { year } from '../domain'
 import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
 import { notAffiliatedWith, vendorNames } from '../vendors/names'
+import { DocTitle } from './DocTitle'
 import { GuideLinks } from './ExportGuide'
 
 const base = import.meta.env.BASE_URL
@@ -185,7 +186,7 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
 export function FaqPage() {
   return (
     <main className="doc">
-      <h1>Questions, answered.</h1>
+      <DocTitle lines={['Questions,', 'answered.']} />
       <p className="lede">What people ask before they drop a file in.</p>
       {faq(analyticsOn()).map(({ q, a }) => (
         <div key={q} className="qa">

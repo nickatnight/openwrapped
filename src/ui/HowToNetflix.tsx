@@ -8,7 +8,7 @@ export function HowToNetflix() {
   return (
     <main className="doc">
       <GuideHero
-        title="Your Netflix data."
+        title={['Your Netflix', 'data.']}
         lede="How to get your viewing history from Netflix and turn it into a wrap."
         card="late-night-sessions"
         alt="23 late-night sessions"

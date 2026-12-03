@@ -4,6 +4,7 @@ import { analyticsOn } from '../analytics'
 import { year } from '../domain'
 import { optOutIds, optOutStatus } from '../optOut'
 import { notAffiliatedWith } from '../vendors/names'
+import { DocTitle } from './DocTitle'
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
 
@@ -185,7 +186,7 @@ export function PrivacyPage() {
   ]
   return (
     <main className="doc">
-      <h1>Privacy</h1>
+      <DocTitle lines={['Privacy']} />
       <p className="lede">
         {counting
           ? 'Your files never leave your browser. The site counts page views, with no cookies.'

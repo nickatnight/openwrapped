@@ -9,7 +9,7 @@ export function HowToUber() {
   return (
     <main className="doc">
       <GuideHero
-        title="Your Uber data."
+        title={['Your Uber', 'data.']}
         lede="How to get your rides and Uber Eats orders and turn them into a wrap."
         card="rides-taken"
         alt="86 rides taken"

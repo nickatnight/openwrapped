@@ -7,7 +7,7 @@ export function HowToHackerNews() {
   return (
     <main className="doc">
       <GuideHero
-        title="Your Hacker News year."
+        title={['Your Hacker News', 'year.']}
         lede="How to make a wrap of your Hacker News stories and comments, and what a lookup sends."
         card="stories"
         alt="42 stories, for 1,318 points in all"

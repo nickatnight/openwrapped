@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import { DocTitle } from './DocTitle'
+
 const base = import.meta.env.BASE_URL
 
 export function WrapButton() {
@@ -16,14 +18,14 @@ export function GuideHero({
   card,
   alt,
 }: {
-  title: string
+  title: [string, string]
   lede: string
   card: string
   alt: string
 }) {
   return (
     <div className="guide-hero">
-      <h1>{title}</h1>
+      <DocTitle lines={title} />
       <p className="lede">{lede}</p>
       <WrapButton />
       <img

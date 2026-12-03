@@ -8,7 +8,7 @@ export function HowToDoorDash() {
   return (
     <main className="doc">
       <GuideHero
-        title="Your DoorDash data."
+        title={['Your DoorDash', 'data.']}
         lede="How to get your order history from DoorDash and turn it into a wrap."
         card="top-restaurants"
         alt="top restaurants, Pho Ha with 14 orders, Taqueria Sol with 9 and Golden Wok with 6"
