@@ -35,7 +35,7 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
     <section id="how" className="how">
       <h2>Days, then seconds</h2>
       <p className="lede">
-        Ask the service for a copy. It lets you download the file when it's ready.
+        Ask the service for a copy of your data. It lets you download the file when it's ready.
       </p>
       <ol className="stages" data-ui>
         <li>
@@ -46,14 +46,18 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
               <GuideLinks sources={vendors} />.
             </p>
             <p>
-              <GuideLinks sources={handleSources} /> need no export: type your handle up top.
+              <GuideLinks sources={handleSources} /> don't need an export. Type your handle at the
+              top of the page.
             </p>
           </div>
         </li>
         <li>
           <span className="stage-time">Seconds</span>
           <div>
-            <p>Then drop the ZIP, or the CSV your service's guide names, up top.</p>
+            <p>
+              Then drop your file in the box at the top of the page. Your guide says whether it's
+              the ZIP or a CSV from inside it.
+            </p>
           </div>
         </li>
         <li>

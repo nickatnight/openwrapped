@@ -281,9 +281,9 @@ test('the header link leads to export steps for every supported service', () => 
     expect(within(firstStep).getByRole('link', { name }).getAttribute('href')).toBe(
       `${import.meta.env.BASE_URL}${path}`,
     )
-  const noExport = within(firstStep).getByText(/no export/)
+  const noExport = within(firstStep).getByText(/need an export/)
   expect(noExport.textContent).toBe(
-    'GitHub, GitLab, and Hacker News need no export: type your handle up top.',
+    "GitHub, GitLab, and Hacker News don't need an export. Type your handle at the top of the page.",
   )
   for (const { name } of handleSources) expect(noExport.textContent).toContain(name)
   expect(guide.textContent).toMatch(/lets you download the file when it's ready/)
