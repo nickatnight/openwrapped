@@ -255,6 +255,10 @@ test("the built CSS is lowered for Vite's default browser targets, as before Ast
   expect(builtCss()).toContain('--lightningcss-light:initial')
 })
 
+test('the built CSS draws every surface flat, with no gradients or shadows', () => {
+  expect(builtCss()).not.toMatch(/gradient\(|shadow/)
+})
+
 test('without scripts, the privacy page hides the box and says visits are not counted', () => {
   const noscript = parse(site.counted, 'privacy/index.html').querySelector('noscript')
   expect(noscript?.textContent).toContain('your visits are never counted')
