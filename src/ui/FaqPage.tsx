@@ -4,12 +4,11 @@ import { analyticsOn } from '../analytics'
 import { year } from '../domain'
 import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
-import { sourceNames, vendorNames } from '../vendors/names'
+import { notAffiliatedWith, sourceNames, vendorNames } from '../vendors/names'
 import { GuideLinks } from './ExportGuide'
 
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(vendorNames)
-const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(sourceNames)
 
 const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   {
@@ -204,7 +203,7 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     a: (
       <p>
         It's free and open source under the MIT license. It's an independent project, not affiliated
-        with {or}.
+        with {notAffiliatedWith}. Wrapped® is a registered trademark of Spotify AB.
       </p>
     ),
   },

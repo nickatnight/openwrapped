@@ -274,9 +274,21 @@ test("the privacy page says what a Bluesky lookup sends, that Bluesky Social PBC
   ).toBe('https://bsky.social/about/support/privacy-policy')
 })
 
-test('the footer names GitHub, GitLab, Hacker News and Bluesky among the services OpenWrapped is not affiliated with', () => {
+test('the footer names Spotify and every source as not affiliated, and the Wrapped trademark', () => {
   page()
-  expect(screen.getByRole('contentinfo').textContent).toMatch(
-    /Not affiliated with Netflix, Uber, DoorDash, GitHub, GitLab, Hacker News, or Bluesky\./,
+  expect(screen.getByRole('contentinfo').textContent).toContain(
+    'Not affiliated with Spotify, Netflix, Uber, DoorDash, GitHub, GitLab, Hacker News, or Bluesky. Wrapped® is a registered trademark of Spotify AB.',
+  )
+})
+
+test('who runs OpenWrapped names Spotify and every source as not affiliated, and the Wrapped trademark', () => {
+  page()
+  const section = screen.getByRole('heading', {
+    level: 2,
+    name: 'Who runs OpenWrapped',
+  }).nextElementSibling
+  assert(section)
+  expect(section.textContent).toMatch(
+    /not affiliated with Spotify, Netflix, Uber, DoorDash, GitHub, GitLab, Hacker News, or Bluesky\. Wrapped® is a registered trademark of Spotify AB\. Questions about/,
   )
 })

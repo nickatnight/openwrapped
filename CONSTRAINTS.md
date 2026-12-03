@@ -142,7 +142,7 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 ## Measured, not yet enforced
 
 Current numbers only; how they're measured is in [CLAUDE.md](CLAUDE.md#measuring-sizes), past values in git history.
-Last measured 2026-12-02 (job 029, after the round-1 review fixes).
+Last measured 2026-12-02 (job 029, after merging main at 1218143).
 
 | What                                                | Size                                           | Direction                                                |
 | --------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------- |
@@ -156,7 +156,7 @@ Last measured 2026-12-02 (job 029, after the round-1 review fixes).
 | CSS                                                 | 5.029 kB                                       | report in the PR when it changes                         |
 | Hero sample cards (`public/samples/`)               | 8.6 + 12.0 + 9.5 = 30.2 kB WebP                | report in the PR when they change                        |
 | Fonts (Fredoka / DM Sans / DM Mono)                 | 29.7 / 36.9 / 15.0 kB woff2                    | no remote fonts; another family needs a reason in the PR |
-| Test count                                          | 796                                            | must not fall                                            |
+| Test count                                          | 798                                            | must not fall                                            |
 
 ## Not enforced (and why)
 
