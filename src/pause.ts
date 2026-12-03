@@ -1,6 +1,6 @@
 export function wirePause(page: Document) {
   page.addEventListener('click', ({ target }) => {
-    const button = target instanceof Element ? target.closest('.pause') : null
+    const button = target instanceof Element ? target.closest('[data-pauses-loops]') : null
     if (!button) return
     const labels = button.querySelectorAll<HTMLElement>('span')
     const pausing = labels[0]?.hidden === false

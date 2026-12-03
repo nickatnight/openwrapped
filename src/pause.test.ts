@@ -9,7 +9,7 @@ test('the pause control stops every looping clip on the page, then plays them ag
     <video loop></video>
     <video loop></video>
     <video controls></video>
-    <button type="button" class="pause"><span>Pause the clip</span><span hidden>Play the clip</span></button>`
+    <button type="button" class="pause" data-pauses-loops><span>Pause the clip</span><span hidden>Play the clip</span></button>`
   const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
   const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
   wirePause(document)

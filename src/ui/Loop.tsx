@@ -20,7 +20,7 @@ export function Loop({
 
 export function PauseLoops() {
   return (
-    <button type="button" className="pause">
+    <button type="button" className="pause" data-pauses-loops>
       <span>Pause the clip</span>
       <span hidden>Play the clip</span>
     </button>

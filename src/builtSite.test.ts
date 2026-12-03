@@ -284,7 +284,7 @@ test.each(pages)(
   (file) => {
     const doc = parse(site.counted, file)
     const loops = doc.querySelectorAll('video[loop]')
-    const controls = [...doc.querySelectorAll('button.pause')]
+    const controls = [...doc.querySelectorAll('button[data-pauses-loops]')]
     expect(controls.map((b) => b.textContent)).toEqual(
       loops.length ? ['Pause the clipPlay the clip'] : [],
     )
