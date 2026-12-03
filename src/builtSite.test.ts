@@ -179,6 +179,15 @@ test('the home page runs React, with the video studio left out until import()', 
   expect([...scripts.values()].some((code) => /import\(["'`]\.\/VideoStudio/.test(code))).toBe(true)
 })
 
+test('the home page loads each handle fetcher only through import()', () => {
+  const scripts = staticScripts(site.counted, 'index.html')
+  for (const vendor of ['github', 'gitlab', 'hackernews', 'bluesky']) {
+    expect([...scripts.keys()].filter((path) => path.includes(`${vendor}.`))).toEqual([])
+    const lazy = new RegExp(`import\\(["'\`]\\./${vendor}\\.`)
+    expect([...scripts.values()].some((code) => lazy.test(code))).toBe(true)
+  }
+})
+
 // Chrome's encoder writes an extended (VP8X) WebP: width and height minus one, 24-bit little-endian, at bytes 24 and 27.
 // Other lossy encoders write a simple (VP8) one: width and height in the low 14 bits of the 16-bit words at 26 and 28.
 const webpSize = (file: Buffer) => {
