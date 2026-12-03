@@ -46,7 +46,7 @@ test('the services answer names every supported service in a sentence and links 
   const answer = answerTo('Which services work?')
   const base = import.meta.env.BASE_URL
   expect(answer.textContent).toBe(
-    'These, for now: Netflix, Uber, DoorDash, GitHub, GitLab, and Hacker News.',
+    'These, for now: Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, and Hacker News.',
   )
   expect(
     within(answer)
@@ -56,6 +56,7 @@ test('the services answer names every supported service in a sentence and links 
     ['Netflix', `${base}how-to/netflix/`],
     ['Uber', `${base}how-to/uber/`],
     ['DoorDash', `${base}how-to/doordash/`],
+    ['Eventbrite', `${base}how-to/eventbrite/`],
     ['Hacker News', `${base}how-to/hacker-news/`],
   ])
 })
@@ -71,6 +72,7 @@ test('the FAQ points to each guide and to the privacy page, and says every handl
     ['Netflix', `${base}how-to/netflix/`],
     ['Uber', `${base}how-to/uber/`],
     ['DoorDash', `${base}how-to/doordash/`],
+    ['Eventbrite', `${base}how-to/eventbrite/`],
     ['Hacker News', `${base}how-to/hacker-news/`],
   ])
   expect(answerTo('How do I get my data?').textContent).not.toMatch(/don't need to unzip/)
@@ -212,7 +214,7 @@ test('the uploads answer says a GitHub lookup sends the handle, and the policy a
 test('the who-makes-it answer names Spotify and every source as not affiliated, and the Wrapped trademark', () => {
   render(<FaqPage />)
   expect(answerTo('Is it free, and who makes it?').textContent).toContain(
-    "It's an independent project, not affiliated with Spotify, Netflix, Uber, DoorDash, GitHub, GitLab, or Hacker News. Wrapped® is a registered trademark of Spotify AB.",
+    "It's an independent project, not affiliated with Spotify, Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, or Hacker News. Wrapped® is a registered trademark of Spotify AB.",
   )
 })
 

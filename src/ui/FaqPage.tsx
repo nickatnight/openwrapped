@@ -26,7 +26,7 @@ function Card({ name, title }: { name: SampleName; title: string }) {
   )
 }
 
-const guided: SampleName[] = ['Netflix', 'Uber', 'DoorDash', 'Hacker News']
+const guided: SampleName[] = ['Netflix', 'Uber', 'DoorDash', 'Eventbrite', 'Hacker News']
 
 type Answer = {
   q: string
@@ -64,7 +64,7 @@ const faq = (analyticsOn: boolean): Answer[] => [
           <EndFrame key={name} name={name} />
         ))}
         <figcaption>
-          The last cards of sample Netflix, Uber, DoorDash and Hacker News wraps.
+          The last cards of sample Netflix, Uber, DoorDash, Eventbrite and Hacker News wraps.
         </figcaption>
       </figure>
     ),

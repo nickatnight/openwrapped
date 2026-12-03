@@ -14,17 +14,18 @@ Wrapped-style recaps, as an MP4 video and PNG cards, made from your own data exp
   the wrap compares them and you can pick one profile to get its own wrap and video.
 - Uber: rides and Uber Eats orders, either or both, from your data download.
 - DoorDash: orders from your copy of your data.
+- Eventbrite: ticket orders from your personal-data export.
 - GitHub: no export. Type a handle to see a year of public commits, pull requests and issues.
 - GitLab (gitlab.com): no export. Pick GitLab and type a username to see a year of public pushes, merge requests and issues.
 - Hacker News: no export. Pick Hacker News and type a username (case-sensitive) to see a year of stories, their points,
   and comments. Its [guide](https://openwrapped.com/how-to/hacker-news/) says what a lookup sends and what the wrap reads.
 
 Each file-based source has a guide that says how to request the export, which file to drop, and what the wrap reads
-from it: [Netflix](https://openwrapped.com/how-to/netflix/), [Uber](https://openwrapped.com/how-to/uber/) and
-[DoorDash](https://openwrapped.com/how-to/doordash/). Each guide, Hacker News's included, plays a clip of a sample wrap
-in its title, shows the export (for Hacker News, a story's fields) as a table with the columns the wrap reads lit, and
-lets you pick a card to light the columns it comes from. The "Works with" list on the home page and the FAQ's list of
-services link to them.
+from it: [Netflix](https://openwrapped.com/how-to/netflix/), [Uber](https://openwrapped.com/how-to/uber/),
+[DoorDash](https://openwrapped.com/how-to/doordash/) and [Eventbrite](https://openwrapped.com/how-to/eventbrite/).
+Each guide, Hacker News's included, plays a clip of a sample wrap in its title, shows the export (for Hacker News, a
+story's fields) as a table with the columns the wrap reads lit, and lets you pick a card to light the columns it comes
+from. The "Works with" list on the home page and the FAQ's list of services link to them.
 
 No export yet? On the home page, pick a service next to "No export yet? Try" and press See a sample wrap. The studio
 plays a wrap made from sample data bundled with the site, with no file and no network call.
@@ -48,7 +49,7 @@ pnpm build      # type check, then build to dist/
 pnpm preview    # serve dist/; the Content Security Policy is only in built pages
 ```
 
-Astro builds seven static pages from `src/pages/` and one layout, `src/layouts/Base.astro`: `/`, `/faq/`, `/privacy/`, one guide per file-based source under `/how-to/`, and `/how-to/hacker-news/`. The old `/faq.html` and `/privacy.html` addresses redirect to the FAQ and privacy pages. Only the home page loads React; the other pages ship a script of about 1 kB or less. A fork served from a sub-path sets `base` in `astro.config.ts`, with a trailing slash (`/openwrapped/`). Astro's telemetry, update check and dev toolbar are off.
+Astro builds eight static pages from `src/pages/` and one layout, `src/layouts/Base.astro`: `/`, `/faq/`, `/privacy/`, one guide per file-based source under `/how-to/`, and `/how-to/hacker-news/`. The old `/faq.html` and `/privacy.html` addresses redirect to the FAQ and privacy pages. Only the home page loads React; the other pages ship a script of about 1 kB or less. A fork served from a sub-path sets `base` in `astro.config.ts`, with a trailing slash (`/openwrapped/`). Astro's telemetry, update check and dev toolbar are off.
 
 The build counts page views only when `VITE_UMAMI_WEBSITE_ID` is set to an Umami website ID, as in `VITE_UMAMI_WEBSITE_ID=<id> pnpm build`. CI reads it from the `VITE_UMAMI_WEBSITE_ID` repository variable, so a fork builds without analytics unless it sets its own.
 

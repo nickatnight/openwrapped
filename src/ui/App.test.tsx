@@ -175,6 +175,7 @@ const guides = [
   ['Netflix', 'how-to/netflix/'],
   ['Uber', 'how-to/uber/'],
   ['DoorDash', 'how-to/doordash/'],
+  ['Eventbrite', 'how-to/eventbrite/'],
   ['Hacker News', 'how-to/hacker-news/'],
 ]
 
