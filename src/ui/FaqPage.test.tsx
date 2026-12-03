@@ -248,5 +248,5 @@ test('the uploads answer lets you pick what you do and see what leaves the tab, 
   const lookups = [...picker.querySelectorAll('.answer')].slice(1, 4)
   for (const answer of lookups)
     expect(answer.textContent).toMatch(/, which also sees your IP address\.$/)
-  expect(within(proof).getByText(/the only servers it may talk to/)).toBeTruthy()
+  expect(within(proof).getByText(/the only outside servers it may connect to/)).toBeTruthy()
 })

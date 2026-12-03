@@ -49,7 +49,7 @@ pnpm build      # type check, then build to dist/
 pnpm preview    # serve dist/; only built pages have the Content Security Policy
 ```
 
-The site counts page views only when you build it with an Umami website ID: `VITE_UMAMI_WEBSITE_ID=<id> pnpm build`. To serve a fork from a sub-path, set `base` in `astro.config.ts`, with a trailing slash (`/openwrapped/`).
+The site counts page views only when you build it with an Umami website ID: `VITE_UMAMI_WEBSITE_ID=<id> pnpm build`. CI reads it from the `VITE_UMAMI_WEBSITE_ID` repository variable, so a fork builds without analytics unless it sets its own. To serve a fork from a sub-path, set `base` in `astro.config.ts`, with a trailing slash (`/openwrapped/`).
 
 ## Contributing
 

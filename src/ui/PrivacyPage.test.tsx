@@ -291,7 +291,7 @@ test.each([
 ])('with counting %s, the page shows its own connect-src, one source per row', (_, id) => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', id)
   page()
-  const fragment = screen.getByText(/the only servers it may talk to/).closest('figure')
+  const fragment = screen.getByText(/the only outside servers it may connect to/).closest('figure')
   assert(fragment)
   const rows = within(fragment)
     .getAllByRole('listitem')
