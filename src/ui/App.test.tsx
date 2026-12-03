@@ -134,10 +134,12 @@ test('a malformed Uber currency shows an error on that wrap and keeps the page',
   expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
 })
 
-test('the file picker accepts, and its hint names, every loose file type a source reads', () => {
+test('the file picker accepts, and its hint names, ZIPs and every loose file type a source reads', () => {
   render(<App holds={holds()} />)
   const input = screen.getByLabelText<HTMLInputElement>(/drop export zips/i)
   const hint = getDropZone().querySelector('.drop-hint')?.textContent ?? ''
+  expect(input.accept.split(',')).toContain('.zip')
+  expect(hint).toContain('ZIP')
   for (const { name, filePattern } of vendors) {
     const type = filePattern.source.match(/\\\.(\w+)\$$/)?.[1]
     assert(type, `${name}'s file pattern names no file type`)
