@@ -45,7 +45,7 @@ pnpm build      # type check, then build to dist/
 pnpm preview    # serve dist/; the Content Security Policy is only in built pages
 ```
 
-Astro builds seven static pages from `src/pages/` and one layout, `src/layouts/Base.astro`: `/`, `/faq/`, `/privacy/`, one guide per file-based source under `/how-to/`, and `/how-to/hacker-news/`. The old `/faq.html` and `/privacy.html` addresses redirect to the FAQ and privacy pages. Only the home page loads React; the other pages ship a script of about 1 kB or less. A fork served from a sub-path sets `base` in `astro.config.ts`, with a trailing slash (`/openwrapped/`). Astro's telemetry, update check and dev toolbar are off.
+Astro builds eight static pages from `src/pages/` and one layout, `src/layouts/Base.astro`: `/`, `/faq/`, `/privacy/`, one guide per file-based source under `/how-to/`, `/how-to/hacker-news/` and `/how-to/bluesky/`. The old `/faq.html` and `/privacy.html` addresses redirect to the FAQ and privacy pages. Only the home page loads React; the other pages ship a script of about 1 kB or less. A fork served from a sub-path sets `base` in `astro.config.ts`, with a trailing slash (`/openwrapped/`). Astro's telemetry, update check and dev toolbar are off.
 
 The build counts page views only when `VITE_UMAMI_WEBSITE_ID` is set to an Umami website ID, as in `VITE_UMAMI_WEBSITE_ID=<id> pnpm build`. CI reads it from the `VITE_UMAMI_WEBSITE_ID` repository variable, so a fork builds without analytics unless it sets its own.
 
