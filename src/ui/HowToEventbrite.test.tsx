@@ -102,7 +102,7 @@ const ordersFrom = (fields: 'lit' | 'all') => {
         fields === 'all' || th.classList.contains('read') ? [[th.textContent ?? '', row[i]]] : [],
       ),
     )
-    return gross === undefined ? { event_data } : { event_data, gross }
+    return { event_data, gross }
   })
   return JSON.stringify(orders)
 }
