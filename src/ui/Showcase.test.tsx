@@ -1,0 +1,64 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from '@testing-library/react'
+import { afterEach, expect, test } from 'vitest'
+
+import { vendors } from '../vendors'
+import { handleSources } from '../vendors/handles'
+import { type SampleName, sampleNames, sampleSlides } from '../vendors/samples'
+import { cardText, EndFrame } from './HowTo'
+import { Showcase } from './Showcase'
+
+afterEach(cleanup)
+
+const picker = () => screen.getByRole('group', { name: 'Pick a service' })
+
+test('the showcase offers every sample wrap, in the Works with order, with Netflix picked', () => {
+  render(<Showcase onSample={() => {}} error="" />)
+  const radios = within(picker()).getAllByRole<HTMLInputElement>('radio')
+  expect(radios.map((r) => r.value)).toEqual([
+    ...vendors.map((v) => v.name),
+    ...handleSources.filter((s) => s.guide).map((s) => s.name),
+    ...handleSources.filter((s) => !s.guide).map((s) => s.name),
+  ])
+  expect([...radios.map((r) => r.value)].sort()).toEqual([...sampleNames].sort())
+  expect(radios.filter((r) => r.checked).map((r) => r.value)).toEqual(['Netflix'])
+})
+
+test.each(sampleNames)(
+  'the %s slides in the showcase are the ones its sample wrap makes, in order, each once',
+  (name) => {
+    render(<Showcase onSample={() => {}} error="" />)
+    const list = screen.getByRole('list', { name: `The slides of a ${name} wrap` })
+    const titles = within(list)
+      .getAllByRole('listitem')
+      .map((li) => li.textContent)
+    expect(titles).toEqual([...new Set(sampleSlides(name).map((s) => s.title))])
+  },
+)
+
+const guided: SampleName[] = ['Netflix', 'Uber', 'DoorDash', 'Hacker News']
+
+test.each(guided)(
+  'the %s picture in the showcase is the last card its guide shows, with the same alt text',
+  (name) => {
+    const { container, unmount } = render(<EndFrame name={name} />)
+    const [alt, src] = ['alt', 'src'].map((a) => container.querySelector('img')?.getAttribute(a))
+    unmount()
+    render(<Showcase onSample={() => {}} error="" />)
+    expect(screen.getByRole('img', { name: alt ?? '' }).getAttribute('src')).toBe(src)
+  },
+)
+
+test.each([
+  ['GitHub', 'Commits', '/samples/github/commits.webp'],
+  ['GitLab', 'Commits pushed', '/samples/gitlab/commits-pushed.webp'],
+] as const)(
+  'the %s picture in the showcase is its first card, named by what it says',
+  (name, title, src) => {
+    render(<Showcase onSample={() => {}} error="" />)
+    const img = screen.getByRole('img', {
+      name: `The first card of a sample ${name} wrap: ${cardText(name, title)}`,
+    })
+    expect(img.getAttribute('src')).toBe(src)
+  },
+)

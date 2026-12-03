@@ -8,6 +8,7 @@ import { DropZone } from './DropZone'
 import { ExportGuide } from './ExportGuide'
 import { HandleForm } from './HandleForm'
 import { Loop, PauseLoops } from './Loop'
+import { Showcase } from './Showcase'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
@@ -44,7 +45,12 @@ export default function App() {
         <DocTitle
           lines={[`Your ${year},`, 'wrapped.']}
           slot={
-            <Loop src="/samples/hero.mp4" poster="/samples/hero.webp" width={432} height={768} />
+            <Loop
+              src={`${import.meta.env.BASE_URL}samples/hero.mp4`}
+              poster={`${import.meta.env.BASE_URL}samples/hero.webp`}
+              width={432}
+              height={768}
+            />
           }
         />
         <p className="lede">
@@ -85,30 +91,6 @@ export default function App() {
             A lookup sends only your handle, to the one site you pick. For Hacker News that's HN
             Search, run by Algolia.
           </p>
-          <form
-            className="try-sample"
-            onSubmit={(e) => {
-              e.preventDefault()
-              void addSample(String(new FormData(e.currentTarget).get('service')))
-            }}
-          >
-            <label>
-              No export yet? Try
-              <select name="service">
-                {worksWith.map((s) => (
-                  <option key={s.name}>{s.name}</option>
-                ))}
-              </select>
-            </label>
-            <button type="submit" className="button secondary">
-              See a sample wrap
-            </button>
-          </form>
-          {sampleError && (
-            <p role="alert" className="callout callout-error">
-              {sampleError}
-            </p>
-          )}
         </div>
       </section>
       <div ref={results} className="results">
@@ -116,6 +98,7 @@ export default function App() {
           <WrapSection key={`${w.sample ? 'sample ' : ''}${w.name}`} wrap={w} year={year} />
         ))}
       </div>
+      <Showcase onSample={(name) => void addSample(name)} error={sampleError} />
       <ExportGuide vendors={vendors} />
     </main>
   )

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import App from './App'
@@ -20,7 +20,11 @@ test('a lookup whose code fails to load asks for a reload in the form and sends 
   const fetch = vi.fn()
   vi.stubGlobal('fetch', fetch)
   render(<App />)
-  fireEvent.click(screen.getByRole('radio', { name: 'GitLab' }))
+  fireEvent.click(
+    within(screen.getByRole('group', { name: 'Or use your handle on' })).getByRole('radio', {
+      name: 'GitLab',
+    }),
+  )
   fireEvent.change(screen.getByLabelText('GitLab username'), { target: { value: 'stanhu' } })
   fireEvent.click(screen.getByRole('button', { name: 'Look up' }))
   const alert = await screen.findByRole('alert')

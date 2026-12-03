@@ -992,7 +992,9 @@ function stubGitlab({ users = gitlabUser as unknown, status = 200, hang = false 
   return { fetch, urls }
 }
 
-const pickGitlab = () => fireEvent.click(screen.getByRole('radio', { name: 'GitLab' }))
+const handleSourcesGroup = () => screen.getByRole('group', { name: 'Or use your handle on' })
+const pickGitlab = () =>
+  fireEvent.click(within(handleSourcesGroup()).getByRole('radio', { name: 'GitLab' }))
 
 test('the handle form offers GitHub, GitLab and Hacker News as radios in one group, GitHub first and picked', () => {
   render(<App />)
@@ -1012,7 +1014,9 @@ test('the handle form offers GitHub, GitLab and Hacker News as radios in one gro
 test('picking GitLab names the field for a GitLab username and changes its placeholder', () => {
   render(<App />)
   pickGitlab()
-  expect(screen.getByRole<HTMLInputElement>('radio', { name: 'GitLab' }).checked).toBe(true)
+  expect(
+    within(handleSourcesGroup()).getByRole<HTMLInputElement>('radio', { name: 'GitLab' }).checked,
+  ).toBe(true)
   expect(screen.getByLabelText('GitLab username').getAttribute('placeholder')).toBe('tanuki')
   expect(screen.queryByLabelText('GitHub handle')).toBeNull()
 })
@@ -1059,7 +1063,7 @@ test('a repeat GitHub lookup after a GitLab one keeps each wrap in the place it 
   lookUp('stanhu', 'GitLab username')
   await sectionNamed('GitLab 2026')
   stubGithub({ repo: 'octocat/second' })
-  fireEvent.click(screen.getByRole('radio', { name: 'GitHub' }))
+  fireEvent.click(within(handleSourcesGroup()).getByRole('radio', { name: 'GitHub' }))
   lookUp('octocat')
   await screen.findByText('octocat/second')
   expect(
@@ -1111,7 +1115,9 @@ test('a GitLab lookup in progress is announced by name, and the source stays put
   pickGitlab()
   lookUp('stanhu', 'GitLab username')
   expect(screen.getByRole('status').textContent).toBe('Looking up your GitLab activity…')
-  const github = screen.getByRole<HTMLInputElement>('radio', { name: 'GitHub' })
+  const github = within(handleSourcesGroup()).getByRole<HTMLInputElement>('radio', {
+    name: 'GitHub',
+  })
   expect(github.getAttribute('aria-disabled')).toBe('true')
   fireEvent.click(github)
   expect(github.checked).toBe(false)
@@ -1151,7 +1157,7 @@ test('the page has no axe violations with GitLab picked, a GitLab error, and bot
   lookUp('stanhu', 'GitLab username')
   await sectionNamed('GitLab 2026')
   stubGithub()
-  fireEvent.click(screen.getByRole('radio', { name: 'GitHub' }))
+  fireEvent.click(within(handleSourcesGroup()).getByRole('radio', { name: 'GitHub' }))
   lookUp('octocat')
   await sectionNamed('GitHub 2026')
   expect(await violations()).toEqual([])
@@ -1178,12 +1184,16 @@ function stubHackerNews({ status = 200, everPosted = 10723, quiet = false, hang 
   return { fetch, urls }
 }
 
-const pickHackerNews = () => fireEvent.click(screen.getByRole('radio', { name: 'Hacker News' }))
+const pickHackerNews = () =>
+  fireEvent.click(within(handleSourcesGroup()).getByRole('radio', { name: 'Hacker News' }))
 
 test('picking Hacker News names the field for a Hacker News username and changes its placeholder', () => {
   render(<App />)
   pickHackerNews()
-  expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Hacker News' }).checked).toBe(true)
+  expect(
+    within(handleSourcesGroup()).getByRole<HTMLInputElement>('radio', { name: 'Hacker News' })
+      .checked,
+  ).toBe(true)
   expect(screen.getByLabelText('Hacker News username').getAttribute('placeholder')).toBe('dang')
 })
 
@@ -1426,14 +1436,14 @@ test('See a sample wrap plays the picked service from bundled data, with no file
   const fetch = vi.fn(() => Promise.reject(new Error('unexpected network call')))
   vi.stubGlobal('fetch', fetch)
   render(<App />)
-  const service = screen.getByRole('combobox', { name: /no export yet\? try/i })
+  const services = screen.getByRole('group', { name: 'Pick a service' })
   expect(
-    within(service)
-      .getAllByRole('option')
-      .map((o) => o.textContent)
+    within(services)
+      .getAllByRole<HTMLInputElement>('radio')
+      .map((r) => r.value)
       .sort(),
   ).toEqual([...sampleNames].sort())
-  fireEvent.change(service, { target: { value: 'Hacker News' } })
+  fireEvent.click(within(services).getByRole('radio', { name: 'Hacker News' }))
   fireEvent.click(screen.getByRole('button', { name: 'See a sample wrap' }))
   const section = await sectionNamed('Sample Hacker News 2026')
   expect(await within(section).findByRole('button', { name: 'Export MP4' })).toBeTruthy()
@@ -1453,19 +1463,19 @@ test('a second sample replaces the first, and a sample sits beside your own wrap
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   await sectionNamed('Netflix 2026')
-  const service = screen.getByRole('combobox', { name: /no export yet\? try/i })
+  const services = screen.getByRole('group', { name: 'Pick a service' })
   const samples = () =>
     screen
       .getAllByRole('heading', { level: 2 })
       .map((h) => h.textContent ?? '')
       .filter((name) => name.startsWith('Sample '))
 
-  fireEvent.change(service, { target: { value: 'Netflix' } })
+  fireEvent.click(within(services).getByRole('radio', { name: 'Netflix' }))
   fireEvent.click(screen.getByRole('button', { name: 'See a sample wrap' }))
   await sectionNamed('Sample Netflix 2026')
   expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
 
-  fireEvent.change(service, { target: { value: 'Uber' } })
+  fireEvent.click(within(services).getByRole('radio', { name: 'Uber' }))
   fireEvent.click(screen.getByRole('button', { name: 'See a sample wrap' }))
   await sectionNamed('Sample Uber 2026')
   expect(screen.queryByRole('heading', { level: 2, name: 'Sample Netflix 2026' })).toBeNull()

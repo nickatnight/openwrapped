@@ -408,7 +408,8 @@ main {
 /* Forced colors drop the fill, and the radio is hidden, so the picked option needs a system colour. */
 @media (forced-colors: active) {
   .handle-sources label:has(:checked),
-  .profiles label:has(:checked) {
+  .profiles label:has(:checked),
+  .holds-pick label:has(:checked) {
     forced-color-adjust: none;
     background: SelectedItem;
     color: SelectedItemText;
@@ -478,22 +479,6 @@ main {
   color: var(--muted);
   font-weight: 600;
 }
-.try-sample {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: var(--s1) var(--s2);
-  margin-top: var(--s3);
-}
-.try-sample label {
-  display: grid;
-  gap: 0.35rem;
-  color: var(--muted);
-  font-weight: 600;
-}
-.try-sample select {
-  min-width: 12rem;
-}
 .chips ul,
 .chips li {
   display: inline;
@@ -525,7 +510,7 @@ main {
 .wrap {
   padding-block: var(--s4) var(--s5);
 }
-:is(.wrap, .how) h2 {
+:is(.wrap, .how, .holds) h2 {
   font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
 }
 .wrap h2 {
@@ -578,6 +563,108 @@ main {
     opacity: 0;
     translate: 0 28px;
     scale: 0.96;
+  }
+}
+
+/* What your wrap holds: the picked service's slides on the left, its card on the right. The picked .hold turns into
+   display: contents, so its list and card join the section's grid; the rest stay hidden. */
+.holds {
+  display: grid;
+  gap: var(--s4) var(--s5);
+  padding-block: var(--s6) 0;
+}
+.holds h2 {
+  margin: 0;
+}
+.holds form {
+  display: contents;
+}
+.holds-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.holds-pick label {
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    scale 140ms var(--ease-out);
+}
+.holds-pick label:not(:has(:checked)):hover {
+  background: var(--raised);
+}
+.holds-pick label:active {
+  scale: 0.96;
+}
+.holds-pick label:has(:checked) {
+  background: var(--ink);
+  color: var(--bg);
+}
+.holds-pick label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.hold {
+  display: none;
+}
+.holds:has(.holds-pick label:nth-of-type(1) :checked) .hold:nth-of-type(1),
+.holds:has(.holds-pick label:nth-of-type(2) :checked) .hold:nth-of-type(2),
+.holds:has(.holds-pick label:nth-of-type(3) :checked) .hold:nth-of-type(3),
+.holds:has(.holds-pick label:nth-of-type(4) :checked) .hold:nth-of-type(4),
+.holds:has(.holds-pick label:nth-of-type(5) :checked) .hold:nth-of-type(5),
+.holds:has(.holds-pick label:nth-of-type(6) :checked) .hold:nth-of-type(6) {
+  display: contents;
+}
+.hold ol {
+  display: grid;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.hold img {
+  width: min(100%, 260px);
+  height: auto;
+  border-radius: var(--radius-m);
+}
+.holds-play {
+  display: grid;
+  justify-items: start;
+  gap: var(--s2);
+}
+.holds-play p {
+  max-width: 44ch;
+  margin: 0;
+}
+@media (min-width: 768px) {
+  .holds {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .holds > :not(form),
+  .holds-pick,
+  .hold ol,
+  .holds-play {
+    grid-column: 1;
+  }
+  .hold img {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    justify-self: end;
+    width: min(100%, 340px);
   }
 }
 
@@ -1402,7 +1489,7 @@ figcaption .pause {
   font-weight: 700;
   font-size: var(--text-small);
 }
-:is(.field, .try-sample) select {
+.field select {
   width: 100%;
   padding: 0.65rem 2.5rem 0.65rem 0.9rem;
   border: 2px solid var(--line);
