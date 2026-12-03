@@ -90,20 +90,18 @@ test("the guide links to the privacy page and Eventbrite's privacy page, then th
   ])
 })
 
-const ordersFrom = (keep: (field: string) => boolean) => {
+const ordersFrom = (fields: 'lit' | 'all') => {
   const table = screen.getByRole('table')
-  const head = [...table.querySelectorAll('thead th:not(.more)')].map((th) => th.textContent ?? '')
-  const lit = [...table.querySelectorAll('thead th:not(.more)')].map((th) =>
-    th.classList.contains('read'),
-  )
+  const head = [...table.querySelectorAll('thead th:not(.more)')]
   const rows = [...table.querySelectorAll('tbody tr')].map((tr) =>
     [...tr.querySelectorAll('td:not(.more)')].map((td) => td.textContent ?? ''),
   )
   const orders = rows.map((row) => {
-    const fields = Object.fromEntries(
-      head.flatMap((field, i) => (keep(field) || lit[i] ? [[field, row[i]]] : [])),
+    const { gross, ...event_data } = Object.fromEntries(
+      head.flatMap((th, i) =>
+        fields === 'all' || th.classList.contains('read') ? [[th.textContent ?? '', row[i]]] : [],
+      ),
     )
-    const { gross, ...event_data } = fields
     return gross === undefined ? { event_data } : { event_data, gross }
   })
   return JSON.stringify(orders)
@@ -111,7 +109,7 @@ const ordersFrom = (keep: (field: string) => boolean) => {
 
 test('the Eventbrite guide shows orders the wrap reads into the cards it shows', () => {
   render(<HowToEventbrite />)
-  const made = eventbrite.wrap({ 'Orders.json': ordersFrom(() => true) }, year).slides
+  const made = eventbrite.wrap({ 'Orders.json': ordersFrom('all') }, year).slides
   const picker = screen.getByRole('group', { name: 'Pick a card to light the columns it reads' })
   const shown = within(picker)
     .getAllByRole('img')
@@ -121,8 +119,8 @@ test('the Eventbrite guide shows orders the wrap reads into the cards it shows',
 
 test('the Eventbrite guide lights every field its wrap reads: the lit fields alone make the same wrap', () => {
   render(<HowToEventbrite />)
-  expect(eventbrite.wrap({ 'Orders.json': ordersFrom(() => false) }, year)).toEqual(
-    eventbrite.wrap({ 'Orders.json': ordersFrom(() => true) }, year),
+  expect(eventbrite.wrap({ 'Orders.json': ordersFrom('lit') }, year)).toEqual(
+    eventbrite.wrap({ 'Orders.json': ordersFrom('all') }, year),
   )
 })
 
