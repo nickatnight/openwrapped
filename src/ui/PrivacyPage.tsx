@@ -53,7 +53,7 @@ function MadeHere() {
           alt={`A sample ${name} card: ${cardText(name, title)}`}
         />
       ))}
-      <figcaption>Made in a tab from sample exports: the video and three cards.</figcaption>
+      <figcaption>A video and three cards, made in a browser tab from sample exports.</figcaption>
     </figure>
   )
 }
@@ -83,17 +83,17 @@ const counted: (Part | Part[])[] = [
         </p>
         <ul>
           <li>
-            the page's path and title, counted like any page's, so opening a how-to guide records
-            that guide's path, such as <code>/how-to/uber/</code>
+            the page's path and title, such as <code>/how-to/uber/</code> when you open the Uber
+            guide
           </li>
           <li>the page you came from</li>
           <li>your browser, operating system and device type</li>
           <li>your screen size and language</li>
           <li>your country, region and city, worked out from your IP address</li>
           <li>
-            a visitor ID Umami works out from a hash of your IP address and browser, so page views
-            from one browser count as one visitor for about a month; nothing for it is stored on
-            your device
+            a visitor ID, which Umami makes from a hash of your IP address and browser. With it,
+            page views from one browser count as one visitor for about a month. Umami stores nothing
+            for it on your device.
           </li>
         </ul>
         <p>
@@ -110,8 +110,8 @@ const counted: (Part | Part[])[] = [
       heading: 'Storage on your device',
       body: (
         <p>
-          One flag, and only if you opt out: <code>umami.disabled</code> in this browser's local
-          storage, so the page stops counting you. No cookies.
+          If you opt out, the page saves the setting <code>umami.disabled</code> in this browser's
+          local storage, so it stops counting you. It sets no cookies.
         </p>
       ),
     },
@@ -166,15 +166,16 @@ export function PrivacyPage() {
       body: (
         <>
           <p>
-            Your browser reads the files you drop, in this tab. They are never uploaded, and the
-            video and its cards are made on your device.
+            Your browser reads the files you drop, right in this tab. It never uploads them, and it
+            makes the video and its cards on your device.
           </p>
           <p>Nothing from your files is stored. Close the tab and they're gone.</p>
           <p>
-            The page's security policy tells your browser to block connections to other servers
+            The page's security policy tells your browser to block connections to all other servers.
+            The only exceptions are the GitHub, GitLab and Hacker News Search APIs
             {counting
-              ? ", except the GitHub, GitLab and Hacker News Search APIs and Umami's page counter, and no code on the page sends any of them your files, their names, what's in them, or which services you used."
-              : ", except the GitHub, GitLab and Hacker News Search APIs, and no code on the page sends them your files, their names or what's in them."}
+              ? " and Umami's page counter. No code on the page sends any of them your files, their names, what's in them, or which services you used."
+              : ". No code on the page sends them your files, their names or what's in them."}
           </p>
         </>
       ),
@@ -188,8 +189,8 @@ export function PrivacyPage() {
           <p>
             If you type a GitHub handle, your browser asks GitHub's public API (api.github.com)
             about that handle's public activity in {year}. The requests carry only the handle and
-            the year: no files and nothing read from them. GitHub sees your IP address and that the
-            request came from OpenWrapped, as with any site that uses its API. Read{' '}
+            the year. They carry no files and nothing read from them. GitHub sees your IP address
+            and that the request came from OpenWrapped, as with any site that uses its API. Read{' '}
             <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
               GitHub's privacy statement
             </a>
@@ -209,9 +210,9 @@ export function PrivacyPage() {
           <p>
             If you pick GitLab and type a username, your browser asks GitLab's public API
             (gitlab.com) for that account and its public activity in {year}. The requests carry only
-            the username, the number GitLab gives the account, and the year: no files, nothing read
-            from them, and no cookies or sign-in. GitLab sees your IP address and that the request
-            came from OpenWrapped, as with any site that uses its API. Read{' '}
+            the username, the number GitLab gives the account, and the year. They carry no files,
+            nothing read from them, and no cookies or sign-in. GitLab sees your IP address and that
+            the request came from OpenWrapped, as with any site that uses its API. Read{' '}
             <a href="https://about.gitlab.com/privacy/">GitLab's privacy statement</a>.
           </p>
           <p>
@@ -229,9 +230,10 @@ export function PrivacyPage() {
             If you pick Hacker News and type a username, your browser asks Hacker News Search
             (hn.algolia.com), which Algolia runs for Hacker News, for that username's stories and
             comments in {year}. The requests carry only the username and the start and end of the
-            year: no files, nothing read from them, and no cookies or sign-in. Algolia sees your IP
-            address and that the request came from OpenWrapped, as with any site that uses its API.
-            Read <a href="https://www.algolia.com/policies/privacy">Algolia's privacy policy</a>.
+            year. They carry no files, nothing read from them, and no cookies or sign-in. Algolia
+            sees your IP address and that the request came from OpenWrapped, as with any site that
+            uses its API. Read{' '}
+            <a href="https://www.algolia.com/policies/privacy">Algolia's privacy policy</a>.
           </p>
           <p>
             OpenWrapped doesn't store or count the username. Your browser may remember what you type

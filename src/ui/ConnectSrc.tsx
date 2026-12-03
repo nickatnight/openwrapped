@@ -14,9 +14,7 @@ export function ConnectSrc() {
   const sources = connect?.split(' ').slice(1) ?? []
   return (
     <figure data-ui className="proof connect">
-      <figcaption>
-        This page's <code>connect-src</code> names the only servers it may talk to
-      </figcaption>
+      <figcaption>This page's security policy names the only servers it may talk to</figcaption>
       <ul>
         {sources.map((source) => (
           <li key={source} className={serviceOf[new URL(source).hostname] ?? 'umami'}>

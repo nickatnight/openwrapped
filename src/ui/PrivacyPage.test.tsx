@@ -88,11 +88,11 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
   expect(toggle().checked).toBe(true)
   expect(signal().hidden).toBe(true)
   expect(screen.getByText(/the page's path and title/).textContent).toMatch(
-    /opening a how-to guide records that guide's path, such as \/how-to\/uber\//,
+    /the page's path and title, such as \/how-to\/uber\/ when you open the Uber guide/,
   )
   expect(
     screen.getByText(
-      /except the GitHub, GitLab and Hacker News Search APIs and Umami's page counter, and no code on the page sends any of them your files/,
+      /only exceptions are the GitHub, GitLab and Hacker News Search APIs and Umami's page counter\. No code on the page sends any of them your files/,
     ),
   ).toBeTruthy()
 })
@@ -211,7 +211,11 @@ test('the privacy page says what a GitHub lookup sends, and that the policy allo
   expect(lookups).toMatch(/sees your IP address and that the request came from OpenWrapped/)
   expect(lookups).toMatch(/OpenWrapped doesn't store or count the handle/)
   expect(lookups).not.toMatch(/it's gone/)
-  expect(screen.getByText(/except the GitHub, GitLab and Hacker News Search APIs,/)).toBeTruthy()
+  expect(
+    screen.getByText(
+      /only exceptions are the GitHub, GitLab and Hacker News Search APIs\. No code/,
+    ),
+  ).toBeTruthy()
 })
 
 test("the privacy page says what a GitLab lookup sends, to whom, and links GitLab's privacy statement", () => {
@@ -321,7 +325,7 @@ test.each([
   [
     'on',
     '00000000-0000-4000-8000-000000000000',
-    /^Which page, the one you came from, your browser, system, device, screen, language and your IP address, which it turns into a rough location, to the page counter\.$/,
+    /^Which page you opened, the page you came from, your browser, system, device, screen size, language and IP address, to the page counter\. It turns the IP address into a rough location\.$/,
   ],
   ['off', '', /^Nothing\. No page on this site is counted\.$/],
 ])('with counting %s, What leaves this tab says what each action sends', (_, id, opening) => {
@@ -334,7 +338,7 @@ test.each([
   expect(radios.map((r) => r.value)).toEqual(['file', 'github', 'gitlab', 'hackernews', 'umami'])
   const answers = [...picker.querySelectorAll('.answer')].map((a) => a.textContent ?? '')
   expect(answers.slice(0, 4)).toEqual([
-    'Nothing. Your browser reads it here and makes the video and cards here.',
+    'Nothing. Your browser reads it and makes the video and cards on your device.',
     'The handle and the year, to api.github.com, which also sees your IP address.',
     'The username, its account number and the year, to gitlab.com, which also sees your IP address.',
     "The username and the year's start and end, to hn.algolia.com, which also sees your IP address.",
