@@ -20,7 +20,6 @@
   --radius-s: 12px;
   --radius-m: 20px;
   --radius-l: 48px;
-  --shadow-s: 0 2px 8px rgb(27 16 48 / 0.3);
   --s1: 0.5rem;
   --s2: 1rem;
   --s3: 1.5rem;
@@ -50,7 +49,6 @@
     --error-bg: #3a1a12;
     --error-ink: #ffb4a1;
     --focus: #8fb0ff;
-    --shadow-s: 0 2px 8px rgb(0 0 0 / 0.6);
   }
 }
 
