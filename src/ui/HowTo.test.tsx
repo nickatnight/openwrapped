@@ -8,6 +8,9 @@ import { afterEach, assert, expect, test, vi } from 'vitest'
 import type { Vendor } from '../domain'
 import { year } from '../domain'
 import { doordash } from '../vendors/doordash'
+import { hnPage } from '../vendors/fixtures'
+import { fetchHackerNews } from '../vendors/hackernews'
+import { parseHackerNewsHandle } from '../vendors/handles'
 import { netflix } from '../vendors/netflix'
 import { uber } from '../vendors/uber'
 import { FaqPage } from './FaqPage'
@@ -168,3 +171,37 @@ test.each<[string, () => ReactNode, Vendor]>([
     )
   },
 )
+
+test('the Hacker News guide lights every field the lookup reads: story hits with only those fields make a wrap', async () => {
+  render(<HowToHackerNews />)
+  const table = screen.getByRole('table')
+  const head = [...table.querySelectorAll('thead th:not(.more)')]
+  const lit = head.filter((th) => th.classList.contains('read')).map((th) => th.textContent ?? '')
+  // How HN Search sends each field: objectID and title as strings, the rest as numbers.
+  const asSent: Record<string, (cell: string) => unknown> = {
+    objectID: String,
+    title: String,
+    points: Number,
+    created_at_i: Number,
+  }
+  const hits = [...table.querySelectorAll('tbody tr')].map((tr) => {
+    const cells = [...tr.querySelectorAll('td:not(.more)')].map((td) => td.textContent ?? '')
+    return Object.fromEntries(
+      lit.map((field) => [
+        field,
+        asSent[field]?.(cells[head.findIndex((th) => th.textContent === field)] ?? ''),
+      ]),
+    )
+  })
+  const get = async (url: string) => {
+    const story = new URL(url).searchParams.get('tags')?.startsWith('story,')
+    return new Response(JSON.stringify(hnPage(story ? hits : [])))
+  }
+  const handle = parseHackerNewsHandle('tptacek')
+  assert(handle)
+  const slides = await fetchHackerNews(handle, year, get)
+  expect(slides.find((s) => s.title === 'Stories')).toMatchObject({ value: hits.length })
+  expect(slides.find((s) => s.title === 'Points on your top story')).toMatchObject({
+    value: Math.max(...hits.map((h) => Number(h.points))),
+  })
+})

@@ -53,6 +53,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 test('dropping a Netflix export shows its wrap', async () => {
@@ -1439,4 +1440,37 @@ test('See a sample wrap plays the picked service from bundled data, with no file
   expect(await within(section).findByRole('button', { name: 'Export MP4' })).toBeTruthy()
   expect(within(section).getAllByRole('article')[0]?.textContent).toMatch(/Stories.*42/)
   expect(fetch).not.toHaveBeenCalled()
+})
+
+test('a second sample replaces the first, and a sample sits beside your own wrap of the same service', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.reject(new Error('unexpected network call'))),
+  )
+  // React reports two sections with one key here, and may then drop or merge them.
+  const errors = vi.spyOn(console, 'error')
+  render(<App />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  await sectionNamed('Netflix 2026')
+  const service = screen.getByRole('combobox', { name: /no export yet\? try/i })
+  const samples = () =>
+    screen
+      .getAllByRole('heading', { level: 2 })
+      .map((h) => h.textContent ?? '')
+      .filter((name) => name.startsWith('Sample '))
+
+  fireEvent.change(service, { target: { value: 'Netflix' } })
+  fireEvent.click(screen.getByRole('button', { name: 'See a sample wrap' }))
+  await sectionNamed('Sample Netflix 2026')
+  expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
+
+  fireEvent.change(service, { target: { value: 'Uber' } })
+  fireEvent.click(screen.getByRole('button', { name: 'See a sample wrap' }))
+  await sectionNamed('Sample Uber 2026')
+  expect(screen.queryByRole('heading', { level: 2, name: 'Sample Netflix 2026' })).toBeNull()
+  expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
+  expect(samples()).toEqual(['Sample Uber 2026'])
+  expect(errors).not.toHaveBeenCalled()
 })
