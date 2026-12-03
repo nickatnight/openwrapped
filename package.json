@@ -33,6 +33,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "axe-core": "4.14.1",
     "jsdom": "^31.0.1",
+    "sharp": "^0.35.6",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
