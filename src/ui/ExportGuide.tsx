@@ -1,8 +1,16 @@
 import type { Vendor } from '../domain'
+import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
 
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' })
+
+// The order every list of services follows: the export vendors, then handle sources with a guide, then the rest.
+export const worksWith = [
+  ...vendors,
+  ...handleSources.filter((s) => s.guide),
+  ...handleSources.filter((s) => !s.guide),
+]
 
 export function GuideLinks({ sources }: { sources: { name: string; guide?: Vendor['guide'] }[] }) {
   const links = new Map(
@@ -25,27 +33,34 @@ export function GuideLinks({ sources }: { sources: { name: string; guide?: Vendo
 export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
   return (
     <section id="how" className="how">
-      <h2>Don't have your data yet?</h2>
+      <h2>Days, then seconds</h2>
       <p className="lede">
         Ask the service for a copy. It lets you download the file when it's ready.
       </p>
-      <ol className="steps">
+      <ol className="stages" data-ui>
         <li>
-          <h3>Request your export</h3>
-          <p>
-            Follow the step-by-step guide for <GuideLinks sources={vendors} />.
-          </p>
-          <p>
-            <GuideLinks sources={handleSources} /> need no export: type your handle up top.
-          </p>
+          <span className="stage-time">Days</span>
+          <div>
+            <p>
+              First, request your export. Follow the step-by-step guide for{' '}
+              <GuideLinks sources={vendors} />.
+            </p>
+            <p>
+              <GuideLinks sources={handleSources} /> need no export: type your handle up top.
+            </p>
+          </div>
         </li>
         <li>
-          <h3>Drop the file up top</h3>
-          <p>The ZIP, or the CSV your service's guide names.</p>
+          <span className="stage-time">Seconds</span>
+          <div>
+            <p>Then drop the ZIP, or the CSV your service's guide names, up top.</p>
+          </div>
         </li>
         <li>
-          <h3>Get a video and its cards</h3>
-          <p>Save the MP4, or download every card as a PNG, and post them wherever you like.</p>
+          <span className="stage-time">Seconds</span>
+          <div>
+            <p>Then watch the wrap, and save the MP4 or every card as a PNG.</p>
+          </div>
         </li>
       </ol>
     </section>

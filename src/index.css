@@ -5,12 +5,15 @@
   --raised: #ffffff;
   --line: #8a7385;
   --ink: #1b1030;
+  /* Words on a field that is light in both schemes (mint, the stage colours) keep the light scheme's ink. */
+  --ink-on-light: #1b1030;
   --muted: #5f4b66;
   --error-bg: #ffe1d8;
   --error-ink: #8f1d05;
   --focus: #1f4fe0;
 
   --lavender-deep: #6a48f0;
+  --butter: #ffd84d;
 
   --c1: #f0658a;
   --c2: var(--lavender-deep);
@@ -28,7 +31,7 @@
   --s6: 5rem;
   --text-small: 0.9375rem;
   --text-sub: 1.375rem;
-  --text-title: clamp(var(--text-sub), 1.1rem + 1.5vw, 2rem);
+  --text-title: clamp(1.5rem, 1.1rem + 1.5vw, 2rem);
   --font-display: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
   --font-body: 'DM Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -166,7 +169,6 @@ main {
   gap: var(--s1) var(--s3);
 }
 .footer-links {
-  margin-top: var(--s3);
   font-weight: 600;
 }
 
@@ -218,48 +220,60 @@ main {
 
 .hero {
   display: grid;
-  gap: var(--s3) var(--s5);
+  gap: var(--s4) var(--s5);
   padding-block: var(--s3) var(--s6);
+}
+.hero h1 {
+  margin: 0;
+  font-size: clamp(3.5rem, 0.5rem + 10vw, 9.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+@media (max-width: 599px) {
+  .hero h1 {
+    font-size: min(13.5vw, 4.25rem);
+  }
+  .hero .lines .clip {
+    width: 100%;
+  }
+}
+.hero-drop > .chips {
+  margin-top: var(--s2);
 }
 @media (min-width: 960px) {
   .hero {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     grid-template-areas:
-      'head sample'
-      'actions sample'
+      'title title'
+      'lede drop'
       'actions drop';
-    row-gap: var(--s4);
+    grid-template-rows: auto auto 1fr;
     align-items: start;
   }
-  .hero-head {
-    grid-area: head;
+  .hero h1 {
+    grid-area: title;
   }
-  .hero .sample {
-    grid-area: sample;
+  .hero .lede {
+    grid-area: lede;
   }
+  /* The drop zone grows so both columns end together. */
   .hero-drop {
     grid-area: drop;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+  .hero-drop > .drop {
+    flex: 1;
+    align-content: center;
   }
   .hero-actions {
     grid-area: actions;
   }
 }
-.hero-head,
-.hero-drop,
-.hero-actions {
-  max-width: 620px;
-}
-.hero-head > :last-child {
-  margin-bottom: 0;
-}
+.hero .lede,
 .hero-actions > :first-child {
-  margin-top: 0;
-}
-.hero h1 {
-  margin: 0 0 var(--s3);
-  font-size: clamp(3.25rem, 1.5rem + 7vw, 6.5rem);
-  line-height: 0.92;
+  margin: 0;
 }
 .lede {
   margin: 0 0 var(--s4);
@@ -270,27 +284,17 @@ main {
 .drop {
   display: grid;
   justify-items: center;
+  min-width: 0;
+  margin: 0;
   gap: var(--s2);
   padding: clamp(2rem, 1rem + 4vw, 3.5rem) var(--s3);
   border: 3px dashed var(--ink);
   border-radius: var(--radius-l);
   background: var(--raised);
   text-align: center;
-  cursor: pointer;
   transition:
     transform 200ms var(--ease-back),
-    scale 140ms var(--ease-out),
     background-color 150ms var(--ease-out);
-}
-.drop:hover {
-  transform: translateY(-3px);
-}
-.drop:active {
-  scale: 0.98;
-}
-.drop:focus-within {
-  outline: 3px solid var(--focus);
-  outline-offset: 4px;
 }
 .drop[data-state='over'] {
   background: var(--c2);
@@ -305,28 +309,24 @@ main {
 .drop[data-state='reading'] .drop-title {
   animation: pulse 1s ease-in-out infinite alternate;
 }
+/* Floated, the legend lays out as a grid item instead of sitting in the border. */
 .drop-title {
+  float: left;
+  padding: 0;
   font-family: var(--font-display);
   font-size: var(--text-title);
   font-weight: 700;
   line-height: 1.1;
 }
-.drop-button {
-  padding: 0.7rem 1.5rem;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--bg);
-  font-weight: 700;
-  transition: transform 200ms var(--ease-back);
-}
-.drop:hover .drop-button {
-  transform: scale(1.05);
-}
-.drop:not([data-state='idle']) .drop-button {
+.drop[data-state='over'] .drop-button {
   visibility: hidden;
 }
+/* Not disabled or hidden while reading: either would drop keyboard focus to the page. */
+.drop-button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: progress;
+}
 .drop-hint {
-  font-size: var(--text-small);
   color: var(--muted);
 }
 .drop[data-state='over'] .drop-hint {
@@ -410,7 +410,8 @@ main {
 /* Forced colors drop the fill, and the radio is hidden, so the picked option needs a system colour. */
 @media (forced-colors: active) {
   .handle-sources label:has(:checked),
-  .profiles label:has(:checked) {
+  .profiles label:has(:checked),
+  .holds-pick label:has(:checked) {
     forced-color-adjust: none;
     background: SelectedItem;
     color: SelectedItemText;
@@ -480,22 +481,6 @@ main {
   color: var(--muted);
   font-weight: 600;
 }
-.try-sample {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: var(--s1) var(--s2);
-  margin-top: var(--s3);
-}
-.try-sample label {
-  display: grid;
-  gap: 0.35rem;
-  color: var(--muted);
-  font-weight: 600;
-}
-.try-sample select {
-  min-width: 12rem;
-}
 .chips ul,
 .chips li {
   display: inline;
@@ -521,99 +506,13 @@ main {
   text-decoration-thickness: 3px;
 }
 
-.sample {
-  margin: 0;
-}
-.sample figcaption {
-  margin-top: var(--s2);
-  color: var(--muted);
-  font-size: var(--text-small);
-  text-align: center;
-}
-.fan {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  padding-block: var(--s1) var(--s3);
-}
-.fan img {
-  position: relative;
-  grid-area: 1 / 1;
-  width: min(30%, 170px);
-  height: auto;
-  border-radius: 8% / calc(8% * 9 / 16);
-  translate: var(--x) var(--y);
-  rotate: var(--r);
-  transition:
-    translate 350ms var(--ease-back),
-    rotate 350ms var(--ease-back);
-  animation: deal 650ms var(--ease-back) both;
-}
-@media (min-width: 960px) {
-  .fan img {
-    width: min(39%, 216px);
-  }
-}
-/* Browsers draw this only on an image that failed to load: a flat card instead of the broken-image icon. */
-.fan img::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: inherit;
-}
-.fan img:nth-child(1) {
-  --x: -60%;
-  --y: 8%;
-  --r: -11deg;
-  background: #7c5cfa;
-  animation-delay: 80ms;
-}
-.fan img:nth-child(2) {
-  --x: -20%;
-  --y: 0%;
-  --r: -4deg;
-  z-index: 3;
-  background: #ffd84d;
-  animation-delay: 160ms;
-}
-.fan img:nth-child(3) {
-  --x: 20%;
-  --y: 2%;
-  --r: 4deg;
-  z-index: 2;
-  background: #6ff2b0;
-  animation-delay: 240ms;
-}
-.fan img:nth-child(4) {
-  --x: 60%;
-  --y: 9%;
-  --r: 11deg;
-  z-index: 1;
-  background: #f0658a;
-  animation-delay: 320ms;
-}
-@media (hover: hover) and (pointer: fine) and (min-width: 600px) {
-  .fan:hover img {
-    translate: calc(var(--x) * 1.15) calc(var(--y) - 5%);
-    rotate: calc(var(--r) * 1.3);
-  }
-}
-@keyframes deal {
-  from {
-    opacity: 0;
-    translate: 0 40%;
-    rotate: 0deg;
-  }
-}
-
 .results {
   scroll-margin-top: var(--s3);
 }
 .wrap {
   padding-block: var(--s4) var(--s5);
 }
-:is(.wrap, .how) h2 {
+:is(.wrap, .how, .holds) h2 {
   font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
 }
 .wrap h2 {
@@ -669,6 +568,166 @@ main {
   }
 }
 
+.holds {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4) var(--s5);
+  padding-block: var(--s6) 0;
+}
+.holds h2 {
+  margin: 0;
+}
+.holds form {
+  display: contents;
+}
+.holds-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.holds-pick label {
+  padding: 0.5rem 0.8rem;
+  border-radius: 999px;
+  background: var(--surface);
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    scale 140ms var(--ease-out);
+}
+.holds-pick label:not(:has(:checked)):hover {
+  background: var(--raised);
+}
+.holds-pick label:active {
+  scale: 0.96;
+}
+.holds-pick label:has(:checked) {
+  background: var(--ink);
+  color: var(--bg);
+}
+.holds-pick label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.hold {
+  display: contents;
+}
+.hold ol {
+  display: grid;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.hold-cards {
+  display: flex;
+  align-items: start;
+  gap: var(--s2);
+}
+.hold img {
+  flex: 0 1 240px;
+  min-width: 0;
+  height: auto;
+  border-radius: var(--radius-m);
+}
+.hold img + img {
+  margin-top: var(--s5);
+}
+.holds-play {
+  display: grid;
+  justify-items: start;
+  gap: var(--s2);
+}
+.holds-play p {
+  max-width: 44ch;
+  margin: 0;
+}
+@media (min-width: 768px) {
+  .holds {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .holds > :not(form),
+  .holds-pick,
+  .hold ol,
+  .holds-play {
+    grid-column: 1;
+  }
+  .hold-cards {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    justify-content: end;
+  }
+}
+
+.features {
+  padding-block: var(--s6) 0;
+}
+.statement {
+  max-width: 34em;
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+}
+.slot {
+  display: inline-block;
+  margin-left: 0.25em;
+  overflow: hidden;
+  border-radius: 0.18em;
+  background: var(--surface);
+}
+.slot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A frame of the clip, 16:9, and a card, 9:16; both hang below the baseline like a tall letter. */
+.slot-frame {
+  width: 2.6em;
+  aspect-ratio: 16 / 9;
+  vertical-align: -0.35em;
+}
+.slot-card {
+  width: 1.15em;
+  aspect-ratio: 9 / 16;
+  vertical-align: -0.7em;
+}
+.statement .nowrap {
+  white-space: nowrap;
+}
+.features-more {
+  display: grid;
+  justify-items: start;
+  gap: var(--s1);
+  margin-top: var(--s6);
+}
+.features-more p {
+  max-width: 44ch;
+  margin: 0;
+}
+.features .features-more a {
+  font-weight: 700;
+  text-decoration: underline 2px currentColor;
+  text-underline-offset: 0.2em;
+}
+@media (max-width: 599px) {
+  .statement {
+    line-height: 1.22;
+  }
+}
+
 .callout {
   max-width: 60ch;
   margin: 0 0 var(--s3);
@@ -691,10 +750,6 @@ main {
 .how h2 {
   margin: 0 0 var(--s2);
 }
-.how h3 {
-  margin: 0;
-  font-size: var(--text-title);
-}
 .how p {
   margin: 0;
 }
@@ -706,39 +761,47 @@ main {
   text-decoration-thickness: 3px;
 }
 
-.steps {
+.stages {
   display: grid;
-  gap: var(--s4);
-  margin: var(--s4) 0 0;
+  gap: 3px;
+  margin: var(--s5) 0 0;
   padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-s);
   list-style: none;
 }
-.steps li {
+.stages li {
+  --focus: var(--ink-on-light);
+  display: grid;
+  align-content: start;
+  gap: var(--s1);
+  padding: var(--s3);
+  background: var(--stage);
+  color: var(--ink-on-light);
+}
+.stages li:nth-child(1) {
+  --stage: var(--c1);
+}
+.stages li:nth-child(2) {
+  --stage: var(--c4);
+}
+.stages li:nth-child(3) {
+  --stage: var(--butter);
+}
+.stage-time {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.stages li > div {
   display: grid;
   gap: var(--s1);
-  align-content: start;
-}
-.steps li:nth-child(2) {
-  margin-left: var(--s3);
-}
-.steps li:nth-child(3) {
-  margin-left: var(--s5);
+  max-width: 34ch;
 }
 @media (min-width: 768px) {
-  .steps {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: var(--s5);
-  }
-  .steps li {
-    grid-column: span 2;
-  }
-  .steps li:nth-child(2) {
-    grid-column: 2 / span 2;
-    margin-left: 0;
-  }
-  .steps li:nth-child(3) {
-    grid-column: 3 / span 2;
-    margin-left: 0;
+  .stages {
+    grid-template-columns: minmax(0, 3fr) minmax(9rem, 1fr) minmax(9rem, 1fr);
   }
 }
 
@@ -803,9 +866,6 @@ main {
   font-size: var(--text-title);
   line-height: 1.25;
 }
-.doc-hero .button {
-  justify-self: start;
-}
 @media (min-width: 900px) {
   .doc-hero {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -813,8 +873,45 @@ main {
   .doc-hero h1 {
     grid-column: 1 / -1;
   }
-  .doc-hero .button {
+}
+.pause {
+  justify-self: start;
+  padding: 0.65rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  transition: opacity 140ms var(--ease-out);
+}
+.pause:hover {
+  text-decoration-thickness: 3px;
+}
+.pause:active {
+  opacity: 0.7;
+}
+/* A 44 px hit area that leaves the line box alone. */
+:is(figcaption, .lede) .pause {
+  padding-block: 0.75rem;
+  margin-block: -0.75rem;
+}
+.doc-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+}
+@media (min-width: 900px) {
+  .doc-hero-actions {
     justify-self: end;
+  }
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .pause {
+    display: none;
   }
 }
 .qa {
@@ -1140,7 +1237,7 @@ main {
 .export:has(.picker label:nth-of-type(3) :checked) :is(th, td).c3,
 .export:has(.picker label:nth-of-type(4) :checked) :is(th, td).c4 {
   background: var(--c4);
-  color: #1b1030;
+  color: var(--ink-on-light);
 }
 @container sheet (width < 60rem) {
   .sheet thead tr {
@@ -1186,7 +1283,7 @@ main {
 }
 .leaves label:has(:checked) {
   background: var(--c4);
-  color: #1b1030;
+  color: var(--ink-on-light);
 }
 .leaves label:has(:focus-visible) {
   outline: 3px solid var(--focus);
@@ -1229,7 +1326,7 @@ main {
 .qa:has(.leaves [value='hackernews']:checked) .connect .hackernews,
 .qa:has(.leaves [value='umami']:checked) .connect .umami {
   background: var(--c4);
-  color: #1b1030;
+  color: var(--ink-on-light);
 }
 
 .made-here {
@@ -1365,17 +1462,16 @@ main {
   outline: none;
 }
 
-/* The light theme's focus blue is 2.85:1 on the ink footer; the dark theme's blue clears 3:1 on both footers. */
 .site-footer {
-  --focus: #8fb0ff;
+  --focus: var(--ink-on-light);
   margin-top: var(--s6);
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--c4);
+  color: var(--ink-on-light);
 }
 .site-footer > div {
   max-width: 1200px;
   margin: 0 auto;
-  padding: var(--s5) clamp(16px, 5vw, 64px) var(--s4);
+  padding: var(--s5) clamp(16px, 5vw, 64px) var(--s3);
 }
 .site-footer p {
   margin: 0 0 var(--s1);
@@ -1383,25 +1479,31 @@ main {
 }
 .site-footer .footer-mark {
   max-width: none;
-  margin-bottom: var(--s3);
+  margin: var(--s6) 0 var(--s3);
   font-family: var(--font-display);
-  font-size: clamp(3rem, 1rem + 9vw, 8rem);
+  font-size: clamp(2.75rem, 0.5rem + 8.6vw, 8rem);
   font-weight: 700;
   line-height: 0.9;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
-.site-footer .copyright {
-  margin-top: var(--s3);
-  font-size: var(--text-small);
+/* The name matches the page's own title: the home headline is larger than the doc pages'. */
+.site-footer.home .footer-mark {
+  font-size: clamp(3.5rem, 0.5rem + 10vw, 9.75rem);
 }
-@media (prefers-color-scheme: dark) {
-  .site-footer {
-    background: var(--surface);
-    color: var(--ink);
+@media (max-width: 599px) {
+  .site-footer.home .footer-mark {
+    font-size: min(13.5vw, 4.25rem);
   }
-  .site-footer .footer-mark {
-    color: var(--c4);
-  }
+}
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s1) var(--s3);
+}
+.site-footer .footer-row p {
+  margin: 0;
 }
 
 .video {
@@ -1449,7 +1551,7 @@ main {
   font-weight: 700;
   font-size: var(--text-small);
 }
-:is(.field, .try-sample) select {
+.field select {
   width: 100%;
   padding: 0.65rem 2.5rem 0.65rem 0.9rem;
   border: 2px solid var(--line);
@@ -1563,49 +1665,38 @@ a.wordmark:active {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.hero-drop, .hero-actions) > *,
-  .sample figcaption {
-    animation: rise 500ms var(--ease-out) backwards;
+  /* The lede is an LCP candidate on a phone, and Chrome skips paints at opacity 0, so it starts dim, not hidden. */
+  .hero .lede {
+    animation: rise-from-dim 500ms var(--ease-out) 350ms backwards;
   }
-  /* The headline and lede are the LCP candidates; Chrome skips paints at opacity 0. */
-  .hero-head > * {
-    animation: rise-from-dim 500ms var(--ease-out) backwards;
-  }
-  .sample figcaption {
-    animation-delay: 400ms;
-  }
-  .hero-head > :nth-child(2) {
-    animation-delay: 70ms;
-  }
-  .hero-drop > * {
-    animation-delay: 140ms;
-  }
-  .hero-actions > :nth-child(1) {
-    animation-delay: 210ms;
-  }
-  .hero-actions > :nth-child(2) {
-    animation-delay: 280ms;
-  }
-  .hero-actions > :nth-child(n + 3) {
-    animation-delay: 350ms;
+  :is(.hero-drop, .hero-actions) > * {
+    animation: rise 500ms var(--ease-out) 350ms backwards;
   }
   @supports (animation-timeline: view()) {
-    .how > h2,
-    .how > .lede,
-    .steps li {
+    :is(.holds, .how) > :is(h2, .lede),
+    .holds-pick,
+    .hold :is(ol, .hold-cards),
+    .holds-play {
       animation: rise-from-dim linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 90%;
+      animation-range: entry 0% entry min(100%, 160px);
     }
-    .how > .lede {
-      animation-range: entry 10% entry 100%;
+    .stages li {
+      animation: fill linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 200px);
     }
-    .steps li:nth-child(2) {
-      animation-range: entry 15% entry 100%;
+    .stages li:nth-child(2) {
+      animation-range: entry 10% entry min(100%, 240px);
     }
-    .steps li:nth-child(3) {
-      animation-range: entry 30% entry 100%;
+    .stages li:nth-child(3) {
+      animation-range: entry 20% entry min(100%, 280px);
     }
+  }
+}
+@keyframes fill {
+  from {
+    clip-path: inset(0 100% 0 0);
   }
 }
 
@@ -1625,7 +1716,7 @@ a.wordmark:active {
   .doc .lede {
     animation: rise-from-dim 500ms var(--ease-out) 250ms backwards;
   }
-  .doc-hero .button {
+  .doc-hero-actions {
     animation: rise 500ms var(--ease-out) 330ms backwards;
   }
   @supports (animation-timeline: view()) {
@@ -1654,9 +1745,11 @@ a.wordmark:active {
 @media print {
   .qa > *,
   .qa > div > *,
-  .how > h2,
-  .how > .lede,
-  .steps li {
+  :is(.holds, .how) > :is(h2, .lede),
+  .holds-pick,
+  .hold :is(ol, .hold-cards),
+  .holds-play,
+  .stages li {
     animation: none;
   }
 }

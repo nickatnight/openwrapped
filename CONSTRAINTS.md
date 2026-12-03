@@ -100,7 +100,7 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 - `src/ui/**` imports `src/video/**` only as types (tests excepted). Checked by `no-static-video-in-ui.grit`.
 - `src/analytics.ts` and `src/csp.ts` import nothing from `react`, `src/ui/**`, `src/video/**` or `src/vendors/**`.
 - `src/pages/**` and `src/layouts/**` may import `src/ui/**` but nothing from `src/video/**`.
-- The page scripts `src/count.ts` and `src/optOut.ts` import only `src/analytics.ts`.
+- The page scripts `src/count.ts`, `src/optOut.ts` and `src/pause.ts` import only `src/analytics.ts`.
 - The studio and the file reader (`src/ingest/load.ts` with fflate) load with `import()`, so they stay out of the
   index page. `src/builtSite.test.ts` checks the studio. A failed reader chunk shows an error callout that asks for a
   reload (`src/ui/ReaderLoadFailure.test.tsx`).
@@ -137,26 +137,26 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 ## Measured, not yet enforced
 
 Current numbers only; how they're measured is in [CLAUDE.md](CLAUDE.md#measuring-sizes), past values in git history.
-Last measured 2026-12-03: the index page JS, the CSS, the samples chunk, the page media and the test count in job 035;
-the page JS row and the sample cards in job 034, the VideoStudio chunk in job 032, the rest in job 026.
+Last measured 2026-12-03: the index page JS, the page JS row, the CSS, the home page media and the test count in job
+036; the samples chunk and the other page media in job 035, the VideoStudio chunk in job 032, the rest in job 026.
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 85.623 kB chunks + 2.057 kB loader = 87.680 kB  | must not grow > 2 kB without a reason in the PR          |
+| Index page JS (with Umami ID)           | 86.554 kB chunks + 2.057 kB loader = 88.611 kB  | must not grow > 2 kB without a reason in the PR          |
 | Lazy `VideoStudio` chunk                | 68.304 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
 | Lazy `github` / `gitlab` / `hackernews` | 1.689 / 1.783 / 1.676 kB                        | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.325 + 4.192 = 4.517 kB                        | —                                                        |
 | Lazy `samples` (See a sample wrap)      | 2.277 kB                                        | report in the PR when it changes                         |
-| FAQ / privacy / each how-to page JS     | 0.5 / 1.0 / 0.5 kB                              | 2 kB cap (Tests and build)                               |
+| FAQ / privacy / each how-to page JS     | 0.8 / 1.2 / 0.8 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
-| CSS                                     | 7.030 kB                                        | report in the PR when it changes                         |
-| Sample cards (`public/samples/`)        | 10.6 + 14.7 + 12.5 + 12.0 = 49.8 kB WebP        | report in the PR when they change                        |
+| CSS                                     | 7.149 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy page media                | 200.1 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
 | How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.8–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
-| Home hero loop (for job 036)            | 268.5 kB MP4 + 13.8 kB poster                   | 300 kB cap, `src/builtSite.test.ts`                      |
+| Home hero loop (in the headline)        | 120.3 kB MP4 + 9.4 kB poster                    | 300 kB cap, `src/builtSite.test.ts`                      |
+| Home page media (loop, Netflix's cards) | 159.4 kB                                        | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
-| Test count                              | 744                                             | must not fall                                            |
+| Test count                              | 785                                             | must not fall                                            |
 
 ## Not enforced (and why)
 

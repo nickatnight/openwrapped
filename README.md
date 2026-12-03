@@ -26,8 +26,12 @@ in its title, shows the export (for Hacker News, a story's fields) as a table wi
 lets you pick a card to light the columns it comes from. The "Works with" list on the home page and the FAQ's list of
 services link to them.
 
-No export yet? On the home page, pick a service next to "No export yet? Try" and press See a sample wrap. The studio
-plays a wrap made from sample data bundled with the site, with no file and no network call.
+No export yet? Under "What your wrap holds" on the home page, pick a service to see the slides and cards its wrap
+holds, then press See a sample wrap. The studio plays a wrap made from sample data bundled with the site, with no file
+and no network call.
+
+The sample clips that loop on the home page, in the guides and in the FAQ have a Pause the clip control. Under reduced
+motion they don't play at all; each shows its poster frame instead.
 
 ## Privacy
 
