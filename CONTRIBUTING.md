@@ -33,7 +33,7 @@ A source that reads a file needs a how-to guide:
 3. Add a component and its test, following `src/ui/HowToDoorDash.tsx`.
 4. List the component in `src/ui/HowTo.test.tsx`.
 5. Add the guide page to the guide-page JS cap and the component's test to the axe list in
-   [CONSTRAINTS.md](CONSTRAINTS.md), and a link to it in the README's list of guides.
+   [CONSTRAINTS.md](CONSTRAINTS.md). In the README's source list, link the source's name to the guide.
 
 A handle source in `src/vendors/handles.ts` can set `guide` the same way, as Hacker News does.
 
@@ -51,6 +51,8 @@ A few lists name each source by hand, so add the new one to each:
   also `guided` there, which renders its end frame and the clip its guide plays.
 - `guided` in `src/ui/FaqPage.tsx`, for a source with a guide: its end frame joins the FAQ's services answer.
 - The first-card table in `src/ui/Showcase.test.tsx`: the card the home page's "What your wrap holds" shows first.
+- The verbs in the Busiest day sentence in `src/ui/Showcase.tsx` and its test, if none of them fits what the new
+  source counts (Eventbrite added "went out").
 - The sentence in `scripts/og.mjs`: the share image names every source.
 
 Then render its cards, end frame and clip into `public/samples/<source>/`, and remake the share image:
