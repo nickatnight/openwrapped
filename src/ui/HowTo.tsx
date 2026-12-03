@@ -10,7 +10,6 @@ export function WrapButton() {
   )
 }
 
-/** The guide's title, lede and primary action, beside the card its data becomes. */
 export function GuideHero({
   title,
   lede,

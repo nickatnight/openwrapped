@@ -10,7 +10,6 @@ import { SampleStack } from './SampleStack'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
-// Sources with a guide first, so the linked names sit together.
 const worksWith = [
   ...vendors,
   ...handleSources.filter((s) => s.guide),

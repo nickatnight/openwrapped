@@ -562,7 +562,6 @@ main {
   background: #f0658a;
   animation-delay: 320ms;
 }
-/* Stacked from the front card outward, like a hand of cards. */
 .fan img.front {
   z-index: 3;
 }
@@ -680,7 +679,6 @@ main {
   text-decoration-thickness: 3px;
 }
 
-/* A staircase: each step starts further right, so the order reads from the layout without numbers. */
 .steps {
   display: grid;
   gap: var(--s4);
@@ -726,7 +724,6 @@ main {
   font-size: clamp(2.625rem, 1.5rem + 6vw, 5.5rem);
   line-height: 0.95;
 }
-/* The card hangs beside the button on phones, the lede from 600 px and the whole title from 900 px. */
 .guide-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) min(30%, 9rem);
@@ -1077,7 +1074,6 @@ progress::-moz-progress-bar {
   background: var(--c1);
 }
 
-/* Press feedback on links and pill choices; buttons and the drop zone lift and press on their own. */
 :is(main, .site-header nav, .site-footer) a,
 a.wordmark {
   transition: opacity 140ms var(--ease-out);
@@ -1096,9 +1092,6 @@ a.wordmark:active {
   scale: 0.96;
 }
 
-/* Home entrances: the hero's parts rise once on load, the export steps as they scroll in. Nothing here applies
-   under reduced motion, and without scroll timelines the steps stay put. The steps start at 30% opacity, not 0,
-   so text that has not scrolled in yet is never invisible. */
 @media (prefers-reduced-motion: no-preference) {
   :is(.hero-head, .hero-actions) > *,
   .sample figcaption {
