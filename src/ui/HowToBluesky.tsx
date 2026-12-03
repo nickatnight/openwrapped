@@ -58,7 +58,7 @@ export function HowToBluesky() {
         <ul>
           <li>Posts and replies you wrote.</li>
           <li>Likes and reposts they got, counted as of today, not as of the end of the year.</li>
-          <li>Your top post, by likes, with its first 100 characters.</li>
+          <li>Your top post, by likes, with the start of its text.</li>
           <li>Your top hashtags.</li>
           <li>Your busiest month, and late-night posts, made between midnight and 4am.</li>
           <li>Your busiest day and your longest run of days in a row, once each reaches three.</li>
@@ -70,7 +70,7 @@ export function HowToBluesky() {
         </p>
         <p>
           If you turned on Bluesky's setting that discourages apps from showing your account to
-          logged-out users, OpenWrapped honours it and makes no wrap.
+          logged-out users, OpenWrapped honors it and makes no wrap.
         </p>
       </Section>
 
@@ -91,7 +91,7 @@ export function HowToBluesky() {
           The lookup read its 20 requests, 2,000 feed items with reposts, and all of them are newer
           than {year}. A very busy account can't be wrapped for a year that far back.
         </p>
-        <h3>"… asked Bluesky not to show their posts to signed-out viewers"</h3>
+        <h3>"… asked Bluesky not to show their posts"</h3>
         <p>
           The account has the logged-out setting on. Turning it off in Bluesky's privacy settings
           allows a wrap.

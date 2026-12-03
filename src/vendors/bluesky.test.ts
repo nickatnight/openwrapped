@@ -539,7 +539,7 @@ test('an account labelled !no-unauthenticated gets no wrap, and no further page 
   expect(calls).toHaveLength(1)
 })
 
-test('the opt-out label is honoured when it shows only on the reposter, with no post of their own read', async () => {
+test('the opt-out label is honored when it shows only on the reposter, with no post of their own read', async () => {
   const repost = bskyRepost('2026-11-01T12:00:00.000Z')
   const { get } = pagedFeed([
     { ...repost, reason: { ...repost.reason, by: { ...repost.reason.by, labels: [bskyOptOut] } } },

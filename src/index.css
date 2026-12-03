@@ -356,6 +356,17 @@ main {
 .handle-sources label {
   white-space: nowrap;
 }
+/* The four options need about 411 px in one row, so narrower screens get an even two-by-two tray. */
+@media (max-width: 459px) {
+  .handle-sources {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .handle-sources label {
+    text-align: center;
+  }
+}
 @media (max-width: 399px) {
   .handle-sources label {
     padding-inline: 0.55rem;
@@ -417,6 +428,15 @@ main {
 .handle .handle-button {
   display: inline-grid;
   flex: none;
+}
+/* Narrow enough padding that "name.bsky.social" shows whole at 320 px. */
+@media (max-width: 399px) {
+  .handle input {
+    padding-inline: 0.9rem;
+  }
+  .handle .handle-button {
+    padding-inline: 1rem;
+  }
 }
 .handle-button > span {
   grid-area: 1 / 1;
