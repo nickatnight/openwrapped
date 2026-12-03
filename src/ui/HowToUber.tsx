@@ -47,9 +47,9 @@ export function HowToUber() {
             file="rider_lifetime_trips-0.csv"
             columns={[
               'city_name',
-              'profile_type',
+              'flow',
+              'product_type_name',
               'currency_code',
-              'timezone',
               'begintrip_timestamp_local',
               'trip_distance_miles',
               'status',
@@ -59,9 +59,9 @@ export function HowToUber() {
             rows={[
               [
                 'San Francisco',
-                'Personal',
+                'UberX',
+                'UberX',
                 'USD',
-                'America/Los_Angeles',
                 '2026-12-12 01:14:09',
                 '4.82',
                 'completed',
@@ -69,9 +69,9 @@ export function HowToUber() {
               ],
               [
                 'Oakland',
-                'Personal',
+                'UberX',
+                'UberX',
                 'USD',
-                'America/Los_Angeles',
                 '2026-12-11 18:42:51',
                 '7.15',
                 'completed',
@@ -79,9 +79,9 @@ export function HowToUber() {
               ],
               [
                 'San Francisco',
-                'Personal',
+                'UberX',
+                'UberX',
                 'USD',
-                'America/Los_Angeles',
                 '2026-12-10 22:05:37',
                 '0.00',
                 'rider_canceled',
@@ -97,6 +97,7 @@ export function HowToUber() {
               { title: 'Top cities', columns: ['city_name'] },
               { title: 'Late-night rides', columns: ['begintrip_timestamp_local'] },
             ]}
+            alsoRead={['flow', 'product_type_name']}
           />
         }
       >

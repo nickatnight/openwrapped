@@ -106,9 +106,18 @@ test('the samples hold the numbers the shipped sample cards show', () => {
   })
 })
 
-test('a sample is the same in every time zone, so its cards match the live sample', () => {
+// Kiritimati is 14 hours ahead with no DST; New York and Lord Howe (a 30-minute DST) skip an hour at night, where the late-night times fall.
+test.each([
+  ['Pacific/Kiritimati', -14 * 60],
+  ['America/New_York', 5 * 60],
+  ['Australia/Lord_Howe', -11 * 60],
+])('a sample is the same in %s as in UTC, so its cards match the live sample', (zone, offset) => {
   const inUtc = sampleNames.map(sampleSlides)
-  process.env.TZ = 'Pacific/Kiritimati'
-  expect(new Date(2026, 0, 1).getTimezoneOffset()).toBe(-14 * 60)
-  expect(sampleNames.map(sampleSlides)).toEqual(inUtc)
+  process.env.TZ = zone
+  try {
+    expect(new Date(2026, 0, 1).getTimezoneOffset()).toBe(offset)
+    expect(sampleNames.map(sampleSlides)).toEqual(inUtc)
+  } finally {
+    process.env.TZ = 'UTC'
+  }
 })

@@ -241,8 +241,11 @@ test.each(guides)('%s plays a clip of its sample wrap that ships with the site, 
     expect(video.hasAttribute('muted')).toBe(true)
     const poster = readFileSync(join(site.counted, video.getAttribute('poster') ?? ''))
     expect(webpSize(poster)).toEqual([480, 270])
-    const src = video.querySelector('source')?.getAttribute('src') ?? ''
-    expect(readFileSync(join(site.counted, src)).length).toBeLessThan(100_000)
+    const source = video.querySelector('source')
+    expect(source?.getAttribute('media')).toBe('(prefers-reduced-motion: no-preference)')
+    expect(readFileSync(join(site.counted, source?.getAttribute('src') ?? '')).length).toBeLessThan(
+      100_000,
+    )
   }
 })
 

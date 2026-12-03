@@ -290,6 +290,31 @@ test.each([
     .getAllByRole('listitem')
     .map((li) => li.textContent)
   expect(['connect-src', ...rows].join(' ')).toBe(cspFor(id)[1])
+  // The What leaves this tab picker lights rows by these classes, one per radio value.
+  expect(
+    within(fragment)
+      .getAllByRole('listitem')
+      .map((li) => li.className),
+  ).toEqual([
+    'github',
+    'github',
+    'github',
+    'gitlab',
+    'gitlab',
+    'hackernews',
+    ...(id ? ['umami'] : []),
+  ])
+})
+
+test('Your files shows the video and three cards made in a tab from sample exports', () => {
+  page()
+  const heading = screen.getByRole('heading', { level: 2, name: 'Your files' })
+  const figure = heading.parentElement?.querySelector('figure')
+  assert(figure)
+  expect(figure.querySelectorAll('video')).toHaveLength(1)
+  const cards = within(figure).getAllByRole('img')
+  expect(cards).toHaveLength(3)
+  for (const card of cards) expect(card.getAttribute('alt')).toMatch(/^A sample /)
 })
 
 test.each([

@@ -1,0 +1,24 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, expect, test, vi } from 'vitest'
+
+import App from './App'
+
+vi.mock('../vendors/samples', async () => {
+  throw new TypeError('Failed to fetch dynamically imported module')
+})
+
+afterEach(cleanup)
+
+test('a sample that fails to load asks for a reload, and a second try clears the alert first', async () => {
+  render(<App />)
+  const button = screen.getByRole('button', { name: 'See a sample wrap' })
+  const message = "The sample couldn't load. Reload the page to try again."
+  fireEvent.click(button)
+  expect((await screen.findByRole('alert')).textContent).toBe(message)
+  expect(screen.queryByRole('heading', { level: 2, name: /^Sample / })).toBeNull()
+
+  fireEvent.click(button)
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect((await screen.findByRole('alert')).textContent).toBe(message)
+})

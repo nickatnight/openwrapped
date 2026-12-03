@@ -74,10 +74,11 @@ test.each<[string, () => ReactNode, string]>([
     const video = screen.getByRole('heading', { level: 1 }).querySelector('video')
     assert(video)
     expect(video.getAttribute('poster')).toBe(`${base}samples/${dir}/clip.webp`)
-    expect(video.querySelector('source')?.getAttribute('src')).toBe(
-      `${base}samples/${dir}/clip.mp4`,
-    )
-    expect(video.muted && video.loop && video.autoplay).toBe(true)
+    const source = video.querySelector('source')
+    expect(source?.getAttribute('src')).toBe(`${base}samples/${dir}/clip.mp4`)
+    // Under reduced motion the source does not match, so the poster stays still.
+    expect(source?.getAttribute('media')).toBe('(prefers-reduced-motion: no-preference)')
+    expect(video.muted && video.loop && video.autoplay && video.playsInline).toBe(true)
     const closing = screen.getByRole('heading', { level: 2, name: 'Make your wrap' })
     const end = within(closing.parentElement as HTMLElement).getByRole('img', {
       name: /^The last card of a sample .+ wrap: .+ 2026; /,
@@ -141,3 +142,29 @@ test.each<[string, () => ReactNode, Vendor]>([
     .map((i) => i.getAttribute('alt')?.split(',')[0])
   expect(made).toEqual(expect.arrayContaining(shown))
 })
+
+test.each<[string, () => ReactNode, Vendor]>([
+  ['the DoorDash guide', () => <HowToDoorDash />, doordash],
+  ['the Netflix guide', () => <HowToNetflix />, netflix],
+  ['the Uber guide', () => <HowToUber />, uber],
+])(
+  '%s lights every column its wrap reads: the lit columns alone make the same wrap',
+  (_, page, vendor) => {
+    render(page())
+    const table = screen.getByRole('table')
+    const name = table.closest('[data-ui]')?.querySelector('.sheet-name')?.textContent ?? ''
+    const head = [...table.querySelectorAll('thead th:not(.more)')]
+    const rows = [...table.querySelectorAll('tbody tr')].map((tr) =>
+      [...tr.querySelectorAll('td:not(.more)')].map((td) => td.textContent ?? ''),
+    )
+    const csv = (keep: (i: number) => boolean) =>
+      Papa.unparse({
+        fields: head.flatMap((th, i) => (keep(i) ? [th.textContent ?? ''] : [])),
+        data: rows.map((row) => row.filter((_, i) => keep(i))),
+      })
+    const lit = (i: number) => head[i]?.classList.contains('read') ?? false
+    expect(vendor.wrap({ [name]: csv(lit) }, year)).toEqual(
+      vendor.wrap({ [name]: csv(() => true) }, year),
+    )
+  },
+)
