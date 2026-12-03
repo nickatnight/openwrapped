@@ -47,7 +47,12 @@ test('the privacy page names its date and how to reach a person', () => {
   expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
     'Privacy',
   ])
-  expect(screen.getByText(/last updated/i).textContent).toMatch(/2 December 2026/)
+  const updated = screen.getByText(/last updated/i)
+  expect(updated.textContent).toMatch(/2 December 2026/)
+  // Last on the page, after Contact, so it doesn't read as a label above a heading.
+  expect(updated.closest('main')?.lastElementChild).toBe(updated)
+  const contact = screen.getByRole('heading', { level: 2, name: 'Contact' })
+  expect(contact.compareDocumentPosition(updated) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   for (const a of screen.getAllByRole('link', { name: 'support@openwrapped.com' }))
     expect(a.getAttribute('href')).toBe('mailto:support@openwrapped.com')
 })

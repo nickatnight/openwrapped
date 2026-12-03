@@ -4,7 +4,7 @@ import { analyticsOn } from '../analytics'
 import { year } from '../domain'
 import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
-import { notAffiliatedWith, sourceNames, vendorNames } from '../vendors/names'
+import { notAffiliatedWith, vendorNames } from '../vendors/names'
 import { GuideLinks } from './ExportGuide'
 
 const base = import.meta.env.BASE_URL
@@ -25,16 +25,9 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   {
     q: 'Which services work?',
     a: (
-      <>
-        <p>These, for now:</p>
-        <div className="chips">
-          <ul>
-            {sourceNames.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
-        </div>
-      </>
+      <p>
+        These, for now: <GuideLinks sources={[...vendors, ...handleSources]} />.
+      </p>
     ),
   },
   {

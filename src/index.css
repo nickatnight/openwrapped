@@ -810,15 +810,11 @@ main {
 .qa ol {
   padding-left: 1.25em;
 }
-.qa .chips ul {
-  margin: 0;
-  padding: 0;
-}
 .doc .lede {
   margin-bottom: var(--s2);
 }
 .updated {
-  margin: 0 0 var(--s2);
+  margin: 0;
   color: var(--muted);
   font-weight: 600;
 }

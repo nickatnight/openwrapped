@@ -3,7 +3,6 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import axe from 'axe-core'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
 import { FaqPage } from './FaqPage'
 import { Layout } from './Layout'
@@ -34,14 +33,22 @@ test('the FAQ has one title and a heading for each question', () => {
   ])
 })
 
-test('the services answer lists every supported service', () => {
+test('the services answer names every supported service in a sentence and links each guide', () => {
   render(<FaqPage />)
-  const items = within(answerTo('Which services work?')).getAllByRole('listitem')
-  expect(items.map((li) => li.textContent)).toEqual([
-    ...vendors.map((v) => v.name),
-    'GitHub',
-    'GitLab',
-    'Hacker News',
+  const answer = answerTo('Which services work?')
+  const base = import.meta.env.BASE_URL
+  expect(answer.textContent).toBe(
+    'These, for now: Netflix, Uber, DoorDash, GitHub, GitLab, and Hacker News.',
+  )
+  expect(
+    within(answer)
+      .getAllByRole('link')
+      .map((a) => [a.textContent, a.getAttribute('href')]),
+  ).toEqual([
+    ['Netflix', `${base}how-to/netflix/`],
+    ['Uber', `${base}how-to/uber/`],
+    ['DoorDash', `${base}how-to/doordash/`],
+    ['Hacker News', `${base}how-to/hacker-news/`],
   ])
 })
 
