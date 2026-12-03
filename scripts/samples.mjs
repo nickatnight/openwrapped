@@ -21,7 +21,7 @@ const hero = 'Netflix'
 
 async function render({ wanted, guided, hero }) {
   const at = (path) => import(path)
-  const { sampleSlides } = await at('/src/vendors/samples.ts')
+  const { sampleSlides, slug } = await at('/src/vendors/samples.ts')
   const { buildScenes, cardTimes } = await at('/src/video/timeline.ts')
   const { createRenderer } = await at('/src/video/render.ts')
   const { glyphsDrawn, loadFonts } = await at('/src/video/fonts.ts')
@@ -29,11 +29,6 @@ async function render({ wanted, guided, hero }) {
   const encoder = await (await fetch('/src/video/encode.ts')).text()
   const mb = await at(encoder.match(/from\s*["']([^"']*mediabunny[^"']*)["']/)[1])
   const year = 2026
-  const slug = (s) =>
-    s
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
   const base64 = async (blob) => {
     const bytes = new Uint8Array(await blob.arrayBuffer())
     let s = ''

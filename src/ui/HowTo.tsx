@@ -2,14 +2,12 @@ import { Fragment, type ReactNode } from 'react'
 
 import { year } from '../domain'
 import { formatStat, topLabel } from '../format'
-import { type SampleName, sampleSlides } from '../vendors/samples'
+import { type SampleName, sampleSlides, slug } from '../vendors/samples'
 import { DocTitle } from './DocTitle'
 
 const base = import.meta.env.BASE_URL
 
-export const sampleDir = (name: SampleName) => name.toLowerCase().replace(/\s+/g, '-')
-const sample = (name: SampleName, file: string) => `${base}samples/${sampleDir(name)}/${file}`
-const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+const sample = (name: SampleName, file: string) => `${base}samples/${slug(name)}/${file}`
 
 export function cardText(name: SampleName, title: string) {
   const slide = sampleSlides(name).find((s) => s.title === title)
@@ -225,7 +223,7 @@ export function ExportProof({
           <label key={title}>
             <input
               type="radio"
-              name={`${sampleDir(name)}-card`}
+              name={`${slug(name)}-card`}
               className="visually-hidden"
               defaultChecked={i === 0}
             />
