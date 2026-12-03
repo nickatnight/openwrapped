@@ -5,7 +5,7 @@ import { afterEach, expect, test } from 'vitest'
 import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
 import { type SampleName, sampleNames, sampleSlides } from '../vendors/samples'
-import { cardText, EndFrame } from './HowTo'
+import { cardText, EndFrame, holds } from './HowTo'
 import { Showcase } from './Showcase'
 
 afterEach(cleanup)
@@ -13,7 +13,7 @@ afterEach(cleanup)
 const picker = () => screen.getByRole('group', { name: 'Pick a service' })
 
 test('the showcase offers every sample wrap, in the Works with order, with Netflix picked', () => {
-  render(<Showcase onSample={() => {}} error="" />)
+  render(<Showcase holds={holds()} onSample={() => {}} error="" />)
   const radios = within(picker()).getAllByRole<HTMLInputElement>('radio')
   expect(radios.map((r) => r.value)).toEqual([
     ...vendors.map((v) => v.name),
@@ -27,7 +27,7 @@ test('the showcase offers every sample wrap, in the Works with order, with Netfl
 test.each(sampleNames)(
   'the %s slides in the showcase are the ones its sample wrap makes, in order, each once',
   (name) => {
-    render(<Showcase onSample={() => {}} error="" />)
+    render(<Showcase holds={holds()} onSample={() => {}} error="" />)
     const list = screen.getByRole('list', { name: `The slides of a ${name} wrap` })
     const titles = within(list)
       .getAllByRole('listitem')
@@ -44,7 +44,7 @@ test.each(guided)(
     const { container, unmount } = render(<EndFrame name={name} />)
     const [alt, src] = ['alt', 'src'].map((a) => container.querySelector('img')?.getAttribute(a))
     unmount()
-    render(<Showcase onSample={() => {}} error="" />)
+    render(<Showcase holds={holds()} onSample={() => {}} error="" />)
     expect(screen.getByRole('img', { name: alt ?? '' }).getAttribute('src')).toBe(src)
   },
 )
@@ -59,7 +59,7 @@ test.each([
 ] as const)(
   'the %s picture in the showcase is its first card, named by what it says',
   (name, title, src) => {
-    render(<Showcase onSample={() => {}} error="" />)
+    render(<Showcase holds={holds()} onSample={() => {}} error="" />)
     const img = screen.getByRole('img', {
       name: `The first card of a sample ${name} wrap: ${cardText(name, title)}`,
     })

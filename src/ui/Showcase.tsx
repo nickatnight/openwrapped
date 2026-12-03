@@ -1,114 +1,14 @@
-const base = import.meta.env.BASE_URL
+import type { Hold } from './HowTo'
 
-const holds = [
-  {
-    name: 'Netflix',
-    slides: [
-      'Hours watched',
-      'Top shows',
-      'Late-night sessions',
-      'Favorite device',
-      'Busiest day',
-      'Longest streak',
-    ],
-    pictures: [
-      ['netflix/hours-watched.webp', 'The first card of a sample Netflix wrap: Hours watched, 188'],
-      [
-        'netflix/end.webp',
-        'The last card of a sample Netflix wrap: Netflix 2026; Hours watched, 188; Top shows Harbor Lights, The Quiet Year, and Salt & Smoke',
-      ],
-    ],
-  },
-  {
-    name: 'Uber',
-    slides: [
-      'Rides taken',
-      'Miles traveled',
-      'Top cities',
-      'Late-night rides',
-      'Busiest day',
-      'Longest streak',
-      'Uber Eats orders',
-    ],
-    pictures: [
-      ['uber/rides-taken.webp', 'The first card of a sample Uber wrap: Rides taken, 86'],
-      [
-        'uber/end.webp',
-        'The last card of a sample Uber wrap: Uber 2026; Rides taken, 86; Top cities San Francisco, Oakland, and Berkeley',
-      ],
-    ],
-  },
-  {
-    name: 'DoorDash',
-    slides: [
-      'Orders placed',
-      'Spent on food',
-      'Top restaurants',
-      'Most ordered',
-      'Busiest month',
-      'Busiest day',
-      'Longest streak',
-    ],
-    pictures: [
-      [
-        'doordash/orders-placed.webp',
-        'The first card of a sample DoorDash wrap: Orders placed, 29',
-      ],
-      [
-        'doordash/end.webp',
-        'The last card of a sample DoorDash wrap: DoorDash 2026; Orders placed, 29; Top restaurants Pho Ha, Taqueria Sol, and Golden Wok',
-      ],
-    ],
-  },
-  {
-    name: 'Hacker News',
-    slides: [
-      'Stories',
-      'Points on your top story',
-      'Comments',
-      'Busiest month',
-      'Late-night posts',
-      'Busiest day',
-      'Longest streak',
-    ],
-    pictures: [
-      ['hacker-news/stories.webp', 'The first card of a sample Hacker News wrap: Stories, 42'],
-      [
-        'hacker-news/end.webp',
-        'The last card of a sample Hacker News wrap: Hacker News 2026; Stories, 42',
-      ],
-    ],
-  },
-  {
-    name: 'GitHub',
-    slides: [
-      'Commits',
-      'Pull requests',
-      'Top repos',
-      'Late-night commits',
-      'Busiest day',
-      'Longest streak',
-    ],
-    pictures: [['github/commits.webp', 'The first card of a sample GitHub wrap: Commits, 412']],
-  },
-  {
-    name: 'GitLab',
-    slides: [
-      'Commits pushed',
-      'Merge requests',
-      'Top projects',
-      'Busiest month',
-      'Late-night pushes',
-      'Busiest day',
-      'Longest streak',
-    ],
-    pictures: [
-      ['gitlab/commits-pushed.webp', 'The first card of a sample GitLab wrap: Commits pushed, 457'],
-    ],
-  },
-]
-
-export function Showcase({ onSample, error }: { onSample: (name: string) => void; error: string }) {
+export function Showcase({
+  holds,
+  onSample,
+  error,
+}: {
+  holds: Hold[]
+  onSample: (name: string) => void
+  error: string
+}) {
   return (
     <section className="holds">
       <h2>What your wrap holds</h2>
@@ -144,7 +44,7 @@ export function Showcase({ onSample, error }: { onSample: (name: string) => void
               {h.pictures.map(([src, alt]) => (
                 <img
                   key={src}
-                  src={`${base}samples/${src}`}
+                  src={src}
                   alt={alt}
                   width={432}
                   height={768}

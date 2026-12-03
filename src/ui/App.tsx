@@ -7,6 +7,7 @@ import { DocTitle } from './DocTitle'
 import { DropZone } from './DropZone'
 import { ExportGuide } from './ExportGuide'
 import { HandleForm } from './HandleForm'
+import type { Hold } from './HowTo'
 import { Loop, PauseLoops } from './Loop'
 import { Showcase } from './Showcase'
 import { useWraps } from './useWraps'
@@ -18,7 +19,7 @@ const worksWith = [
   ...handleSources.filter((s) => !s.guide),
 ]
 
-export default function App() {
+export default function App({ holds }: { holds: Hold[] }) {
   const {
     wraps,
     fileError,
@@ -98,7 +99,7 @@ export default function App() {
           <WrapSection key={`${w.sample ? 'sample ' : ''}${w.name}`} wrap={w} year={year} />
         ))}
       </div>
-      <Showcase onSample={(name) => void addSample(name)} error={sampleError} />
+      <Showcase holds={holds} onSample={(name) => void addSample(name)} error={sampleError} />
       <ExportGuide vendors={vendors} />
       <Features />
     </main>

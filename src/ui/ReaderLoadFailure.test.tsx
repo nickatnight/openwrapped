@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { netflixCsv } from '../vendors/fixtures'
 import App from './App'
+import { holds } from './HowTo'
 
 vi.mock('../ingest/load', async () => {
   throw new TypeError('Failed to fetch dynamically imported module')
@@ -12,7 +13,7 @@ vi.mock('../ingest/load', async () => {
 afterEach(cleanup)
 
 test('a file reader that fails to load asks for a reload and frees the drop zone', async () => {
-  render(<App />)
+  render(<App holds={holds()} />)
   fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
