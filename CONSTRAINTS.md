@@ -152,6 +152,7 @@ the VideoStudio chunk in job 032, the rest in job 026.
 | CSS                                     | 5.395 kB                                              | report in the PR when it changes                         |
 | Sample cards (`public/samples/`)        | 10.6 + 14.7 + 12.5 + 12.0 = 49.8 kB WebP              | report in the PR when they change                        |
 | How-to page image (one sample card)     | DoorDash 14.7 / HN 12.0 / Netflix 12.5 / Uber 10.6 kB | report in the PR when it changes                         |
+| Sample media per service                | 165.1–183.8 kB a guide, of which clip 92.8–99.4       | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                           | no remote fonts; another family needs a reason in the PR |
 | Test count                              | 683                                                   | must not fall                                            |
 

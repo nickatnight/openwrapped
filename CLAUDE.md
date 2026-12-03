@@ -87,9 +87,13 @@ pass. This file explains how the repo and its checks work.
 
 ## Assets
 
-- Sample cards in `public/samples/` are 432x768 WebP frames from the video renderer. The home page's fan fetches all
-  four; each how-to guide fetches the one card its service's wrap makes. Being pictures, they download no font. Remake
-  them after a card design change, with the steps in the commit that added them.
+- Sample cards in `public/samples/` are 432x768 WebP frames from the video renderer. The home page's fan fetches the
+  four at the top level; remake them with the steps in the commit that added them. Being pictures, they download no
+  font.
+- `public/samples/<service>/` holds frames and clips of the sample wraps (`src/vendors/samples.ts`): 432x768 cards, the
+  end frame, and a 480x270 H.264 clip with its WebP poster. `node scripts/samples.mjs`, with `pnpm dev --port 5450`
+  running, remakes them all in headless Chrome with the site's own renderer and encoder. Rerun it after any change to
+  the cards or the samples.
 - Fonts are self-hosted, `font-display: swap`, latin only. Every page preloads Fredoka and DM Sans, because its text is
   static HTML and would otherwise paint in the fallback and shift on swap. DM Mono (video chart axis labels, weight 500)
   has its `@font-face` on every page for the canvas, but downloads only when the studio draws or exports.
