@@ -1171,17 +1171,14 @@ main {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s2);
 }
-.made-here .clip {
-  display: block;
-  grid-column: 1 / -1;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: var(--radius-m);
-}
 .made-here img {
   width: 100%;
   height: auto;
   border-radius: 8% / calc(8% * 9 / 16);
+}
+.made-here .frame {
+  grid-column: 1 / -1;
+  border-radius: var(--radius-m);
 }
 .made-here figcaption {
   grid-column: 1 / -1;
@@ -1550,6 +1547,12 @@ a.wordmark:active {
   }
   .lines .line + .line > span {
     animation-delay: 110ms;
+  }
+  /* On a phone the clip is the largest thing on screen; a masked line would hide it from LCP until its video plays. */
+  @media (max-width: 599px) {
+    .lines .line:has(.clip) > span {
+      animation: none;
+    }
   }
   .doc .lede {
     animation: rise-from-dim 500ms var(--ease-out) 250ms backwards;

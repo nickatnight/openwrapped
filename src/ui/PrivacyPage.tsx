@@ -7,7 +7,7 @@ import { notAffiliatedWith } from '../vendors/names'
 import { slug } from '../vendors/samples'
 import { ConnectSrc } from './ConnectSrc'
 import { DocTitle } from './DocTitle'
-import { Clip, cardText, SampleCard, Section, WrapButton } from './HowTo'
+import { ClipFrame, cardText, SampleCard, Section, WrapButton } from './HowTo'
 import { WhatLeaves } from './WhatLeaves'
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
@@ -44,7 +44,7 @@ function MadeHere() {
   ] as const
   return (
     <figure className="proof made-here">
-      <Clip name="Netflix" />
+      <ClipFrame name="Netflix" title="Hours watched" />
       {cards.map(([name, title]) => (
         <SampleCard
           key={name}
@@ -54,7 +54,7 @@ function MadeHere() {
         />
       ))}
       <figcaption>
-        Made in a tab from sample exports: a clip of the video and three cards.
+        Made in a tab from sample exports: a frame of the video and three cards.
       </figcaption>
     </figure>
   )

@@ -86,7 +86,9 @@ pass. This file explains how the repo and its checks work.
   about 0.012 kB smaller.
 - Vite's build report reads slightly higher than this method; Astro prints no gzip sizes.
 - Page media is the bytes on disk (already compressed) of every distinct `/samples/` file a page's `src` and `poster`
-  attributes name, summed. Lazy images and the clip count even though they load later or, under reduced motion, never.
+  attributes name, summed. Lazy images count though they load only near the viewport. A clip counts though it never
+  loads under reduced motion; otherwise `autoplay` fetches all of it at page load, wherever it sits, so a clip goes
+  only where it shows in the first screens. Privacy shows a still frame of the video for that reason.
 - When you change a measured number, update its row in CONSTRAINTS.md and give the delta and its cause in the PR, not
   in the file.
 

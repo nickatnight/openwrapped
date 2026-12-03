@@ -62,6 +62,20 @@ export function Clip({ name }: { name: SampleName }) {
   )
 }
 
+export function ClipFrame({ name, title }: { name: SampleName; title: string }) {
+  return (
+    <img
+      className="frame"
+      src={sample(name, 'clip.webp')}
+      alt={`A frame of a sample ${name} video: ${cardText(name, title)}`}
+      width={480}
+      height={270}
+      loading="lazy"
+      decoding="async"
+    />
+  )
+}
+
 export function SampleCard({ name, file, alt }: { name: SampleName; file: string; alt: string }) {
   return (
     <img

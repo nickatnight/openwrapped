@@ -30,8 +30,7 @@ const setDoNotTrack = (value: string | null) =>
 const setGlobalPrivacyControl = (value: boolean | undefined) =>
   Object.defineProperty(navigator, 'globalPrivacyControl', { value, configurable: true })
 const violations = async () =>
-  // jsdom never loads the clip, so axe's media preload would wait out its 10s timeout.
-  (await axe.run(document.body, { preload: { assets: ['cssom'] } })).violations.map(
+  (await axe.run(document.body)).violations.map(
     (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
   )
 
