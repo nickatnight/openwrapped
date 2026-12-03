@@ -155,7 +155,13 @@ try {
     })
   const { targetId } = await send('Target.createTarget', { url: `${origin}/` })
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
-  await new Promise((resolve) => setTimeout(resolve, 3000))
+  const loaded = `location.origin === ${JSON.stringify(origin)} && document.readyState === 'complete'`
+  for (let tries = 0; ; tries++) {
+    const { result } = await send('Runtime.evaluate', { expression: loaded }, sessionId)
+    if (result.value) break
+    if (tries === 300) throw new Error(`${origin}/ did not load; is the dev server running?`)
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
   const { result, exceptionDetails } = await send(
     'Runtime.evaluate',
     {
@@ -174,8 +180,10 @@ try {
   }
   socket.close()
 } finally {
-  const exited = new Promise((resolve) => browser.once('exit', resolve))
-  browser.kill()
-  await exited
+  if (browser.exitCode === null && browser.signalCode === null) {
+    const exited = new Promise((resolve) => browser.once('exit', resolve))
+    browser.kill()
+    await exited
+  }
   rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
 }

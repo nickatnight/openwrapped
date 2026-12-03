@@ -51,7 +51,7 @@ export function HowToHackerNews() {
         proof={
           <ExportProof
             name="Hacker News"
-            file="HN Search, a story's fields"
+            file="HN Search stories"
             columns={['objectID', 'title', 'points', 'created_at_i']}
             rows={[
               ['45512871', 'Show HN: A tide clock for your terminal', '412', '1791594764'],

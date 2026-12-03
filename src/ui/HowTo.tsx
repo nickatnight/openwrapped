@@ -1,8 +1,9 @@
-import { Fragment, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 import { year } from '../domain'
 import { formatStat, topLabel } from '../format'
 import { type SampleName, sampleSlides, slug } from '../vendors/samples'
+import { breakAfter } from './breakAfter'
 import { DocTitle } from './DocTitle'
 
 const base = import.meta.env.BASE_URL
@@ -29,25 +30,6 @@ function endText(name: SampleName) {
   ]
     .filter(Boolean)
     .join('; ')
-}
-
-export function breakAfter(text: string, separator: string) {
-  let at = 0
-  return text.split(separator).map((part) => {
-    const start = at
-    at += part.length + separator.length
-    return (
-      <Fragment key={start}>
-        {start > 0 && (
-          <>
-            {separator}
-            <wbr />
-          </>
-        )}
-        {part}
-      </Fragment>
-    )
-  })
 }
 
 export function WrapButton() {
@@ -186,7 +168,8 @@ export function ExportProof({
         <div className="sheet-rows">
           <table>
             <caption className="visually-hidden">
-              The first rows of a sample {file}. The columns the wrap reads are lit.
+              {file}, from sample data: the columns, and the first rows where they fit. The columns
+              the wrap reads are lit.
             </caption>
             <thead>
               <tr>
@@ -195,11 +178,11 @@ export function ExportProof({
                     {breakAfter(c, '_')}
                   </th>
                 ))}
-                {hiddenColumns && (
+                {hiddenColumns ? (
                   <th scope="col" className="more">
                     and {hiddenColumns} more columns
                   </th>
-                )}
+                ) : null}
               </tr>
             </thead>
             <tbody>
@@ -210,7 +193,7 @@ export function ExportProof({
                       {value}
                     </td>
                   ))}
-                  {hiddenColumns && <td className="more" />}
+                  {hiddenColumns ? <td className="more" /> : null}
                 </tr>
               ))}
             </tbody>

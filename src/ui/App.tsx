@@ -82,7 +82,7 @@ export default function App() {
             </ul>
           </div>
           <form
-            className="sample"
+            className="try-sample"
             onSubmit={(e) => {
               e.preventDefault()
               void addSample(String(new FormData(e.currentTarget).get('service')))

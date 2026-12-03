@@ -6,10 +6,11 @@ import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
 import { notAffiliatedWith, vendorNames } from '../vendors/names'
 import { type SampleName, slug } from '../vendors/samples'
-import { ConnectSrc, WhatLeaves } from './ConnectSrc'
+import { ConnectSrc } from './ConnectSrc'
 import { DocTitle } from './DocTitle'
 import { GuideLinks } from './ExportGuide'
 import { Clip, cardText, EndFrame, SampleCard, Section, WrapButton } from './HowTo'
+import { WhatLeaves } from './WhatLeaves'
 
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(vendorNames)

@@ -295,6 +295,31 @@ test('the built CSS draws every surface flat, with no gradients or shadows', () 
   expect(builtCss()).not.toMatch(/gradient\(|shadow/)
 })
 
+const underline = (file: string, selector: string, hovered: boolean) => {
+  const style = document.createElement('style')
+  // jsdom can't hover, so a class stands in for :hover.
+  style.textContent = builtCss().replaceAll(':hover', '.hover-probe')
+  document.head.replaceChildren(style)
+  document.body.replaceChildren(...parse(site.counted, file).body.childNodes)
+  const link = document.querySelector(selector)
+  if (!link) throw new Error(`${file} has no ${selector}`)
+  link.classList.toggle('hover-probe', hovered)
+  const { textDecorationLine, textDecorationColor } = getComputedStyle(link)
+  return textDecorationLine === 'underline' && textDecorationColor !== 'rgba(0, 0, 0, 0)'
+}
+
+test("the home page's guide links are underlined at rest, as links", () => {
+  expect(underline('index.html', '.chips a', false)).toBe(true)
+})
+
+test.each(['faq/index.html', 'privacy/index.html', ...guides])(
+  '%s underlines a link in its text on hover, and only then',
+  (file) => {
+    expect(underline(file, 'main .qa p a', false)).toBe(false)
+    expect(underline(file, 'main .qa p a', true)).toBe(true)
+  },
+)
+
 test('without scripts, the privacy page hides the box and says visits are not counted', () => {
   const noscript = parse(site.counted, 'privacy/index.html').querySelector('noscript')
   expect(noscript?.textContent).toContain('your visits are never counted')

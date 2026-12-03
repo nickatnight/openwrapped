@@ -93,15 +93,15 @@ a {
   text-decoration: none;
   text-underline-offset: 0.2em;
 }
-main a:not(.button) {
-  text-decoration: underline 3px transparent;
-  transition:
-    text-decoration-color 180ms var(--ease-out),
-    opacity 140ms var(--ease-out);
-}
 a:hover,
 a[aria-current='page'] {
   text-decoration: underline 3px;
+}
+main a:not(.button) {
+  text-decoration-color: transparent;
+}
+main a:not(.button):is(:hover, [aria-current='page'], .chips a) {
+  text-decoration-color: currentColor;
 }
 main a {
   font-weight: 600;
@@ -480,20 +480,20 @@ main {
   color: var(--muted);
   font-weight: 600;
 }
-.sample {
+.try-sample {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   gap: var(--s1) var(--s2);
   margin-top: var(--s3);
 }
-.sample label {
+.try-sample label {
   display: grid;
   gap: 0.35rem;
   color: var(--muted);
   font-weight: 600;
 }
-.sample select {
+.try-sample select {
   min-width: 12rem;
 }
 .chips ul,
@@ -1384,7 +1384,7 @@ main {
   font-weight: 700;
   font-size: var(--text-small);
 }
-:is(.field, .sample) select {
+:is(.field, .try-sample) select {
   width: 100%;
   padding: 0.65rem 2.5rem 0.65rem 0.9rem;
   border: 2px solid var(--line);
@@ -1488,7 +1488,9 @@ progress::-moz-progress-bar {
 
 :is(main, .site-header nav, .site-footer) a:not(.button),
 a.wordmark {
-  transition: opacity 140ms var(--ease-out);
+  transition:
+    text-decoration-color 180ms var(--ease-out),
+    opacity 140ms var(--ease-out);
 }
 :is(main, .site-header nav, .site-footer) a:not(.button):active,
 a.wordmark:active {
@@ -1552,8 +1554,7 @@ a.wordmark:active {
   .doc .lede {
     animation: rise-from-dim 500ms var(--ease-out) 250ms backwards;
   }
-  .doc-hero .button,
-  .doc-hero img {
+  .doc-hero .button {
     animation: rise 500ms var(--ease-out) 330ms backwards;
   }
   @supports (animation-timeline: view()) {

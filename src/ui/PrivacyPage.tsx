@@ -5,9 +5,10 @@ import { year } from '../domain'
 import { optOutIds, optOutStatus } from '../optOut'
 import { notAffiliatedWith } from '../vendors/names'
 import { slug } from '../vendors/samples'
-import { ConnectSrc, WhatLeaves } from './ConnectSrc'
+import { ConnectSrc } from './ConnectSrc'
 import { DocTitle } from './DocTitle'
 import { Clip, cardText, SampleCard, Section, WrapButton } from './HowTo'
+import { WhatLeaves } from './WhatLeaves'
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
 
