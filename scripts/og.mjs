@@ -23,7 +23,7 @@ html,body{width:1200px;height:630px;overflow:hidden;background:#1b1030;color:#ff
 h1{font:700 100px/0.95 Fredoka;letter-spacing:-0.035em}
 h1 span{display:flex;align-items:center;gap:20px;margin-top:10px}
 .slot{width:160px;height:90px;border-radius:16px;object-fit:cover}
-p{font:500 30px/1.35 'DM Sans';margin-top:36px}
+p{font:500 30px/1.35 'DM Sans';margin-top:36px;text-wrap:balance}
 </style>
 ${card('uber/rides-taken', -45, -40, -8)}
 ${card('doordash/spent-on-food', 30, 270, 5)}
@@ -31,7 +31,7 @@ ${card('gitlab/commits-pushed', 955, -60, 7)}
 ${card('hacker-news/busiest-month', 1000, 260, -6)}
 <div class="stack">
 <h1>Your year,<span><img class="slot" src="${at('public/samples/hero.webp')}">wrapped.</span></h1>
-<p>From your own Netflix, Uber, DoorDash, GitHub, GitLab or Hacker News data.</p>
+<p>From your own Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab or Hacker&nbsp;News data.</p>
 </div>`
 
 const dir = mkdtempSync(join(tmpdir(), 'og-'))
