@@ -33,7 +33,6 @@ async function renderInPage({ wanted, guided, hero }) {
   // Twice the widest the site shows a card, in CSS pixels.
   const cardFile = { width: 432, height: 768 }
   const guideClip = { width: 480, height: 270, bitrate: 140_000 }
-  const heroBytes = 260_000
   const base64 = async (blob) => {
     const bytes = new Uint8Array(await blob.arrayBuffer())
     let s = ''
@@ -51,6 +50,18 @@ async function renderInPage({ wanted, guided, hero }) {
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(full, 0, 0, cardFile.width, cardFile.height)
     return webp(small)
+  }
+
+  // The home headline's 16:9 slot shows this band of a card, 40% of the way down: draw only that, at clip size.
+  const band = (draw) => {
+    const full = new OffscreenCanvas(story.width, story.height)
+    const h = (story.width * 9) / 16
+    const top = (story.height - h) * 0.4
+    return (ctx, t) => {
+      draw(full.getContext('2d'), t)
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(full, 0, top, story.width, h, 0, 0, ctx.canvas.width, ctx.canvas.height)
+    }
   }
 
   const clip = async ({ draw, width, height, from, to, posterAt, bitrate }) => {
@@ -110,12 +121,11 @@ async function renderInPage({ wanted, guided, hero }) {
     const start = times[0].t - 1
     const end = times[2].t
     const big = await clip({
-      ...cardFile,
-      draw: createRenderer(scenes, { w: cardFile.width, h: cardFile.height }),
+      ...guideClip,
+      draw: band(tall),
       from: start,
       to: end,
       posterAt: times[1].t,
-      bitrate: Math.round((heroBytes * 8) / (end - start)),
     })
     files['hero.webp'] = big.poster
     files['hero.mp4'] = big.video

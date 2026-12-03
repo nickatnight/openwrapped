@@ -51,8 +51,8 @@ export default function App({ holds }: { holds: Hold[] }) {
             <Loop
               src={`${base}samples/hero.mp4`}
               poster={`${base}samples/hero.webp`}
-              width={432}
-              height={768}
+              width={480}
+              height={270}
             />
           }
         />
@@ -113,7 +113,7 @@ function Features() {
         Your files open in this tab
         <span aria-hidden="true" className="slot slot-drop" /> and stay there. You get an MP4
         <span aria-hidden="true" className="slot">
-          <img src={`${base}samples/hero.webp`} alt="" width={432} height={768} />
+          <img src={`${base}samples/hero.webp`} alt="" width={480} height={270} />
         </span>{' '}
         and every card as a PNG
         <span aria-hidden="true" className="slot">

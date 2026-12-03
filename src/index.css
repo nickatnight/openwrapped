@@ -228,9 +228,6 @@ main {
   line-height: 0.95;
   letter-spacing: -0.03em;
 }
-.hero .clip video {
-  object-position: 50% 40%;
-}
 @media (max-width: 599px) {
   .hero h1 {
     font-size: min(13.5vw, 4.25rem);

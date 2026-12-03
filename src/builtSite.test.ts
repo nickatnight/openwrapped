@@ -214,7 +214,7 @@ test('the home headline plays the sample wrap loop, muted, poster first, and wit
     ['autoplay', 'muted', 'loop', 'playsinline'].filter((a) => video?.hasAttribute(a)),
   ).toEqual(['autoplay', 'muted', 'loop', 'playsinline'])
   expect(video?.getAttribute('poster')).toBe('/samples/hero.webp')
-  expect([video?.getAttribute('width'), video?.getAttribute('height')]).toEqual(['432', '768'])
+  expect([video?.getAttribute('width'), video?.getAttribute('height')]).toEqual(['480', '270'])
   const sources = video?.querySelectorAll('source') ?? []
   expect(sources).toHaveLength(1)
   expect(sources[0]?.getAttribute('src')).toBe('/samples/hero.mp4')
@@ -306,9 +306,9 @@ test.each(pages)(
   },
 )
 
-test('the home hero loop ships within its 300 kB budget, with a card-sized poster', () => {
+test('the home hero loop ships within its 300 kB budget, with a poster the size of the clip', () => {
   expect(readFileSync(join(site.counted, 'samples/hero.mp4')).length).toBeLessThanOrEqual(300_000)
-  expect(webpSize(readFileSync(join(site.counted, 'samples/hero.webp')))).toEqual([432, 768])
+  expect(webpSize(readFileSync(join(site.counted, 'samples/hero.webp')))).toEqual([480, 270])
 })
 
 test.each(['faq/index.html', 'privacy/index.html', ...guides])(
