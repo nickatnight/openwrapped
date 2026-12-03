@@ -187,29 +187,20 @@ main {
   justify-content: center;
   gap: 0.4em;
   padding-block: 0.65em;
-  background: linear-gradient(rgb(255 255 255 / 0.08), rgb(0 0 0 / 0.1)) var(--c2);
+  background: var(--c2);
   color: var(--c2-ink);
   font-weight: 700;
   text-decoration: none;
-  text-shadow: 0 1px 1px rgb(27 16 48 / 0.45);
   line-height: 1;
-  box-shadow: var(--shadow-s);
   transform: translate(50%, -50%) rotate(45deg);
   pointer-events: auto;
 }
 .fork-me a:hover {
-  background-image: linear-gradient(rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.2));
-}
-.fork-me a::before {
-  content: '';
-  position: absolute;
-  inset: 0.15em 0;
-  border-block: 1px dashed rgb(255 255 255 / 0.8);
+  background: color-mix(in srgb, black 18%, var(--c2));
 }
 .fork-me svg {
   width: 1.25em;
   height: 1.25em;
-  filter: drop-shadow(0 1px 1px rgb(27 16 48 / 0.45));
 }
 @media (max-width: 599px) {
   .fork-me {
