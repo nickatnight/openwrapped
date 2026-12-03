@@ -145,7 +145,7 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
         <p>
           No. Your browser reads the files in this tab and builds the video and its cards there.
           Nothing from your files is sent to a server, and nothing is kept after you close the tab.
-          A lookup sends the handle you type to the one service you picked: GitHub, GitLab, Bluesky,
+          A lookup sends the handle you type to the one service you picked: GitHub, GitLab, Bluesky
           or Hacker News Search, which Algolia runs. That service sees your IP address and that the
           request came from OpenWrapped, as with any site that uses its API.
         </p>

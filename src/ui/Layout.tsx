@@ -56,8 +56,8 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
               : 'No accounts, no cookies, no tracking.'}
           </p>
           <p>
-            Not affiliated with {notAffiliatedWith}. Wrapped® is a registered trademark of Spotify
-            AB.
+            Not affiliated with {notAffiliatedWith}. Wrapped® is a registered trademark of
+            Spotify&nbsp;AB.
           </p>
           <p>Open source under the MIT license.</p>
           <nav aria-label="Footer" className="footer-links">

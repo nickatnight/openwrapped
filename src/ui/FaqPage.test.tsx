@@ -198,7 +198,7 @@ test('the uploads answer says a GitHub lookup sends the handle, and the policy a
   render(<FaqPage />)
   const counted = answerTo('Are my files uploaded anywhere?').textContent
   expect(counted).toMatch(
-    /A lookup sends the handle you type to the one service you picked: GitHub, GitLab, Bluesky, or Hacker News Search, which Algolia runs\./,
+    /A lookup sends the handle you type to the one service you picked: GitHub, GitLab, Bluesky or Hacker News Search, which Algolia runs\./,
   )
   expect(counted).toMatch(/sees your IP address and that the request came from OpenWrapped/)
   expect(counted).toMatch(

@@ -277,7 +277,7 @@ test("the privacy page says what a Bluesky lookup sends, that Bluesky Social PBC
 test('the footer names Spotify and every source as not affiliated, and the Wrapped trademark', () => {
   page()
   expect(screen.getByRole('contentinfo').textContent).toContain(
-    'Not affiliated with Spotify, Netflix, Uber, DoorDash, GitHub, GitLab, Hacker News, or Bluesky. Wrapped® is a registered trademark of Spotify AB.',
+    'Not affiliated with Spotify, Netflix, Uber, DoorDash, GitHub, GitLab, Hacker News, or Bluesky. Wrapped® is a registered trademark of Spotify\u00a0AB.',
   )
 })
 
