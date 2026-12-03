@@ -73,6 +73,9 @@ pass. This file explains how the repo and its checks work.
   its source.
 - `load` (the file reader) and the `browser` chunk it imports (fflate) load behind `import()` in `src/ui/useWraps.ts` on
   the first drop. `VideoStudio` imports the same `browser` chunk, so a lookup with no drop fetches it with the studio.
+- `samples` (`src/vendors/samples.ts`, the bundled sample wraps) loads behind `import()` in `src/ui/useWraps.ts` on the
+  first See a sample wrap. It imports the `github`, `gitlab` and `hackernews` chunks statically, so the first sample of
+  any service fetches all three. `src/builtSite.test.ts` checks it stays out of the index page.
 
 ## Measuring sizes
 
@@ -82,6 +85,8 @@ pass. This file explains how the repo and its checks work.
 - Measure the JS cap on the build with an Umami ID (the one `src/builtSite.test.ts` checks). The build without one is
   about 0.012 kB smaller.
 - Vite's build report reads slightly higher than this method; Astro prints no gzip sizes.
+- Page media is the bytes on disk (already compressed) of every distinct `/samples/` file a page's `src` and `poster`
+  attributes name, summed. Lazy images and the clip count even though they load later or, under reduced motion, never.
 - When you change a measured number, update its row in CONSTRAINTS.md and give the delta and its cause in the PR, not
   in the file.
 

@@ -760,12 +760,21 @@ main {
 /* The sample wrap at the size of a word, sitting on the baseline. */
 .lines .clip {
   display: inline-block;
-  height: 0.8em;
+  height: 0.9em;
   aspect-ratio: 16 / 9;
   margin-right: 0.16em;
   overflow: hidden;
   border-radius: 0.12em;
   background: var(--c2);
+}
+/* On a phone a word-sized clip is too small to read, so it takes its own line between the halves. */
+@media (max-width: 599px) {
+  .lines .clip {
+    display: block;
+    width: min(100%, 20rem);
+    height: auto;
+    margin-block: 0.12em;
+  }
 }
 .clip video {
   display: block;
@@ -914,8 +923,13 @@ main {
 @media (min-width: 900px) {
   .qa.close {
     grid-template-columns: minmax(0, 1fr) 280px;
-    grid-template-rows: auto 1fr;
-    align-items: start;
+    grid-template-rows: 1fr 1fr;
+  }
+  .qa.close > h2 {
+    align-self: end;
+  }
+  .qa.close > div {
+    align-self: start;
   }
   .qa.close > div {
     grid-column: 1;
