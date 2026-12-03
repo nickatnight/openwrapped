@@ -164,7 +164,7 @@ export function ExportProof({
   name,
   file,
   columns,
-  more,
+  hiddenColumns,
   rows,
   cards,
   alsoRead = [],
@@ -172,7 +172,7 @@ export function ExportProof({
   name: SampleName
   file: string
   columns: string[]
-  more?: number
+  hiddenColumns?: number
   rows: string[][]
   cards: [Card, Card, Card, Card]
   alsoRead?: string[]
@@ -197,9 +197,9 @@ export function ExportProof({
                     {breakAfter(c, '_')}
                   </th>
                 ))}
-                {more && (
+                {hiddenColumns && (
                   <th scope="col" className="more">
-                    and {more} more columns
+                    and {hiddenColumns} more columns
                   </th>
                 )}
               </tr>
@@ -212,7 +212,7 @@ export function ExportProof({
                       {value}
                     </td>
                   ))}
-                  {more && <td className="more" />}
+                  {hiddenColumns && <td className="more" />}
                 </tr>
               ))}
             </tbody>

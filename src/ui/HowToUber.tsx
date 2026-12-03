@@ -54,7 +54,7 @@ export function HowToUber() {
               'status',
               'original_fare_local',
             ]}
-            more={79}
+            hiddenColumns={79}
             rows={[
               [
                 'San Francisco',
