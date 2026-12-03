@@ -9,8 +9,7 @@ import { assert, expect, inject, onTestFinished, test, vi } from 'vitest'
 
 import App from './ui/App'
 
-const violations = async () =>
-  (await axe.run(document.body, { preload: { assets: ['cssom'] } })).violations.map((v) => v.id)
+const violations = async () => (await axe.run(document.body)).violations.map((v) => v.id)
 
 test('the built home page hydrates its pre-rendered app without a mismatch or axe violations', async () => {
   const html = readFileSync(join(inject('builtSite').counted, 'index.html'), 'utf8')
