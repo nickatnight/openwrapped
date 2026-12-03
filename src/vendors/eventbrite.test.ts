@@ -91,8 +91,9 @@ test('eventbrite decodes HTML entities in event, venue and organizer names', () 
   ])
   expect(headline(s, 'Top venues')).toBe('Pier №9')
   expect(headline(s, 'Top organizers')).toBe(`Q&A "Live" '26`)
-  const unknown = wrap([order('A', '2026-06-02 19:00:00', '1.00', 'Fish &chips; &#xFFFFFFF;')])
-  expect(headline(unknown, 'Top venues')).toBe('Fish &chips; &#xFFFFFFF;')
+  const left = 'Fish &chips; &#xFFFFFFF; &#xD800; &constructor; &toString;'
+  const unknown = wrap([order('A', '2026-06-02 19:00:00', '1.00', left)])
+  expect(headline(unknown, 'Top venues')).toBe(left)
 })
 
 test('a year of free tickets leaves out the spending card and says every event was free', () => {

@@ -4,22 +4,23 @@ import { busiestMonth, funFacts, monthBlocks, ranking } from '../ingest/stats'
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
-const named: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: '\u00a0',
-}
+const named = new Map([
+  ['amp', '&'],
+  ['lt', '<'],
+  ['gt', '>'],
+  ['quot', '"'],
+  ['apos', "'"],
+  ['nbsp', '\u00a0'],
+])
 
 // Names come HTML-escaped ("Salt &amp; Smoke").
 const decode = (s: string) =>
   s.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (entity, name: string) => {
     const hex = /^#x/i.test(name)
     const code = name.startsWith('#') ? Number.parseInt(name.slice(hex ? 2 : 1), hex ? 16 : 10) : 0
-    if (code > 0 && code <= 0x10ffff) return String.fromCodePoint(code)
-    return named[name] ?? entity
+    const surrogate = code >= 0xd800 && code <= 0xdfff
+    if (code > 0 && code <= 0x10ffff && !surrogate) return String.fromCodePoint(code)
+    return named.get(name) ?? entity
   })
 
 const text = (v: unknown) => (typeof v === 'string' ? decode(v).trim() : '')
