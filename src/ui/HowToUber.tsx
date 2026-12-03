@@ -14,7 +14,7 @@ export function HowToUber() {
         lede="How to get your rides and Uber Eats orders and turn them into a wrap."
       />
 
-      <Section heading="Request your data">
+      <Section heading="Request your data" shape="columns">
         <h3>In the app</h3>
         <ol>
           <li>Go to Account, then Settings, then Privacy, to open Uber's Privacy Center.</li>
@@ -40,6 +40,7 @@ export function HowToUber() {
 
       <Section
         heading="What the wrap reads"
+        shape="spread"
         proof={
           <ExportProof
             name="Uber"

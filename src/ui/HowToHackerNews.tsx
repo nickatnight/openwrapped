@@ -12,7 +12,7 @@ export function HowToHackerNews() {
         lede="How to make a wrap of your Hacker News stories and comments, and what a lookup sends."
       />
 
-      <Section heading="What to type">
+      <Section heading="What to type" shape="numbered">
         <ol>
           <li>
             On the <a href={base}>home page</a>, pick Hacker News under "Or use your handle on".
@@ -48,6 +48,7 @@ export function HowToHackerNews() {
 
       <Section
         heading="What the wrap reads"
+        shape="spread"
         proof={
           <ExportProof
             name="Hacker News"

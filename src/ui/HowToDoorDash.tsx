@@ -46,6 +46,7 @@ export function HowToDoorDash() {
 
       <Section
         heading="What the wrap reads"
+        shape="spread"
         proof={
           <ExportProof
             name="DoorDash"

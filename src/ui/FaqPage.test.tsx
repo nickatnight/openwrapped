@@ -34,8 +34,8 @@ test('the FAQ has one title and a heading for each question', () => {
     'How does the GitLab wrap work?',
     'How does the Hacker News wrap work?',
     'Are my files uploaded anywhere?',
-    'Why only 2026?',
     'Which browsers can make the video?',
+    'Why only 2026?',
     'What does the analytics collect?',
     'Is it free, and who makes it?',
   ])

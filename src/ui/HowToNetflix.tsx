@@ -46,6 +46,7 @@ export function HowToNetflix() {
 
       <Section
         heading="What the wrap reads"
+        shape="spread"
         proof={
           <ExportProof
             name="Netflix"

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { analyticsOn } from '../analytics'
 import { year } from '../domain'
@@ -7,7 +7,7 @@ import { notAffiliatedWith } from '../vendors/names'
 import { slug } from '../vendors/samples'
 import { ConnectSrc } from './ConnectSrc'
 import { DocTitle } from './DocTitle'
-import { ClipFrame, cardText, SampleCard, Section, WrapButton } from './HowTo'
+import { ClipOnDemand, cardText, SampleCard, Section, WrapButton } from './HowTo'
 import { WhatLeaves } from './WhatLeaves'
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
@@ -44,7 +44,7 @@ function MadeHere() {
   ] as const
   return (
     <figure className="proof made-here">
-      <ClipFrame name="Netflix" title="Hours watched" />
+      <ClipOnDemand name="Netflix" />
       {cards.map(([name, title]) => (
         <SampleCard
           key={name}
@@ -53,14 +53,18 @@ function MadeHere() {
           alt={`A sample ${name} card: ${cardText(name, title)}`}
         />
       ))}
-      <figcaption>
-        Made in a tab from sample exports: a frame of the video and three cards.
-      </figcaption>
+      <figcaption>Made in a tab from sample exports: the video and three cards.</figcaption>
     </figure>
   )
 }
 
-type Part = { heading: string; body: ReactNode; proof?: ReactNode }
+type Part = {
+  heading: string
+  body: ReactNode
+  proof?: ReactNode
+  shape?: ComponentProps<typeof Section>['shape']
+  band?: boolean
+}
 
 const counted: Part[] = [
   {
@@ -104,21 +108,33 @@ const counted: Part[] = [
         storage, so the page stops counting you. No cookies.
       </p>
     ),
+    band: true,
   },
-  { heading: 'Your choices', body: <OptOut /> },
+  { heading: 'Your choices', body: <OptOut />, band: true },
 ]
 
 const uncounted: Part[] = [
-  { heading: 'Analytics', body: <p>None. Nothing on this site counts your visits.</p> },
+  {
+    heading: 'Analytics',
+    body: <p>None. Nothing on this site counts your visits.</p>,
+    shape: 'statement',
+  },
   {
     heading: 'Storage on your device',
     body: <p>Nothing. The site sets no cookies and keeps nothing in your browser's storage.</p>,
+    shape: 'statement',
   },
 ]
 
+const part = ({ heading, body, proof, shape }: Part) => (
+  <Section key={heading} heading={heading} proof={proof} shape={proof ? 'split' : shape}>
+    {body}
+  </Section>
+)
+
 export function PrivacyPage() {
   const counting = analyticsOn()
-  const sections: Part[] = [
+  const before: Part[] = [
     {
       heading: 'What leaves this tab',
       body: <WhatLeaves counting={counting} />,
@@ -153,6 +169,8 @@ export function PrivacyPage() {
         </>
       ),
     },
+  ]
+  const lookups: Part[] = [
     {
       heading: 'GitHub lookups',
       body: (
@@ -212,10 +230,13 @@ export function PrivacyPage() {
         </>
       ),
     },
+  ]
+  const after: Part[] = [
     ...(counting ? counted : uncounted),
     {
       heading: 'Contact',
       body: <p>Write to {email} with any question about privacy on OpenWrapped.</p>,
+      band: counting,
     },
   ]
   return (
@@ -229,11 +250,10 @@ export function PrivacyPage() {
         </p>
         <WrapButton />
       </div>
-      {sections.map(({ heading, body, proof }) => (
-        <Section key={heading} heading={heading} proof={proof} shape={proof ? 'split' : undefined}>
-          {body}
-        </Section>
-      ))}
+      {before.map(part)}
+      <div className="band">{lookups.map(part)}</div>
+      {after.filter((p) => !p.band).map(part)}
+      {counting && <div className="band">{after.filter((p) => p.band).map(part)}</div>}
       <p className="updated">Last updated 2 December 2026</p>
     </main>
   )

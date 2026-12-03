@@ -33,6 +33,7 @@ type Answer = {
   a: ReactNode
   proof?: ReactNode
   shape?: ComponentProps<typeof Section>['shape']
+  band?: true
 }
 
 const faq = (analyticsOn: boolean): Answer[] => [
@@ -75,7 +76,6 @@ const faq = (analyticsOn: boolean): Answer[] => [
   },
   {
     q: 'How do I get my data?',
-    shape: 'aside',
     a: (
       <p>
         Ask the service for a copy of your data. It lets you download the file when it's ready. The
@@ -163,6 +163,7 @@ const faq = (analyticsOn: boolean): Answer[] => [
   },
   {
     q: 'Are my files uploaded anywhere?',
+    shape: 'aside',
     proof: (
       <figure className="proof leaves-proof">
         <WhatLeaves counting={analyticsOn} />
@@ -188,18 +189,7 @@ const faq = (analyticsOn: boolean): Answer[] => [
     ),
   },
   {
-    q: `Why only ${year}?`,
-    shape: 'aside',
-    a: (
-      <p>
-        OpenWrapped makes one wrap, for {year}. Your export holds your whole history, and the wrap
-        counts only what happened in {year}.
-      </p>
-    ),
-  },
-  {
     q: 'Which browsers can make the video?',
-    shape: 'aside',
     a: (
       <p>
         The preview and the cards work in any current browser. Saving the MP4 needs a browser that
@@ -210,8 +200,18 @@ const faq = (analyticsOn: boolean): Answer[] => [
     ),
   },
   {
+    q: `Why only ${year}?`,
+    band: true,
+    a: (
+      <p>
+        OpenWrapped makes one wrap, for {year}. Your export holds your whole history, and the wrap
+        counts only what happened in {year}.
+      </p>
+    ),
+  },
+  {
     q: 'What does the analytics collect?',
-    shape: 'aside',
+    band: true,
     a: analyticsOn ? (
       <p>
         Page counts, with Umami Cloud: the page you opened and its title, the page you came from,
@@ -232,7 +232,7 @@ const faq = (analyticsOn: boolean): Answer[] => [
   },
   {
     q: 'Is it free, and who makes it?',
-    shape: 'aside',
+    band: true,
     a: (
       <p>
         It's free and open source under the MIT license. It's an independent project, not affiliated
@@ -242,8 +242,14 @@ const faq = (analyticsOn: boolean): Answer[] => [
   },
 ]
 
+const section = ({ q, a, proof, shape }: Answer) => (
+  <Section key={q} heading={q} proof={proof} shape={shape}>
+    {a}
+  </Section>
+)
+
 export function FaqPage() {
-  const counting = analyticsOn()
+  const answers = faq(analyticsOn())
   return (
     <main className="doc">
       <div className="doc-hero">
@@ -251,11 +257,8 @@ export function FaqPage() {
         <p className="lede">What people ask before they drop a file in.</p>
         <WrapButton />
       </div>
-      {faq(counting).map(({ q, a, proof, shape }) => (
-        <Section key={q} heading={q} proof={proof} shape={shape}>
-          {a}
-        </Section>
-      ))}
+      {answers.filter((answer) => !answer.band).map(section)}
+      <div className="band">{answers.filter((answer) => answer.band).map(section)}</div>
     </main>
   )
 }

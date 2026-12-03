@@ -62,17 +62,21 @@ export function Clip({ name }: { name: SampleName }) {
   )
 }
 
-export function ClipFrame({ name, title }: { name: SampleName; title: string }) {
+export function ClipOnDemand({ name }: { name: SampleName }) {
   return (
-    <img
+    <video
       className="frame"
-      src={sample(name, 'clip.webp')}
-      alt={`A frame of a sample ${name} video: ${cardText(name, title)}`}
+      controls
+      muted
+      playsInline
+      preload="none"
+      poster={sample(name, 'clip.webp')}
       width={480}
       height={270}
-      loading="lazy"
-      decoding="async"
-    />
+      aria-label={`A sample ${name} wrap's video`}
+    >
+      <source src={sample(name, 'clip.mp4')} type="video/mp4" />
+    </video>
   )
 }
 
@@ -126,7 +130,7 @@ export function Section({
   heading: string
   children: ReactNode
   proof?: ReactNode
-  shape?: 'statement' | 'columns' | 'close' | 'split' | 'aside'
+  shape?: 'statement' | 'columns' | 'close' | 'split' | 'aside' | 'numbered' | 'spread'
 }) {
   return (
     <section className={shape ? `qa ${shape}` : 'qa'}>

@@ -252,7 +252,7 @@ test.each(['faq/index.html', 'privacy/index.html', ...guides])(
     const main = parse(site.counted, page).querySelector('main')
     const images = [...(main?.querySelectorAll('img') ?? [])]
     const posters = [...(main?.querySelectorAll('video[poster]') ?? [])]
-    expect(images.length).toBeGreaterThanOrEqual(4)
+    expect(images.length + posters.length).toBeGreaterThanOrEqual(4)
     for (const img of images) {
       const size = [Number(img.getAttribute('width')), Number(img.getAttribute('height'))]
       expect([
