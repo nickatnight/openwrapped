@@ -690,10 +690,6 @@ main {
 .how h2 {
   margin: 0 0 var(--s2);
 }
-.how h3 {
-  margin: 0;
-  font-size: var(--text-title);
-}
 .how p {
   margin: 0;
 }
@@ -705,39 +701,69 @@ main {
   text-decoration-thickness: 3px;
 }
 
-.steps {
+/* Days, then seconds: the stages as one bar. The export takes days and fills the bar; the two stages that take
+   seconds keep only the width their words need. On a phone the bar stands up, and each stage holds its words. */
+.stages {
   display: grid;
-  gap: var(--s4);
-  margin: var(--s4) 0 0;
+  gap: 6px;
+  margin: var(--s5) 0 0;
   padding: 0;
   list-style: none;
 }
-.steps li {
+.stages li {
+  display: grid;
+  align-content: start;
+  gap: var(--s2);
+}
+.stages li:nth-child(1) {
+  --stage: var(--c1);
+}
+.stages li:nth-child(2) {
+  --stage: var(--c4);
+}
+.stages li:nth-child(3) {
+  --stage: #ffd84d;
+}
+.stage-time {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.stages li > div {
   display: grid;
   gap: var(--s1);
-  align-content: start;
+  max-width: 34ch;
 }
-.steps li:nth-child(2) {
-  margin-left: var(--s3);
-}
-.steps li:nth-child(3) {
-  margin-left: var(--s5);
+@media (max-width: 767px) {
+  /* The stage colours are light in both schemes, so the words on them stay in the light scheme's ink. */
+  .stages li {
+    --focus: #1b1030;
+    padding: var(--s3);
+    border-radius: var(--radius-s);
+    background: var(--stage);
+    color: #1b1030;
+  }
+  .stages li:first-child {
+    min-height: 22rem;
+  }
 }
 @media (min-width: 768px) {
-  .steps {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: var(--s5);
+  .stages {
+    display: flex;
   }
-  .steps li {
-    grid-column: span 2;
+  .stages li:first-child {
+    flex: 1;
   }
-  .steps li:nth-child(2) {
-    grid-column: 2 / span 2;
-    margin-left: 0;
+  .stages li:not(:first-child) {
+    flex: 0 0 max(12%, 14rem);
   }
-  .steps li:nth-child(3) {
-    grid-column: 3 / span 2;
-    margin-left: 0;
+  .stage-time {
+    min-height: 22vh;
+    padding: 20px;
+    border-radius: var(--radius-s);
+    background: var(--stage);
+    color: #1b1030;
   }
 }
 
@@ -1611,23 +1637,52 @@ a.wordmark:active {
   :is(.hero-drop, .hero-actions) > * {
     animation: rise 500ms var(--ease-out) 350ms backwards;
   }
+  /* Each section's parts rise as they enter. Text is whole by the time it has risen 160px into view, so none of it
+     reads dim; the bar's stages fill from the left, as the site's own progress bar does. */
   @supports (animation-timeline: view()) {
-    .how > h2,
-    .how > .lede,
-    .steps li {
+    :is(.holds, .how) > :is(h2, .lede),
+    .holds-pick,
+    .hold :is(ol, img),
+    .holds-play,
+    .stages li > div {
       animation: rise-from-dim linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 90%;
+      animation-range: entry 0% entry min(100%, 160px);
     }
-    .how > .lede {
-      animation-range: entry 10% entry 100%;
+    .stages :is(li, .stage-time) {
+      animation: fill linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 200px);
     }
-    .steps li:nth-child(2) {
-      animation-range: entry 15% entry 100%;
+    .stages li > .stage-time {
+      animation-range: entry 0% cover 30%;
     }
-    .steps li:nth-child(3) {
-      animation-range: entry 30% entry 100%;
+    .stages li:nth-child(2) > .stage-time {
+      animation-range: entry 10% cover 35%;
     }
+    .stages li:nth-child(3) > .stage-time {
+      animation-range: entry 20% cover 40%;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+  /* On a wide screen only the coloured segment fills; the words below it rise. */
+  @supports (animation-timeline: view()) {
+    .stages li {
+      animation: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 767px) {
+  @supports (animation-timeline: view()) {
+    .stages .stage-time {
+      animation: none;
+    }
+  }
+}
+@keyframes fill {
+  from {
+    clip-path: inset(0 100% 0 0);
   }
 }
 
@@ -1676,9 +1731,11 @@ a.wordmark:active {
 @media print {
   .qa > *,
   .qa > div > *,
-  .how > h2,
-  .how > .lede,
-  .steps li {
+  :is(.holds, .how) > :is(h2, .lede),
+  .holds-pick,
+  .hold :is(ol, img),
+  .holds-play,
+  .stages :is(li, li > div, .stage-time) {
     animation: none;
   }
 }

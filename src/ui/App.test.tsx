@@ -268,6 +268,26 @@ test('the header link leads to export steps for every supported service', () => 
   expect(guide.textContent).not.toMatch(/email/i)
 })
 
+test('the stages bar says the export takes days, then dropping and the wrap take seconds', () => {
+  render(<App />)
+  const section = screen.getByRole('heading', {
+    level: 2,
+    name: 'Days, then seconds',
+  }).parentElement
+  assert(section)
+  const stages = [...within(section).getByRole('list').children]
+  expect(stages.map((li) => li.firstElementChild?.textContent)).toEqual([
+    'Days',
+    'Seconds',
+    'Seconds',
+  ])
+  expect(stages.map((li) => li.textContent?.match(/(First|Then),? \w+/)?.[0])).toEqual([
+    'First, request',
+    'Then drop',
+    'Then watch',
+  ])
+})
+
 test('the drop zone stays ready while the drag moves over its own text', () => {
   render(<App />)
   const dropZone = getDropZone()
