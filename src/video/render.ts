@@ -410,13 +410,9 @@ function drawIntro(ctx: Ctx, s: Intro, frame: Frame) {
 
 function drawOutro(ctx: Ctx, s: Outro, frame: Frame) {
   const { pair, w, h, unit, safeW, safeH, sceneTime } = frame
-  const [headingH, titleH, pillH, rowGap, gap] = [
-    88 * unit,
-    labelSize * unit,
-    64 * unit,
-    16 * unit,
-    35 * unit,
-  ]
+  const [headingH, titleH, pillH, rowGap] = [88 * unit, labelSize * unit, 64 * unit, 16 * unit]
+  // The four gaps give back what the label grew past 36 units, so the heading stays clear of the corner card.
+  const gap = (40 - (labelSize - 36) / 4) * unit
 
   ctx.font = pillFont(unit)
   const pad = pillPad * unit
