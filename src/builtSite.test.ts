@@ -190,7 +190,13 @@ const webpSize = (file: Buffer) => {
 
 test('the home page hero shows four sample card images that ship with the site, at their real size', () => {
   const images = [...parse(site.counted, 'index.html').querySelectorAll('figure img')]
-  expect(images).toHaveLength(4)
+  // The fan styles each slot by position, so the order matters as well as the files.
+  expect(images.map((i) => i.getAttribute('src'))).toEqual([
+    '/samples/rides-taken.webp',
+    '/samples/top-restaurants.webp',
+    '/samples/late-night-sessions.webp',
+    '/samples/stories.webp',
+  ])
   for (const img of images) {
     const file = readFileSync(join(site.counted, img.getAttribute('src') ?? ''))
     expect(webpSize(file)).toEqual([432, 768])
