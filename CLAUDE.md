@@ -108,6 +108,9 @@ pass. This file explains how the repo and its checks work.
   and at 480x270. It stops there because the second card's label and question can't share the band whole. The same
   script makes it: 480x270 at the guide clips' 140 kbps, cut from each 9:16 frame to the 16:9 band, 40% of the way
   down, that the headline's slot shows. Being pictures and video, the samples download no font.
+- `public/og.png`, the share image, is the headline over `hero.webp` among four sample cards. `node scripts/og.mjs`
+  remakes it in headless Chrome from the files in `public/samples/` (no dev server), so rerun it after `samples.mjs`.
+  It quantizes to 256 colours with sharp to stay under the 150 kB `src/meta.test.ts` allows.
 - The home showcase shows each service's first card and its end frame (GitHub and GitLab: their one card). The "What
   you get" statement's pictures reuse `hero.webp` and Netflix's `end.webp`, so they add no bytes.
 - Fonts are self-hosted, `font-display: swap`, latin only. Every page preloads Fredoka and DM Sans, because its text is
