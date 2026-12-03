@@ -1,0 +1,114 @@
+import { afterEach, expect, test } from 'vitest'
+
+import { headline } from './fixtures'
+import { type SampleName, sampleNames, sampleSlides } from './samples'
+
+const titles = (name: SampleName) => sampleSlides(name).map((s) => s.title)
+
+afterEach(() => {
+  process.env.TZ = 'UTC'
+})
+
+test('there is a sample wrap for every service the page reads', () => {
+  expect(sampleNames).toEqual(['Netflix', 'Uber', 'DoorDash', 'GitHub', 'GitLab', 'Hacker News'])
+})
+
+test.each<[SampleName, string[]]>([
+  [
+    'Netflix',
+    [
+      'Hours watched',
+      'Top shows',
+      'Late-night sessions',
+      'Favorite device',
+      'Busiest day',
+      'Longest streak',
+    ],
+  ],
+  [
+    'Uber',
+    [
+      'Rides taken',
+      'Miles traveled',
+      'Top cities',
+      'Late-night rides',
+      'Busiest day',
+      'Longest streak',
+      'Uber Eats orders',
+      'Busiest day',
+      'Longest streak',
+    ],
+  ],
+  [
+    'DoorDash',
+    [
+      'Orders placed',
+      'Spent on food',
+      'Top restaurants',
+      'Most ordered',
+      'Busiest month',
+      'Busiest day',
+      'Longest streak',
+    ],
+  ],
+  [
+    'GitHub',
+    [
+      'Commits',
+      'Pull requests',
+      'Top repos',
+      'Late-night commits',
+      'Busiest day',
+      'Longest streak',
+    ],
+  ],
+  [
+    'GitLab',
+    [
+      'Commits pushed',
+      'Merge requests',
+      'Top projects',
+      'Busiest month',
+      'Late-night pushes',
+      'Busiest day',
+      'Longest streak',
+    ],
+  ],
+  [
+    'Hacker News',
+    [
+      'Stories',
+      'Points on your top story',
+      'Comments',
+      'Busiest month',
+      'Late-night posts',
+      'Busiest day',
+      'Longest streak',
+    ],
+  ],
+])('the %s sample shows every card a full year of that service makes', (name, expected) => {
+  expect(titles(name)).toEqual(expected)
+})
+
+test('the samples hold the numbers the shipped sample cards show', () => {
+  expect(headline(sampleSlides('Uber'), 'Rides taken')).toBe('86')
+  expect(headline(sampleSlides('Netflix'), 'Late-night sessions')).toBe('23')
+  expect(sampleSlides('DoorDash').find((s) => s.title === 'Top restaurants')).toMatchObject({
+    items: [
+      { label: 'Pho Ha', count: 14 },
+      { label: 'Taqueria Sol', count: 9 },
+      { label: 'Golden Wok', count: 6 },
+    ],
+  })
+  expect(sampleSlides('Hacker News').find((s) => s.title === 'Stories')).toMatchObject({
+    value: 42,
+    detail: 'for 1,318 points in all',
+  })
+})
+
+test('a sample is the same in every time zone, so its cards match the live sample', () => {
+  const inUtc = sampleNames.map(sampleSlides)
+  process.env.TZ = 'Pacific/Kiritimati'
+  expect(new Date(2026, 0, 1).getTimezoneOffset()).toBe(-14 * 60)
+  expect(sampleNames.map(sampleSlides)).toEqual(inUtc)
+})
