@@ -99,7 +99,7 @@ test('the FAQ points to each guide and to the privacy page, and says every handl
   )
   expect(answerTo('How do I get my data?').textContent).not.toMatch(/email/i)
   expect(answerTo('How do I get my data?').textContent).toMatch(
-    /GitHub, GitLab, and Hacker News need no export: type your handle\./,
+    /GitHub, GitLab, and Hacker News don't need an export\. Type your handle instead\./,
   )
   for (const { name } of handleSources)
     expect(answerTo('How do I get my data?').textContent).toContain(name)
@@ -179,9 +179,9 @@ test('the GitLab answer says only public gitlab.com activity counts, and that pu
   expect(answer).toMatch(/only public activity counts/i)
   expect(answer).toMatch(/private profile/)
   expect(answer).toMatch(/not self-managed GitLab/)
-  expect(answer).toMatch(/every commit a push carried/)
+  expect(answer).toMatch(/every commit in each push/)
   expect(answer).toMatch(
-    /With 500 or more pushes in the year, the cards come from your latest 500 pushes/,
+    /If you pushed 500 or more times in the year, the cards use your latest 500 pushes/,
   )
   expect(answer).toMatch(/each hour.*up to 14 .*If you hit the limit, try again later/)
 })
@@ -218,14 +218,14 @@ test('the uploads answer says a GitHub lookup sends the handle, and the policy a
   )
   expect(counted).toMatch(/sees your IP address and that the request came from OpenWrapped/)
   expect(counted).toMatch(
-    /except the GitHub, GitLab and Hacker News Search APIs and Umami's page counter/,
+    /only exceptions are the GitHub, GitLab and Hacker News Search APIs and Umami's page counter\./,
   )
 
   cleanup()
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   render(<FaqPage />)
   const uncounted = answerTo('Are my files uploaded anywhere?').textContent
-  expect(uncounted).toMatch(/except the GitHub, GitLab and Hacker News Search APIs,/)
+  expect(uncounted).toMatch(/only exceptions are the GitHub, GitLab and Hacker News Search APIs\./)
   expect(uncounted).not.toMatch(/umami/i)
 })
 
@@ -268,5 +268,5 @@ test('the uploads answer lets you pick what you do and see what leaves the tab, 
   const lookups = [...picker.querySelectorAll('.answer')].slice(1, 4)
   for (const answer of lookups)
     expect(answer.textContent).toMatch(/, which also sees your IP address\.$/)
-  expect(within(proof).getByText(/the only servers it may talk to/)).toBeTruthy()
+  expect(within(proof).getByText(/the only outside servers it may connect to/)).toBeTruthy()
 })

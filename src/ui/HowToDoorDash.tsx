@@ -114,12 +114,19 @@ export function HowToDoorDash() {
         <ul>
           <li>Orders placed, and how many items they held.</li>
           <li>
-            What you spent on food: unit price times quantity, before fees, tax and tip, shown in US
-            dollars, because the file has no currency column.
+            What you spent on food: unit price times quantity, before fees, tax and tip. It's shown
+            in US dollars, because the file has no currency column.
           </li>
-          <li>Your top five restaurants and your five most ordered items.</li>
+          <li>
+            Your top five restaurants and your five most ordered items. For some items, such as
+            medicine, DoorDash writes <code>MASKED</code> instead of the name. Those items count in
+            your orders and spend, but not in your most ordered items.
+          </li>
           <li>Your busiest month.</li>
-          <li>Your busiest day and your longest run of days in a row, once each reaches three.</li>
+          <li>
+            Your busiest day, if you placed three or more orders in one day, and your longest
+            streak, if you ordered on three or more days in a row.
+          </li>
         </ul>
         <p>
           Only orders from {year} count. DoorDash records times in UTC, and the wrap reads them in
@@ -139,13 +146,14 @@ export function HowToDoorDash() {
         </p>
         <h3>"{unsupportedFile}"</h3>
         <p>
-          The page found no {file} in what you dropped. That can mean another file from the archive,
-          or a renamed one. Drop it under the name DoorDash gave it.
+          The page found no {file} in what you dropped. That happens if you dropped a different file
+          from the archive, or renamed it. Drop it under the name DoorDash gave it.
         </p>
         <h3>"No activity found for {year}."</h3>
         <p>
-          The file has no orders dated {year}. Times are UTC read in your device's time zone, so an
-          order in the first or last hours of the year can land in the year next to it.
+          The file has no orders dated {year}. DoorDash records times in UTC, and the wrap reads
+          them in your device's time zone. So an order in the first or last hours of the year can
+          count toward the year before or after.
         </p>
       </Section>
 

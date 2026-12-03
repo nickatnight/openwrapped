@@ -34,7 +34,7 @@ export function HowToUber() {
       <Section heading="What to drop">
         <p>
           Drop the ZIP as it arrives. Or take just {rides} for rides and {eats} for Uber Eats from
-          inside the ZIP, and drop either or both: each makes its own part of the wrap.
+          inside the ZIP, and drop either or both. Each file makes its own part of the wrap.
         </p>
       </Section>
 
@@ -103,15 +103,16 @@ export function HowToUber() {
       >
         <p>
           From the trips file it reads each ride's status, start time, fare, currency, distance in
-          miles and city. Eats deliveries listed among the trips aren't rides, and are left out.
+          miles and city. It leaves out Eats deliveries listed among the trips, because they aren't
+          rides.
         </p>
         <p>
-          From the Eats file it reads each order's status, time, price and currency, and counts an
-          order once however many items it held.
+          From the Eats file it reads each order's status, time, price and currency. It counts each
+          order once, however many items it had.
         </p>
         <p>
-          Rides and orders not completed are skipped. If the export splits a file into parts, the
-          wrap reads every part.
+          The wrap skips rides and orders that were not completed. If the export splits a file into
+          parts, the wrap reads every part.
         </p>
         <ul>
           <li>Rides taken, and what they cost in fares.</li>
@@ -120,14 +121,19 @@ export function HowToUber() {
           <li>Late-night rides, started between midnight and 4am.</li>
           <li>Uber Eats orders, and what you spent on them.</li>
           <li>
-            Your busiest day and your longest run of days in a row, for rides and for orders, once
-            each reaches three.
+            Your busiest day, if you took three or more rides in one day, and your longest streak,
+            if you rode on three or more days in a row.
+          </li>
+          <li>
+            The same two for Uber Eats: three or more orders in one day, or orders on three or more
+            days in a row.
           </li>
         </ul>
         <p>
-          Fares are shown in the currency of the first completed {year} ride listed in the file, and
-          Eats spending in the currency of the first completed {year} order listed in the file. If{' '}
-          {year} has more than one currency, it is all added up as if it were in that one.
+          Fares show in the currency of the first completed {year} ride listed in the file. Eats
+          spending shows in the currency of the first completed {year} order listed in the file. If
+          you paid in more than one currency in {year}, the wrap adds it all up as if it were in
+          that one currency.
         </p>
         <p>
           Only rides and orders from {year} count. Uber records them in the local time where they
@@ -142,9 +148,9 @@ export function HowToUber() {
       <Section heading="If it goes wrong" shape="columns">
         <h3>"{unsupportedFile}"</h3>
         <p>
-          The page found neither {rides} nor {eats} in what you dropped. That can mean another file
-          from the download, or a renamed one. If your ZIP holds neither file, the wrap has nothing
-          to read.
+          The page found neither {rides} nor {eats} in what you dropped. That happens if you dropped
+          a different file from the download, or renamed it. If your ZIP holds neither file, the
+          wrap has nothing to read.
         </p>
         <h3>"No activity found for {year}."</h3>
         <p>The files have no completed rides or orders dated {year}, in local time.</p>

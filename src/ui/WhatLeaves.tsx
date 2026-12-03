@@ -3,7 +3,7 @@ export function WhatLeaves({ counting }: { counting: boolean }) {
     [
       'file',
       'Drop a file',
-      'Nothing. Your browser reads it here and makes the video and cards here.',
+      'Nothing. Your browser reads it and makes the video and cards on your device.',
     ],
     [
       'github',
@@ -24,7 +24,7 @@ export function WhatLeaves({ counting }: { counting: boolean }) {
       'umami',
       'Open a page',
       counting
-        ? 'Which page, the one you came from, your browser, system, device, screen, language and your IP address, which it turns into a rough location, to the page counter.'
+        ? 'Which page you opened, the page you came from, your browser, system, device, screen size, language and IP address, to the page counter. The counter turns the IP address into a rough location.'
         : 'Nothing. No page on this site is counted.',
     ],
   ] as const

@@ -70,10 +70,12 @@ const api = 'https://api.github.com'
 const perPage = 100
 const maxPages = 5
 
-const unreadable = () => new Error("GitHub sent an answer this page can't read.")
+const unreadable = () => new Error("GitHub sent an answer this page can't read. Try again later.")
 class RateLimited extends Error {
   constructor() {
-    super("GitHub's limit for signed-out lookups was hit. Try again in a minute.")
+    super(
+      'GitHub limits lookups without a sign-in, and the limit is used up. Try again in a minute.',
+    )
   }
 }
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
@@ -103,7 +105,7 @@ function commitPage(body: unknown) {
 type Get = (url: string, init: RequestInit) => Promise<Response>
 
 export async function fetchGithub(handle: GithubHandle, year: number, get: Get): Promise<Slide[]> {
-  const noSuchUser = new Error(`No GitHub user named ${handle}.`)
+  const noSuchUser = new Error(`No GitHub user named ${handle}. Check the spelling.`)
   const json = async (path: string, missing?: Error): Promise<unknown> => {
     let res: Response
     try {
@@ -114,11 +116,11 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
         signal: AbortSignal.timeout(15_000),
       })
     } catch {
-      throw new Error("Couldn't reach GitHub.")
+      throw new Error("Couldn't reach GitHub. Check your connection and try again.")
     }
     if (missing && (res.status === 404 || res.status === 422)) throw missing
     if (res.status === 403 || res.status === 429) throw new RateLimited()
-    if (!res.ok) throw new Error(`GitHub answered ${res.status}.`)
+    if (!res.ok) throw new Error(`GitHub answered with error ${res.status}. Try again later.`)
     try {
       return await res.json()
     } catch {

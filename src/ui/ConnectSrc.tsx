@@ -15,7 +15,7 @@ export function ConnectSrc() {
   return (
     <figure data-ui className="proof connect">
       <figcaption>
-        This page's <code>connect-src</code> names the only servers it may talk to
+        This page's security policy lists the only outside servers it may connect to
       </figcaption>
       <ul>
         {sources.map((source) => (

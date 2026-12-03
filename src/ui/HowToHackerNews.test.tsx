@@ -61,6 +61,7 @@ test('the guide says what is read, that comment text is not, and why counts can 
   expect(reads).toMatch(/2026/)
   expect(reads).toMatch(/dead and deleted/)
   expect(reads).toMatch(/latest 5,000/)
+  expect(reads).toMatch(/three or more times in one day.*three or more days in a row/)
 })
 
 test('troubleshooting covers an unknown user, an empty year and the lookup limit', () => {
@@ -72,7 +73,7 @@ test('troubleshooting covers an unknown user, an empty year and the lookup limit
   ).toEqual([
     '"No Hacker News user named …"',
     '"No Hacker News stories or comments by … in 2026."',
-    `"Hacker News Search's limit for lookups was hit."`,
+    `"Hacker News Search limits lookups, and the limit is used up."`,
   ])
 })
 

@@ -70,7 +70,7 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
       )}
       {wrap.error && (
         <p role="alert" className="callout callout-error">
-          Couldn't parse this export: {wrap.error}
+          Couldn't read this export: {wrap.error}
         </p>
       )}
       {!wrap.error && !wrap.slides.length && (

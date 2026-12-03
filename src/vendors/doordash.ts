@@ -59,7 +59,8 @@ export const doordash: Vendor = {
         {
           ...ranking(
             'Most ordered',
-            rows.flatMap((r) => r.ITEM || []),
+            // DoorDash's export writes MASKED for sensitive item names.
+            rows.flatMap((r) => (r.ITEM && r.ITEM !== 'MASKED' ? r.ITEM : [])),
             'times',
           ),
           lead: 'And what did you order most?',

@@ -23,8 +23,7 @@ export function HowToNetflix() {
           </li>
         </ol>
         <p>
-          Netflix says it may take up to 30 days from the date it verifies your request to produce
-          the file.
+          Netflix says the file can take up to 30 days to arrive after it verifies your request.
         </p>
         <p>
           On someone else's account? If your profile has your email address, Netflix asks you to
@@ -124,11 +123,11 @@ export function HowToNetflix() {
         }
       >
         <p>
-          From {file} it reads each viewing session's title, start time, duration and device.
-          Sessions Netflix marks as supplemental video, such as trailers and previews, are skipped.
+          From {file} it reads each viewing session's title, start time, duration and device. The
+          wrap skips sessions Netflix marks as supplemental video, such as trailers and previews.
           Every profile in the file counts. When two or more profiles watched in {year}, the wrap
-          also shows who watched most and each profile's favorite show, and you can pick one profile
-          for its own wrap and video.
+          also shows who watched most and each profile's favorite show. You can also pick one
+          profile to get a wrap and video of its own.
         </p>
         <ul>
           <li>Hours watched, and how many viewing sessions.</li>
@@ -138,7 +137,10 @@ export function HowToNetflix() {
           </li>
           <li>Late-night sessions, started between midnight and 4am.</li>
           <li>The device you watched on most.</li>
-          <li>Your busiest day and your longest run of days in a row, once each reaches three.</li>
+          <li>
+            Your busiest day, if you watched three or more sessions in one day, and your longest
+            streak, if you watched on three or more days in a row.
+          </li>
         </ul>
         <p>
           Only sessions from {year} count. Netflix records start times in UTC, and the wrap reads
@@ -153,15 +155,15 @@ export function HowToNetflix() {
       <Section heading="If it goes wrong" shape="columns">
         <h3>"{unsupportedFile}"</h3>
         <p>
-          The page found no {file} in what you dropped. That can mean another file from the
-          download, or a renamed one. The file from the Download all link on Netflix's Viewing
+          The page found no {file} in what you dropped. That happens if you dropped a different file
+          from the download, or renamed it. The file from the Download all link on Netflix's Viewing
           activity page is a different one, and the wrap doesn't read it.
         </p>
         <h3>"No activity found for {year}."</h3>
         <p>
-          The file has no sessions dated {year}, apart from trailers and previews. Times are UTC
-          read in your device's time zone, so a session in the first or last hours of the year can
-          land in the year next to it.
+          The file has no sessions dated {year}, apart from trailers and previews. Netflix records
+          times in UTC, and the wrap reads them in your device's time zone. So a session in the
+          first or last hours of the year can count toward the year before or after.
         </p>
         <h3>A title is cut short in Top shows</h3>
         <p>

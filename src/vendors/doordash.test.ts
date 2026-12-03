@@ -73,6 +73,34 @@ test('doordash leaves out a ranking with nothing to rank', () => {
   expect(s.map((x) => x.title)).not.toContain('Most ordered')
 })
 
+test('doordash ranks no MASKED item but still counts masked rows in orders, items and spend', () => {
+  const header = orders.split('\n')[0]
+  const row = (item: string, at: string) =>
+    `"${item}","Mains","Corner Pharmacy","4.00","1","4.00","${at}","${at}","A"`
+  const csv = [
+    header,
+    row('MASKED', '2026-05-01 12:00:00'),
+    row('MASKED', '2026-05-02 12:00:00'),
+    row('MASKED', '2026-05-03 12:00:00'),
+    row('Tissues', '2026-05-04 12:00:00'),
+  ].join('\n')
+  const s = doordash.wrap({ 'consumer_order_details.csv': csv }, 2026).slides
+  expect(headline(s, 'Most ordered')).toBe('Tissues')
+  const most = s.find((x) => x.title === 'Most ordered')
+  expect(most?.kind === 'ranking' && most.items.map((i) => i.label)).toEqual(['Tissues'])
+  expect(headline(s, 'Orders placed')).toBe('4')
+  expect(s.find((x) => x.title === 'Orders placed')).toMatchObject({ detail: '4 items' })
+  expect(headline(s, 'Spent on food')).toContain('16.00')
+})
+
+test('doordash leaves out Most ordered when every item of the year is masked', () => {
+  const header = orders.split('\n')[0]
+  const masked = `"MASKED","Mains","Corner Pharmacy","4.00","1","4.00","2026-05-01 12:00:00","2026-05-01 12:30:00","A"`
+  const s = doordash.wrap({ 'consumer_order_details.csv': `${header}\n${masked}\n` }, 2026).slides
+  expect(s.map((x) => x.title)).not.toContain('Most ordered')
+  expect(headline(s, 'Orders placed')).toBe('1')
+})
+
 test('doordash reads CREATED_AT as UTC, so a late-evening order lands on the local day before', () => {
   const tz = process.env.TZ
   process.env.TZ = 'America/Los_Angeles'

@@ -173,7 +173,9 @@ test('a file that fails to decode shows an error and keeps the default beat', as
   render(studio())
 
   upload('notes.txt')
-  expect((await screen.findByRole('alert')).textContent).toBe("Couldn't read notes.txt as audio.")
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    "Couldn't read notes.txt as audio. Try another audio file.",
+  )
   expect(screen.getByRole('button', { name: 'Remove Default beat' })).toBeTruthy()
   expectTheBeat(await exportedAudio())
 })

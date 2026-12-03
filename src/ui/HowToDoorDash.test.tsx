@@ -65,6 +65,7 @@ test('the guide says how money and time are read, and that nothing is uploaded',
   expect(reads).toMatch(/UTC/)
   expect(reads).toMatch(/2026/)
   expect(reads).toMatch(/nothing is uploaded/i)
+  expect(reads).toMatch(/three or more orders in one day.*three or more days in a row/)
 })
 
 test('troubleshooting covers the ZIP, an unsupported file and an empty year', () => {
