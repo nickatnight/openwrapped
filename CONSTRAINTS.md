@@ -142,7 +142,7 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 ## Measured, not yet enforced
 
 Current numbers only; how they're measured is in [CLAUDE.md](CLAUDE.md#measuring-sizes), past values in git history.
-Last measured 2026-12-02 (job 029, after merging main at c03c62a).
+Last measured 2026-12-02 (job 029, after merging main at c03c62a and ending the Bluesky guide on its button).
 
 | What                                                | Size                                                                                  | Direction                                                |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------- |
@@ -157,7 +157,7 @@ Last measured 2026-12-02 (job 029, after merging main at c03c62a).
 | Sample cards (`public/samples/`)                    | 10.6 + 14.7 + 12.5 + 12.0 + 13.2 = 63.0 kB WebP; the home page fetches the first four | report in the PR when they change                        |
 | How-to page image (one sample card)                 | Bluesky 13.2 / DoorDash 14.7 / HN 12.0 / Netflix 12.5 / Uber 10.6 kB                  | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)                 | 29.7 / 36.9 / 15.0 kB woff2                                                           | no remote fonts; another family needs a reason in the PR |
-| Test count                                          | 821                                                                                   | must not fall                                            |
+| Test count                                          | 822                                                                                   | must not fall                                            |
 
 ## Not enforced (and why)
 
