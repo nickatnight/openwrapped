@@ -142,7 +142,7 @@ export function Section({
   /** The picture or fragment that proves the section, beside or under its text. */
   proof?: ReactNode
   /** How the section is composed, when not as a heading beside its text. */
-  shape?: 'statement' | 'columns' | 'close' | 'split'
+  shape?: 'statement' | 'columns' | 'close' | 'split' | 'aside'
 }) {
   return (
     <section className={shape ? `qa ${shape}` : 'qa'}>

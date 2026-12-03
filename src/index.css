@@ -769,6 +769,7 @@ main {
 }
 .doc-hero .lede {
   max-width: 34ch;
+  text-wrap: balance;
   margin: 0;
   font-size: var(--text-title);
   line-height: 1.25;
@@ -921,6 +922,73 @@ main {
     grid-column: 2;
     align-self: start;
   }
+}
+
+/* FAQ: the questions indented to the right two thirds, the picture that answers one in the left third. */
+@media (min-width: 900px) {
+  .qa.aside {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    row-gap: var(--s2);
+  }
+  .qa.aside > :is(h2, div) {
+    grid-column: 2;
+  }
+  .qa.aside > .proof {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: start;
+  }
+}
+.qa.aside > figure.proof:not(.connect) {
+  display: grid;
+  gap: var(--s1);
+  justify-items: start;
+}
+.qa.aside > .proof img {
+  width: min(100%, 200px);
+  height: auto;
+  border-radius: 8% / calc(8% * 9 / 16);
+}
+.qa.aside > .proof .clip {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+}
+.qa.aside figcaption {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.qa.aside > .ends {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s1);
+  justify-items: stretch;
+  max-width: 400px;
+}
+@media (min-width: 900px) {
+  .qa.aside > .ends {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s2);
+    max-width: 320px;
+  }
+}
+.ends figcaption {
+  grid-column: 1 / -1;
+}
+.qa.aside > .ends img {
+  width: 100%;
+  transition: translate 240ms var(--ease-out);
+}
+.ends img:nth-of-type(even) {
+  rotate: 3deg;
+}
+.ends img:nth-of-type(odd) {
+  rotate: -3deg;
+}
+.ends img:hover {
+  translate: 0 -8px;
 }
 
 .proof {

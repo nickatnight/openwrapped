@@ -90,7 +90,8 @@ test('the FAQ points to each guide and to the privacy page, and says every handl
 
 test('the FAQ page has no axe violations, with page counting on and off', async () => {
   const violations = async () =>
-    (await axe.run(document.body)).violations.map(
+    // jsdom never loads the clip, so axe's media preload would wait out its 10s timeout.
+    (await axe.run(document.body, { preload: { assets: ['cssom'] } })).violations.map(
       (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
     )
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
@@ -213,4 +214,28 @@ test('the who-makes-it answer names Spotify and every source as not affiliated, 
   expect(answerTo('Is it free, and who makes it?').textContent).toContain(
     "It's an independent project, not affiliated with Spotify, Netflix, Uber, DoorDash, GitHub, GitLab, or Hacker News. Wrapped® is a registered trademark of Spotify AB.",
   )
+})
+
+test.each([
+  ['What is OpenWrapped?', 'video'],
+  ['Which services work?', 'img'],
+  ['How does the GitHub wrap work?', 'img'],
+  ['How does the GitLab wrap work?', 'img'],
+  ['How does the Hacker News wrap work?', 'img'],
+  ['Are my files uploaded anywhere?', 'li'],
+])('the answer to "%s" has the picture that answers it beside it', (question, part) => {
+  render(<FaqPage />)
+  const proof = answerTo(question).nextElementSibling
+  expect(proof?.tagName).toBe('FIGURE')
+  expect(proof?.querySelector(part)).not.toBeNull()
+})
+
+test('the FAQ opens with a Make your wrap button before the first question', () => {
+  render(<FaqPage />)
+  const button = screen.getByRole('link', { name: 'Make your wrap' })
+  expect(button.getAttribute('href')).toBe(import.meta.env.BASE_URL)
+  const first = screen.getAllByRole('heading', { level: 2 })[0]
+  expect(
+    first && button.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
 })

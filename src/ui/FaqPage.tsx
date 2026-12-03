@@ -5,11 +5,53 @@ import { year } from '../domain'
 import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
 import { notAffiliatedWith, vendorNames } from '../vendors/names'
+import type { SampleName } from '../vendors/samples'
+import { ConnectSrc } from './ConnectSrc'
 import { DocTitle } from './DocTitle'
 import { GuideLinks } from './ExportGuide'
+import { Clip, cardText, EndFrame, SampleCard, Section, WrapButton } from './HowTo'
 
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(vendorNames)
+
+function Card({ name, title, file }: { name: SampleName; title: string; file: string }) {
+  return (
+    <figure className="proof">
+      <SampleCard name={name} file={file} alt={cardText(name, title)} />
+      <figcaption>
+        A sample {name} wrap: the {title} card.
+      </figcaption>
+    </figure>
+  )
+}
+
+const guided: SampleName[] = ['Netflix', 'Uber', 'DoorDash', 'Hacker News']
+
+/** The picture that answers a question, beside it. */
+const proofs: Record<string, ReactNode> = {
+  'What is OpenWrapped?': (
+    <figure className="proof">
+      <Clip name="Netflix" />
+      <figcaption>A sample Netflix wrap, playing.</figcaption>
+    </figure>
+  ),
+  'Which services work?': (
+    <figure className="proof ends">
+      {guided.map((name) => (
+        <EndFrame key={name} name={name} />
+      ))}
+      <figcaption>
+        The last cards of sample Netflix, Uber, DoorDash and Hacker News wraps.
+      </figcaption>
+    </figure>
+  ),
+  'How does the GitHub wrap work?': <Card name="GitHub" title="Commits" file="commits" />,
+  'How does the GitLab wrap work?': (
+    <Card name="GitLab" title="Commits pushed" file="commits-pushed" />
+  ),
+  'How does the Hacker News wrap work?': <Card name="Hacker News" title="Stories" file="stories" />,
+  'Are my files uploaded anywhere?': <ConnectSrc />,
+}
 
 const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   {
@@ -186,13 +228,15 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
 export function FaqPage() {
   return (
     <main className="doc">
-      <DocTitle lines={['Questions,', 'answered.']} />
-      <p className="lede">What people ask before they drop a file in.</p>
+      <div className="doc-hero">
+        <DocTitle lines={['Questions,', 'answered.']} />
+        <p className="lede">What people ask before they drop a file in.</p>
+        <WrapButton />
+      </div>
       {faq(analyticsOn()).map(({ q, a }) => (
-        <div key={q} className="qa">
-          <h2>{q}</h2>
-          <div>{a}</div>
-        </div>
+        <Section key={q} heading={q} proof={proofs[q]} shape="aside">
+          {a}
+        </Section>
       ))}
     </main>
   )
