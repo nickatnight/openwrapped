@@ -369,6 +369,14 @@ main {
   padding: 0.3rem 0.9rem;
   border-radius: 999px;
   cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    scale 140ms var(--ease-out);
+}
+.handle-sources label:active,
+.profiles label:active {
+  scale: 0.96;
 }
 .handle-sources label {
   white-space: nowrap;
@@ -1082,15 +1090,6 @@ a.wordmark {
 a.wordmark:active {
   opacity: 0.7;
 }
-:is(.handle-sources, .profiles) label {
-  transition:
-    background-color 150ms var(--ease-out),
-    color 150ms var(--ease-out),
-    scale 140ms var(--ease-out);
-}
-:is(.handle-sources, .profiles) label:active {
-  scale: 0.96;
-}
 
 @media (prefers-reduced-motion: no-preference) {
   :is(.hero-head, .hero-actions) > *,
@@ -1116,7 +1115,9 @@ a.wordmark:active {
     animation-delay: 350ms;
   }
   @supports (animation-timeline: view()) {
-    :is(.how > h2, .how > .lede, .steps li) {
+    .how > h2,
+    .how > .lede,
+    .steps li {
       animation: rise-from-dim linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
