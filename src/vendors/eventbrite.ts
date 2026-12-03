@@ -28,8 +28,9 @@ const text = (v: unknown) => (typeof v === 'string' ? decode(v).trim() : '')
 // start_date is the event's wall-clock time with no zone, e.g. "2026-03-14 20:00:00"; "T" without "Z" reads it as local.
 const parseLocal = (v: unknown) => new Date(typeof v === 'string' ? v.replace(' ', 'T') : NaN)
 
-const isOrder = (o: unknown): o is { event_data: Record<string, unknown>; gross?: unknown } =>
-  isRecord(o) && isRecord(o.event_data)
+type RawOrder = { event_data: Record<string, unknown>; gross?: unknown }
+
+const isOrder = (o: unknown): o is RawOrder => isRecord(o) && isRecord(o.event_data)
 
 const unreadable = () => new Error("Orders.json isn't an Eventbrite order list.")
 
@@ -44,21 +45,17 @@ function parse(file: string): unknown[] {
   return data
 }
 
-function toOrder(o: unknown) {
-  if (!isOrder(o)) return []
-  const event = o.event_data
-  return [
-    {
-      name: text(event.event_name),
-      venue: text(event.venue),
-      organizer: text(event.organizer),
-      at: parseLocal(event.start_date),
-      gross: typeof o.gross === 'string' ? num(o.gross) : 0,
-    },
-  ]
+function toOrder({ event_data: event, gross }: RawOrder) {
+  return {
+    name: text(event.event_name),
+    venue: text(event.venue),
+    organizer: text(event.organizer),
+    at: parseLocal(event.start_date),
+    gross: typeof gross === 'string' ? num(gross) : 0,
+  }
 }
 
-type Order = ReturnType<typeof toOrder>[number]
+type Order = ReturnType<typeof toOrder>
 
 function oneEventPerShow(orders: Order[]) {
   const shows = new Map<string, Order>()
@@ -76,7 +73,8 @@ export const eventbrite: Vendor = {
   wrap(files, year) {
     const orders = Object.values(files)
       .flatMap(parse)
-      .flatMap(toOrder)
+      .filter(isOrder)
+      .map(toOrder)
       .filter((o) => o.at.getFullYear() === year)
     if (!orders.length) return { slides: [] }
 
