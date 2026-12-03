@@ -5,6 +5,7 @@ import { formatStat, topLabel } from '../format'
 import { type SampleName, sampleSlides, slug } from '../vendors/samples'
 import { breakAfter } from './breakAfter'
 import { DocTitle } from './DocTitle'
+import { Loop } from './Loop'
 
 const base = import.meta.env.BASE_URL
 
@@ -42,23 +43,12 @@ export function WrapButton() {
 
 export function Clip({ name }: { name: SampleName }) {
   return (
-    <span className="clip" aria-hidden="true">
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        poster={sample(name, 'clip.webp')}
-        width={480}
-        height={270}
-      >
-        <source
-          media="(prefers-reduced-motion: no-preference)"
-          src={sample(name, 'clip.mp4')}
-          type="video/mp4"
-        />
-      </video>
-    </span>
+    <Loop
+      src={sample(name, 'clip.mp4')}
+      poster={sample(name, 'clip.webp')}
+      width={480}
+      height={270}
+    />
   )
 }
 

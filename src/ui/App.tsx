@@ -3,10 +3,11 @@ import { useEffect, useRef } from 'react'
 import { year } from '../domain'
 import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
+import { DocTitle } from './DocTitle'
 import { DropZone } from './DropZone'
 import { ExportGuide } from './ExportGuide'
 import { HandleForm } from './HandleForm'
-import { SampleStack } from './SampleStack'
+import { Loop } from './Loop'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
@@ -40,14 +41,16 @@ export default function App() {
   return (
     <main>
       <section className="hero">
-        <div className="hero-head">
-          <h1>Your {year}, wrapped.</h1>
-          <p className="lede">
-            Turn your data exports into a video and image cards you can share. Files are read in
-            your browser and never uploaded.
-          </p>
-        </div>
-        <SampleStack />
+        <DocTitle
+          lines={[`Your ${year},`, 'wrapped.']}
+          slot={
+            <Loop src="/samples/hero.mp4" poster="/samples/hero.webp" width={432} height={768} />
+          }
+        />
+        <p className="lede">
+          Drop an export or type a handle, and this tab makes your video and cards. Files are never
+          uploaded.
+        </p>
         <div className="hero-drop">
           <DropZone busy={busy} onFiles={addFiles} />
           {fileError && (
@@ -55,13 +58,6 @@ export default function App() {
               {fileError}
             </p>
           )}
-        </div>
-        <div className="hero-actions">
-          <HandleForm busy={lookingUp} lookupError={lookupError} onLookup={addHandle} />
-          <p className="privacy">
-            A lookup sends only your handle, to the one site you pick. For Hacker News that's HN
-            Search, run by Algolia.
-          </p>
           <div className="chips">
             <span>Works with</span>{' '}
             <ul>
@@ -81,6 +77,13 @@ export default function App() {
               ))}
             </ul>
           </div>
+        </div>
+        <div className="hero-actions">
+          <HandleForm busy={lookingUp} lookupError={lookupError} onLookup={addHandle} />
+          <p className="privacy">
+            A lookup sends only your handle, to the one site you pick. For Hacker News that's HN
+            Search, run by Algolia.
+          </p>
           <form
             className="try-sample"
             onSubmit={(e) => {

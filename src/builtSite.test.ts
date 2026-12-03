@@ -205,20 +205,19 @@ const webpSize = (file: Buffer) => {
   throw new Error(`not a lossy WebP: ${format}`)
 }
 
-test('the home page hero shows four sample card images that ship with the site, at their real size', () => {
-  const images = [...parse(site.counted, 'index.html').querySelectorAll('figure img')]
-  // The fan styles each slot by position, so the order matters as well as the files.
-  expect(images.map((i) => i.getAttribute('src'))).toEqual([
-    '/samples/rides-taken.webp',
-    '/samples/top-restaurants.webp',
-    '/samples/late-night-sessions.webp',
-    '/samples/stories.webp',
-  ])
-  for (const img of images) {
-    const file = readFileSync(join(site.counted, img.getAttribute('src') ?? ''))
-    expect(webpSize(file)).toEqual([432, 768])
-    expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['432', '768'])
-  }
+test('the home headline plays the sample wrap loop, muted, poster first, and with no source under reduced motion', () => {
+  const h1 = parse(site.counted, 'index.html').querySelector('h1')
+  expect(h1?.textContent).toBe('Your 2026, wrapped.')
+  const video = h1?.querySelector('video')
+  expect(
+    ['autoplay', 'muted', 'loop', 'playsinline'].filter((a) => video?.hasAttribute(a)),
+  ).toEqual(['autoplay', 'muted', 'loop', 'playsinline'])
+  expect(video?.getAttribute('poster')).toBe('/samples/hero.webp')
+  expect([video?.getAttribute('width'), video?.getAttribute('height')]).toEqual(['432', '768'])
+  const sources = video?.querySelectorAll('source') ?? []
+  expect(sources).toHaveLength(1)
+  expect(sources[0]?.getAttribute('src')).toBe('/samples/hero.mp4')
+  expect(sources[0]?.getAttribute('media')).toBe('(prefers-reduced-motion: no-preference)')
 })
 
 test.each(guides)(
@@ -280,7 +279,7 @@ test.each(['faq/index.html', 'privacy/index.html', ...guides])(
   },
 )
 
-test('the home hero loop ships for job 036 within its 300 kB budget, with a card-sized poster', () => {
+test('the home hero loop ships within its 300 kB budget, with a card-sized poster', () => {
   expect(readFileSync(join(site.counted, 'samples/hero.mp4')).length).toBeLessThanOrEqual(300_000)
   expect(webpSize(readFileSync(join(site.counted, 'samples/hero.webp')))).toEqual([432, 768])
 })

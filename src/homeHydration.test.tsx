@@ -9,11 +9,15 @@ import { assert, expect, inject, onTestFinished, test, vi } from 'vitest'
 
 import App from './ui/App'
 
-const violations = async () => (await axe.run(document.body)).violations.map((v) => v.id)
+// jsdom never loads media, so axe's media preload would wait out its timeout on the headline's clip.
+const violations = async () =>
+  (await axe.run(document.body, { preload: { assets: ['cssom'] } })).violations.map((v) => v.id)
 
 test('the built home page hydrates its pre-rendered app without a mismatch or axe violations', async () => {
   const html = readFileSync(join(inject('builtSite').counted, 'index.html'), 'utf8')
   document.body.innerHTML = new DOMParser().parseFromString(html, 'text/html').body.innerHTML
+  // Browsers mute a video that is parsed with the muted attribute; jsdom does not, and React would report a mismatch.
+  for (const video of document.querySelectorAll('video')) video.muted = video.hasAttribute('muted')
   const island = document.querySelector('astro-island[client="load"]')
   assert(island instanceof HTMLElement)
   const heading = screen.getByRole('heading', { level: 1 })

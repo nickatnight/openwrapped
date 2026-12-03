@@ -13,7 +13,7 @@ afterEach(cleanup)
 
 test('a file reader that fails to load asks for a reload and frees the drop zone', async () => {
   render(<App />)
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   expect(screen.getByText('Reading your files…')).toBeTruthy()

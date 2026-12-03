@@ -16,7 +16,7 @@ afterEach(cleanup)
 
 test('a studio that fails to load says so and keeps the wrap on the page', async () => {
   render(<App />)
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   const heading = await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })

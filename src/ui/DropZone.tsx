@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 
 const titles = {
   idle: 'Drop export ZIPs here',
@@ -9,12 +9,14 @@ const titles = {
 export function DropZone({ busy, onFiles }: { busy: boolean; onFiles: (files: File[]) => void }) {
   const [over, setOver] = useState(false)
   const depth = useRef(0)
+  const input = useRef<HTMLInputElement>(null)
+  const title = useId()
   const state = busy ? 'reading' : over ? 'over' : 'idle'
   const pick = (files: FileList | null) => {
     if (files?.length) onFiles([...files])
   }
   return (
-    <label
+    <fieldset
       className="drop"
       data-state={state}
       onDragEnter={(e) => {
@@ -35,16 +37,27 @@ export function DropZone({ busy, onFiles }: { busy: boolean; onFiles: (files: Fi
         pick(e.dataTransfer.files)
       }}
     >
-      <span className="drop-title">{titles[state]}</span>
-      <span className="drop-button">or choose files</span>
+      <legend id={title} className="drop-title">
+        {titles[state]}
+      </legend>
+      {/* A real button, not a label around the input (a button may not sit in a label); it opens the hidden picker. */}
+      <button
+        type="button"
+        className="button primary drop-button"
+        onClick={() => input.current?.click()}
+      >
+        Choose files
+      </button>
       <span className="drop-hint">ZIP or CSV, several at once is fine</span>
       <input
-        className="visually-hidden"
+        ref={input}
+        hidden
         type="file"
         multiple
         accept=".zip,.csv"
+        aria-labelledby={title}
         onChange={(e) => pick(e.target.files)}
       />
-    </label>
+    </fieldset>
   )
 }

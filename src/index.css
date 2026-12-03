@@ -218,25 +218,34 @@ main {
 
 .hero {
   display: grid;
-  gap: var(--s3) var(--s5);
+  gap: var(--s4) var(--s5);
   padding-block: var(--s3) var(--s6);
+}
+.hero h1 {
+  margin: 0;
+  font-size: clamp(3.5rem, 0.5rem + 10vw, 9.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+/* The loop is a 9:16 card; the slot shows the band where its numbers and lists sit. */
+.hero .clip video {
+  object-position: 50% 40%;
 }
 @media (min-width: 960px) {
   .hero {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     grid-template-areas:
-      'head sample'
-      'actions sample'
+      'title title'
+      'lede drop'
       'actions drop';
-    row-gap: var(--s4);
+    grid-template-rows: auto auto 1fr;
     align-items: start;
   }
-  .hero-head {
-    grid-area: head;
+  .hero h1 {
+    grid-area: title;
   }
-  .hero .sample {
-    grid-area: sample;
+  .hero .lede {
+    grid-area: lede;
   }
   .hero-drop {
     grid-area: drop;
@@ -245,21 +254,9 @@ main {
     grid-area: actions;
   }
 }
-.hero-head,
-.hero-drop,
-.hero-actions {
-  max-width: 620px;
-}
-.hero-head > :last-child {
-  margin-bottom: 0;
-}
+.hero .lede,
 .hero-actions > :first-child {
-  margin-top: 0;
-}
-.hero h1 {
-  margin: 0 0 var(--s3);
-  font-size: clamp(3.25rem, 1.5rem + 7vw, 6.5rem);
-  line-height: 0.92;
+  margin: 0;
 }
 .lede {
   margin: 0 0 var(--s4);
@@ -270,27 +267,17 @@ main {
 .drop {
   display: grid;
   justify-items: center;
+  min-width: 0;
+  margin: 0;
   gap: var(--s2);
   padding: clamp(2rem, 1rem + 4vw, 3.5rem) var(--s3);
   border: 3px dashed var(--ink);
   border-radius: var(--radius-l);
   background: var(--raised);
   text-align: center;
-  cursor: pointer;
   transition:
     transform 200ms var(--ease-back),
-    scale 140ms var(--ease-out),
     background-color 150ms var(--ease-out);
-}
-.drop:hover {
-  transform: translateY(-3px);
-}
-.drop:active {
-  scale: 0.98;
-}
-.drop:focus-within {
-  outline: 3px solid var(--focus);
-  outline-offset: 4px;
 }
 .drop[data-state='over'] {
   background: var(--c2);
@@ -305,22 +292,14 @@ main {
 .drop[data-state='reading'] .drop-title {
   animation: pulse 1s ease-in-out infinite alternate;
 }
+/* Floated, the legend lays out as a grid item instead of sitting in the border. */
 .drop-title {
+  float: left;
+  padding: 0;
   font-family: var(--font-display);
   font-size: var(--text-title);
   font-weight: 700;
   line-height: 1.1;
-}
-.drop-button {
-  padding: 0.7rem 1.5rem;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--bg);
-  font-weight: 700;
-  transition: transform 200ms var(--ease-back);
-}
-.drop:hover .drop-button {
-  transform: scale(1.05);
 }
 .drop:not([data-state='idle']) .drop-button {
   visibility: hidden;
@@ -519,92 +498,6 @@ main {
 .chips a:hover,
 .chips a:focus-visible {
   text-decoration-thickness: 3px;
-}
-
-.sample {
-  margin: 0;
-}
-.sample figcaption {
-  margin-top: var(--s2);
-  color: var(--muted);
-  font-size: var(--text-small);
-  text-align: center;
-}
-.fan {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
-  padding-block: var(--s1) var(--s3);
-}
-.fan img {
-  position: relative;
-  grid-area: 1 / 1;
-  width: min(30%, 170px);
-  height: auto;
-  border-radius: 8% / calc(8% * 9 / 16);
-  translate: var(--x) var(--y);
-  rotate: var(--r);
-  transition:
-    translate 350ms var(--ease-back),
-    rotate 350ms var(--ease-back);
-  animation: deal 650ms var(--ease-back) both;
-}
-@media (min-width: 960px) {
-  .fan img {
-    width: min(39%, 216px);
-  }
-}
-/* Browsers draw this only on an image that failed to load: a flat card instead of the broken-image icon. */
-.fan img::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: inherit;
-}
-.fan img:nth-child(1) {
-  --x: -60%;
-  --y: 8%;
-  --r: -11deg;
-  background: #7c5cfa;
-  animation-delay: 80ms;
-}
-.fan img:nth-child(2) {
-  --x: -20%;
-  --y: 0%;
-  --r: -4deg;
-  z-index: 3;
-  background: #ffd84d;
-  animation-delay: 160ms;
-}
-.fan img:nth-child(3) {
-  --x: 20%;
-  --y: 2%;
-  --r: 4deg;
-  z-index: 2;
-  background: #6ff2b0;
-  animation-delay: 240ms;
-}
-.fan img:nth-child(4) {
-  --x: 60%;
-  --y: 9%;
-  --r: 11deg;
-  z-index: 1;
-  background: #f0658a;
-  animation-delay: 320ms;
-}
-@media (hover: hover) and (pointer: fine) and (min-width: 600px) {
-  .fan:hover img {
-    translate: calc(var(--x) * 1.15) calc(var(--y) - 5%);
-    rotate: calc(var(--r) * 1.3);
-  }
-}
-@keyframes deal {
-  from {
-    opacity: 0;
-    translate: 0 40%;
-    rotate: 0deg;
-  }
 }
 
 .results {
@@ -1563,31 +1456,13 @@ a.wordmark:active {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.hero-drop, .hero-actions) > *,
-  .sample figcaption {
-    animation: rise 500ms var(--ease-out) backwards;
+  /* After the headline's masked lines, the sentence and the actions rise together. The lede is an LCP
+     candidate on a phone, and Chrome skips paints at opacity 0, so it starts dim, not hidden. */
+  .hero .lede {
+    animation: rise-from-dim 500ms var(--ease-out) 350ms backwards;
   }
-  /* The headline and lede are the LCP candidates; Chrome skips paints at opacity 0. */
-  .hero-head > * {
-    animation: rise-from-dim 500ms var(--ease-out) backwards;
-  }
-  .sample figcaption {
-    animation-delay: 400ms;
-  }
-  .hero-head > :nth-child(2) {
-    animation-delay: 70ms;
-  }
-  .hero-drop > * {
-    animation-delay: 140ms;
-  }
-  .hero-actions > :nth-child(1) {
-    animation-delay: 210ms;
-  }
-  .hero-actions > :nth-child(2) {
-    animation-delay: 280ms;
-  }
-  .hero-actions > :nth-child(n + 3) {
-    animation-delay: 350ms;
+  :is(.hero-drop, .hero-actions) > * {
+    animation: rise 500ms var(--ease-out) 350ms backwards;
   }
   @supports (animation-timeline: view()) {
     .how > h2,

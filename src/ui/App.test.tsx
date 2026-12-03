@@ -27,11 +27,7 @@ import { Layout } from './Layout'
 
 const fileDrag = { dataTransfer: { types: ['Files'] } }
 
-const getDropZone = () => {
-  const zone = screen.getByLabelText(/drop export zips/i).closest('label')
-  assert(zone)
-  return zone
-}
+const getDropZone = () => screen.getByRole('group', { name: /drop export zips/i })
 
 const badUberTrips = uberTrips([
   {
@@ -61,7 +57,7 @@ test('dropping a Netflix export shows its wrap', async () => {
   const zip = zipSync({
     'netflix-report/CONTENT_INTERACTION/ViewingActivity.csv': strToU8(netflixCsv),
   })
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([zip], 'netflix.zip')] },
   })
 
@@ -85,7 +81,7 @@ test('dropping a Netflix export shows its wrap', async () => {
 
 test('a wrap shows its video studio with no click, and its stats only as text for screen readers', async () => {
   render(<App />)
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   const netflix = await sectionNamed('Netflix 2026')
@@ -111,7 +107,7 @@ test('a wrap shows its video studio with no click, and its stats only as text fo
 test('the page brings the results into view after a load', async () => {
   render(<App />)
   expect(scrolledTo).toEqual([])
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   const heading = await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
@@ -120,7 +116,7 @@ test('the page brings the results into view after a load', async () => {
 
 test('a malformed Uber currency shows an error on that wrap and keeps the page', async () => {
   render(<App />)
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: {
       files: [
         new File([badUberTrips], 'rider_lifetime_trips-0.csv'),
@@ -196,7 +192,7 @@ test('each works-with service with a guide links to it, and the other handle sou
 test('the drop zone says it is reading while files load', async () => {
   render(<App />)
   const dropZone = getDropZone()
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   expect(within(dropZone).getByText(/reading/i)).toBeTruthy()
@@ -204,9 +200,9 @@ test('the drop zone says it is reading while files load', async () => {
   expect(within(dropZone).queryByText(/reading/i)).toBeNull()
 })
 
-test('the example cards in the hero are not mistaken for a real wrap', () => {
+test('the sample wrap playing in the headline is not mistaken for a real wrap', () => {
   render(<App />)
-  expect(screen.getByText(/example cards/i)).toBeTruthy()
+  expect(screen.getByRole('heading', { level: 1 }).querySelector('video')).not.toBeNull()
   expect(screen.queryAllByRole('heading', { level: 2, name: /2026/ })).toEqual([])
   expect(screen.queryAllByRole('article')).toEqual([])
 })
@@ -216,11 +212,10 @@ test('the handle form carries the label the FAQ and the Hacker News guide point 
   expect(screen.getByRole('group', { name: 'Or use your handle on' })).toBeTruthy()
 })
 
-test('the hero reads headline, example cards, drop zone, then the handle form', () => {
+test('the hero reads headline, drop zone, then the handle form', () => {
   render(<App />)
   const order = [
     screen.getByRole('heading', { level: 1 }),
-    screen.getByText(/example cards/i),
     getDropZone(),
     screen.getByRole('textbox'),
   ]
@@ -230,11 +225,19 @@ test('the hero reads headline, example cards, drop zone, then the handle form', 
   })
 })
 
-test('screen readers get the hero caption but none of the sample cards', () => {
+test('screen readers read the headline as one sentence and skip the clip inside it', () => {
   render(<App />)
-  const figure = screen.getByText('Example cards. Yours come from your own data.').closest('figure')
-  assert(figure)
-  expect(within(figure).queryAllByRole('img')).toEqual([])
+  const heading = screen.getByRole('heading', { level: 1, name: 'Your 2026, wrapped.' })
+  expect(heading.querySelector('video')?.closest('[aria-hidden="true"]')).not.toBeNull()
+})
+
+test("the drop zone's Choose files button opens the file picker", () => {
+  const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})
+  render(<App />)
+  fireEvent.click(within(getDropZone()).getByRole('button', { name: 'Choose files' }))
+  expect(click.mock.contexts).toEqual([
+    screen.getByLabelText(/drop export zips/i, { selector: 'input' }),
+  ])
 })
 
 test('the header link leads to export steps for every supported service', () => {
@@ -280,7 +283,7 @@ test('the drop zone stays ready while the drag moves over its own text', () => {
 test('a drag that starts on the choose-files button and leaves without dropping resets the zone', () => {
   render(<App />)
   const dropZone = getDropZone()
-  const button = within(dropZone).getByText(/or choose files/i)
+  const button = within(dropZone).getByRole('button', { name: 'Choose files' })
   fireEvent.dragEnter(button, fileDrag)
   fireEvent.dragEnter(dropZone, fileDrag)
   fireEvent.dragLeave(button, fileDrag)
@@ -311,12 +314,12 @@ test('dragging files over the drop zone shows it is ready to take them', () => {
   expect(within(dropZone).getByText(/let go/i)).toBeTruthy()
   fireEvent.dragLeave(dropZone, fileDrag)
   expect(within(dropZone).queryByText(/let go/i)).toBeNull()
-  expect(screen.getByLabelText(/drop export zips/i)).toBeTruthy()
+  expect(screen.getByLabelText(/drop export zips/i, { selector: 'input' })).toBeTruthy()
 })
 
 test('a file with no supported export says so', async () => {
   render(<App />)
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File(['hello'], 'notes.txt')] },
   })
   const alert = (await screen.findByRole('alert')).textContent
@@ -327,14 +330,15 @@ test('a file with no supported export says so', async () => {
 
 test('a corrupt ZIP says the file could not be read', async () => {
   render(<App />)
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File(['not a zip'], 'export.zip')] },
   })
   expect((await screen.findByRole('alert')).textContent).toMatch(/^Couldn't read that file: /)
 })
 
+// jsdom never loads media, so axe's media preload would wait out its timeout on the headline's clip.
 const violations = async () =>
-  (await axe.run(document.body)).violations.map(
+  (await axe.run(document.body, { preload: { assets: ['cssom'] } })).violations.map(
     (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
   )
 
@@ -346,7 +350,7 @@ test('the page has no axe violations before and after a drop', async () => {
   )
   expect(await violations()).toEqual([])
 
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: {
       files: [
         new File([badUberTrips], 'rider_lifetime_trips-0.csv'),
@@ -365,7 +369,7 @@ test('the page has no axe violations before and after a drop', async () => {
 
 test('dropping the two loose Uber CSVs shows rides and Eats in one Uber wrap', async () => {
   render(<App />)
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: {
       files: [
         new File([uberTripsCsv], 'rider_lifetime_trips-0.csv'),
@@ -411,7 +415,7 @@ test('rides and Eats can each have a busiest day, and both show', async () => {
     Currency: 'USD',
     Order_UUID: id,
   })
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: {
       files: [
         new File([uberTrips([ride, ride, ride])], 'rider_lifetime_trips-0.csv'),
@@ -428,7 +432,7 @@ test('rides and Eats can each have a busiest day, and both show', async () => {
 
 test('the video studio offers a size but no template to pick', async () => {
   render(<App />)
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
@@ -440,7 +444,7 @@ test('export waits for the fonts that cover its text before it starts', async ()
   const { release: fontsLoaded, asked } = holdFonts()
   try {
     render(<App />)
-    fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
       target: { files: [new File([accentedCsv], 'ViewingActivity.csv')] },
     })
     await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
@@ -465,7 +469,7 @@ test('Download cards pauses the preview, keeps the studio controls disabled unti
   Object.defineProperty(document, 'fonts', { value: { load: () => pending }, configurable: true })
   try {
     render(<App />)
-    fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
       target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
     })
     await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
@@ -545,7 +549,7 @@ test('the preview waits for the fonts that cover its text before it draws', asyn
   const { release, asked } = holdFonts()
   try {
     render(<App />)
-    fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
       target: { files: [new File([accentedCsv], 'ViewingActivity.csv')] },
     })
     await screen.findByRole('combobox', { name: 'Size' })
@@ -592,7 +596,7 @@ test('Download cards waits for the fonts, then saves every scene as a settled PN
   const { release, asked } = holdFonts()
   try {
     render(<App />)
-    fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+    fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
       target: { files: [new File([accentedCsv], 'ViewingActivity.csv')] },
     })
     const netflix = await sectionNamed('Netflix 2026')
@@ -810,7 +814,7 @@ test('typing while a lookup runs still shows the error it ends with', async () =
 
 test('a file error shows directly below the drop zone', async () => {
   render(<App />)
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File(['hello'], 'notes.txt')] },
   })
   const alert = await screen.findByRole('alert')
@@ -833,11 +837,6 @@ test('typing after a refused handle clears the error until the next submit', () 
   expect(screen.queryByRole('alert')).toBeNull()
 })
 
-test('the hero caption does not say cards come only from files', () => {
-  render(<App />)
-  expect(screen.getByText('Example cards. Yours come from your own data.')).toBeTruthy()
-})
-
 test.each([
   ['an unknown user', { userStatus: 422 }, 'No GitHub user named octocat.'],
   [
@@ -848,7 +847,7 @@ test.each([
   ['a network failure', { offline: true }, "Couldn't reach GitHub."],
 ])('%s is reported as an alert and the dropped-file wraps stay', async (_, failure, message) => {
   render(<App />)
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   await sectionNamed('Netflix 2026')
@@ -898,7 +897,7 @@ test('a file dropped after a lookup keeps the GitHub wrap', async () => {
   render(<App />)
   lookUp('octocat')
   await sectionNamed('GitHub 2026')
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   await sectionNamed('Netflix 2026')
@@ -957,10 +956,10 @@ test('the page has no axe violations with a handle error and after a lookup', as
   expect(await violations()).toEqual([])
 })
 
-test('the sentence under the headline says files stay in the browser', () => {
+test('the sentence under the headline says what the page does and that files are never uploaded', () => {
   render(<App />)
   expect(screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent).toMatch(
-    /Files are read in your browser and never uploaded\.$/,
+    /^Drop an export or type a handle, and this tab makes your video and cards\. Files are never uploaded\.$/,
   )
 })
 
@@ -1275,7 +1274,7 @@ test('the page has no axe violations with Hacker News picked, its error, and its
 })
 
 const dropHousehold = () =>
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([netflixHouseholdCsv], 'ViewingActivity.csv')] },
   })
 const statTitles = (section: HTMLElement) =>
@@ -1321,7 +1320,7 @@ test('a shared Netflix account gets a profile picker that swaps the wrap and its
 
 test('a Netflix file with one profile shows no profile picker', async () => {
   render(<App />)
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   const netflix = await sectionNamed('Netflix 2026')
@@ -1415,7 +1414,7 @@ test("Download cards with a profile picked saves that profile's cards under its 
 test('a profile name that looks like HTML shows as plain text', async () => {
   render(<App />)
   const csv = `${netflixCsv}<b>x</b>,2026-03-05 20:00:00,00:30:00,,Dark: Season 1: Secrets,,iPhone,00:30:00,00:30:00,US (United States)\n`
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([csv], 'ViewingActivity.csv')] },
   })
   const picker = within(await sectionNamed('Netflix 2026')).getByRole('group', { name: 'Profile' })
@@ -1450,7 +1449,7 @@ test('a second sample replaces the first, and a sample sits beside your own wrap
   // React reports two sections with one key here, and may then drop or merge them.
   const errors = vi.spyOn(console, 'error')
   render(<App />)
-  fireEvent.change(screen.getByLabelText(/drop export zips/i), {
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
   await sectionNamed('Netflix 2026')

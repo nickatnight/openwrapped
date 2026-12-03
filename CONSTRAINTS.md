@@ -151,10 +151,9 @@ the page JS row and the sample cards in job 034, the VideoStudio chunk in job 03
 | FAQ / privacy / each how-to page JS     | 0.5 / 1.0 / 0.5 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
 | CSS                                     | 7.030 kB                                        | report in the PR when it changes                         |
-| Sample cards (`public/samples/`)        | 10.6 + 14.7 + 12.5 + 12.0 = 49.8 kB WebP        | report in the PR when they change                        |
 | FAQ / privacy page media                | 200.1 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
 | How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.8–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
-| Home hero loop (for job 036)            | 268.5 kB MP4 + 13.8 kB poster                   | 300 kB cap, `src/builtSite.test.ts`                      |
+| Home hero loop (in the headline)        | 268.5 kB MP4 + 13.8 kB poster                   | 300 kB cap, `src/builtSite.test.ts`                      |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
 | Test count                              | 744                                             | must not fall                                            |
 
