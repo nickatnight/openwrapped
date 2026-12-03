@@ -117,7 +117,11 @@ export function HowToDoorDash() {
             What you spent on food: unit price times quantity, before fees, tax and tip, shown in US
             dollars, because the file has no currency column.
           </li>
-          <li>Your top five restaurants and your five most ordered items.</li>
+          <li>
+            Your top five restaurants and your five most ordered items. For some items, such as
+            medicine, DoorDash writes <code>MASKED</code> instead of the name. Those items count in
+            your orders and spend, but not in your most ordered items.
+          </li>
           <li>Your busiest month.</li>
           <li>Your busiest day and your longest run of days in a row, once each reaches three.</li>
         </ul>
