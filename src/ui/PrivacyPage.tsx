@@ -227,13 +227,12 @@ export function PrivacyPage() {
       body: (
         <>
           <p>
-            If you pick Hacker News and type a username, your browser asks Hacker News Search
-            (hn.algolia.com), which Algolia runs for Hacker News, for that username's stories and
-            comments in {year}. The requests carry only the username and the start and end of the
-            year. They carry no files, nothing read from them, and no cookies or sign-in. Algolia
-            sees your IP address and that the request came from OpenWrapped, as with any site that
-            uses its API. Read{' '}
-            <a href="https://www.algolia.com/policies/privacy">Algolia's privacy policy</a>.
+            Algolia runs Hacker News Search (hn.algolia.com) for Hacker News. If you pick Hacker
+            News and type a username, your browser asks it for that username's stories and comments
+            in {year}. The requests carry only the username and the start and end of the year. They
+            carry no files, nothing read from them, and no cookies or sign-in. Algolia sees your IP
+            address and that the request came from OpenWrapped, as with any site that uses its API.
+            Read <a href="https://www.algolia.com/policies/privacy">Algolia's privacy policy</a>.
           </p>
           <p>
             OpenWrapped doesn't store or count the username. Your browser may remember what you type

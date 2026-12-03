@@ -251,7 +251,7 @@ test("the privacy page says what a Hacker News lookup sends, that Algolia runs H
   }).nextElementSibling
   assert(section)
   expect(section.textContent).toMatch(/hn\.algolia\.com/)
-  expect(section.textContent).toMatch(/which Algolia runs/)
+  expect(section.textContent).toMatch(/Algolia runs Hacker News Search/)
   expect(section.textContent).toMatch(/only the username and the start and end of the year/)
   expect(section.textContent).toMatch(/no cookies/)
   expect(section.textContent).toMatch(/Algolia sees your IP address/)
