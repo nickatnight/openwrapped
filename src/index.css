@@ -224,17 +224,34 @@ main {
 
 .hero {
   display: grid;
-  gap: var(--s5);
-  padding-block: var(--s4) var(--s6);
+  gap: var(--s3) var(--s5);
+  padding-block: var(--s3) var(--s6);
 }
 @media (min-width: 960px) {
   .hero {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    align-items: center;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'head sample'
+      'actions sample';
+    row-gap: var(--s4);
+  }
+  .hero-head {
+    grid-area: head;
+  }
+  .hero .sample {
+    grid-area: sample;
+  }
+  .hero-actions {
+    grid-area: actions;
   }
 }
-.hero-copy {
+.hero-head,
+.hero-actions {
   max-width: 620px;
+}
+.hero-head > :last-child {
+  margin-bottom: 0;
 }
 .hero h1 {
   margin: 0 0 var(--s3);
@@ -449,48 +466,29 @@ main {
 }
 
 .chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s1) 0.75rem;
   color: var(--muted);
   font-weight: 600;
 }
-.chips ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s1);
+.chips ul,
+.chips li {
+  display: inline;
   margin: 0;
   padding: 0;
-  list-style: none;
 }
 .chips li {
-  padding: 0.3rem 0.9rem;
-  border-radius: 999px;
-  background: var(--surface);
   color: var(--ink);
   font-weight: 700;
 }
-.chips li:has(> a) {
-  padding: 0;
+.chips li:not(:last-child)::after {
+  content: ', ';
 }
 .chips a {
-  display: flex;
   font-weight: inherit;
-  gap: 0.35rem;
-  padding: 0.3rem 0.9rem;
-  border-radius: 999px;
+  text-decoration: underline 2px;
 }
-.chips a::after {
-  content: '→' / '';
-  transition: transform 150ms var(--ease-out);
-}
-.chips a:hover::after,
-.chips a:focus-visible::after {
-  transform: translateX(3px);
-}
+.chips a:hover,
 .chips a:focus-visible {
-  text-decoration: underline 3px;
+  text-decoration-thickness: 3px;
 }
 
 .sample {
@@ -506,18 +504,25 @@ main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  padding-block: var(--s2) var(--s5);
+  padding-block: var(--s1) var(--s3);
 }
 .fan img {
   position: relative;
   grid-area: 1 / 1;
-  width: min(44%, 216px);
+  width: min(30%, 170px);
   height: auto;
   border-radius: 8% / calc(8% * 9 / 16);
+  translate: var(--x) var(--y);
+  rotate: var(--r);
   transition:
     translate 350ms var(--ease-back),
     rotate 350ms var(--ease-back);
   animation: deal 650ms var(--ease-back) both;
+}
+@media (min-width: 960px) {
+  .fan img {
+    width: min(39%, 250px);
+  }
 }
 /* Browsers draw this only on an image that failed to load: a flat card instead of the broken-image icon. */
 .fan img::after {
@@ -528,36 +533,47 @@ main {
   background: inherit;
 }
 .fan img:nth-child(1) {
+  --x: -60%;
+  --y: 8%;
+  --r: -11deg;
   background: #7c5cfa;
-  translate: -50% 6%;
-  rotate: -10deg;
   animation-delay: 80ms;
 }
-.fan img.front {
+.fan img:nth-child(2) {
+  --x: -20%;
+  --y: 0%;
+  --r: -4deg;
   background: #ffd84d;
-  translate: 0 -2%;
-  rotate: 2deg;
-  z-index: 1;
   animation-delay: 160ms;
 }
 .fan img:nth-child(3) {
+  --x: 20%;
+  --y: 2%;
+  --r: 4deg;
   background: #6ff2b0;
-  translate: 50% 8%;
-  rotate: 11deg;
   animation-delay: 240ms;
 }
+.fan img:nth-child(4) {
+  --x: 60%;
+  --y: 9%;
+  --r: 11deg;
+  background: #f0658a;
+  animation-delay: 320ms;
+}
+/* Stacked from the front card outward, like a hand of cards. */
+.fan img.front {
+  z-index: 3;
+}
+.fan img.front + img {
+  z-index: 2;
+}
+.fan img.front + img + img {
+  z-index: 1;
+}
 @media (hover: hover) and (pointer: fine) and (min-width: 600px) {
-  .fan:hover img:nth-child(1) {
-    translate: -60% 2%;
-    rotate: -15deg;
-  }
-  .fan:hover img.front {
-    translate: 0 -8%;
-    rotate: 0deg;
-  }
-  .fan:hover img:nth-child(3) {
-    translate: 60% 4%;
-    rotate: 16deg;
+  .fan:hover img {
+    translate: calc(var(--x) * 1.15) calc(var(--y) - 5%);
+    rotate: calc(var(--r) * 1.3);
   }
 }
 @keyframes deal {

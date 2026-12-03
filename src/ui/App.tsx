@@ -10,7 +10,7 @@ import { SampleStack } from './SampleStack'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
-// Sources with a guide first, so the linked chips sit together.
+// Sources with a guide first, so the linked names sit together.
 const worksWith = [
   ...vendors,
   ...handleSources.filter((s) => s.guide),
@@ -34,9 +34,15 @@ export default function App() {
   return (
     <main>
       <section className="hero">
-        <div className="hero-copy">
+        <div className="hero-head">
           <h1>Your {year}, wrapped.</h1>
-          <p className="lede">Turn your data exports into a video and image cards you can share.</p>
+          <p className="lede">
+            Turn your data exports into a video and image cards you can share. Files are read in
+            your browser and never uploaded.
+          </p>
+        </div>
+        <SampleStack />
+        <div className="hero-actions">
           <DropZone busy={busy} onFiles={addFiles} />
           {fileError && (
             <p role="alert" className="callout callout-error">
@@ -45,11 +51,11 @@ export default function App() {
           )}
           <HandleForm busy={lookingUp} lookupError={lookupError} onLookup={addHandle} />
           <p className="privacy">
-            Files are read in your browser and never uploaded. A lookup sends only your handle, to
-            the one site you pick. For Hacker News that's HN Search, run by Algolia.
+            A lookup sends only your handle, to the one site you pick. For Hacker News that's HN
+            Search, run by Algolia.
           </p>
           <div className="chips">
-            <span>Works with</span>
+            <span>Works with</span>{' '}
             <ul>
               {worksWith.map((s) => (
                 <li key={s.name}>
@@ -68,7 +74,6 @@ export default function App() {
             </ul>
           </div>
         </div>
-        <SampleStack />
       </section>
       <div ref={results} className="results">
         {wraps.map((w) => (

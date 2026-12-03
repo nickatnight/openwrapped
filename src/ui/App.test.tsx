@@ -176,7 +176,7 @@ const guides = [
   ['Hacker News', 'how-to/hacker-news/'],
 ]
 
-test('each works-with pill with a guide links to it, and the other handle sources stay plain text', () => {
+test('each works-with service with a guide links to it, and the other handle sources stay plain text', () => {
   render(<App />)
   const worksWith = screen.getByText('Works with').parentElement
   assert(worksWith)
@@ -936,13 +936,18 @@ test('the page has no axe violations with a handle error and after a lookup', as
   expect(await violations()).toEqual([])
 })
 
-test('the home page says files stay in the browser and a lookup sends only the handle', () => {
+test('the sentence under the headline says files stay in the browser', () => {
   render(<App />)
-  expect(
-    screen.getByText(
-      "Files are read in your browser and never uploaded. A lookup sends only your handle, to the one site you pick. For Hacker News that's HN Search, run by Algolia.",
-    ),
-  ).toBeTruthy()
+  expect(screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent).toMatch(
+    /Files are read in your browser and never uploaded\.$/,
+  )
+})
+
+test('right after the handle form, the page says a lookup sends only the handle', () => {
+  render(<App />)
+  expect(screen.getByRole('textbox').closest('form')?.nextElementSibling?.textContent).toBe(
+    "A lookup sends only your handle, to the one site you pick. For Hacker News that's HN Search, run by Algolia.",
+  )
 })
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })

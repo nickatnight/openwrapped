@@ -188,9 +188,9 @@ const webpSize = (file: Buffer) => {
   throw new Error(`not a lossy WebP: ${format}`)
 }
 
-test('the home page hero shows three sample card images that ship with the site, at their real size', () => {
+test('the home page hero shows four sample card images that ship with the site, at their real size', () => {
   const images = [...parse(site.counted, 'index.html').querySelectorAll('figure img')]
-  expect(images).toHaveLength(3)
+  expect(images).toHaveLength(4)
   for (const img of images) {
     const file = readFileSync(join(site.counted, img.getAttribute('src') ?? ''))
     expect(webpSize(file)).toEqual([432, 768])
