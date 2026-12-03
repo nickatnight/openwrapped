@@ -480,6 +480,22 @@ main {
   color: var(--muted);
   font-weight: 600;
 }
+.sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s1) var(--s2);
+  margin-top: var(--s3);
+}
+.sample label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.sample select {
+  min-width: 12rem;
+}
 .chips ul,
 .chips li {
   display: inline;
@@ -1353,7 +1369,7 @@ main {
   font-weight: 700;
   font-size: var(--text-small);
 }
-.field select {
+:is(.field, .sample) select {
   width: 100%;
   padding: 0.65rem 2.5rem 0.65rem 0.9rem;
   border: 2px solid var(--line);

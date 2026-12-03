@@ -21,6 +21,7 @@ import {
   uberTripsCsv,
 } from '../vendors/fixtures'
 import { handleSources } from '../vendors/handles'
+import { sampleNames } from '../vendors/samples'
 import App from './App'
 import { Layout } from './Layout'
 
@@ -1419,4 +1420,23 @@ test('a profile name that looks like HTML shows as plain text', async () => {
   const picker = within(await sectionNamed('Netflix 2026')).getByRole('group', { name: 'Profile' })
   expect(within(picker).getByRole('radio', { name: '<b>x</b>' })).toBeTruthy()
   expect(picker.querySelector('b')).toBeNull()
+})
+
+test('See a sample wrap plays the picked service from bundled data, with no file and no network call', async () => {
+  const fetch = vi.fn(() => Promise.reject(new Error('unexpected network call')))
+  vi.stubGlobal('fetch', fetch)
+  render(<App />)
+  const service = screen.getByRole('combobox', { name: /no export yet\? try/i })
+  expect(
+    within(service)
+      .getAllByRole('option')
+      .map((o) => o.textContent)
+      .sort(),
+  ).toEqual([...sampleNames].sort())
+  fireEvent.change(service, { target: { value: 'Hacker News' } })
+  fireEvent.click(screen.getByRole('button', { name: 'See a sample wrap' }))
+  const section = await sectionNamed('Sample Hacker News 2026')
+  expect(await within(section).findByRole('button', { name: 'Export MP4' })).toBeTruthy()
+  expect(within(section).getAllByRole('article')[0]?.textContent).toMatch(/Stories.*42/)
+  expect(fetch).not.toHaveBeenCalled()
 })
