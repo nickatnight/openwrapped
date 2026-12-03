@@ -102,6 +102,9 @@ pass. This file explains how the repo and its checks work.
   end frame, and a 480x270 H.264 clip with its WebP poster. `node scripts/samples.mjs`, with `pnpm dev --port 5450`
   running, remakes them all in headless Chrome with the site's own renderer and encoder. Rerun it after any change to
   the cards or the samples. The H.264 output differs byte for byte between runs, so check out unchanged clips again.
+- Each guide clip runs from a second before the sample's first card to its second card (6 s for every service so far),
+  encoded at the rate that spends `guideClipBytes` (99 kB) on it, because `src/builtSite.test.ts` fails a clip of
+  100 kB or more. The encoder lands under the target: 87.8–98.2 kB at this rate.
 - `public/samples/hero.mp4` (with `hero.webp`, its poster) is the home hero's loop: the Netflix sample from its intro
   to its second card, 432x768, 11 s, held under 300 kB by a built-site test. The same script makes it.
 - Fonts are self-hosted, `font-display: swap`, latin only. Every page preloads Fredoka and DM Sans, because its text is

@@ -33,7 +33,8 @@ async function renderInPage({ wanted, guided, hero }) {
   const story = { width: 1080, height: 1920 }
   // Twice the widest the site shows a card, in CSS pixels.
   const cardFile = { width: 432, height: 768 }
-  const guideClip = { width: 480, height: 270, bitrate: 132_000 }
+  const guideClip = { width: 480, height: 270 }
+  const guideClipBytes = 99_000
   const heroBytes = 260_000
   const base64 = async (blob) => {
     const bytes = new Uint8Array(await blob.arrayBuffer())
@@ -98,12 +99,14 @@ async function renderInPage({ wanted, guided, hero }) {
     files[`${dir}/end.webp`] = await card(tall, times.at(-1).t)
 
     const from = times[1].t - 1
+    const to = times[2].t
     const small = await clip({
       ...guideClip,
       draw: createRenderer(scenes, { w: guideClip.width, h: guideClip.height }),
       from,
-      to: times[2].t,
+      to,
       posterAt: from,
+      bitrate: Math.round((guideClipBytes * 8) / (to - from)),
     })
     files[`${dir}/clip.webp`] = small.poster
     files[`${dir}/clip.mp4`] = small.video
