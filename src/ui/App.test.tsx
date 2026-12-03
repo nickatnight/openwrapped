@@ -130,7 +130,7 @@ test('a malformed Uber currency shows an error on that wrap and keeps the page',
     'section',
   )
   assert(uber)
-  expect(within(uber).getByRole('alert').textContent).toMatch(/^Couldn't parse this export: .*\$/)
+  expect(within(uber).getByRole('alert').textContent).toMatch(/^Couldn't read this export: .*\$/)
   expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
 })
 
@@ -1026,10 +1026,10 @@ test("the sentence under the headline says what the page does, and ends with the
   expect(lede.lastElementChild).toBe(pause)
 })
 
-test('right after the handle form, the page says a lookup sends only the handle', () => {
+test('right after the handle form, the page says a lookup sends only the handle and the year', () => {
   render(<App holds={holds()} />)
   expect(screen.getByRole('textbox').closest('form')?.nextElementSibling?.textContent).toBe(
-    "A lookup sends only your handle, to the one site you pick. For Hacker News that's HN Search, run by Algolia.",
+    "A lookup sends your handle and the year only to the site you pick. For Hacker News, that's HN Search, which Algolia runs.",
   )
 })
 
