@@ -1051,6 +1051,56 @@ test.each(formats)(
   },
 )
 
+test.each(formats)(
+  'in $name stat, top list and end card labels draw in upper case Fredoka 700 at 56 units',
+  (format) => {
+    const draw = createRenderer(scenes, format)
+    const labels = cardTimes(scenes).flatMap(({ t }) => {
+      const { ctx, drawn } = recordingCtx()
+      draw(ctx, t)
+      return drawn.filter((d) => d.text === 'HOURS WATCHED' || d.text === 'TOP SHOWS')
+    })
+    const unit = Math.min(format.w, format.h) / 1080
+    expect(labels.map((l) => l.text)).toEqual(['HOURS WATCHED', 'TOP SHOWS', 'HOURS WATCHED'])
+    for (const l of labels) expect(l.font).toBe(`700 ${56 * unit}px ${theme.fonts.display}`)
+  },
+)
+
+test.each(formats)(
+  'in $name every label stays a full 44-unit gap clear of the badge, card, list and lead around it',
+  (format) => {
+    const unit = Math.min(format.w, format.h) / 1080
+    for (const video of [share, statScenes, fiveShows, longList, counted, listed]) {
+      const draw = createRenderer(video, format)
+      const leadIns = video
+        .filter((scene) => scene.leadIn > 0)
+        .map((scene) => ({ scene, t: scene.start + scene.leadIn * 0.6 }))
+      for (const { scene, t } of [...cardTimes(video), ...leadIns]) {
+        const title =
+          scene.kind === 'outro' ? scene.stat?.title : scene.kind === 'intro' ? '' : scene.title
+        if (!title) continue
+        const label = title.toUpperCase()
+        const { ctx, calls } = recordingCtx()
+        draw(ctx, t)
+        const shapes = placed(calls).filter(({ what }) => what !== 'corner')
+        const box = bounds(defined(shapes.find(({ what }) => what === label)).points)
+        for (const other of shapes.filter(({ what }) => what !== label)) {
+          const o = bounds(other.points)
+          const clear = Math.max(
+            o.top - box.bottom,
+            box.top - o.bottom,
+            o.left - box.right,
+            box.left - o.right,
+          )
+          expect(clear, `"${other.what}" by ${label} at ${t.toFixed(1)} s`).toBeGreaterThanOrEqual(
+            44 * unit,
+          )
+        }
+      }
+    }
+  },
+)
+
 test('a longer lead shrinks from 112 px until it fits in 3 lines', () => {
   const leads = buildScenes('DoorDash', 2026, [
     {
