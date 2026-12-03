@@ -1,5 +1,5 @@
 import { year } from '../domain'
-import { MakeYourWrap, Section } from './HowTo'
+import { GuideHero, MakeYourWrap, Section } from './HowTo'
 import { unsupportedFile } from './useWraps'
 
 const file = <code>consumer_order_details.csv</code>
@@ -7,8 +7,12 @@ const file = <code>consumer_order_details.csv</code>
 export function HowToDoorDash() {
   return (
     <main className="doc">
-      <h1>Your DoorDash data.</h1>
-      <p className="lede">How to get your order history from DoorDash and turn it into a wrap.</p>
+      <GuideHero
+        title="Your DoorDash data."
+        lede="How to get your order history from DoorDash and turn it into a wrap."
+        card="top-restaurants"
+        alt="top restaurants, Pho Ha with 14 orders, Taqueria Sol with 9 and Golden Wok with 6"
+      />
 
       <Section heading="Request your data">
         <h3>On the web</h3>

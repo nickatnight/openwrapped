@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
 import type { ReactNode } from 'react'
-import { cleanup, render } from '@testing-library/react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { cleanup, render, screen, within } from '@testing-library/react'
+import { afterEach, assert, expect, test, vi } from 'vitest'
 
 import { FaqPage } from './FaqPage'
 import { HowToDoorDash } from './HowToDoorDash'
@@ -44,5 +44,39 @@ test.each<[string, () => ReactNode]>([
         .filter((code) => /^[.,;:!?)\]"”’]/.test(textAfter(code)))
         .map((code) => `${code.textContent}${textAfter(code).slice(0, 20)}`),
     ).toEqual([])
+  },
+)
+
+test.each<[string, () => ReactNode, string]>([
+  ['the DoorDash guide', () => <HowToDoorDash />, 'top-restaurants'],
+  ['the Hacker News guide', () => <HowToHackerNews />, 'stories'],
+  ['the Netflix guide', () => <HowToNetflix />, 'late-night-sessions'],
+  ['the Uber guide', () => <HowToUber />, 'rides-taken'],
+])(
+  '%s opens with a Make your wrap button and the example card its data becomes',
+  (_, page, card) => {
+    render(page())
+    const base = import.meta.env.BASE_URL
+    const buttons = screen.getAllByRole('link', { name: 'Make your wrap' })
+    expect(buttons.map((a) => a.getAttribute('href'))).toEqual([base, base])
+    const [first] = buttons
+    const firstSection = screen.getAllByRole('heading', { level: 2 })[0]
+    assert(first && firstSection)
+    expect(
+      first.compareDocumentPosition(firstSection) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    const image = screen.getByRole('img', { name: /^Example card: / })
+    expect(image.getAttribute('src')).toBe(`${base}samples/${card}.webp`)
+    expect(
+      image.compareDocumentPosition(firstSection) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect([image.getAttribute('width'), image.getAttribute('height')]).toEqual(['432', '768'])
+    expect(image.getAttribute('decoding')).toBe('async')
+    const closing = screen.getByRole('heading', {
+      level: 2,
+      name: 'Make your wrap',
+    }).nextElementSibling
+    assert(closing instanceof HTMLElement)
+    expect(within(closing).queryByRole('link', { name: 'home page' })).toBeNull()
   },
 )

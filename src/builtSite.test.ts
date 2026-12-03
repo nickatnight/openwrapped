@@ -188,12 +188,29 @@ const webpSize = (file: Buffer) => {
   throw new Error(`not a lossy WebP: ${format}`)
 }
 
-test('the home page hero shows three sample card images that ship with the site, at their real size', () => {
+test('the home page hero shows four sample card images that ship with the site, at their real size', () => {
   const images = [...parse(site.counted, 'index.html').querySelectorAll('figure img')]
-  expect(images).toHaveLength(3)
+  // The fan styles each slot by position, so the order matters as well as the files.
+  expect(images.map((i) => i.getAttribute('src'))).toEqual([
+    '/samples/rides-taken.webp',
+    '/samples/top-restaurants.webp',
+    '/samples/late-night-sessions.webp',
+    '/samples/stories.webp',
+  ])
   for (const img of images) {
     const file = readFileSync(join(site.counted, img.getAttribute('src') ?? ''))
     expect(webpSize(file)).toEqual([432, 768])
+    expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['432', '768'])
+  }
+})
+
+test.each(guides)('%s shows an example card that ships with the site, at its real size', (page) => {
+  const images = [...parse(site.counted, page).querySelectorAll('main img')]
+  expect(images).toHaveLength(1)
+  for (const img of images) {
+    expect(webpSize(readFileSync(join(site.counted, img.getAttribute('src') ?? '')))).toEqual([
+      432, 768,
+    ])
     expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['432', '768'])
   }
 })
@@ -236,6 +253,10 @@ const builtCss = (dir = site.counted) => {
 test("the built CSS is lowered for Vite's default browser targets, as before Astro", () => {
   // Lightning CSS lowers color-scheme (index.css :root) with this variable for Safari before 17.5; an 'esnext' build leaves it out.
   expect(builtCss()).toContain('--lightningcss-light:initial')
+})
+
+test('the built CSS draws every surface flat, with no gradients or shadows', () => {
+  expect(builtCss()).not.toMatch(/gradient\(|shadow/)
 })
 
 test('without scripts, the privacy page hides the box and says visits are not counted', () => {
