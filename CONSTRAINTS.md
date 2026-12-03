@@ -137,16 +137,16 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 ## Measured, not yet enforced
 
 Current numbers only; how they're measured is in [CLAUDE.md](CLAUDE.md#measuring-sizes), past values in git history.
-Last measured 2026-12-03: the test count in job 039; the index page JS, the page JS row, the CSS and the home page
-media in job 036; the samples chunk and the other page media in job 035, the VideoStudio chunk in job 032, the rest in
-job 026.
+Last measured 2026-12-03: the index page JS, the VideoStudio chunk and the `github` / `gitlab` / `hackernews` chunks in
+job 040; the test count in job 039; the page JS row, the CSS and the home page media in job 036; the samples chunk and
+the other page media in job 035, the rest in job 026.
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 86.554 kB chunks + 2.057 kB loader = 88.611 kB  | must not grow > 2 kB without a reason in the PR          |
-| Lazy `VideoStudio` chunk                | 68.304 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
+| Index page JS (with Umami ID)           | 86.640 kB chunks + 2.057 kB loader = 88.697 kB  | must not grow > 2 kB without a reason in the PR          |
+| Lazy `VideoStudio` chunk                | 68.325 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
-| Lazy `github` / `gitlab` / `hackernews` | 1.689 / 1.783 / 1.676 kB                        | —                                                        |
+| Lazy `github` / `gitlab` / `hackernews` | 1.741 / 1.828 / 1.722 kB                        | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.325 + 4.192 = 4.517 kB                        | —                                                        |
 | Lazy `samples` (See a sample wrap)      | 2.277 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.8 / 1.2 / 0.8 kB                              | 2 kB cap (Tests and build)                               |
