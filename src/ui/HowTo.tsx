@@ -5,10 +5,11 @@ import { formatStat, topLabel } from '../format'
 import { type SampleName, sampleSlides, slug } from '../vendors/samples'
 import { breakAfter } from './breakAfter'
 import { DocTitle } from './DocTitle'
+import { Loop, PauseLoops } from './Loop'
 
 const base = import.meta.env.BASE_URL
 
-const sample = (name: SampleName, file: string) => `${base}samples/${slug(name)}/${file}`
+export const sample = (name: SampleName, file: string) => `${base}samples/${slug(name)}/${file}`
 
 export function cardText(name: SampleName, title: string) {
   const slide = sampleSlides(name).find((s) => s.title === title)
@@ -41,25 +42,7 @@ export function WrapButton() {
 }
 
 export function Clip({ name }: { name: SampleName }) {
-  return (
-    <span className="clip" aria-hidden="true">
-      <video
-        autoPlay
-        muted
-        loop
-        playsInline
-        poster={sample(name, 'clip.webp')}
-        width={480}
-        height={270}
-      >
-        <source
-          media="(prefers-reduced-motion: no-preference)"
-          src={sample(name, 'clip.mp4')}
-          type="video/mp4"
-        />
-      </video>
-    </span>
-  )
+  return <Loop src={sample(name, 'clip.mp4')} poster={sample(name, 'clip.webp')} />
 }
 
 export function ClipOnDemand({ name }: { name: SampleName }) {
@@ -80,6 +63,9 @@ export function ClipOnDemand({ name }: { name: SampleName }) {
   )
 }
 
+export const endAlt = (name: SampleName) =>
+  `The last card of a sample ${name} wrap: ${endText(name)}`
+
 export function SampleCard({ name, file, alt }: { name: SampleName; file: string; alt: string }) {
   return (
     <img
@@ -94,13 +80,7 @@ export function SampleCard({ name, file, alt }: { name: SampleName; file: string
 }
 
 export function EndFrame({ name }: { name: SampleName }) {
-  return (
-    <SampleCard
-      name={name}
-      file="end"
-      alt={`The last card of a sample ${name} wrap: ${endText(name)}`}
-    />
-  )
+  return <SampleCard name={name} file="end" alt={endAlt(name)} />
 }
 
 export function GuideHero({
@@ -116,7 +96,10 @@ export function GuideHero({
     <div className="doc-hero">
       <DocTitle lines={title} slot={<Clip name={name} />} />
       <p className="lede">{lede}</p>
-      <WrapButton />
+      <div className="doc-hero-actions">
+        <WrapButton />
+        <PauseLoops />
+      </div>
     </div>
   )
 }

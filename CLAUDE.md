@@ -61,7 +61,8 @@ pass. This file explains how the repo and its checks work.
 - `noRestrictedImports` also flags type-only imports, so the "ui imports video only as types" rule lives in the GritQL
   plugin `no-static-video-in-ui.grit`.
 - Pages and layouts render at build time; the studio stays behind `import()` in `src/ui`.
-- The page scripts import only `src/analytics.ts` so FAQ, Privacy and the how-to guides stay small.
+- The page scripts (`src/count.ts`, `src/optOut.ts`, and `src/pause.ts`, the one pause control for every looping clip
+  under WCAG 2.2.2) import only `src/analytics.ts` so FAQ, Privacy and the how-to guides stay small.
 - The home page's `<App client:load />` is rendered at build time and hydrated. The island costs 3.7 kB over mounting
   from a bundled script (the inline loader, and 1.7 kB of chunks for the renderer and React split across more files).
 
@@ -75,7 +76,9 @@ pass. This file explains how the repo and its checks work.
   the first drop. `VideoStudio` imports the same `browser` chunk, so a lookup with no drop fetches it with the studio.
 - `samples` (`src/vendors/samples.ts`, the bundled sample wraps) loads behind `import()` in `src/ui/useWraps.ts` on the
   first See a sample wrap. It imports the `github`, `gitlab` and `hackernews` chunks statically, so the first sample of
-  any service fetches all three. `src/builtSite.test.ts` checks it stays out of the index page.
+  any service fetches all three. `src/builtSite.test.ts` checks it stays out of the index page. The home page's
+  showcase ("What your wrap holds") needs the slide titles and card names before that, so `holds()` in
+  `src/ui/holds.ts` makes them at build time and `src/pages/index.astro` passes them to the island as props.
 
 ## Measuring sizes
 
@@ -89,15 +92,13 @@ pass. This file explains how the repo and its checks work.
   attributes name, summed. Lazy images count though they load only near the viewport. A clip counts though it never
   loads under reduced motion; otherwise `autoplay` fetches all of it at page load, wherever it sits, so a clip goes
   only where it shows in the first screens. Privacy's clip, further down, has controls and `preload="none"` instead:
-  it counts, but loads only when played.
+  it counts, but loads only when played. The home showcase renders only the picked service's cards (Netflix's two at
+  first); another service's cards load when it is picked and are not counted.
 - When you change a measured number, update its row in CONSTRAINTS.md and give the delta and its cause in the PR, not
   in the file.
 
 ## Assets
 
-- Sample cards in `public/samples/` are 432x768 WebP frames from the video renderer. The home page's fan fetches the
-  four at the top level; remake them with the steps in the commit that added them. Being pictures, they download no
-  font.
 - `public/samples/<service>/` holds frames and clips of the sample wraps (`src/vendors/samples.ts`): 432x768 cards, the
   end frame, and a 480x270 H.264 clip with its WebP poster. `node scripts/samples.mjs`, with `pnpm dev --port 5450`
   running, remakes them all in headless Chrome with the site's own renderer and encoder. Rerun it after any change to
@@ -105,8 +106,14 @@ pass. This file explains how the repo and its checks work.
 - `scripts/samples.mjs` sets each guide clip's bitrate from a byte budget, `guideClipBytes`, because
   `src/builtSite.test.ts` fails a clip of 100 kB or more. The budget counts the whole file as video, so if a clip goes
   over, lower the budget, not the test.
-- `public/samples/hero.mp4` (with `hero.webp`, its poster) is the home hero's loop: the Netflix sample from its intro
-  to its second card, 432x768, 11 s, held under 300 kB by a built-site test. The same script makes it.
+- `public/samples/hero.mp4` (with `hero.webp`, its poster) is the loop in the home headline: the Netflix sample from
+  its intro to its first card's number, which it holds 1.5 s, 7.5 s in all. A built-site test keeps it under 300 kB
+  and at 480x270. It stops there because the second card's label and question can't share the band whole. The same
+  script makes it: 480x270 at its own 140 kbps (`heroBitrate`, not the guide clips' budget), cut from each 9:16 frame
+  to the 16:9 band, 40% of the way down, that the headline's slot shows. Being pictures and video, the samples
+  download no font.
+- The home showcase shows each service's first card and its end frame (GitHub and GitLab: their one card). The "What
+  you get" statement's pictures reuse `hero.webp` and Netflix's `end.webp`, so they add no bytes.
 - Fonts are self-hosted, `font-display: swap`, latin only. Every page preloads Fredoka and DM Sans, because its text is
   static HTML and would otherwise paint in the fallback and shift on swap. DM Mono (video chart axis labels, weight 500)
   has its `@font-face` on every page for the canvas, but downloads only when the studio draws or exports.

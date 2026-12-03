@@ -11,7 +11,7 @@ vi.mock('../vendors/samples', async () => {
 afterEach(cleanup)
 
 test('a sample that fails to load asks for a reload, and a second try clears the alert first', async () => {
-  render(<App />)
+  render(<App holds={[{ name: 'Netflix', slides: [], pictures: [] }]} />)
   const button = screen.getByRole('button', { name: 'See a sample wrap' })
   const message = "The sample couldn't load. Reload the page to try again."
   fireEvent.click(button)

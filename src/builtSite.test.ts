@@ -10,6 +10,7 @@ import { TEST_UMAMI_ID } from './builtSite.setup'
 import { cspFor } from './csp'
 import { staticImports } from './modulePreload'
 import { optOutIds } from './optOut'
+import { holds } from './ui/holds'
 import { vendors } from './vendors'
 import { handleSources } from './vendors/handles'
 
@@ -204,21 +205,27 @@ const webpSize = (file: Buffer) => {
   if (format === 'WEBPVP8 ') return [file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff]
   throw new Error(`not a lossy WebP: ${format}`)
 }
+// The video track's tkhd box ends with its width and height, each 16.16 fixed point.
+const mp4Size = (file: Buffer) => {
+  const at = file.indexOf('tkhd', 0, 'latin1')
+  if (at < 4) throw new Error('no tkhd box')
+  const end = at - 4 + file.readUInt32BE(at - 4)
+  return [file.readUInt32BE(end - 8) >>> 16, file.readUInt32BE(end - 4) >>> 16]
+}
 
-test('the home page hero shows four sample card images that ship with the site, at their real size', () => {
-  const images = [...parse(site.counted, 'index.html').querySelectorAll('figure img')]
-  // The fan styles each slot by position, so the order matters as well as the files.
-  expect(images.map((i) => i.getAttribute('src'))).toEqual([
-    '/samples/rides-taken.webp',
-    '/samples/top-restaurants.webp',
-    '/samples/late-night-sessions.webp',
-    '/samples/stories.webp',
-  ])
-  for (const img of images) {
-    const file = readFileSync(join(site.counted, img.getAttribute('src') ?? ''))
-    expect(webpSize(file)).toEqual([432, 768])
-    expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['432', '768'])
-  }
+test('the home headline plays the sample wrap loop, muted, poster first, and with no source under reduced motion', () => {
+  const h1 = parse(site.counted, 'index.html').querySelector('h1')
+  expect(h1?.textContent).toBe('Your 2026, wrapped.')
+  const video = h1?.querySelector('video')
+  expect(
+    ['autoplay', 'muted', 'loop', 'playsinline'].filter((a) => video?.hasAttribute(a)),
+  ).toEqual(['autoplay', 'muted', 'loop', 'playsinline'])
+  expect(video?.getAttribute('poster')).toBe('/samples/hero.webp')
+  expect([video?.getAttribute('width'), video?.getAttribute('height')]).toEqual(['480', '270'])
+  const sources = video?.querySelectorAll('source') ?? []
+  expect(sources).toHaveLength(1)
+  expect(sources[0]?.getAttribute('src')).toBe('/samples/hero.mp4')
+  expect(sources[0]?.getAttribute('media')).toBe('(prefers-reduced-motion: no-preference)')
 })
 
 test.each(guides)(
@@ -250,7 +257,7 @@ test.each(guides)('%s plays a clip of its sample wrap that ships with the site, 
   }
 })
 
-test.each(['faq/index.html', 'privacy/index.html', ...guides])(
+test.each(pages)(
   '%s names only sample pictures and clips that ship with the site, at their real size',
   (page) => {
     const main = parse(site.counted, page).querySelector('main')
@@ -270,7 +277,7 @@ test.each(['faq/index.html', 'privacy/index.html', ...guides])(
     for (const video of posters) {
       expect(
         webpSize(readFileSync(join(site.counted, video.getAttribute('poster') ?? ''))),
-      ).toEqual([480, 270])
+      ).toEqual([Number(video.getAttribute('width')), Number(video.getAttribute('height'))])
       for (const source of video.querySelectorAll('source')) {
         expect(
           readFileSync(join(site.counted, source.getAttribute('src') ?? '')).length,
@@ -280,10 +287,49 @@ test.each(['faq/index.html', 'privacy/index.html', ...guides])(
   },
 )
 
-test('the home hero loop ships for job 036 within its 300 kB budget, with a card-sized poster', () => {
-  expect(readFileSync(join(site.counted, 'samples/hero.mp4')).length).toBeLessThanOrEqual(300_000)
-  expect(webpSize(readFileSync(join(site.counted, 'samples/hero.webp')))).toEqual([432, 768])
+// Showcase cards other than Netflix's render only once picked, so the built page can't show them; check them on disk.
+test('every showcase picture on the home page ships with the site as a 432x768 card', () => {
+  const pictures = holds().flatMap((h) => h.pictures.map(([src]) => src))
+  expect(pictures.length).toBeGreaterThanOrEqual(holds().length)
+  for (const src of pictures)
+    expect(webpSize(readFileSync(join(site.counted, src)))).toEqual([432, 768])
 })
+
+test.each(pages)(
+  '%s gives its looping clips one pause control, with the script that drives it (WCAG 2.2.2)',
+  (file) => {
+    const doc = parse(site.counted, file)
+    const loops = doc.querySelectorAll('video[loop]')
+    const controls = [...doc.querySelectorAll('button[data-pauses-loops]')]
+    expect(controls.map((b) => b.textContent)).toEqual(
+      loops.length ? ['Pause the clipPlay the clip'] : [],
+    )
+    if (loops.length)
+      expect(
+        [...staticScripts(site.counted, file).values()].some(
+          (code) => code.includes('video[loop]') && code.includes('data-pauses-loops'),
+        ),
+      ).toBe(true)
+  },
+)
+
+test('the home hero loop ships within its 300 kB budget at 480x270, with a poster the size of the clip', () => {
+  const clip = readFileSync(join(site.counted, 'samples/hero.mp4'))
+  expect(clip.length).toBeLessThanOrEqual(300_000)
+  expect(mp4Size(clip)).toEqual([480, 270])
+  expect(webpSize(readFileSync(join(site.counted, 'samples/hero.webp')))).toEqual([480, 270])
+})
+
+test.each(['faq/index.html', 'privacy/index.html', ...guides])(
+  "%s sets Make your wrap in the hero's actions row, so the hero grid doesn't stretch it",
+  (file) => {
+    const hero = parse(site.counted, file).querySelector('.doc-hero')
+    expect(hero?.querySelector(':scope > .button')).toBeNull()
+    expect(hero?.querySelector(':scope > .doc-hero-actions > .button')?.textContent).toBe(
+      'Make your wrap',
+    )
+  },
+)
 
 test.each(['faq/index.html', 'privacy/index.html', ...guides])(
   '%s loads no React and under 2 kB of JS',

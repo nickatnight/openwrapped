@@ -10,6 +10,7 @@ import { ConnectSrc } from './ConnectSrc'
 import { DocTitle } from './DocTitle'
 import { GuideLinks } from './ExportGuide'
 import { Clip, cardText, EndFrame, SampleCard, Section, WrapButton } from './HowTo'
+import { PauseLoops } from './Loop'
 import { WhatLeaves } from './WhatLeaves'
 
 const base = import.meta.env.BASE_URL
@@ -43,7 +44,9 @@ const faq = (analyticsOn: boolean): Answer[] => [
     proof: (
       <figure className="proof">
         <Clip name="Netflix" />
-        <figcaption>A sample Netflix wrap, playing.</figcaption>
+        <figcaption>
+          A sample Netflix wrap, on a loop. <PauseLoops />
+        </figcaption>
       </figure>
     ),
     a: (
@@ -255,7 +258,9 @@ export function FaqPage() {
       <div className="doc-hero">
         <DocTitle lines={['Questions,', 'answered.']} />
         <p className="lede">What people ask before they drop a file in.</p>
-        <WrapButton />
+        <div className="doc-hero-actions">
+          <WrapButton />
+        </div>
       </div>
       {answers.filter((answer) => !answer.band).map(section)}
       <div className="band">{answers.filter((answer) => answer.band).map(section)}</div>

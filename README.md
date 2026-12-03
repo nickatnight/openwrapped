@@ -27,8 +27,12 @@ Each guide, Hacker News's included, plays a clip of a sample wrap in its title, 
 story's fields) as a table with the columns the wrap reads lit, and lets you pick a card to light the columns it comes
 from. The "Works with" list on the home page and the FAQ's list of services link to them.
 
-No export yet? On the home page, pick a service next to "No export yet? Try" and press See a sample wrap. The studio
-plays a wrap made from sample data bundled with the site, with no file and no network call.
+No export yet? Under "What your wrap holds" on the home page, pick a service to see the slides and cards its wrap
+holds, then press See a sample wrap. The studio plays a wrap made from sample data bundled with the site, with no file
+and no network call.
+
+The sample clips that loop on the home page, in the guides and in the FAQ have a Pause the clip control. Under reduced
+motion they don't play at all; each shows its poster frame instead.
 
 ## Privacy
 
@@ -55,9 +59,5 @@ The build counts page views only when `VITE_UMAMI_WEBSITE_ID` is set to an Umami
 
 ## Contributing
 
-To add a vendor, write a parser in `src/vendors/` whose `wrap()` returns `{ slides }` (Netflix also returns `profiles`, one wrap per person on a shared export; see `Vendor` in `src/domain.ts`), register it in `src/vendors/index.ts`, and add its name to the page description in `src/pages/index.astro`, which the layout in `src/layouts/Base.astro` uses for both the meta description and `og:description`. Add a fixture test like `src/vendors/doordash.test.ts`; shared fixtures live in `src/vendors/fixtures.ts`.
-A vendor that reads a file also needs a guide: set its `guide` to `how-to/<source>/`, add `src/pages/how-to/<source>.astro` and a component with its test like `src/ui/HowToDoorDash.tsx`. Then list the component in `src/ui/HowTo.test.tsx`. Every source also needs a sample in `src/vendors/samples.ts`, a
-seeded export or activity run through the source's own parser; See a sample wrap and the guide's pictures use it.
-Render its cards, end frame and clip into `public/samples/<source>/` with `node scripts/samples.mjs` while
-`pnpm dev --port 5450` runs (see Assets in [CLAUDE.md](CLAUDE.md)). A handle source in `src/vendors/handles.ts` can set `guide` the same way, as Hacker News does. `src/builtSite.test.ts` and `src/meta.test.ts` take their guide pages from `vendors` and `handleSources`, so they need no entry.
-The quality bar for every change is in [CONSTRAINTS.md](CONSTRAINTS.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add a source. The quality bar for every change is in
+[CONSTRAINTS.md](CONSTRAINTS.md).

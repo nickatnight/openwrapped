@@ -250,7 +250,9 @@ export function PrivacyPage() {
             ? 'Your files never leave your browser. The site counts page views, with no cookies.'
             : 'Your files never leave your browser, and nothing on this site tracks you.'}
         </p>
-        <WrapButton />
+        <div className="doc-hero-actions">
+          <WrapButton />
+        </div>
       </div>
       {before.map(part)}
       <div className="band">{lookups.map(part)}</div>

@@ -61,6 +61,25 @@ test('the footer links to the FAQ and the privacy page', () => {
   })
 })
 
+test('the footer closes with the facts, then the name, then its links and the copyright', () => {
+  render(
+    <Layout page="faq">
+      <main />
+    </Layout>,
+  )
+  const lines = [...screen.getByRole('contentinfo').querySelectorAll('p, nav')].map((el) =>
+    el.textContent?.slice(0, 24),
+  )
+  expect(lines).toEqual([
+    'Your files are read in t',
+    'Not affiliated with Spot',
+    'Open source under the MI',
+    'OpenWrapped',
+    'FAQPrivacy',
+    '© 2026 OpenWrapped',
+  ])
+})
+
 test('the footer carries one 2026 copyright line', () => {
   render(
     <Layout page="faq">

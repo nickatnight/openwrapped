@@ -46,9 +46,8 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
         </div>
       </header>
       {children}
-      <footer className="site-footer">
+      <footer className={page === 'home' ? 'site-footer home' : 'site-footer'}>
         <div>
-          <p className="footer-mark">OpenWrapped</p>
           <p>
             Your files are read in this browser tab and never leave your device.{' '}
             {analyticsOn()
@@ -60,11 +59,14 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
             AB.
           </p>
           <p>Open source under the MIT license.</p>
-          <nav aria-label="Footer" className="footer-links">
-            {link('faq', 'FAQ')}
-            {link('privacy', 'Privacy')}
-          </nav>
-          <p className="copyright">© 2026 OpenWrapped</p>
+          <p className="footer-mark">OpenWrapped</p>
+          <div className="footer-row">
+            <nav aria-label="Footer" className="footer-links">
+              {link('faq', 'FAQ')}
+              {link('privacy', 'Privacy')}
+            </nav>
+            <p className="copyright">© 2026 OpenWrapped</p>
+          </div>
         </div>
       </footer>
     </>

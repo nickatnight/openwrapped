@@ -1,0 +1,22 @@
+import { sampleNames, sampleSlides, slug } from '../vendors/samples'
+import { worksWith } from './ExportGuide'
+import { cardText, endAlt, sample } from './HowTo'
+
+export type Hold = { name: string; slides: string[]; pictures: [src: string, alt: string][] }
+
+// The home showcase's data, made at build time and passed to its island as props, so the samples stay lazy there.
+export function holds(): Hold[] {
+  return worksWith.flatMap(({ name: service, guide }) => {
+    const name = sampleNames.find((n) => n === service)
+    if (!name) return []
+    const slides = [...new Set(sampleSlides(name).map((s) => s.title))]
+    const first = slides[0] ?? ''
+    const card: [string, string] = [
+      sample(name, `${slug(first)}.webp`),
+      `The first card of a sample ${name} wrap: ${cardText(name, first)}`,
+    ]
+    return [
+      { name, slides, pictures: guide ? [card, [sample(name, 'end.webp'), endAlt(name)]] : [card] },
+    ]
+  })
+}

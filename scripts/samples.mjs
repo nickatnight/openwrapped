@@ -35,7 +35,7 @@ async function renderInPage({ wanted, guided, hero }) {
   const cardFile = { width: 432, height: 768 }
   const guideClip = { width: 480, height: 270 }
   const guideClipBytes = 99_000
-  const heroBytes = 260_000
+  const heroBitrate = 140_000
   const base64 = async (blob) => {
     const bytes = new Uint8Array(await blob.arrayBuffer())
     let s = ''
@@ -53,6 +53,18 @@ async function renderInPage({ wanted, guided, hero }) {
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(full, 0, 0, cardFile.width, cardFile.height)
     return webp(small)
+  }
+
+  // The home headline's 16:9 slot shows this band of a card, 40% of the way down: draw only that, at clip size.
+  const band = (draw) => {
+    const full = new OffscreenCanvas(story.width, story.height)
+    const h = (story.width * 9) / 16
+    const top = (story.height - h) * 0.4
+    return (ctx, t) => {
+      draw(full.getContext('2d'), t)
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(full, 0, top, story.width, h, 0, 0, ctx.canvas.width, ctx.canvas.height)
+    }
   }
 
   const clip = async ({ draw, width, height, from, to, posterAt, bitrate }) => {
@@ -111,15 +123,15 @@ async function renderInPage({ wanted, guided, hero }) {
     files[`${dir}/clip.webp`] = small.poster
     files[`${dir}/clip.mp4`] = small.video
     if (name !== hero) continue
-    const start = times[0].t - 1
-    const end = times[2].t
+    // End on the first card's number and hold it: the next card's label and question can't share the band whole.
+    const held = times[1].t
     const big = await clip({
-      ...cardFile,
-      draw: createRenderer(scenes, { w: cardFile.width, h: cardFile.height }),
-      from: start,
-      to: end,
-      posterAt: times[1].t,
-      bitrate: Math.round((heroBytes * 8) / (end - start)),
+      ...guideClip,
+      draw: band((ctx, t) => tall(ctx, Math.min(t, held))),
+      from: times[0].t - 1,
+      to: held + 1.5,
+      posterAt: held,
+      bitrate: heroBitrate,
     })
     files['hero.webp'] = big.poster
     files['hero.mp4'] = big.video
