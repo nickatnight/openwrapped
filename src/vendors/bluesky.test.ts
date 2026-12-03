@@ -343,6 +343,15 @@ const handled = <T extends { post: { author: object } }>(item: T, handle: string
   post: { ...item.post, author: { ...item.post.author, handle } },
 })
 
+test('a handle Bluesky serves in mixed case still matches the typed handle', async () => {
+  const { get } = pagedFeed([handled(bskyPost('2026-11-01T12:00:00.000Z'), 'Bsky.App')])
+  expect(summary(await fetchBluesky(handle('bsky.app'), 2026, get))[0]).toEqual([
+    'Posts',
+    1,
+    'and 0 replies',
+  ])
+})
+
 test('a feed whose author Bluesky shows as handle.invalid stops after one request with a message that says so', async () => {
   const { get, calls } = pagedFeed(
     [handled(bskyPost('2026-11-01T12:00:00.000Z'), 'handle.invalid')],
