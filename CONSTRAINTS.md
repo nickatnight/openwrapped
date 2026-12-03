@@ -142,7 +142,7 @@ Last measured 2026-12-03: the index page JS, the page JS row, the CSS, the home 
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 87.010 kB chunks + 2.057 kB loader = 89.067 kB  | must not grow > 2 kB without a reason in the PR          |
+| Index page JS (with Umami ID)           | 86.444 kB chunks + 2.057 kB loader = 88.501 kB  | must not grow > 2 kB without a reason in the PR          |
 | Lazy `VideoStudio` chunk                | 68.304 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
 | Lazy `github` / `gitlab` / `hackernews` | 1.689 / 1.783 / 1.676 kB                        | —                                                        |
@@ -150,13 +150,13 @@ Last measured 2026-12-03: the index page JS, the page JS row, the CSS, the home 
 | Lazy `samples` (See a sample wrap)      | 2.277 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.7 / 1.2 / 0.7 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
-| CSS                                     | 7.393 kB                                        | report in the PR when it changes                         |
+| CSS                                     | 7.348 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy page media                | 200.1 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
 | How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.8–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
 | Home hero loop (in the headline)        | 268.5 kB MP4 + 13.8 kB poster                   | 300 kB cap, `src/builtSite.test.ts`                      |
 | Home page media (loop, Netflix's cards) | 312.0 kB                                        | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
-| Test count                              | 772                                             | must not fall                                            |
+| Test count                              | 773                                             | must not fall                                            |
 
 ## Not enforced (and why)
 
