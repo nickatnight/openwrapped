@@ -628,7 +628,7 @@ main {
   white-space: pre-line;
 }
 
-@keyframes rise-in-view {
+@keyframes rise-from-dim {
   from {
     opacity: 0.3;
     translate: 0 24px;
@@ -1117,7 +1117,7 @@ a.wordmark:active {
   }
   @supports (animation-timeline: view()) {
     :is(.how > h2, .how > .lede, .steps li) {
-      animation: rise-in-view linear both;
+      animation: rise-from-dim linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;
     }
