@@ -31,7 +31,8 @@ test('the steps are an ordered list that names the source as the picker does and
   const steps = within(section('What to type')).getByRole('list')
   expect(steps.tagName).toBe('OL')
   expect(handleSources.map((s) => s.name)).toContain('Hacker News')
-  expect(steps.textContent).toContain('pick Hacker News')
+  // Point at the form by its own label, which reads true at every width.
+  expect(steps.textContent).toContain('pick Hacker News under "Or use your handle on"')
   expect(section('What to type').textContent).toMatch(/case-sensitive/)
   expect(section('What to type').textContent).toMatch(/no export/i)
 })

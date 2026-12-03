@@ -209,6 +209,11 @@ test('the example cards in the hero are not mistaken for a real wrap', () => {
   expect(screen.queryAllByRole('article')).toEqual([])
 })
 
+test('the handle form carries the label the FAQ and the Hacker News guide point to', () => {
+  render(<App />)
+  expect(screen.getByRole('group', { name: 'Or use your handle on' })).toBeTruthy()
+})
+
 test('the hero reads headline, example cards, drop zone, then the handle form', () => {
   render(<App />)
   const order = [
@@ -251,7 +256,7 @@ test('the header link leads to export steps for every supported service', () => 
     )
   const noExport = within(firstStep).getByText(/no export/)
   expect(noExport.textContent).toBe(
-    'GitHub, GitLab, and Hacker News need no export: type your handle under the drop zone.',
+    'GitHub, GitLab, and Hacker News need no export: type your handle up top.',
   )
   for (const { name } of handleSources) expect(noExport.textContent).toContain(name)
   expect(guide.textContent).toMatch(/lets you download the file when it's ready/)
@@ -801,7 +806,7 @@ test('typing while a lookup runs still shows the error it ends with', async () =
   expect((await screen.findByRole('alert')).textContent).toBe('No GitHub user named octocat.')
 })
 
-test('a file error shows directly under the drop zone', async () => {
+test('a file error shows directly below the drop zone', async () => {
   render(<App />)
   fireEvent.change(screen.getByLabelText(/drop export zips/i), {
     target: { files: [new File(['hello'], 'notes.txt')] },

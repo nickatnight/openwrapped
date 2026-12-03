@@ -15,6 +15,14 @@ afterEach(() => {
 const answerTo = (question: string) =>
   screen.getByRole('heading', { level: 2, name: question }).nextElementSibling as HTMLElement
 
+test('each handle answer points to the form by its label, not by where it sits', () => {
+  render(<FaqPage />)
+  for (const { name } of handleSources)
+    expect(answerTo(`How does the ${name} wrap work?`).textContent).toContain(
+      'under "Or use your handle on"',
+    )
+})
+
 test('the FAQ has one title and a heading for each question', () => {
   render(<FaqPage />)
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)

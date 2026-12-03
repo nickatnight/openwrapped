@@ -36,8 +36,7 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
             Follow the step-by-step guide for <GuideLinks sources={vendors} />.
           </p>
           <p>
-            <GuideLinks sources={handleSources} /> need no export: type your handle under the drop
-            zone.
+            <GuideLinks sources={handleSources} /> need no export: type your handle up top.
           </p>
         </li>
         <li>
