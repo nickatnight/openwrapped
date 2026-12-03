@@ -88,7 +88,8 @@ pass. This file explains how the repo and its checks work.
 - Page media is the bytes on disk (already compressed) of every distinct `/samples/` file a page's `src` and `poster`
   attributes name, summed. Lazy images count though they load only near the viewport. A clip counts though it never
   loads under reduced motion; otherwise `autoplay` fetches all of it at page load, wherever it sits, so a clip goes
-  only where it shows in the first screens. Privacy shows a still frame of the video for that reason.
+  only where it shows in the first screens. Privacy's clip, further down, has controls and `preload="none"` instead:
+  it counts, but loads only when played.
 - When you change a measured number, update its row in CONSTRAINTS.md and give the delta and its cause in the PR, not
   in the file.
 
