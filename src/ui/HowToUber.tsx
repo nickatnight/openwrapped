@@ -1,5 +1,5 @@
 import { year } from '../domain'
-import { MakeYourWrap, Section } from './HowTo'
+import { GuideHero, MakeYourWrap, Section } from './HowTo'
 import { unsupportedFile } from './useWraps'
 
 const rides = <code>rider_lifetime_trips-0.csv</code>
@@ -8,8 +8,12 @@ const eats = <code>eats_order_details-0.csv</code>
 export function HowToUber() {
   return (
     <main className="doc">
-      <h1>Your Uber data.</h1>
-      <p className="lede">How to get your rides and Uber Eats orders and turn them into a wrap.</p>
+      <GuideHero
+        title="Your Uber data."
+        lede="How to get your rides and Uber Eats orders and turn them into a wrap."
+        card="rides-taken"
+        alt="86 rides taken"
+      />
 
       <Section heading="Request your data">
         <h3>In the app</h3>

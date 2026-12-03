@@ -4,7 +4,7 @@ import { analyticsOn } from '../analytics'
 import { year } from '../domain'
 import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
-import { notAffiliatedWith, sourceNames, vendorNames } from '../vendors/names'
+import { notAffiliatedWith, vendorNames } from '../vendors/names'
 import { GuideLinks } from './ExportGuide'
 
 const base = import.meta.env.BASE_URL
@@ -25,16 +25,9 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   {
     q: 'Which services work?',
     a: (
-      <>
-        <p>These, for now:</p>
-        <div className="chips">
-          <ul>
-            {sourceNames.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
-        </div>
-      </>
+      <p>
+        These, for now: <GuideLinks sources={[...vendors, ...handleSources]} />.
+      </p>
     ),
   },
   {
@@ -52,9 +45,9 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     a: (
       <>
         <p>
-          Type your handle under the drop zone. Your browser asks GitHub's public API about your{' '}
-          {year}: commits, pull requests and issues. There's no sign-in and no token, so only public
-          activity counts.
+          Type your handle under "Or use your handle on". Your browser asks GitHub's public API
+          about your {year}: commits, pull requests and issues. There's no sign-in and no token, so
+          only public activity counts.
         </p>
         <p>
           Commits come from GitHub's commit search. It reads only the default branches of public
@@ -75,10 +68,11 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     a: (
       <>
         <p>
-          Pick GitLab under the drop zone and type your username. Your browser asks GitLab's public
-          API about your {year}: pushes, merge requests and issues you opened, and the names of the
-          projects you worked on. Only gitlab.com accounts work, not self-managed GitLab. There's no
-          sign-in and no token, so only public activity counts, and a private profile shows none.
+          Pick GitLab under "Or use your handle on" and type your username. Your browser asks
+          GitLab's public API about your {year}: pushes, merge requests and issues you opened, and
+          the names of the projects you worked on. Only gitlab.com accounts work, not self-managed
+          GitLab. There's no sign-in and no token, so only public activity counts, and a private
+          profile shows none.
         </p>
         <p>
           Commits are counted from your pushes, so the count holds every commit a push carried,
@@ -98,10 +92,10 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     a: (
       <>
         <p>
-          Pick Hacker News under the drop zone and type your username, with the same capitals as on
-          your profile. Your browser asks Hacker News Search, which Algolia runs for Hacker News,
-          for your stories and comments in {year}. There's no sign-in. It reads each story's title,
-          points and time, and only the time of each comment, never the text. The{' '}
+          Pick Hacker News under "Or use your handle on" and type your username, with the same
+          capitals as on your profile. Your browser asks Hacker News Search, which Algolia runs for
+          Hacker News, for your stories and comments in {year}. There's no sign-in. It reads each
+          story's title, points and time, and only the time of each comment, never the text. The{' '}
           <a href={`${base}how-to/hacker-news/`}>Hacker News guide</a> has the details.
         </p>
         <p>
@@ -122,12 +116,12 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     a: (
       <>
         <p>
-          Pick Bluesky under the drop zone and type your full handle, such as name.bsky.social or
-          your own domain. Your browser asks Bluesky's public AppView at public.api.bsky.app, which
-          Bluesky Social PBC runs, for your feed. There's no sign-in. It reads your public posts and
-          replies from {year}: their text, time, hashtags, likes and reposts. Reposts of other
-          people's posts are left out. The <a href={`${base}how-to/bluesky/`}>Bluesky guide</a> has
-          the details.
+          Pick Bluesky under "Or use your handle on" and type your full handle, such as
+          name.bsky.social or your own domain. Your browser asks Bluesky's public AppView at
+          public.api.bsky.app, which Bluesky Social PBC runs, for your feed. There's no sign-in. It
+          reads your public posts and replies from {year}: their text, time, hashtags, likes and
+          reposts. Reposts of other people's posts are left out. The{' '}
+          <a href={`${base}how-to/bluesky/`}>Bluesky guide</a> has the details.
         </p>
         <p>
           Likes and reposts are counted as of today. Bluesky can't be asked for one year, so the

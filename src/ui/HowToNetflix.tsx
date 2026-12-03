@@ -1,5 +1,5 @@
 import { year } from '../domain'
-import { MakeYourWrap, Section } from './HowTo'
+import { GuideHero, MakeYourWrap, Section } from './HowTo'
 import { unsupportedFile } from './useWraps'
 
 const file = <code>ViewingActivity.csv</code>
@@ -7,8 +7,12 @@ const file = <code>ViewingActivity.csv</code>
 export function HowToNetflix() {
   return (
     <main className="doc">
-      <h1>Your Netflix data.</h1>
-      <p className="lede">How to get your viewing history from Netflix and turn it into a wrap.</p>
+      <GuideHero
+        title="Your Netflix data."
+        lede="How to get your viewing history from Netflix and turn it into a wrap."
+        card="late-night-sessions"
+        alt="23 late-night sessions"
+      />
 
       <Section heading="Request your data">
         <ol>

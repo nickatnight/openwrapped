@@ -211,13 +211,13 @@ export function PrivacyPage() {
           ? 'Your files never leave your browser. The site counts page views, with no cookies.'
           : 'Your files never leave your browser, and nothing on this site tracks you.'}
       </p>
-      <p className="updated">Last updated 2 December 2026</p>
       {sections.map(({ heading, body }) => (
         <div key={heading} className="qa">
           <h2>{heading}</h2>
           <div>{body}</div>
         </div>
       ))}
+      <p className="updated">Last updated 2 December 2026</p>
     </main>
   )
 }

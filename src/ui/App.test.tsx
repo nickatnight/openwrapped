@@ -182,7 +182,7 @@ const guides = [
   ['Bluesky', 'how-to/bluesky/'],
 ]
 
-test('each works-with pill with a guide links to it, and the other handle sources stay plain text', () => {
+test('each works-with service with a guide links to it, and the other handle sources stay plain text', () => {
   render(<App />)
   const worksWith = screen.getByText('Works with').parentElement
   assert(worksWith)
@@ -215,6 +215,25 @@ test('the example cards in the hero are not mistaken for a real wrap', () => {
   expect(screen.queryAllByRole('article')).toEqual([])
 })
 
+test('the handle form carries the label the FAQ and the Hacker News guide point to', () => {
+  render(<App />)
+  expect(screen.getByRole('group', { name: 'Or use your handle on' })).toBeTruthy()
+})
+
+test('the hero reads headline, example cards, drop zone, then the handle form', () => {
+  render(<App />)
+  const order = [
+    screen.getByRole('heading', { level: 1 }),
+    screen.getByText(/example cards/i),
+    getDropZone(),
+    screen.getByRole('textbox'),
+  ]
+  order.reduce((before, el) => {
+    expect(before.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    return el
+  })
+})
+
 test('screen readers get the hero caption but none of the sample cards', () => {
   render(<App />)
   const figure = screen.getByText('Example cards. Yours come from your own data.').closest('figure')
@@ -243,7 +262,7 @@ test('the header link leads to export steps for every supported service', () => 
     )
   const noExport = within(firstStep).getByText(/no export/)
   expect(noExport.textContent).toBe(
-    'GitHub, GitLab, Hacker News, and Bluesky need no export: type your handle under the drop zone.',
+    'GitHub, GitLab, Hacker News, and Bluesky need no export: type your handle up top.',
   )
   for (const { name } of handleSources) expect(noExport.textContent).toContain(name)
   expect(guide.textContent).toMatch(/lets you download the file when it's ready/)
@@ -793,7 +812,7 @@ test('typing while a lookup runs still shows the error it ends with', async () =
   expect((await screen.findByRole('alert')).textContent).toBe('No GitHub user named octocat.')
 })
 
-test('a file error shows directly under the drop zone', async () => {
+test('a file error shows directly below the drop zone', async () => {
   render(<App />)
   fireEvent.change(screen.getByLabelText(/drop export zips/i), {
     target: { files: [new File(['hello'], 'notes.txt')] },
@@ -943,13 +962,18 @@ test('the page has no axe violations with a handle error and after a lookup', as
   expect(await violations()).toEqual([])
 })
 
-test('the home page says files stay in the browser and a lookup sends only the handle', () => {
+test('the sentence under the headline says files stay in the browser', () => {
   render(<App />)
-  expect(
-    screen.getByText(
-      "Files are read in your browser and never uploaded. A lookup sends only your handle, to the one site you pick. For Hacker News that's HN Search, run by Algolia.",
-    ),
-  ).toBeTruthy()
+  expect(screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent).toMatch(
+    /Files are read in your browser and never uploaded\.$/,
+  )
+})
+
+test('right after the handle form, the page says a lookup sends only the handle', () => {
+  render(<App />)
+  expect(screen.getByRole('textbox').closest('form')?.nextElementSibling?.textContent).toBe(
+    "A lookup sends only your handle, to the one site you pick. For Hacker News that's HN Search, run by Algolia.",
+  )
 })
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })

@@ -1,20 +1,22 @@
 import { year } from '../domain'
-import { Section } from './HowTo'
+import { GuideHero, Section } from './HowTo'
 
 const base = import.meta.env.BASE_URL
 
 export function HowToBluesky() {
   return (
     <main className="doc">
-      <h1>Your Bluesky year.</h1>
-      <p className="lede">
-        How to make a wrap of your Bluesky posts and replies, and what a lookup sends.
-      </p>
+      <GuideHero
+        title="Your Bluesky year."
+        lede="How to make a wrap of your Bluesky posts and replies, and what a lookup sends."
+        card="top-hashtags"
+        alt="top hashtags, #gardening in 24 posts, #sourdough in 17 and #birding in 11"
+      />
 
       <Section heading="What to type">
         <ol>
           <li>
-            On the <a href={base}>home page</a>, pick Bluesky under the drop zone.
+            On the <a href={base}>home page</a>, pick Bluesky under "Or use your handle on".
           </li>
           <li>
             Type your full handle, such as <code>name.bsky.social</code> or your own domain. It's

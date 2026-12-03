@@ -31,7 +31,8 @@ test('the steps are an ordered list that names the source as the picker does and
   const steps = within(section('What to type')).getByRole('list')
   expect(steps.tagName).toBe('OL')
   expect(handleSources.map((s) => s.name)).toContain('Hacker News')
-  expect(steps.textContent).toContain('pick Hacker News')
+  // Point at the form by its own label, which reads true at every width.
+  expect(steps.textContent).toContain('pick Hacker News under "Or use your handle on"')
   expect(section('What to type').textContent).toMatch(/case-sensitive/)
   expect(section('What to type').textContent).toMatch(/no export/i)
 })
@@ -75,12 +76,12 @@ test('troubleshooting covers an unknown user, an empty year and the lookup limit
   ])
 })
 
-test('the guide links to the home page and the privacy page', () => {
+test('the guide links to the privacy page and ends on the Make your wrap button', () => {
   render(<HowToHackerNews />)
   const links = within(section('Make your wrap')).getAllByRole('link')
   expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-    ['home page', base],
     ['privacy page', `${base}privacy/`],
+    ['Make your wrap', base],
   ])
 })
 

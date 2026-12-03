@@ -88,16 +88,16 @@ test('troubleshooting covers an unsupported file, an empty year and the currency
   )
 })
 
-test("the guide links to the home page, the privacy page and Uber's own instructions", () => {
+test("the guide links to the privacy page and Uber's own instructions, then the Make your wrap button", () => {
   render(<HowToUber />)
   const links = within(section('Make your wrap')).getAllByRole('link')
   expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-    ['home page', base],
     ['privacy page', `${base}privacy/`],
     [
       "Uber's own instructions",
       'https://help.uber.com/riders/article/whats-in-your-data-download?nodeId=3d476006-87a4-4404-ac1e-216825414e05',
     ],
+    ['Make your wrap', base],
   ])
 })
 
