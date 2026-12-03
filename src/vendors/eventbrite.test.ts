@@ -75,6 +75,7 @@ test('eventbrite shows its slides in order, each with a lead, and charts events 
   ])
   expect(s.filter((x) => !x.lead).map((x) => x.title)).toEqual([])
   const month = s.find((x) => x.title === 'Busiest month')
+  expect(month).toMatchObject({ funFact: true })
   expect(month?.kind === 'stat' && month.blocks?.map((b) => b.count)).toEqual([
     0, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0,
   ])
