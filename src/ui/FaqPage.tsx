@@ -6,7 +6,7 @@ import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
 import { notAffiliatedWith, vendorNames } from '../vendors/names'
 import type { SampleName } from '../vendors/samples'
-import { ConnectSrc } from './ConnectSrc'
+import { ConnectSrc, WhatLeaves } from './ConnectSrc'
 import { DocTitle } from './DocTitle'
 import { GuideLinks } from './ExportGuide'
 import { Clip, cardText, EndFrame, SampleCard, Section, WrapButton } from './HowTo'
@@ -25,10 +25,12 @@ function Card({ name, title, file }: { name: SampleName; title: string; file: st
   )
 }
 
+const uploads = 'Are my files uploaded anywhere?'
+
 const guided: SampleName[] = ['Netflix', 'Uber', 'DoorDash', 'Hacker News']
 
 /** The picture that answers a question, beside it. */
-const proofs: Record<string, ReactNode> = {
+const proofs = (counting: boolean): Record<string, ReactNode> => ({
   'What is OpenWrapped?': (
     <figure className="proof">
       <Clip name="Netflix" />
@@ -50,8 +52,13 @@ const proofs: Record<string, ReactNode> = {
     <Card name="GitLab" title="Commits pushed" file="commits-pushed" />
   ),
   'How does the Hacker News wrap work?': <Card name="Hacker News" title="Stories" file="stories" />,
-  'Are my files uploaded anywhere?': <ConnectSrc />,
-}
+  [uploads]: (
+    <figure className="proof leaves-proof">
+      <WhatLeaves counting={counting} />
+      <ConnectSrc />
+    </figure>
+  ),
+})
 
 const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   {
@@ -226,6 +233,7 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
 ]
 
 export function FaqPage() {
+  const counting = analyticsOn()
   return (
     <main className="doc">
       <div className="doc-hero">
@@ -233,8 +241,14 @@ export function FaqPage() {
         <p className="lede">What people ask before they drop a file in.</p>
         <WrapButton />
       </div>
-      {faq(analyticsOn()).map(({ q, a }) => (
-        <Section key={q} heading={q} proof={proofs[q]} shape="aside">
+      {faq(counting).map(({ q, a }) => (
+        // The uploads answer's proof is the picker beside the policy, too wide for the left third.
+        <Section
+          key={q}
+          heading={q}
+          proof={proofs(counting)[q]}
+          shape={q === uploads ? undefined : 'aside'}
+        >
           {a}
         </Section>
       ))}

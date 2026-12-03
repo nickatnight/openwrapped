@@ -239,3 +239,11 @@ test('the FAQ opens with a Make your wrap button before the first question', () 
     first && button.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy()
 })
+
+test('the uploads answer lets you pick what you do and see what leaves the tab, beside the page policy', () => {
+  render(<FaqPage />)
+  const proof = answerTo('Are my files uploaded anywhere?').nextElementSibling as HTMLElement
+  const picker = within(proof).getByRole('group', { name: 'Pick what you do on the site' })
+  expect(within(picker).getAllByRole('radio')).toHaveLength(5)
+  expect(within(proof).getByText(/the only servers it may talk to/)).toBeTruthy()
+})

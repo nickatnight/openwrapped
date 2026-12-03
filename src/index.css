@@ -1021,6 +1021,18 @@ main {
   translate: 0 -8px;
 }
 
+/* What leaves this tab beside the page's policy, on the grid of the section around it. */
+.leaves-proof {
+  display: grid;
+  gap: var(--s3) var(--s5);
+}
+@media (min-width: 900px) {
+  .leaves-proof {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+  }
+}
+
 .proof {
   grid-column: 1 / -1;
   min-width: 0;
