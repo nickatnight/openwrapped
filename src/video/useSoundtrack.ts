@@ -1,11 +1,72 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { playAudio } from './audio'
+import type { BeatReply, BeatRequest } from './soundtrack.worker'
 
-export function useSoundtrack(setError: (message: string) => void) {
+type Audio = { name: string; buffer: AudioBuffer }
+
+const defaultBeatName = 'Default beat'
+const canMakeBeat = () => typeof AudioBuffer === 'function' && typeof Worker === 'function'
+
+function useDefaultBeat(duration: number, wanted: boolean) {
+  const worker = useRef<Worker | null>(null)
+  const lastRequest = useRef(0)
+  const [beat, setBeat] = useState<{ duration: number; buffer: AudioBuffer } | null>(null)
+  const [failed, setFailed] = useState(false)
+  const buffer = beat?.duration === duration ? beat.buffer : null
+
+  useEffect(
+    () => () => {
+      worker.current?.terminate()
+      worker.current = null
+    },
+    [],
+  )
+
+  useEffect(() => {
+    if (!wanted || buffer || failed || !canMakeBeat()) return
+    worker.current ??= new Worker(new URL('./soundtrack.worker.ts', import.meta.url), {
+      type: 'module',
+    })
+    const w = worker.current
+    const id = ++lastRequest.current
+    const onReply = ({ data }: MessageEvent<BeatReply>) => {
+      if (data.id !== id) return
+      const [left, right] = data.channels
+      if (!left || !right) return setFailed(true)
+      const made = new AudioBuffer({
+        length: left.length,
+        numberOfChannels: 2,
+        sampleRate: data.sampleRate,
+      })
+      made.copyToChannel(left, 0)
+      made.copyToChannel(right, 1)
+      setBeat({ duration, buffer: made })
+    }
+    const onError = () => setFailed(true)
+    w.addEventListener('message', onReply)
+    w.addEventListener('error', onError)
+    w.postMessage({ id, duration } satisfies BeatRequest)
+    return () => {
+      w.removeEventListener('message', onReply)
+      w.removeEventListener('error', onError)
+    }
+  }, [duration, wanted, buffer, failed])
+
+  return { buffer, available: canMakeBeat() && !failed }
+}
+
+export function useSoundtrack(setError: (message: string) => void, duration: number) {
   const ctx = useRef<AudioContext | null>(null)
-  const [audio, setAudio] = useState<{ name: string; buffer: AudioBuffer } | null>(null)
-  const context = useCallback(() => (ctx.current ??= new AudioContext()), [])
+  const [picked, setPicked] = useState<Audio | 'default' | null>('default')
+  const beat = useDefaultBeat(duration, picked === 'default')
+  const selected = picked === 'default' ? (beat.available ? defaultBeatName : null) : picked?.name
+  const buffer = picked === 'default' ? beat.buffer : (picked?.buffer ?? null)
+  const context = useCallback(() => {
+    ctx.current ??= new AudioContext()
+    if (ctx.current.state === 'suspended') void ctx.current.resume()
+    return ctx.current
+  }, [])
 
   useEffect(
     () => () => {
@@ -19,7 +80,7 @@ export function useSoundtrack(setError: (message: string) => void) {
     if (!file) return
     setError('')
     try {
-      setAudio({
+      setPicked({
         name: file.name,
         buffer: await context().decodeAudioData(await file.arrayBuffer()),
       })
@@ -30,11 +91,22 @@ export function useSoundtrack(setError: (message: string) => void) {
 
   const play = useMemo(
     () =>
-      audio
-        ? (from: number, duration: number) => playAudio(context(), audio.buffer, from, duration)
+      buffer
+        ? (from: number, duration: number) => playAudio(context(), buffer, from, duration)
         : null,
-    [audio, context],
+    [buffer, context],
   )
 
-  return { audio, load, remove: () => setAudio(null), play }
+  const defaultBeatExportsSilent = picked === 'default' && typeof AudioEncoder === 'undefined'
+
+  return {
+    name: selected ?? null,
+    loading: picked === 'default' && beat.available && !beat.buffer,
+    exportAudio: defaultBeatExportsSilent ? null : buffer,
+    canPickDefault: beat.available && picked !== 'default',
+    load,
+    remove: () => setPicked(null),
+    pickDefault: () => setPicked('default'),
+    play,
+  }
 }

@@ -883,6 +883,7 @@ main {
 
 .controls {
   flex: 1 1 15rem;
+  min-width: 0;
   display: grid;
   gap: var(--s2);
   align-content: start;
@@ -912,10 +913,10 @@ main {
   appearance: none;
   cursor: pointer;
 }
-.field.file {
+.file {
   cursor: pointer;
 }
-.field.file:focus-within .button {
+.file:focus-within .button {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -924,6 +925,25 @@ main {
   flex-wrap: wrap;
   gap: var(--s1);
   margin-bottom: var(--s1);
+}
+.field .actions {
+  justify-self: stretch;
+  margin-bottom: 0;
+}
+.soundtrack {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.soundtrack legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+}
+.soundtrack-now {
+  margin: 0;
+  font-weight: 500;
 }
 
 .button {
@@ -947,14 +967,14 @@ main {
   border-color: var(--line);
 }
 .button:hover:not(:disabled, [aria-disabled='true']),
-.field.file:hover .button {
+.file:hover .button {
   transform: translateY(-2px);
 }
 .button:active:not(:disabled, [aria-disabled='true']) {
   transform: scale(0.97);
 }
 .button:disabled,
-.field.file:has(:disabled) {
+.file:has(:disabled) {
   opacity: 0.55;
   cursor: not-allowed;
 }
