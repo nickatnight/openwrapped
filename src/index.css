@@ -1104,9 +1104,13 @@ a.wordmark:active {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.hero-head, .hero-drop, .hero-actions) > *,
+  :is(.hero-drop, .hero-actions) > *,
   .sample figcaption {
     animation: rise 500ms var(--ease-out) backwards;
+  }
+  /* The headline and lede are the LCP candidates; Chrome skips paints at opacity 0. */
+  .hero-head > * {
+    animation: rise-from-dim 500ms var(--ease-out) backwards;
   }
   .sample figcaption {
     animation-delay: 400ms;
