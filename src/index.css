@@ -231,11 +231,13 @@ main {
 @media (min-width: 960px) {
   .hero {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto 1fr auto;
     grid-template-areas:
       'head sample'
-      'actions sample';
+      'actions sample'
+      'actions drop';
     row-gap: var(--s4);
+    align-items: start;
   }
   .hero-head {
     grid-area: head;
@@ -243,16 +245,23 @@ main {
   .hero .sample {
     grid-area: sample;
   }
+  .hero-drop {
+    grid-area: drop;
+  }
   .hero-actions {
     grid-area: actions;
   }
 }
 .hero-head,
+.hero-drop,
 .hero-actions {
   max-width: 620px;
 }
 .hero-head > :last-child {
   margin-bottom: 0;
+}
+.hero-actions > :first-child {
+  margin-top: 0;
 }
 .hero h1 {
   margin: 0 0 var(--s3);
@@ -731,12 +740,12 @@ main {
 }
 .guide-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(30%, 9rem);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    'title title'
-    'lede lede'
-    'action card';
-  column-gap: var(--s3);
+    'title'
+    'lede'
+    'action'
+    'card';
   align-items: start;
   padding-bottom: var(--s4);
 }
@@ -753,7 +762,8 @@ main {
 .guide-hero img {
   grid-area: card;
   justify-self: center;
-  width: 100%;
+  width: min(60%, 216px);
+  margin-top: var(--s4);
   height: auto;
   border-radius: 8% / calc(8% * 9 / 16);
   rotate: 3deg;
@@ -767,6 +777,11 @@ main {
       'lede card'
       'action card';
     column-gap: var(--s5);
+  }
+  /* Narrower than the column by the 3deg tilt's overhang, so the corner stays out of the gutter. */
+  .guide-hero img {
+    width: calc(100% - 16px);
+    margin-top: 0;
   }
 }
 @media (min-width: 900px) {
@@ -1089,7 +1104,7 @@ a.wordmark:active {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.hero-head, .hero-actions) > *,
+  :is(.hero-head, .hero-drop, .hero-actions) > *,
   .sample figcaption {
     animation: rise 500ms var(--ease-out) backwards;
   }
@@ -1099,16 +1114,16 @@ a.wordmark:active {
   .hero-head > :nth-child(2) {
     animation-delay: 70ms;
   }
-  .hero-actions > :nth-child(1) {
+  .hero-drop > * {
     animation-delay: 140ms;
   }
-  .hero-actions > :nth-child(2) {
+  .hero-actions > :nth-child(1) {
     animation-delay: 210ms;
   }
-  .hero-actions > :nth-child(3) {
+  .hero-actions > :nth-child(2) {
     animation-delay: 280ms;
   }
-  .hero-actions > :nth-child(n + 4) {
+  .hero-actions > :nth-child(n + 3) {
     animation-delay: 350ms;
   }
   @supports (animation-timeline: view()) {
@@ -1128,6 +1143,14 @@ a.wordmark:active {
     .steps li:nth-child(3) {
       animation-range: entry 30% entry 100%;
     }
+  }
+}
+
+@media print {
+  .how > h2,
+  .how > .lede,
+  .steps li {
+    animation: none;
   }
 }
 

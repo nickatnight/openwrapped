@@ -41,13 +41,15 @@ export default function App() {
           </p>
         </div>
         <SampleStack />
-        <div className="hero-actions">
+        <div className="hero-drop">
           <DropZone busy={busy} onFiles={addFiles} />
           {fileError && (
             <p role="alert" className="callout callout-error">
               {fileError}
             </p>
           )}
+        </div>
+        <div className="hero-actions">
           <HandleForm busy={lookingUp} lookupError={lookupError} onLookup={addHandle} />
           <p className="privacy">
             A lookup sends only your handle, to the one site you pick. For Hacker News that's HN
