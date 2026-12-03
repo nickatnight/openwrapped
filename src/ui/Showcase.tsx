@@ -62,9 +62,10 @@ export function Showcase({
         )}
         <div className="holds-play">
           <p>
-            Busiest day shows once one day has three of what the service counts, like three Netflix
-            sessions, and Longest streak once three days run in a row. See one played from a sample
-            export, with no file.
+            Your wrap gets a Busiest day slide if you watched, rode, ordered, committed, pushed or
+            posted at least three times in one day. It gets a Longest streak slide if you did it on
+            three days in a row. Want to see one first? Pick a service and see a sample wrap. You
+            don't need a file.
           </p>
           <button type="submit" className="button primary">
             See a sample wrap
