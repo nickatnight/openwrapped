@@ -142,18 +142,18 @@ the VideoStudio chunk in job 032, the rest in job 026.
 
 | What                                    | Size                                                  | Direction                                                |
 | --------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 85.043 kB chunks + 2.057 kB loader = 87.100 kB        | must not grow > 2 kB without a reason in the PR          |
+| Index page JS (with Umami ID)           | 85.037 kB chunks + 2.057 kB loader = 87.094 kB        | must not grow > 2 kB without a reason in the PR          |
 | Lazy `VideoStudio` chunk                | 68.304 kB, plus 0.7 kB `fonts`                        | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                              | report in the PR when it changes                         |
 | Lazy `github` / `gitlab` / `hackernews` | 1.689 / 1.783 / 1.676 kB                              | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.325 + 4.192 = 4.517 kB                              | —                                                        |
 | FAQ / privacy / each how-to page JS     | 0.5 / 1.0 / 0.5 kB                                    | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on               | outside the 2 kB rule (owner's choice)                   |
-| CSS                                     | 5.442 kB                                              | report in the PR when it changes                         |
+| CSS                                     | 5.509 kB                                              | report in the PR when it changes                         |
 | Sample cards (`public/samples/`)        | 10.6 + 14.7 + 12.5 + 12.0 = 49.8 kB WebP              | report in the PR when they change                        |
 | How-to page image (one sample card)     | DoorDash 14.7 / HN 12.0 / Netflix 12.5 / Uber 10.6 kB | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                           | no remote fonts; another family needs a reason in the PR |
-| Test count                              | 679                                                   | must not fall                                            |
+| Test count                              | 680                                                   | must not fall                                            |
 
 ## Not enforced (and why)
 
