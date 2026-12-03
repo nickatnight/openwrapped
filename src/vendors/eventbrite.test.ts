@@ -47,6 +47,7 @@ test('eventbrite counts each event once and sums every order of the year', () =>
   expect(s.find((x) => x.title === 'Events')).toMatchObject({ detail: '1 free' })
   expect(headline(s, 'Spent on tickets')).toContain('147.65')
   expect(s.find((x) => x.title === 'Spent on tickets')).toMatchObject({
+    format: { style: 'currency', currency: 'USD' },
     detail: 'Order totals, fees included',
   })
   expect(headline(s, 'Top venues')).toBe('Harbor Hall')
@@ -91,9 +92,41 @@ test('eventbrite decodes HTML entities in event, venue and organizer names', () 
   ])
   expect(headline(s, 'Top venues')).toBe('Pier №9')
   expect(headline(s, 'Top organizers')).toBe(`Q&A "Live" '26`)
+  const sameShow = wrap([
+    order('Salt &amp; Smoke', '2026-06-02 19:00:00', '1.00'),
+    order('Salt & Smoke', '2026-06-02 19:00:00', '1.00'),
+  ])
+  expect(headline(sameShow, 'Events')).toBe('1')
   const left = 'Fish &chips; &#xFFFFFFF; &#xD800; &constructor; &toString;'
   const unknown = wrap([order('A', '2026-06-02 19:00:00', '1.00', left)])
   expect(headline(unknown, 'Top venues')).toBe(left)
+})
+
+test('a show is its name and start time: a matinee and an evening show, or two shows at one time, are separate events', () => {
+  const s = wrap([
+    order('Paper Moons', '2026-05-09 14:00:00', '20.00', 'Harbor Hall'),
+    order('Paper Moons', '2026-05-09 20:00:00', '20.00', 'Harbor Hall'),
+    order('Lumen Live', '2026-05-16 20:00:00', '30.00', 'Pier 9 Warehouse'),
+    order('Night Ferry Live', '2026-05-16 20:00:00', '30.00', 'Old Town Square'),
+  ])
+  expect(headline(s, 'Events')).toBe('4')
+  expect(s.find((x) => x.title === 'Top venues')).toMatchObject({
+    items: [
+      { label: 'Harbor Hall', count: 2 },
+      { label: 'Pier 9 Warehouse', count: 1 },
+      { label: 'Old Town Square', count: 1 },
+    ],
+  })
+})
+
+test.each([
+  ['free order first', ['0.00', '12.00']],
+  ['paid order first', ['12.00', '0.00']],
+])('a show with one free and one paid order is a paid event, %s', (_, totals) => {
+  const s = wrap(totals.map((gross) => order('Lantern Walk', '2026-03-21 18:30:00', gross)))
+  expect(s.find((x) => x.title === 'Events')).toMatchObject({ value: 1 })
+  expect(s.find((x) => x.title === 'Events')).not.toHaveProperty('detail')
+  expect(headline(s, 'Spent on tickets')).toContain('12.00')
 })
 
 test('a year of free tickets leaves out the spending card and says every event was free', () => {

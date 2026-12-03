@@ -61,6 +61,24 @@ test('the services answer names every supported service in a sentence and links 
   ])
 })
 
+test('the services answer shows the last card of each guided sample, Eventbrite included, and names them', () => {
+  render(<FaqPage />)
+  const figure = answerTo('Which services work?').nextElementSibling as HTMLElement
+  const base = import.meta.env.BASE_URL
+  expect(
+    within(figure)
+      .getAllByRole('img')
+      .map((img) => img.getAttribute('src')),
+  ).toEqual(
+    ['netflix', 'uber', 'doordash', 'eventbrite', 'hacker-news'].map(
+      (dir) => `${base}samples/${dir}/end.webp`,
+    ),
+  )
+  expect(figure.querySelector('figcaption')?.textContent).toBe(
+    'The last cards of sample Netflix, Uber, DoorDash, Eventbrite and Hacker News wraps.',
+  )
+})
+
 test('the FAQ points to each guide and to the privacy page, and says every handle source needs no export', () => {
   render(<FaqPage />)
   const base = import.meta.env.BASE_URL
