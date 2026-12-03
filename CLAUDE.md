@@ -104,11 +104,10 @@ pass. This file explains how the repo and its checks work.
   running, remakes them all in headless Chrome with the site's own renderer and encoder. Rerun it after any change to
   the cards or the samples. The H.264 output differs byte for byte between runs, so check out unchanged clips again.
 - `public/samples/hero.mp4` (with `hero.webp`, its poster) is the loop in the home headline: the Netflix sample from
-  its intro to its first card's number, held 1.5 s, 7.5 s in all, held under 300 kB and to 480x270 by a built-site
-  test. It stops there because the second card's label and question can't share the band whole. The same script
-  makes it: 480x270 at
-  the guide clips' 140 kbps, cut from each 9:16 frame to the 16:9 band, 40% of the way down, that the headline's slot
-  shows. Being pictures and video, the samples download no font.
+  its intro to its first card's number, which it holds 1.5 s, 7.5 s in all. A built-site test keeps it under 300 kB
+  and at 480x270. It stops there because the second card's label and question can't share the band whole. The same
+  script makes it: 480x270 at the guide clips' 140 kbps, cut from each 9:16 frame to the 16:9 band, 40% of the way
+  down, that the headline's slot shows. Being pictures and video, the samples download no font.
 - The home showcase shows each service's first card and its end frame (GitHub and GitLab: their one card). The "What
   you get" statement's pictures reuse `hero.webp` and Netflix's `end.webp`, so they add no bytes.
 - Fonts are self-hosted, `font-display: swap`, latin only. Every page preloads Fredoka and DM Sans, because its text is
