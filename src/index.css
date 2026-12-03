@@ -741,10 +741,12 @@ main {
   padding-block: var(--s4) 0;
 }
 .lines .line {
+  --ascender-room: 0.1em;
+  --descender-room: 0.12em;
   display: block;
   overflow: clip;
-  padding-block: 0.1em 0.12em;
-  margin-block: -0.1em -0.12em;
+  padding-block: var(--ascender-room) var(--descender-room);
+  margin-block: calc(-1 * var(--ascender-room)) calc(-1 * var(--descender-room));
 }
 .lines .line > span {
   display: block;
