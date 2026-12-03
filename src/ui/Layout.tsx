@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { analyticsOn } from '../analytics'
-import { sourceNames } from '../vendors/names'
+import { notAffiliatedWith } from '../vendors/names'
 
 const base = import.meta.env.BASE_URL
 
@@ -56,8 +56,8 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
               : 'No accounts, no cookies, no tracking.'}
           </p>
           <p>
-            Not affiliated with{' '}
-            {new Intl.ListFormat('en', { type: 'disjunction' }).format(sourceNames)}.
+            Not affiliated with {notAffiliatedWith}. Wrapped® is a registered trademark of Spotify
+            AB.
           </p>
           <p>Open source under the MIT license.</p>
           <nav aria-label="Footer" className="footer-links">

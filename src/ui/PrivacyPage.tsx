@@ -3,10 +3,9 @@ import type { ReactNode } from 'react'
 import { analyticsOn } from '../analytics'
 import { year } from '../domain'
 import { optOutIds, optOutStatus } from '../optOut'
-import { sourceNames } from '../vendors/names'
+import { notAffiliatedWith } from '../vendors/names'
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
-const or = new Intl.ListFormat('en', { type: 'disjunction' }).format(sourceNames)
 
 function OptOut() {
   return (
@@ -95,8 +94,9 @@ export function PrivacyPage() {
       heading: 'Who runs OpenWrapped',
       body: (
         <p>
-          OpenWrapped is an independent open-source project, not affiliated with {or}. Questions
-          about this page or your data go to {email}.
+          OpenWrapped is an independent open-source project, not affiliated with {notAffiliatedWith}
+          . Wrapped® is a registered trademark of Spotify AB. Questions about this page or your data
+          go to {email}.
         </p>
       ),
     },
