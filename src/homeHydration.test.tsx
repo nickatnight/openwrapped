@@ -19,6 +19,10 @@ test('the built home page hydrates its pre-rendered app without a mismatch or ax
   for (const video of document.querySelectorAll('video')) video.muted = video.hasAttribute('muted')
   const island = document.querySelector('astro-island[client="load"]')
   assert(island instanceof HTMLElement)
+  const props = island.getAttribute('props') ?? ''
+  for (const hold of holds())
+    for (const text of [hold.name, ...hold.slides, ...hold.pictures.flat()])
+      expect(props).toContain(JSON.stringify(text))
   const heading = screen.getByRole('heading', { level: 1 })
   expect(await violations()).toEqual([])
   Element.prototype.scrollIntoView = () => {}

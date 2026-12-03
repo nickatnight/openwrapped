@@ -40,6 +40,23 @@ test('the showcase offers every sample wrap, in the Works with order, with Netfl
   expect(radios.filter((r) => r.checked).map((r) => r.value)).toEqual(['Netflix'])
 })
 
+test("the Netflix slides in the showcase read in the wrap's order, each once", () => {
+  showcase('Netflix')
+  const list = screen.getByRole('list', { name: 'The slides of a Netflix wrap' })
+  expect(
+    within(list)
+      .getAllByRole('listitem')
+      .map((li) => li.textContent),
+  ).toEqual([
+    'Hours watched',
+    'Top shows',
+    'Late-night sessions',
+    'Favorite device',
+    'Busiest day',
+    'Longest streak',
+  ])
+})
+
 test.each(sampleNames)(
   'the %s slides in the showcase are the ones its sample wrap makes, in order, each once',
   (name) => {

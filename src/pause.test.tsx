@@ -1,15 +1,21 @@
 // @vitest-environment jsdom
+
+import { renderToStaticMarkup } from 'react-dom/server'
 import { screen } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 
 import { wirePause } from './pause'
+import { Loop, PauseLoops } from './ui/Loop'
 
 test('the pause control stops every looping clip on the page, then plays them again', () => {
-  document.body.innerHTML = `
-    <video loop></video>
-    <video loop></video>
-    <video controls></video>
-    <button type="button" class="pause" data-pauses-loops><span>Pause the clip</span><span hidden>Play the clip</span></button>`
+  const loop = <Loop src="/a.mp4" poster="/a.webp" width={432} height={768} />
+  document.body.innerHTML = `${renderToStaticMarkup(
+    <>
+      {loop}
+      {loop}
+      <PauseLoops />
+    </>,
+  )}<video controls></video>`
   const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
   const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
   wirePause(document)

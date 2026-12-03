@@ -10,6 +10,7 @@ import { TEST_UMAMI_ID } from './builtSite.setup'
 import { cspFor } from './csp'
 import { staticImports } from './modulePreload'
 import { optOutIds } from './optOut'
+import { holds } from './ui/HowTo'
 import { vendors } from './vendors'
 import { handleSources } from './vendors/handles'
 
@@ -249,7 +250,7 @@ test.each(guides)('%s plays a clip of its sample wrap that ships with the site, 
   }
 })
 
-test.each(['faq/index.html', 'privacy/index.html', ...guides])(
+test.each(pages)(
   '%s names only sample pictures and clips that ship with the site, at their real size',
   (page) => {
     const main = parse(site.counted, page).querySelector('main')
@@ -269,7 +270,7 @@ test.each(['faq/index.html', 'privacy/index.html', ...guides])(
     for (const video of posters) {
       expect(
         webpSize(readFileSync(join(site.counted, video.getAttribute('poster') ?? ''))),
-      ).toEqual([480, 270])
+      ).toEqual([Number(video.getAttribute('width')), Number(video.getAttribute('height'))])
       for (const source of video.querySelectorAll('source')) {
         expect(
           readFileSync(join(site.counted, source.getAttribute('src') ?? '')).length,
@@ -278,6 +279,14 @@ test.each(['faq/index.html', 'privacy/index.html', ...guides])(
     }
   },
 )
+
+// Five services' showcase cards render only once picked, so the built page can't show them; check them on disk.
+test('every showcase picture on the home page ships with the site as a 432x768 card', () => {
+  const pictures = holds().flatMap((h) => h.pictures.map(([src]) => src))
+  expect(pictures.length).toBeGreaterThanOrEqual(holds().length)
+  for (const src of pictures)
+    expect(webpSize(readFileSync(join(site.counted, src)))).toEqual([432, 768])
+})
 
 test.each(pages)(
   '%s gives its looping clips one pause control, with the script that drives it (WCAG 2.2.2)',
@@ -290,8 +299,8 @@ test.each(pages)(
     )
     if (loops.length)
       expect(
-        [...staticScripts(site.counted, file).values()].some((code) =>
-          code.includes('video[loop]'),
+        [...staticScripts(site.counted, file).values()].some(
+          (code) => code.includes('video[loop]') && code.includes('data-pauses-loops'),
         ),
       ).toBe(true)
   },
