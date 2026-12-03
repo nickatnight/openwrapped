@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { analyticsOn } from '../analytics'
 import { year } from '../domain'
@@ -25,18 +25,19 @@ function Card({ name, title, file }: { name: SampleName; title: string; file: st
   )
 }
 
-const uploads = 'Are my files uploaded anywhere?'
-
 const guided: SampleName[] = ['Netflix', 'Uber', 'DoorDash', 'Hacker News']
 
-const proofs = (counting: boolean): Record<string, ReactNode> => ({
-  'What is OpenWrapped?': (
+type Proof = { proof?: ReactNode; shape: ComponentProps<typeof Section>['shape'] }
+const beside = (proof: ReactNode): Proof => ({ proof, shape: 'aside' })
+
+const proofs = (counting: boolean): Record<string, Proof> => ({
+  'What is OpenWrapped?': beside(
     <figure className="proof">
       <Clip name="Netflix" />
       <figcaption>A sample Netflix wrap, playing.</figcaption>
-    </figure>
+    </figure>,
   ),
-  'Which services work?': (
+  'Which services work?': beside(
     <figure className="proof ends">
       {guided.map((name) => (
         <EndFrame key={name} name={name} />
@@ -44,19 +45,24 @@ const proofs = (counting: boolean): Record<string, ReactNode> => ({
       <figcaption>
         The last cards of sample Netflix, Uber, DoorDash and Hacker News wraps.
       </figcaption>
-    </figure>
+    </figure>,
   ),
-  'How does the GitHub wrap work?': <Card name="GitHub" title="Commits" file="commits" />,
-  'How does the GitLab wrap work?': (
-    <Card name="GitLab" title="Commits pushed" file="commits-pushed" />
+  'How does the GitHub wrap work?': beside(<Card name="GitHub" title="Commits" file="commits" />),
+  'How does the GitLab wrap work?': beside(
+    <Card name="GitLab" title="Commits pushed" file="commits-pushed" />,
   ),
-  'How does the Hacker News wrap work?': <Card name="Hacker News" title="Stories" file="stories" />,
-  [uploads]: (
-    <figure className="proof leaves-proof">
-      <WhatLeaves counting={counting} />
-      <ConnectSrc />
-    </figure>
+  'How does the Hacker News wrap work?': beside(
+    <Card name="Hacker News" title="Stories" file="stories" />,
   ),
+  'Are my files uploaded anywhere?': {
+    proof: (
+      <figure className="proof leaves-proof">
+        <WhatLeaves counting={counting} />
+        <ConnectSrc />
+      </figure>
+    ),
+    shape: undefined,
+  },
 })
 
 const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
@@ -240,16 +246,14 @@ export function FaqPage() {
         <p className="lede">What people ask before they drop a file in.</p>
         <WrapButton />
       </div>
-      {faq(counting).map(({ q, a }) => (
-        <Section
-          key={q}
-          heading={q}
-          proof={proofs(counting)[q]}
-          shape={q === uploads ? undefined : 'aside'}
-        >
-          {a}
-        </Section>
-      ))}
+      {faq(counting).map(({ q, a }) => {
+        const { proof, shape } = proofs(counting)[q] ?? beside(undefined)
+        return (
+          <Section key={q} heading={q} proof={proof} shape={shape}>
+            {a}
+          </Section>
+        )
+      })}
     </main>
   )
 }
