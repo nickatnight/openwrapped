@@ -189,6 +189,8 @@ function eventbriteSample() {
   const kinds = ['Live', 'Late Show', 'Album Night', 'Supper Club']
   const orders = times(random, venues.length, { lateNight: 0, busiestMonth: 8 }).flatMap(
     (at, i) => {
+      const free = i % 6 === 0
+      const boughtAFriendsTicket = i % 8 === 3
       const order = {
         event_data: {
           event_name: `${pick(random, shows)} ${pick(random, kinds)}`,
@@ -197,9 +199,9 @@ function eventbriteSample() {
           start_date: localStamp(at),
           end_date: localStamp(at),
         },
-        gross: i % 6 === 0 ? '0.00' : money(random, 12, 55),
+        gross: free ? '0.00' : money(random, 12, 55),
       }
-      return i % 8 === 3 ? [order, { ...order, gross: money(random, 12, 40) }] : [order]
+      return boughtAFriendsTicket ? [order, { ...order, gross: money(random, 12, 40) }] : [order]
     },
   )
   return eventbrite.wrap({ 'Orders.json': JSON.stringify(orders) }, year).slides
