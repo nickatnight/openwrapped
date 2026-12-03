@@ -124,13 +124,15 @@ const listOf = (v: unknown) => {
   return v
 }
 
-type Account = { did: string; optedOut: boolean }
+type Actor = { did: string; handle: string; optedOut: boolean }
 
-function accountOf(actor: unknown): Account {
-  if (!isRecord(actor) || typeof actor.did !== 'string') throw unreadable()
+function actorOf(actor: unknown): Actor {
+  if (!isRecord(actor) || typeof actor.did !== 'string' || typeof actor.handle !== 'string')
+    throw unreadable()
   const labels = listOf(actor.labels ?? [])
   return {
     did: actor.did,
+    handle: actor.handle.toLowerCase(),
     optedOut: labels.some((l) => isRecord(l) && l.val === '!no-unauthenticated'),
   }
 }
@@ -170,10 +172,9 @@ function postOf(post: Record<string, unknown>): Post {
 function itemOf(item: unknown) {
   const post = isRecord(item) ? item.post : undefined
   if (!isRecord(item) || !isRecord(post)) throw unreadable()
-  const author = accountOf(post.author)
-  if (item.reason === undefined) return { actor: author, post: postOf(post) }
+  if (item.reason === undefined) return { actor: actorOf(post.author), post }
   if (!isRecord(item.reason)) throw unreadable()
-  return { actor: accountOf(item.reason.by), post: undefined }
+  return { actor: actorOf(item.reason.by), post: undefined }
 }
 
 function pageOf(body: unknown) {
@@ -228,19 +229,21 @@ export async function fetchBluesky(
 
   const start = new Date(year, 0, 1)
   const posts: Post[] = []
-  let account: Account | undefined
+  let account: Actor | undefined
   let cursor: string | undefined
   let hitPageCap = false
   for (let read = 1; ; read++) {
     const { items, next } = pageOf(await page(cursor))
-    account ??= items[0]?.actor
-    if (account?.optedOut)
+    account ??= items.find((i) => i.actor.handle === handle)?.actor
+    const own = items.filter((i) => i.actor.did === account?.did)
+    if (own.some((i) => i.actor.optedOut))
       throw new Error(
         `${handle} asked Bluesky not to show their posts to signed-out viewers, so there's no wrap for them.`,
       )
     let passed = false
-    for (const { actor, post } of items) {
-      if (!post || actor.did !== account?.did) continue
+    for (const item of own) {
+      if (!item.post) continue
+      const post = postOf(item.post)
       if (post.at.getFullYear() === year) posts.push(post)
       if (post.at < start) passed = true
     }

@@ -286,7 +286,63 @@ test("another author's opt-out label on a repost doesn't stop the account's wrap
     bskyRepost('2026-06-01T12:00:00.000Z'),
     bskyPost('2026-05-01T12:00:00.000Z'),
   ])
-  await expect(fetchBluesky(handle('bsky.app'), 2026, get)).resolves.not.toEqual([])
+  expect(summary(await fetchBluesky(handle('bsky.app'), 2026, get)).slice(0, 2)).toEqual([
+    ['Posts', 1, 'and 0 replies'],
+    ['Likes received', 7997, 'and 515 reposts'],
+  ])
+})
+
+test("the account is the one with the typed handle, even when another author's post comes first", async () => {
+  const { get } = pagedFeed([
+    bskyStrayPost('2026-06-01T12:00:00.000Z'),
+    bskyPost('2026-05-01T12:00:00.000Z', { likeCount: 3, repostCount: 0 }),
+  ])
+  expect(summary(await fetchBluesky(handle('bsky.app'), 2026, get)).slice(0, 2)).toEqual([
+    ['Posts', 1, 'and 0 replies'],
+    ['Likes received', 3, 'and 0 reposts'],
+  ])
+})
+
+test("another author's post from before the year neither ends paging nor needs a readable record", async () => {
+  const stray = bskyStrayPost('2025-06-01T12:00:00.000Z')
+  const { get, calls } = pagedFeed(
+    [
+      bskyPost('2026-11-01T12:00:00.000Z'),
+      { post: { ...stray.post, record: { ...stray.post.record, createdAt: 'yesterday' } } },
+    ],
+    [bskyPost('2026-10-01T12:00:00.000Z')],
+  )
+  expect(summary(await fetchBluesky(handle('bsky.app'), 2026, get))[0]).toEqual([
+    'Posts',
+    2,
+    'and 0 replies',
+  ])
+  expect(calls).toHaveLength(2)
+})
+
+const unlabelled = <T extends { post: { author: object } }>(item: T) => ({
+  ...item,
+  post: { ...item.post, author: { ...item.post.author, labels: [] } },
+})
+
+test.each([
+  ["another author's unlabelled post", unlabelled(bskyStrayPost('2026-12-01T12:00:00.000Z'))],
+  ['a repost whose reposter carries no labels', bskyRepost('2026-12-01T12:00:00.000Z')],
+])('the opt-out is read from the account even when the first item is %s', async (_, first) => {
+  const { get } = pagedFeed([first, bskyPost('2026-11-01T12:00:00.000Z', { labels: [bskyOptOut] })])
+  await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
+    'bsky.app asked Bluesky not to show their posts to signed-out viewers',
+  )
+})
+
+test('an opt-out label seen only on a later page still stops the wrap', async () => {
+  const { get } = pagedFeed(
+    [bskyPost('2026-11-01T12:00:00.000Z')],
+    [bskyPost('2026-10-01T12:00:00.000Z', { labels: [bskyOptOut] })],
+  )
+  await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
+    'asked Bluesky not to show their posts to signed-out viewers',
+  )
 })
 
 test("the year runs from the viewer's midnight on Jan 1 to the next, and paging stops there", async () => {
@@ -425,6 +481,9 @@ test('every URL a lookup requests is the feed path, carrying only the handle, fi
     const u = new URL(url)
     expect(`${u.origin}${u.pathname}`).toBe(api)
     expect(u.hash).toBe('')
+    expect(u.searchParams.get('actor')).toBe('bsky.app')
+    expect(u.searchParams.get('filter')).toBe('posts_with_replies')
+    expect(u.searchParams.get('limit')).toBe('100')
     for (const [key, value] of u.searchParams) {
       expect(Object.keys(allowed)).toContain(key)
       expect(value).toMatch(allowed[key] ?? /^$/)
@@ -523,6 +582,10 @@ test.each([
   ['an item that is not an object', bskyPage([null])],
   ['an item without a post', bskyPage([{}])],
   ['a post without an author', bskyPage([withPost({ author: undefined })])],
+  [
+    'an author without a handle',
+    bskyPage([withPost({ author: { did: own.post.author.did, labels: [] } })]),
+  ],
   ['an author without a DID', bskyPage([withPost({ author: { handle: 'bsky.app', labels: [] } })])],
   [
     'labels that are not a list',
