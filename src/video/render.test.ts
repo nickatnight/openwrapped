@@ -1076,8 +1076,8 @@ test.each(formats)(
         .filter((scene) => scene.leadIn > 0)
         .map((scene) => ({ scene, t: scene.start + scene.leadIn * 0.6 }))
       for (const { scene, t } of [...cardTimes(video), ...leadIns]) {
-        const title =
-          scene.kind === 'outro' ? scene.stat?.title : scene.kind === 'intro' ? '' : scene.title
+        if (scene.kind === 'intro') continue
+        const title = scene.kind === 'outro' ? scene.stat?.title : scene.title
         if (!title) continue
         const label = title.toUpperCase()
         const { ctx, calls } = recordingCtx()
