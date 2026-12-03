@@ -13,6 +13,8 @@ import { Showcase } from './Showcase'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
+const base = import.meta.env.BASE_URL
+
 const worksWith = [
   ...vendors,
   ...handleSources.filter((s) => s.guide),
@@ -47,8 +49,8 @@ export default function App({ holds }: { holds: Hold[] }) {
           lines={[`Your ${year},`, 'wrapped.']}
           slot={
             <Loop
-              src={`${import.meta.env.BASE_URL}samples/hero.mp4`}
-              poster={`${import.meta.env.BASE_URL}samples/hero.webp`}
+              src={`${base}samples/hero.mp4`}
+              poster={`${base}samples/hero.webp`}
               width={432}
               height={768}
             />
@@ -72,10 +74,7 @@ export default function App({ holds }: { holds: Hold[] }) {
               {worksWith.map((s) => (
                 <li key={s.name}>
                   {s.guide ? (
-                    <a
-                      href={`${import.meta.env.BASE_URL}${s.guide}`}
-                      aria-label={`${s.name} guide`}
-                    >
+                    <a href={`${base}${s.guide}`} aria-label={`${s.name} guide`}>
                       {s.name}
                     </a>
                   ) : (
@@ -107,7 +106,6 @@ export default function App({ holds }: { holds: Hold[] }) {
 }
 
 function Features() {
-  const base = import.meta.env.BASE_URL
   return (
     <section className="features">
       <h2 className="visually-hidden">What you get</h2>
