@@ -23,8 +23,11 @@ const wanted = {
   GitLab: ['Commits pushed'],
 }
 
+// The home hero's loop: this sample at card size, from its intro to its second card.
+const hero = 'Netflix'
+
 // Runs in the page. Imports the app's own modules from the dev server and returns base64 files.
-async function render({ wanted, guided }) {
+async function render({ wanted, guided, hero }) {
   const at = (path) => import(/* @vite-ignore */ path)
   const { sampleSlides } = await at('/src/vendors/samples.ts')
   const { buildScenes, cardTimes } = await at('/src/video/timeline.ts')
@@ -59,6 +62,29 @@ async function render({ wanted, guided }) {
     return webp(small)
   }
 
+  // Frames from..to of `draw`, as H.264 at `bitrate` and 30 fps, plus a WebP poster drawn at `still`.
+  const clip = async (draw, w, h, from, to, still, bitrate) => {
+    const canvas = new OffscreenCanvas(w, h)
+    const ctx = canvas.getContext('2d')
+    draw(ctx, still)
+    const poster = Object.assign(document.createElement('canvas'), { width: w, height: h })
+    poster.getContext('2d').drawImage(canvas, 0, 0)
+    const output = new mb.Output({
+      format: new mb.Mp4OutputFormat(),
+      target: new mb.BufferTarget(),
+    })
+    const fps = 30
+    const video = new mb.CanvasSource(canvas, { codec: 'avc', bitrate })
+    output.addVideoTrack(video, { frameRate: fps })
+    await output.start()
+    for (let i = 0; i < Math.round((to - from) * fps); i++) {
+      draw(ctx, from + i / fps)
+      await video.add(i / fps, 1 / fps)
+    }
+    await output.finalize()
+    return { poster: await webp(poster), video: await base64(new Blob([output.target.buffer])) }
+  }
+
   const files = {}
   for (const [name, titles] of Object.entries(wanted)) {
     const scenes = buildScenes(name, year, sampleSlides(name))
@@ -81,31 +107,27 @@ async function render({ wanted, guided }) {
     files[`${dir}/end.webp`] = await card(tall, times.at(-1).t)
 
     // The clip: the first card settled, then the next one arriving, at 16:9 and 480x270 (2x the slot it plays in).
-    const w = 480
-    const h = 270
-    const wide = createRenderer(scenes, { w, h })
+    const wide = createRenderer(scenes, { w: 480, h: 270 })
     const from = times[1].t - 1
-    const to = times[2].t
-    const canvas = new OffscreenCanvas(w, h)
-    const ctx = canvas.getContext('2d')
-    wide(ctx, from)
-    const poster = Object.assign(document.createElement('canvas'), { width: w, height: h })
-    poster.getContext('2d').drawImage(canvas, 0, 0)
-    files[`${dir}/clip.webp`] = await webp(poster)
-    const output = new mb.Output({
-      format: new mb.Mp4OutputFormat(),
-      target: new mb.BufferTarget(),
-    })
-    const fps = 30
-    const video = new mb.CanvasSource(canvas, { codec: 'avc', bitrate: 140_000 })
-    output.addVideoTrack(video, { frameRate: fps })
-    await output.start()
-    for (let i = 0; i < Math.round((to - from) * fps); i++) {
-      wide(ctx, from + i / fps)
-      await video.add(i / fps, 1 / fps)
-    }
-    await output.finalize()
-    files[`${dir}/clip.mp4`] = await base64(new Blob([output.target.buffer]))
+    const small = await clip(wide, 480, 270, from, times[2].t, from, 140_000)
+    files[`${dir}/clip.webp`] = small.poster
+    files[`${dir}/clip.mp4`] = small.video
+    if (name !== hero) continue
+    // The hero loop: intro to second card at the shipped card size, about 260 kB, its poster the first card.
+    const start = times[0].t - 1
+    const end = times[2].t
+    const cardSized = createRenderer(scenes, { w: 432, h: 768 })
+    const big = await clip(
+      cardSized,
+      432,
+      768,
+      start,
+      end,
+      times[1].t,
+      Math.round((260_000 * 8) / (end - start)),
+    )
+    files['hero.webp'] = big.poster
+    files['hero.mp4'] = big.video
   }
   return files
 }
@@ -146,7 +168,7 @@ try {
   const { result, exceptionDetails } = await send(
     'Runtime.evaluate',
     {
-      expression: `(${render})(${JSON.stringify({ wanted, guided })})`,
+      expression: `(${render})(${JSON.stringify({ wanted, guided, hero })})`,
       awaitPromise: true,
       returnByValue: true,
     },

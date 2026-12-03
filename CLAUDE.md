@@ -93,7 +93,9 @@ pass. This file explains how the repo and its checks work.
 - `public/samples/<service>/` holds frames and clips of the sample wraps (`src/vendors/samples.ts`): 432x768 cards, the
   end frame, and a 480x270 H.264 clip with its WebP poster. `node scripts/samples.mjs`, with `pnpm dev --port 5450`
   running, remakes them all in headless Chrome with the site's own renderer and encoder. Rerun it after any change to
-  the cards or the samples.
+  the cards or the samples. The H.264 output differs byte for byte between runs, so check out unchanged clips again.
+- `public/samples/hero.mp4` (with `hero.webp`, its poster) is the home hero's loop: the Netflix sample from its intro
+  to its second card, 432x768, 11 s, held under 300 kB by a built-site test. The same script makes it.
 - Fonts are self-hosted, `font-display: swap`, latin only. Every page preloads Fredoka and DM Sans, because its text is
   static HTML and would otherwise paint in the fallback and shift on swap. DM Mono (video chart axis labels, weight 500)
   has its `@font-face` on every page for the canvas, but downloads only when the studio draws or exports.

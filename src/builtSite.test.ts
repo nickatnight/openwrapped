@@ -246,6 +246,11 @@ test.each(guides)('%s plays a clip of its sample wrap that ships with the site, 
   }
 })
 
+test('the home hero loop ships for job 036 within its 300 kB budget, with a card-sized poster', () => {
+  expect(readFileSync(join(site.counted, 'samples/hero.mp4')).length).toBeLessThanOrEqual(300_000)
+  expect(webpSize(readFileSync(join(site.counted, 'samples/hero.webp')))).toEqual([432, 768])
+})
+
 test.each(['faq/index.html', 'privacy/index.html', ...guides])(
   '%s loads no React and under 2 kB of JS',
   (file) => {
