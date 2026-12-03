@@ -5,7 +5,6 @@ import { load } from '../ingest/load'
 import { eventbrite } from './eventbrite'
 import { headline } from './fixtures'
 
-// Shaped like a real export's User profile/Orders.json; every value is invented.
 const order = (
   event_name: string,
   start_date: string,
@@ -27,7 +26,6 @@ const order = (
 
 const orders = [
   order('Night Ferry Live', '2026-03-14 20:00:00', '45.10'),
-  // A second order for the same show: one event, two payments.
   order('Night Ferry Live', '2026-03-14 20:00:00', '22.55'),
   order('Lantern Walk', '2026-03-21 18:30:00', '0.00', 'Old Town Square', 'City Lanterns'),
   order(

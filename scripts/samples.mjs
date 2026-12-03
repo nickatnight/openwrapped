@@ -33,7 +33,6 @@ async function renderInPage({ wanted, guided, hero }) {
   const story = { width: 1080, height: 1920 }
   // Twice the widest the site shows a card, in CSS pixels.
   const cardFile = { width: 432, height: 768 }
-  // At 140 kbit/s the Eventbrite clip came out over the 100 kB cap in builtSite.test.ts.
   const guideClip = { width: 480, height: 270, bitrate: 132_000 }
   const heroBytes = 260_000
   const base64 = async (blob) => {

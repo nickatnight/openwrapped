@@ -13,7 +13,7 @@ const named: Record<string, string> = {
   nbsp: ' ',
 }
 
-// Names come HTML-escaped ("Salt &amp; Smoke"). Decoded by hand, not with a DOM, because vendors also run outside the page.
+// Names come HTML-escaped ("Salt &amp; Smoke").
 const decode = (s: string) =>
   s.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (entity, name: string) => {
     const hex = /^#x/i.test(name)
@@ -46,7 +46,6 @@ function parse(file: string): unknown[] {
 
 export const eventbrite: Vendor = {
   name: 'Eventbrite',
-  // Only the order list is read; the export's API keys, addresses and profiles never leave the ZIP.
   filePattern: /(^|\/)Orders\.json$/,
   guide: 'how-to/eventbrite/',
   wrap(files, year) {
@@ -66,7 +65,6 @@ export const eventbrite: Vendor = {
       .filter((o) => o.at.getFullYear() === year)
     if (!orders.length) return { slides: [] }
 
-    // The export has no ticket count, so two orders for one show (same name and start) are one event; spending sums both.
     const events = new Map<string, (typeof orders)[number]>()
     for (const o of orders) {
       const key = `${o.name}\u0000${o.at.getTime()}`

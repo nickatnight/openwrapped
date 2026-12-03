@@ -90,7 +90,6 @@ test("the guide links to the privacy page and Eventbrite's privacy page, then th
   ])
 })
 
-// The table shows each order's event_data fields beside gross, as Orders.json nests them.
 const ordersFrom = (keep: (field: string) => boolean) => {
   const table = screen.getByRole('table')
   const head = [...table.querySelectorAll('thead th:not(.more)')].map((th) => th.textContent ?? '')

@@ -199,7 +199,6 @@ function eventbriteSample() {
         },
         gross: i % 6 === 0 ? '0.00' : money(random, 12, 55),
       }
-      // Some shows took a second order, a friend's ticket: one event, two payments.
       return i % 8 === 3 ? [order, { ...order, gross: money(random, 12, 40) }] : [order]
     },
   )
