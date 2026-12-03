@@ -45,7 +45,7 @@ const faq = (analyticsOn: boolean): Answer[] => [
       <figure className="proof">
         <Clip name="Netflix" />
         <figcaption>
-          A sample Netflix wrap, playing. <PauseLoops />
+          A sample Netflix wrap, on a loop. <PauseLoops />
         </figcaption>
       </figure>
     ),

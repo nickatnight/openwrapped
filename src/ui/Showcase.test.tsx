@@ -5,7 +5,8 @@ import { afterEach, expect, test } from 'vitest'
 import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
 import { type SampleName, sampleNames, sampleSlides } from '../vendors/samples'
-import { cardText, EndFrame, holds } from './HowTo'
+import { cardText, EndFrame } from './HowTo'
+import { holds } from './holds'
 import { Showcase } from './Showcase'
 
 afterEach(cleanup)
@@ -69,7 +70,9 @@ test.each(sampleNames)(
   },
 )
 
-const guided: SampleName[] = ['Netflix', 'Uber', 'DoorDash', 'Hacker News']
+const guided = [...vendors, ...handleSources.filter((s) => s.guide)].map(
+  (s) => s.name as SampleName,
+)
 
 test.each(guided)(
   'the %s picture in the showcase is the last card its guide shows, with the same alt text',

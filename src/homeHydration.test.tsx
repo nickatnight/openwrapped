@@ -8,7 +8,7 @@ import axe from 'axe-core'
 import { assert, expect, inject, onTestFinished, test, vi } from 'vitest'
 
 import App from './ui/App'
-import { holds } from './ui/HowTo'
+import { holds } from './ui/holds'
 
 const violations = async () => (await axe.run(document.body)).violations.map((v) => v.id)
 

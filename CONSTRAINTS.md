@@ -100,7 +100,7 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 - `src/ui/**` imports `src/video/**` only as types (tests excepted). Checked by `no-static-video-in-ui.grit`.
 - `src/analytics.ts` and `src/csp.ts` import nothing from `react`, `src/ui/**`, `src/video/**` or `src/vendors/**`.
 - `src/pages/**` and `src/layouts/**` may import `src/ui/**` but nothing from `src/video/**`.
-- The page scripts `src/count.ts` and `src/optOut.ts` import only `src/analytics.ts`.
+- The page scripts `src/count.ts`, `src/optOut.ts` and `src/pause.ts` import only `src/analytics.ts`.
 - The studio and the file reader (`src/ingest/load.ts` with fflate) load with `import()`, so they stay out of the
   index page. `src/builtSite.test.ts` checks the studio. A failed reader chunk shows an error callout that asks for a
   reload (`src/ui/ReaderLoadFailure.test.tsx`).

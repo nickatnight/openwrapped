@@ -13,6 +13,7 @@
   --focus: #1f4fe0;
 
   --lavender-deep: #6a48f0;
+  --butter: #ffd84d;
 
   --c1: #f0658a;
   --c2: var(--lavender-deep);
@@ -316,8 +317,13 @@ main {
   font-weight: 700;
   line-height: 1.1;
 }
-.drop:not([data-state='idle']) .drop-button {
+.drop[data-state='over'] .drop-button {
   visibility: hidden;
+}
+/* Not disabled or hidden while reading: either would drop keyboard focus to the page. */
+.drop-button[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: progress;
 }
 .drop-hint {
   font-size: var(--text-small);
@@ -716,7 +722,7 @@ main {
   display: grid;
   justify-items: start;
   gap: var(--s1);
-  margin-top: 72px;
+  margin-top: var(--s6);
 }
 .features-more p {
   max-width: 44ch;
@@ -793,7 +799,7 @@ main {
   --stage: var(--c4);
 }
 .stages li:nth-child(3) {
-  --stage: #ffd84d;
+  --stage: var(--butter);
 }
 .stage-time {
   font-family: var(--font-display);

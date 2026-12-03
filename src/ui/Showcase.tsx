@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import type { Hold } from './HowTo'
+import type { Hold } from './holds'
 
 export function Showcase({
   holds,

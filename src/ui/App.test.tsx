@@ -23,7 +23,7 @@ import {
 import { handleSources } from '../vendors/handles'
 import { sampleNames } from '../vendors/samples'
 import App from './App'
-import { holds } from './HowTo'
+import { holds } from './holds'
 import { Layout } from './Layout'
 
 const fileDrag = { dataTransfer: { types: ['Files'] } }
@@ -166,6 +166,27 @@ test('a drag after a drop still resets when it leaves', async () => {
   fireEvent.dragEnter(dropZone, fileDrag)
   fireEvent.dragLeave(dropZone, fileDrag)
   expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
+test('while files are read, Choose files stays in place, keeps focus and opens nothing', async () => {
+  const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})
+  render(<App holds={holds()} />)
+  const dropZone = getDropZone()
+  const button = within(dropZone).getByRole('button', { name: 'Choose files' })
+  button.focus()
+  fireEvent.drop(dropZone, {
+    dataTransfer: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  // One synchronous check of the reading render: the read is quick, so it may be over by the next await.
+  await waitFor(() => {
+    expect(within(dropZone).getByText('Reading your files…')).toBeTruthy()
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    expect(document.activeElement).toBe(button)
+    fireEvent.click(button)
+    expect(click).not.toHaveBeenCalled()
+  })
+  await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  expect(button.hasAttribute('aria-disabled')).toBe(false)
 })
 
 const guides = [

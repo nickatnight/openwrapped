@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { netflixCsv } from '../vendors/fixtures'
 import App from './App'
-import { holds } from './HowTo'
+import { holds } from './holds'
 
 vi.mock('../ingest/load', async () => {
   throw new TypeError('Failed to fetch dynamically imported module')

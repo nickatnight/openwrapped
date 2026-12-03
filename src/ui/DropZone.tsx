@@ -43,7 +43,10 @@ export function DropZone({ busy, onFiles }: { busy: boolean; onFiles: (files: Fi
       <button
         type="button"
         className="button primary drop-button"
-        onClick={() => input.current?.click()}
+        aria-disabled={busy || undefined}
+        onClick={() => {
+          if (!busy) input.current?.click()
+        }}
       >
         Choose files
       </button>
