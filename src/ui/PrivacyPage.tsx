@@ -91,14 +91,13 @@ const counted: (Part | Part[])[] = [
           <li>your screen size and language</li>
           <li>your country, region and city, worked out from your IP address</li>
           <li>
-            a visitor ID, which Umami makes from a hash of your IP address and browser. With it,
-            page views from one browser count as one visitor for about a month. Umami stores nothing
-            for it on your device.
+            a visitor ID made from a hash of your IP address and browser, so page views from one
+            browser count as one visitor for about a month
           </li>
         </ul>
         <p>
-          Umami doesn't store your IP address. Read{' '}
-          <a href="https://umami.is/privacy">Umami's privacy policy</a>. The counting script is
+          Umami doesn't store your IP address, and stores nothing on your device for the visitor ID.
+          Read <a href="https://umami.is/privacy">Umami's privacy policy</a>. The counting script is
           served from this site, not from Umami. To stop being counted, untick Count my visits under
           Your choices, or turn on Do Not Track or Global Privacy Control in your browser.
         </p>
@@ -228,12 +227,13 @@ export function PrivacyPage() {
       body: (
         <>
           <p>
-            Algolia runs Hacker News Search (hn.algolia.com) for Hacker News. If you pick Hacker
-            News and type a username, your browser asks it for that username's stories and comments
-            in {year}. The requests carry only the username and the start and end of the year. They
-            carry no files, nothing read from them, and no cookies or sign-in. Algolia sees your IP
-            address and that the request came from OpenWrapped, as with any site that uses its API.
-            Read <a href="https://www.algolia.com/policies/privacy">Algolia's privacy policy</a>.
+            If you pick Hacker News and type a username, your browser asks Hacker News Search
+            (hn.algolia.com) for that username's stories and comments in {year}. Algolia runs Hacker
+            News Search for Hacker News. The requests carry only the username and the start and end
+            of the year. They carry no files, nothing read from them, and no cookies or sign-in.
+            Algolia sees your IP address and that the request came from OpenWrapped, as with any
+            site that uses its API. Read{' '}
+            <a href="https://www.algolia.com/policies/privacy">Algolia's privacy policy</a>.
           </p>
           <p>
             OpenWrapped doesn't store or count the username. Your browser may remember what you type

@@ -42,8 +42,8 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
           <span className="stage-time">Days</span>
           <div>
             <p>
-              First, request your export. Follow the step-by-step guide for{' '}
-              <GuideLinks sources={vendors} />.
+              First, request your export. The guides for <GuideLinks sources={vendors} /> show each
+              step and which file to drop.
             </p>
             <p>
               <GuideLinks sources={handleSources} /> don't need an export. Type your handle at the
@@ -54,10 +54,7 @@ export function ExportGuide({ vendors }: { vendors: Vendor[] }) {
         <li>
           <span className="stage-time">Seconds</span>
           <div>
-            <p>
-              Then drop your file in the box at the top of the page. Your guide says whether it's
-              the ZIP or a CSV from inside it.
-            </p>
+            <p>Then drop the file in the box at the top of the page.</p>
           </div>
         </li>
         <li>
