@@ -15,6 +15,10 @@ Netflix or DoorDash. Others look up a handle, like GitHub or Hacker News.
 2. Register it in `src/vendors/index.ts`.
 3. Add its name to the page description in `src/pages/index.astro`. The layout, `src/layouts/Base.astro`, uses that
    description for both the meta description and `og:description`.
+4. Add it to the source list in the README.
+5. If it reads a loose file of a new type (Eventbrite added `.json`), add the extension to `accept` in
+   `src/ui/DropZone.tsx` and name it in the hint below the button. A test in `src/ui/App.test.tsx` fails until both
+   match every source's `filePattern`.
 
 ### 2. Test it
 
@@ -28,6 +32,8 @@ A source that reads a file needs a how-to guide:
 2. Add the page, `src/pages/how-to/<source>.astro`.
 3. Add a component and its test, following `src/ui/HowToDoorDash.tsx`.
 4. List the component in `src/ui/HowTo.test.tsx`.
+5. Add the guide page to the guide-page JS cap and the component's test to the axe list in
+   [CONSTRAINTS.md](CONSTRAINTS.md), and a link to it in the README's list of guides.
 
 A handle source in `src/vendors/handles.ts` can set `guide` the same way, as Hacker News does.
 
@@ -39,11 +45,22 @@ You don't need to add the guide page to `src/builtSite.test.ts` or `src/meta.tes
 Every source needs a sample in `src/vendors/samples.ts`: a seeded export or activity, run through the source's own
 parser. The home page's See a sample wrap button and the guide's pictures both use it.
 
-Then render its cards, end frame and clip into `public/samples/<source>/`:
+A few lists name each source by hand, so add the new one to each:
+
+- `wanted` in `scripts/samples.mjs`: the cards to render (four for a source with a guide). For a source with a guide,
+  also `guided` there, which renders its end frame and the clip its guide plays.
+- `guided` in `src/ui/FaqPage.tsx`, for a source with a guide: its end frame joins the FAQ's services answer.
+- The first-card table in `src/ui/Showcase.test.tsx`: the card the home page's "What your wrap holds" shows first.
+- The sentence in `scripts/og.mjs`: the share image names every source.
+
+Then render its cards, end frame and clip into `public/samples/<source>/`, and remake the share image:
 
 ```sh
 pnpm dev --port 5450        # in one terminal
 node scripts/samples.mjs    # in another
+node scripts/og.mjs         # after samples.mjs; needs no dev server
 ```
 
-See Assets in [CLAUDE.md](CLAUDE.md) for details on these files.
+`scripts/samples.mjs` rewrites every service's files, and H.264 output differs byte for byte between runs, so check
+out again any file of another service you didn't mean to change. Look at `public/og.png` to check the sentence still
+fits. See Assets in [CLAUDE.md](CLAUDE.md) for details on these files.
