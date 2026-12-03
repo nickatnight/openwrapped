@@ -42,14 +42,7 @@ export function WrapButton() {
 }
 
 export function Clip({ name }: { name: SampleName }) {
-  return (
-    <Loop
-      src={sample(name, 'clip.mp4')}
-      poster={sample(name, 'clip.webp')}
-      width={480}
-      height={270}
-    />
-  )
+  return <Loop src={sample(name, 'clip.mp4')} poster={sample(name, 'clip.webp')} />
 }
 
 export function ClipOnDemand({ name }: { name: SampleName }) {

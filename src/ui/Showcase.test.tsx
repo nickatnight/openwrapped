@@ -5,6 +5,7 @@ import { afterEach, expect, test } from 'vitest'
 import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
 import { type SampleName, sampleNames, sampleSlides } from '../vendors/samples'
+import { worksWith } from './ExportGuide'
 import { cardText, EndFrame } from './HowTo'
 import { holds } from './holds'
 import { Showcase } from './Showcase'
@@ -32,11 +33,9 @@ test('the showcase shows only the picked service, and switches when another is p
 test('the showcase offers every sample wrap, in the Works with order, with Netflix picked', () => {
   render(<Showcase holds={holds()} onSample={() => {}} error="" />)
   const radios = within(picker()).getAllByRole<HTMLInputElement>('radio')
-  expect(radios.map((r) => r.value)).toEqual([
-    ...vendors.map((v) => v.name),
-    ...handleSources.filter((s) => s.guide).map((s) => s.name),
-    ...handleSources.filter((s) => !s.guide).map((s) => s.name),
-  ])
+  expect(radios.map((r) => r.value)).toEqual(
+    worksWith.map((s) => s.name).filter((n) => sampleNames.some((m) => m === n)),
+  )
   expect([...radios.map((r) => r.value)].sort()).toEqual([...sampleNames].sort())
   expect(radios.filter((r) => r.checked).map((r) => r.value)).toEqual(['Netflix'])
 })

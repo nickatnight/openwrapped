@@ -1,17 +1,8 @@
-export function Loop({
-  src,
-  poster,
-  width,
-  height,
-}: {
-  src: string
-  poster: string
-  width: number
-  height: number
-}) {
+// Every loop is a 480x270 clip.
+export function Loop({ src, poster }: { src: string; poster: string }) {
   return (
     <span className="clip" aria-hidden="true">
-      <video autoPlay muted loop playsInline poster={poster} width={width} height={height}>
+      <video autoPlay muted loop playsInline poster={poster} width={480} height={270}>
         <source media="(prefers-reduced-motion: no-preference)" src={src} type="video/mp4" />
       </video>
     </span>

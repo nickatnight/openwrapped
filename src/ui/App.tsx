@@ -2,10 +2,9 @@ import { useEffect, useRef } from 'react'
 
 import { year } from '../domain'
 import { vendors } from '../vendors'
-import { handleSources } from '../vendors/handles'
 import { DocTitle } from './DocTitle'
 import { DropZone } from './DropZone'
-import { ExportGuide } from './ExportGuide'
+import { ExportGuide, worksWith } from './ExportGuide'
 import { HandleForm } from './HandleForm'
 import type { Hold } from './holds'
 import { Loop, PauseLoops } from './Loop'
@@ -14,12 +13,6 @@ import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
 const base = import.meta.env.BASE_URL
-
-const worksWith = [
-  ...vendors,
-  ...handleSources.filter((s) => s.guide),
-  ...handleSources.filter((s) => !s.guide),
-]
 
 export default function App({ holds }: { holds: Hold[] }) {
   const {
@@ -47,14 +40,7 @@ export default function App({ holds }: { holds: Hold[] }) {
       <section className="hero">
         <DocTitle
           lines={[`Your ${year},`, 'wrapped.']}
-          slot={
-            <Loop
-              src={`${base}samples/hero.mp4`}
-              poster={`${base}samples/hero.webp`}
-              width={480}
-              height={270}
-            />
-          }
+          slot={<Loop src={`${base}samples/hero.mp4`} poster={`${base}samples/hero.webp`} />}
         />
         <p className="lede">
           Drop an export or type a handle, and this tab makes your video and cards. Files are never

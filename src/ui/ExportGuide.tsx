@@ -1,8 +1,16 @@
 import type { Vendor } from '../domain'
+import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
 
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' })
+
+// The order every list of services follows: the export vendors, then handle sources with a guide, then the rest.
+export const worksWith = [
+  ...vendors,
+  ...handleSources.filter((s) => s.guide),
+  ...handleSources.filter((s) => !s.guide),
+]
 
 export function GuideLinks({ sources }: { sources: { name: string; guide?: Vendor['guide'] }[] }) {
   const links = new Map(

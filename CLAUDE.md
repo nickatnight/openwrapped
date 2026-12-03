@@ -78,7 +78,7 @@ pass. This file explains how the repo and its checks work.
   first See a sample wrap. It imports the `github`, `gitlab` and `hackernews` chunks statically, so the first sample of
   any service fetches all three. `src/builtSite.test.ts` checks it stays out of the index page. The home page's
   showcase ("What your wrap holds") needs the slide titles and card names before that, so `holds()` in
-  `src/ui/HowTo.tsx` makes them at build time and `src/pages/index.astro` passes them to the island as props.
+  `src/ui/holds.ts` makes them at build time and `src/pages/index.astro` passes them to the island as props.
 
 ## Measuring sizes
 

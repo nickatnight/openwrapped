@@ -14,7 +14,7 @@ afterEach(() => vi.restoreAllMocks())
 // A page of two loops, one clip with controls, and the control, as the components render them.
 function page({ playing, play }: { playing: boolean; play?: () => Promise<void> }) {
   const doc = document
-  const loop = <Loop src="/a.mp4" poster="/a.webp" width={480} height={270} />
+  const loop = <Loop src="/a.mp4" poster="/a.webp" />
   doc.body.innerHTML = `${renderToStaticMarkup(
     <>
       {loop}
