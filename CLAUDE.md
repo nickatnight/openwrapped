@@ -61,7 +61,8 @@ pass. This file explains how the repo and its checks work.
 - `noRestrictedImports` also flags type-only imports, so the "ui imports video only as types" rule lives in the GritQL
   plugin `no-static-video-in-ui.grit`.
 - Pages and layouts render at build time; the studio stays behind `import()` in `src/ui`.
-- The page scripts import only `src/analytics.ts` so FAQ, Privacy and the how-to guides stay small.
+- The page scripts (`src/count.ts`, `src/optOut.ts`, and `src/pause.ts`, the one pause control for every looping clip
+  under WCAG 2.2.2) import only `src/analytics.ts` so FAQ, Privacy and the how-to guides stay small.
 - The home page's `<App client:load />` is rendered at build time and hydrated. The island costs 3.7 kB over mounting
   from a bundled script (the inline loader, and 1.7 kB of chunks for the renderer and React split across more files).
 
@@ -75,7 +76,9 @@ pass. This file explains how the repo and its checks work.
   the first drop. `VideoStudio` imports the same `browser` chunk, so a lookup with no drop fetches it with the studio.
 - `samples` (`src/vendors/samples.ts`, the bundled sample wraps) loads behind `import()` in `src/ui/useWraps.ts` on the
   first See a sample wrap. It imports the `github`, `gitlab` and `hackernews` chunks statically, so the first sample of
-  any service fetches all three. `src/builtSite.test.ts` checks it stays out of the index page.
+  any service fetches all three. `src/builtSite.test.ts` checks it stays out of the index page. The home page's
+  showcase ("What your wrap holds") needs the slide titles and card names before that, so `src/ui/Showcase.tsx` writes
+  them out; `src/ui/Showcase.test.tsx` keeps them equal to the samples.
 
 ## Measuring sizes
 
@@ -89,7 +92,8 @@ pass. This file explains how the repo and its checks work.
   attributes name, summed. Lazy images count though they load only near the viewport. A clip counts though it never
   loads under reduced motion; otherwise `autoplay` fetches all of it at page load, wherever it sits, so a clip goes
   only where it shows in the first screens. Privacy's clip, further down, has controls and `preload="none"` instead:
-  it counts, but loads only when played.
+  it counts, but loads only when played. The home showcase names all six services' cards, but CSS hides all but the
+  picked one and they are lazy, so a visit fetches Netflix's two until another service is picked; all count.
 - When you change a measured number, update its row in CONSTRAINTS.md and give the delta and its cause in the PR, not
   in the file.
 
@@ -102,6 +106,8 @@ pass. This file explains how the repo and its checks work.
 - `public/samples/hero.mp4` (with `hero.webp`, its poster) is the loop in the home headline: the Netflix sample from
   its intro to its second card, 432x768, 11 s, held under 300 kB by a built-site test. The same script makes it. The
   slot crops it to the band where the card's numbers sit. Being pictures and video, the samples download no font.
+- The home showcase shows each service's first card and its end frame (GitHub and GitLab: their one card). The "What
+  you get" statement's pictures reuse `hero.webp` and Netflix's `end.webp`, so they add no bytes.
 - Fonts are self-hosted, `font-display: swap`, latin only. Every page preloads Fredoka and DM Sans, because its text is
   static HTML and would otherwise paint in the fallback and shift on swap. DM Mono (video chart axis labels, weight 500)
   has its `@font-face` on every page for the canvas, but downloads only when the studio draws or exports.
