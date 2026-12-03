@@ -75,12 +75,12 @@ test('troubleshooting covers an unknown user, an empty year and the lookup limit
   ])
 })
 
-test('the guide links to the home page and the privacy page', () => {
+test('the guide links to the privacy page and ends on the Make your wrap button', () => {
   render(<HowToHackerNews />)
   const links = within(section('Make your wrap')).getAllByRole('link')
   expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-    ['home page', base],
     ['privacy page', `${base}privacy/`],
+    ['Make your wrap', base],
   ])
 })
 

@@ -719,10 +719,63 @@ main {
   font-size: clamp(2.625rem, 1.5rem + 6vw, 5.5rem);
   line-height: 0.95;
 }
+/* The card hangs beside the button on phones, the lede from 600 px and the whole title from 900 px. */
+.guide-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(30%, 9rem);
+  grid-template-areas:
+    'title title'
+    'lede lede'
+    'action card';
+  column-gap: var(--s3);
+  align-items: start;
+  padding-bottom: var(--s4);
+}
+.guide-hero h1 {
+  grid-area: title;
+}
+.guide-hero .lede {
+  grid-area: lede;
+}
+.guide-hero .button {
+  grid-area: action;
+  justify-self: start;
+}
+.guide-hero img {
+  grid-area: card;
+  justify-self: center;
+  width: 100%;
+  height: auto;
+  border-radius: 8% / calc(8% * 9 / 16);
+  rotate: 3deg;
+}
+@media (min-width: 600px) {
+  .guide-hero {
+    grid-template-columns: minmax(0, 1fr) 11rem;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'title title'
+      'lede card'
+      'action card';
+    column-gap: var(--s5);
+  }
+}
+@media (min-width: 900px) {
+  .guide-hero {
+    grid-template-columns: minmax(0, 1fr) 264px;
+    grid-template-areas:
+      'title card'
+      'lede card'
+      'action card';
+  }
+  .guide-hero img {
+    width: 240px;
+  }
+}
 .qa {
   display: grid;
   gap: var(--s2);
-  padding-block: var(--s4);
+  padding-block: var(--s5);
 }
 @media (min-width: 900px) {
   .qa {
@@ -989,6 +1042,9 @@ main {
 .button:hover:not(:disabled, [aria-disabled='true']),
 .file:hover .button {
   transform: translateY(-2px);
+}
+a.button:hover {
+  text-decoration: none;
 }
 .button:active:not(:disabled, [aria-disabled='true']) {
   transform: scale(0.97);

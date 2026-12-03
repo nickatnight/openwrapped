@@ -198,6 +198,17 @@ test('the home page hero shows four sample card images that ship with the site, 
   }
 })
 
+test.each(guides)('%s shows an example card that ships with the site, at its real size', (page) => {
+  const images = [...parse(site.counted, page).querySelectorAll('main img')]
+  expect(images).toHaveLength(1)
+  for (const img of images) {
+    expect(webpSize(readFileSync(join(site.counted, img.getAttribute('src') ?? '')))).toEqual([
+      432, 768,
+    ])
+    expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['432', '768'])
+  }
+})
+
 test.each(['faq/index.html', 'privacy/index.html', ...guides])(
   '%s loads no React and under 2 kB of JS',
   (file) => {

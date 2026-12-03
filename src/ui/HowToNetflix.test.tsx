@@ -76,13 +76,13 @@ test('troubleshooting covers an unsupported file, an empty year and cut titles',
   ])
 })
 
-test("the guide links to the home page, the privacy page and Netflix's own instructions", () => {
+test("the guide links to the privacy page and Netflix's own instructions, then the Make your wrap button", () => {
   render(<HowToNetflix />)
   const links = within(section('Make your wrap')).getAllByRole('link')
   expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-    ['home page', base],
     ['privacy page', `${base}privacy/`],
     ["Netflix's own instructions", 'https://help.netflix.com/en/node/100624'],
+    ['Make your wrap', base],
   ])
 })
 

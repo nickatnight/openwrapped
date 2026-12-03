@@ -1,15 +1,17 @@
 import { year } from '../domain'
-import { Section } from './HowTo'
+import { GuideHero, Section, WrapButton } from './HowTo'
 
 const base = import.meta.env.BASE_URL
 
 export function HowToHackerNews() {
   return (
     <main className="doc">
-      <h1>Your Hacker News year.</h1>
-      <p className="lede">
-        How to make a wrap of your Hacker News stories and comments, and what a lookup sends.
-      </p>
+      <GuideHero
+        title="Your Hacker News year."
+        lede="How to make a wrap of your Hacker News stories and comments, and what a lookup sends."
+        card="stories"
+        alt="42 stories, for 1,318 points in all"
+      />
 
       <Section heading="What to type">
         <ol>
@@ -85,8 +87,11 @@ export function HowToHackerNews() {
 
       <Section heading="Make your wrap">
         <p>
-          Go to the <a href={base}>home page</a>, pick Hacker News and type your username. The{' '}
+          Go to the home page, pick Hacker News and type your username. The{' '}
           <a href={`${base}privacy/`}>privacy page</a> says what the site does with your data.
+        </p>
+        <p>
+          <WrapButton />
         </p>
       </Section>
     </main>

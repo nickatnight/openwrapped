@@ -80,17 +80,17 @@ test('troubleshooting covers the ZIP, an unsupported file and an empty year', ()
   ])
 })
 
-test("the guide links to the home page, the privacy page and DoorDash's own instructions", () => {
+test("the guide links to the privacy page and DoorDash's own instructions, then the Make your wrap button", () => {
   render(<HowToDoorDash />)
   const links = within(section('Make your wrap')).getAllByRole('link')
   expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-    ['home page', base],
     ['privacy page', `${base}privacy/`],
     [
       "DoorDash's help article",
       'https://help.doordash.com/en-us/consumers/article/i-want-to-delete-my-personal-information-data-from-doordash',
     ],
     ["DoorDash's privacy policy", 'https://about.doordash.com/en-us/privacy'],
+    ['Make your wrap', base],
   ])
   expect(section('Make your wrap').textContent).toMatch(
     /help article for the web steps, or "How do I access my data\?" in DoorDash's privacy policy for the app steps/,
