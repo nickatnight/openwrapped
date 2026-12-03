@@ -166,7 +166,6 @@ main {
   gap: var(--s1) var(--s3);
 }
 .footer-links {
-  margin-top: var(--s3);
   font-weight: 600;
 }
 
@@ -570,6 +569,7 @@ main {
    display: contents, so its list and card join the section's grid; the rest stay hidden. */
 .holds {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s4) var(--s5);
   padding-block: var(--s6) 0;
 }
@@ -635,10 +635,20 @@ main {
   font-weight: 700;
   line-height: 1.1;
 }
+/* The first card and the last, side by side; the last sits lower, as if dealt after the first. */
+.hold-cards {
+  display: flex;
+  align-items: start;
+  gap: var(--s2);
+}
 .hold img {
-  width: min(100%, 260px);
+  flex: 0 1 240px;
+  min-width: 0;
   height: auto;
   border-radius: var(--radius-m);
+}
+.hold img + img {
+  margin-top: var(--s5);
 }
 .holds-play {
   display: grid;
@@ -660,11 +670,90 @@ main {
   .holds-play {
     grid-column: 1;
   }
-  .hold img {
+  .hold-cards {
     grid-column: 2;
     grid-row: 1 / span 4;
-    justify-self: end;
-    width: min(100%, 340px);
+    justify-content: end;
+  }
+}
+
+/* What you get: one statement, with a small picture after each noun it names. */
+.features {
+  padding-block: var(--s6) 0;
+}
+.statement {
+  max-width: 34em;
+  margin: 0;
+  font-size: clamp(1.5rem, 1rem + 1.4vw, 2rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+}
+.slot {
+  position: relative;
+  display: inline-block;
+  width: 1.9em;
+  height: 1em;
+  margin-left: 0.25em;
+  overflow: hidden;
+  border-radius: 0.18em;
+  vertical-align: -0.12em;
+  background: var(--surface);
+}
+.slot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.slot-drop {
+  border: 2px solid var(--muted);
+}
+.slot-drop::after {
+  content: 'ZIP';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 0.5em;
+  font-weight: 700;
+}
+/* The ribbon in the top corner, small. */
+.slot-fork::after {
+  content: '';
+  position: absolute;
+  inset: 30% -30%;
+  background: var(--c2);
+  rotate: 25deg;
+}
+.features-more {
+  display: grid;
+  justify-items: start;
+  gap: var(--s1);
+  margin-top: 72px;
+}
+.features-more p {
+  max-width: 44ch;
+  margin: 0;
+}
+.features-more a {
+  font-weight: 700;
+  text-decoration: underline 2px;
+}
+@media (max-width: 599px) {
+  .statement {
+    font-size: 1.5rem;
+    line-height: 1.22;
+  }
+  .slot {
+    width: 1.5em;
+  }
+}
+@media (min-width: 768px) {
+  .features-more {
+    margin-left: 50%;
   }
 }
 
@@ -1432,16 +1521,18 @@ figcaption .pause {
 }
 
 /* The light theme's focus blue is 2.85:1 on the ink footer; the dark theme's blue clears 3:1 on both footers. */
+/* The close: a mint field in both schemes, the facts on top, the name as the display line, then links and the
+   copyright on one row. Mint is light in both schemes, so its words keep the light scheme's ink. */
 .site-footer {
-  --focus: #8fb0ff;
+  --focus: #1b1030;
   margin-top: var(--s6);
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--c4);
+  color: #1b1030;
 }
 .site-footer > div {
   max-width: 1200px;
   margin: 0 auto;
-  padding: var(--s5) clamp(16px, 5vw, 64px) var(--s4);
+  padding: var(--s5) clamp(16px, 5vw, 64px) var(--s3);
 }
 .site-footer p {
   margin: 0 0 var(--s1);
@@ -1449,25 +1540,23 @@ figcaption .pause {
 }
 .site-footer .footer-mark {
   max-width: none;
-  margin-bottom: var(--s3);
+  margin: var(--s6) 0 var(--s3);
   font-family: var(--font-display);
-  font-size: clamp(3rem, 1rem + 9vw, 8rem);
+  font-size: clamp(3.5rem, 0.5rem + 10vw, 9.75rem);
   font-weight: 700;
   line-height: 0.9;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
-.site-footer .copyright {
-  margin-top: var(--s3);
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s1) var(--s3);
   font-size: var(--text-small);
 }
-@media (prefers-color-scheme: dark) {
-  .site-footer {
-    background: var(--surface);
-    color: var(--ink);
-  }
-  .site-footer .footer-mark {
-    color: var(--c4);
-  }
+.site-footer .footer-row p {
+  margin: 0;
 }
 
 .video {
@@ -1642,7 +1731,7 @@ a.wordmark:active {
   @supports (animation-timeline: view()) {
     :is(.holds, .how) > :is(h2, .lede),
     .holds-pick,
-    .hold :is(ol, img),
+    .hold :is(ol, .hold-cards),
     .holds-play,
     .stages li > div {
       animation: rise-from-dim linear both;
@@ -1733,7 +1822,7 @@ a.wordmark:active {
   .qa > div > *,
   :is(.holds, .how) > :is(h2, .lede),
   .holds-pick,
-  .hold :is(ol, img),
+  .hold :is(ol, .hold-cards),
   .holds-play,
   .stages :is(li, li > div, .stage-time) {
     animation: none;

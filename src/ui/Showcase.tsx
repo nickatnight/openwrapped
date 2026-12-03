@@ -13,8 +13,13 @@ const holds = [
       'Busiest day',
       'Longest streak',
     ],
-    picture: 'netflix/end.webp',
-    alt: 'The last card of a sample Netflix wrap: Netflix 2026; Hours watched, 188; Top shows Harbor Lights, The Quiet Year, and Salt & Smoke',
+    pictures: [
+      ['netflix/hours-watched.webp', 'The first card of a sample Netflix wrap: Hours watched, 188'],
+      [
+        'netflix/end.webp',
+        'The last card of a sample Netflix wrap: Netflix 2026; Hours watched, 188; Top shows Harbor Lights, The Quiet Year, and Salt & Smoke',
+      ],
+    ],
   },
   {
     name: 'Uber',
@@ -27,8 +32,13 @@ const holds = [
       'Longest streak',
       'Uber Eats orders',
     ],
-    picture: 'uber/end.webp',
-    alt: 'The last card of a sample Uber wrap: Uber 2026; Rides taken, 86; Top cities San Francisco, Oakland, and Berkeley',
+    pictures: [
+      ['uber/rides-taken.webp', 'The first card of a sample Uber wrap: Rides taken, 86'],
+      [
+        'uber/end.webp',
+        'The last card of a sample Uber wrap: Uber 2026; Rides taken, 86; Top cities San Francisco, Oakland, and Berkeley',
+      ],
+    ],
   },
   {
     name: 'DoorDash',
@@ -41,8 +51,16 @@ const holds = [
       'Busiest day',
       'Longest streak',
     ],
-    picture: 'doordash/end.webp',
-    alt: 'The last card of a sample DoorDash wrap: DoorDash 2026; Orders placed, 29; Top restaurants Pho Ha, Taqueria Sol, and Golden Wok',
+    pictures: [
+      [
+        'doordash/orders-placed.webp',
+        'The first card of a sample DoorDash wrap: Orders placed, 29',
+      ],
+      [
+        'doordash/end.webp',
+        'The last card of a sample DoorDash wrap: DoorDash 2026; Orders placed, 29; Top restaurants Pho Ha, Taqueria Sol, and Golden Wok',
+      ],
+    ],
   },
   {
     name: 'Hacker News',
@@ -55,8 +73,13 @@ const holds = [
       'Busiest day',
       'Longest streak',
     ],
-    picture: 'hacker-news/end.webp',
-    alt: 'The last card of a sample Hacker News wrap: Hacker News 2026; Stories, 42',
+    pictures: [
+      ['hacker-news/stories.webp', 'The first card of a sample Hacker News wrap: Stories, 42'],
+      [
+        'hacker-news/end.webp',
+        'The last card of a sample Hacker News wrap: Hacker News 2026; Stories, 42',
+      ],
+    ],
   },
   {
     name: 'GitHub',
@@ -68,8 +91,7 @@ const holds = [
       'Busiest day',
       'Longest streak',
     ],
-    picture: 'github/commits.webp',
-    alt: 'The first card of a sample GitHub wrap: Commits, 412',
+    pictures: [['github/commits.webp', 'The first card of a sample GitHub wrap: Commits, 412']],
   },
   {
     name: 'GitLab',
@@ -82,8 +104,9 @@ const holds = [
       'Busiest day',
       'Longest streak',
     ],
-    picture: 'gitlab/commits-pushed.webp',
-    alt: 'The first card of a sample GitLab wrap: Commits pushed, 457',
+    pictures: [
+      ['gitlab/commits-pushed.webp', 'The first card of a sample GitLab wrap: Commits pushed, 457'],
+    ],
   },
 ]
 
@@ -120,14 +143,19 @@ export function Showcase({ onSample, error }: { onSample: (name: string) => void
                 <li key={title}>{title}</li>
               ))}
             </ol>
-            <img
-              src={`${base}samples/${h.picture}`}
-              alt={h.alt}
-              width={432}
-              height={768}
-              loading="lazy"
-              decoding="async"
-            />
+            <div className="hold-cards">
+              {h.pictures.map(([src, alt]) => (
+                <img
+                  key={src}
+                  src={`${base}samples/${src}`}
+                  alt={alt}
+                  width={432}
+                  height={768}
+                  loading="lazy"
+                  decoding="async"
+                />
+              ))}
+            </div>
           </div>
         ))}
         <div className="holds-play">

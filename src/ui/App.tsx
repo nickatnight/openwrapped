@@ -100,6 +100,41 @@ export default function App() {
       </div>
       <Showcase onSample={(name) => void addSample(name)} error={sampleError} />
       <ExportGuide vendors={vendors} />
+      <Features />
     </main>
+  )
+}
+
+// One statement does the work of a feature grid: each sentence makes one claim, and a small picture of the thing it
+// names follows the noun. The pictures repeat the words, so screen readers skip them; their words are CSS content.
+function Features() {
+  const base = import.meta.env.BASE_URL
+  return (
+    <section className="features">
+      <h2 className="visually-hidden">What you get</h2>
+      <p className="statement">
+        Your files open in this tab
+        <span aria-hidden="true" className="slot slot-drop" /> and stay there. You get an MP4
+        <span aria-hidden="true" className="slot">
+          <img src={`${base}samples/hero.webp`} alt="" width={432} height={768} />
+        </span>{' '}
+        and every card as a PNG
+        <span aria-hidden="true" className="slot">
+          <img
+            src={`${base}samples/netflix/end.webp`}
+            alt=""
+            width={432}
+            height={768}
+            loading="lazy"
+          />
+        </span>
+        . The code is open
+        <span aria-hidden="true" className="slot slot-fork" />.
+      </p>
+      <div className="features-more">
+        <p>Questions about files, handles or the video? The FAQ answers them.</p>
+        <a href={`${base}faq/`}>Read the FAQ</a>
+      </div>
+    </section>
   )
 }

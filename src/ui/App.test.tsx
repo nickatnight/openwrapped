@@ -288,6 +288,21 @@ test('the stages bar says the export takes days, then dropping and the wrap take
   ])
 })
 
+test('what you get is one statement, one claim a sentence, with its pictures hidden from screen readers', () => {
+  render(<App />)
+  const section = screen.getByRole('heading', { level: 2, name: 'What you get' }).parentElement
+  assert(section)
+  const [statement] = section.getElementsByTagName('p')
+  expect(statement?.textContent).toBe(
+    'Your files open in this tab and stay there. You get an MP4 and every card as a PNG. The code is open.',
+  )
+  for (const slot of statement?.children ?? [])
+    expect(slot.getAttribute('aria-hidden')).toBe('true')
+  expect(within(section).getByRole('link', { name: 'Read the FAQ' }).getAttribute('href')).toBe(
+    `${import.meta.env.BASE_URL}faq/`,
+  )
+})
+
 test('the drop zone stays ready while the drag moves over its own text', () => {
   render(<App />)
   const dropZone = getDropZone()

@@ -50,6 +50,10 @@ test.each(guided)(
 )
 
 test.each([
+  ['Netflix', 'Hours watched', '/samples/netflix/hours-watched.webp'],
+  ['Uber', 'Rides taken', '/samples/uber/rides-taken.webp'],
+  ['DoorDash', 'Orders placed', '/samples/doordash/orders-placed.webp'],
+  ['Hacker News', 'Stories', '/samples/hacker-news/stories.webp'],
   ['GitHub', 'Commits', '/samples/github/commits.webp'],
   ['GitLab', 'Commits pushed', '/samples/gitlab/commits-pushed.webp'],
 ] as const)(
