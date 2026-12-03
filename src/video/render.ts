@@ -415,7 +415,6 @@ function drawOutro(ctx: Ctx, s: Outro, frame: Frame) {
     labelSize * unit,
     64 * unit,
     16 * unit,
-    // 35, not 40, so the taller label leaves the heading where it was, clear of the corner card.
     35 * unit,
   ]
 
@@ -564,7 +563,6 @@ function drawTopList(ctx: Ctx, s: RankingSlide, frame: Frame) {
   const listH = s.items.length * pitch - (pitch - pillH)
   const [labelY, listY] = stack(h / 2, gap, [labelH, listH]) as [number, number]
   const pillW = Math.min(safeW / settlePeak, 960 * unit)
-  // No wider than the list, so a long title can't reach under a corner card in landscape.
   drawLabel(ctx, { ...frame, safeW: pillW }, s.title, labelY)
   if (s.lead) drawLead(ctx, frame, s.lead, labelY)
 
