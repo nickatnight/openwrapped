@@ -142,12 +142,12 @@ the page JS row and the sample cards in job 034, the VideoStudio chunk in job 03
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 86.255 kB chunks + 2.057 kB loader = 88.312 kB  | must not grow > 2 kB without a reason in the PR          |
+| Index page JS (with Umami ID)           | 86.257 kB chunks + 2.057 kB loader = 88.314 kB  | must not grow > 2 kB without a reason in the PR          |
 | Lazy `VideoStudio` chunk                | 68.304 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
 | Lazy `github` / `gitlab` / `hackernews` | 1.689 / 1.783 / 1.676 kB                        | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.325 + 4.192 = 4.517 kB                        | —                                                        |
-| Lazy `samples` (See a sample wrap)      | 2.598 kB                                        | report in the PR when it changes                         |
+| Lazy `samples` (See a sample wrap)      | 2.607 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.5 / 1.0 / 0.5 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
 | CSS                                     | 7.033 kB                                        | report in the PR when it changes                         |
