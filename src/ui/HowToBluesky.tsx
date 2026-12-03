@@ -80,6 +80,11 @@ export function HowToBluesky() {
           Bluesky has no account with that handle. Check it against your profile, including the part
           after the first dot.
         </p>
+        <h3>"Bluesky didn't confirm that … is this account's handle right now."</h3>
+        <p>
+          Bluesky checks a handle against its domain from time to time, and this one failed the last
+          check. That often clears on its own; for a custom domain, check its DNS record.
+        </p>
         <h3>"No Bluesky posts or replies by … in {year}."</h3>
         <p>
           The account has no post or reply of its own dated {year}. Times are read in your device's

@@ -338,6 +338,22 @@ const unlabelled = <T extends { post: { author: object } }>(item: T) => ({
   post: { ...item.post, author: { ...item.post.author, labels: [] } },
 })
 
+const handled = <T extends { post: { author: object } }>(item: T, handle: string) => ({
+  ...item,
+  post: { ...item.post, author: { ...item.post.author, handle } },
+})
+
+test('a feed whose author Bluesky shows as handle.invalid stops after one request with a message that says so', async () => {
+  const { get, calls } = pagedFeed(
+    [handled(bskyPost('2026-11-01T12:00:00.000Z'), 'handle.invalid')],
+    [handled(bskyPost('2026-10-01T12:00:00.000Z'), 'handle.invalid')],
+  )
+  await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
+    "Bluesky didn't confirm that bsky.app is this account's handle right now. Try again later.",
+  )
+  expect(calls).toHaveLength(1)
+})
+
 test.each([
   ["another author's unlabelled post", unlabelled(bskyStrayPost('2026-12-01T12:00:00.000Z'))],
   ['a repost whose reposter carries no labels', bskyRepost('2026-12-01T12:00:00.000Z')],

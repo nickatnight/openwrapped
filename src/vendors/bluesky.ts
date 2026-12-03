@@ -243,6 +243,11 @@ export async function fetchBluesky(
   for (let read = 1; ; read++) {
     const { items, next } = pageOf(await page(cursor))
     account ??= items.find((i) => i.actor.handle === handle)?.actor
+    // An author feed holds only that account's posts and reposts, so no match means Bluesky shows another handle, such as handle.invalid.
+    if (!account && items.length)
+      throw new Error(
+        `Bluesky didn't confirm that ${handle} is this account's handle right now. Try again later.`,
+      )
     const own = items.filter((i) => i.actor.did === account?.did)
     if (own.some((i) => i.actor.optedOut))
       throw new Error(

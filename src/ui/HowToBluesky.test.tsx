@@ -74,6 +74,7 @@ test('troubleshooting covers an unknown handle, an empty year, the opt-out and t
       .map((h) => h.textContent),
   ).toEqual([
     '"No Bluesky account named …"',
+    `"Bluesky didn't confirm that … is this account's handle right now."`,
     '"No Bluesky posts or replies by … in 2026."',
     `"… don't reach back to 2026."`,
     '"… asked Bluesky not to show their posts"',
