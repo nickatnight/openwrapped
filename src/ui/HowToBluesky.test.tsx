@@ -31,7 +31,7 @@ test('the steps are an ordered list that names the source as the picker does and
   const steps = within(section('What to type')).getByRole('list')
   expect(steps.tagName).toBe('OL')
   expect(handleSources.map((s) => s.name)).toContain('Bluesky')
-  expect(steps.textContent).toContain('pick Bluesky')
+  expect(steps.textContent).toContain('pick Bluesky under "Or use your handle on"')
   expect(section('What to type').textContent).toMatch(/name\.bsky\.social/)
   expect(section('What to type').textContent).toMatch(/your profile/)
   expect(section('What to type').textContent).toMatch(/no export/i)
@@ -66,7 +66,7 @@ test('the guide says what is read: public posts and replies, no reposts, likes a
   expect(reads).toMatch(/at least/)
 })
 
-test('troubleshooting covers an unknown handle, an empty year, the opt-out and the lookup limit', () => {
+test('troubleshooting covers an unknown handle, an unconfirmed handle, an empty year, a read that stops short of the year, the opt-out and the lookup limit', () => {
   render(<HowToBluesky />)
   expect(
     within(section('If it goes wrong'))
