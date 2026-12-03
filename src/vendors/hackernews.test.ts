@@ -282,7 +282,7 @@ test('every request sends no credentials, skips the cache, refuses redirects and
 test('a username with no posts ever is reported as unknown, naming the case rule', async () => {
   const { get, calls } = hn({ stories: [hnPage([])], comments: [hnPage([])], ever: hnPage([], 0) })
   await expect(fetchHackerNews(handle('Nobody_Here'), 2026, get)).rejects.toThrow(
-    'No Hacker News user named Nobody_Here. Usernames are case-sensitive.',
+    'No Hacker News user named Nobody_Here. Usernames are case-sensitive, so check the capitals.',
   )
   expect(calls[2]?.url).toBe(`${api}?tags=author_Nobody_Here&hitsPerPage=0`)
 })
@@ -411,9 +411,9 @@ test('every URL a lookup requests is the search path, carrying only the username
 })
 
 test.each([
-  [429, "Hacker News Search's limit for lookups was hit. Try again later."],
-  [403, "Hacker News Search's limit for lookups was hit. Try again later."],
-  [502, 'Hacker News Search answered 502.'],
+  [429, 'Hacker News Search limits lookups, and the limit is used up. Try again later.'],
+  [403, 'Hacker News Search limits lookups, and the limit is used up. Try again later.'],
+  [502, 'Hacker News Search answered with error 502. Try again later.'],
 ])('a %i is reported', async (status, message) => {
   const { get } = stubFetch(() => ({ status, body: { message: 'x' } }))
   await expect(fetchHackerNews(handle('tptacek'), 2026, get)).rejects.toThrow(message)
@@ -422,14 +422,14 @@ test.each([
 test('a network failure says Hacker News Search could not be reached', async () => {
   const { get } = stubFetch(() => 'offline')
   await expect(fetchHackerNews(handle('tptacek'), 2026, get)).rejects.toThrow(
-    "Couldn't reach Hacker News Search.",
+    "Couldn't reach Hacker News Search. Check your connection and try again.",
   )
 })
 
 test('an answer that is not JSON is reported as unreadable, not as a parser error', async () => {
   const { get } = stubFetch(() => ({ status: 200, raw: '<html>Error</html>' }))
   await expect(fetchHackerNews(handle('tptacek'), 2026, get)).rejects.toThrow(
-    "Hacker News Search sent an answer this page can't read.",
+    "Hacker News Search sent an answer this page can't read. Try again later.",
   )
 })
 
@@ -459,7 +459,7 @@ test.each([
 ])('%s is reported as an answer the page cannot read', async (_, streams) => {
   const { get } = hn(streams as Parameters<typeof hn>[0])
   await expect(fetchHackerNews(handle('tptacek'), 2026, get)).rejects.toThrow(
-    "Hacker News Search sent an answer this page can't read.",
+    "Hacker News Search sent an answer this page can't read. Try again later.",
   )
 })
 
@@ -477,7 +477,7 @@ test('a request HN Search never answers gives up after 15 seconds and says it co
     const calls: RequestInit[] = []
     const lookup = expect(
       fetchHackerNews(handle('tptacek'), 2026, hangsUntilAborted(calls)),
-    ).rejects.toThrow("Couldn't reach Hacker News Search.")
+    ).rejects.toThrow("Couldn't reach Hacker News Search. Check your connection and try again.")
     await vi.advanceTimersByTimeAsync(14_999)
     expect(calls[0]?.signal?.aborted).toBe(false)
     await vi.advanceTimersByTimeAsync(1)
@@ -498,7 +498,7 @@ test('an answer whose body stalls past 15 seconds says HN Search could not be re
         }),
       )
     const lookup = expect(fetchHackerNews(handle('tptacek'), 2026, stallsBody)).rejects.toThrow(
-      "Couldn't reach Hacker News Search.",
+      "Couldn't reach Hacker News Search. Check your connection and try again.",
     )
     await vi.advanceTimersByTimeAsync(15_000)
     await lookup
@@ -513,7 +513,7 @@ test('a failing stream stops the other: its request in flight is cancelled and n
   const failing = (url: string, init: RequestInit) =>
     url.includes('story%2C') ? Promise.resolve(new Response('{}', { status: 502 })) : get(url, init)
   await expect(fetchHackerNews(handle('tptacek'), 2026, failing)).rejects.toThrow(
-    'Hacker News Search answered 502.',
+    'Hacker News Search answered with error 502. Try again later.',
   )
   await new Promise((resolve) => setTimeout(resolve, 0))
   expect(commentCalls(calls)).toHaveLength(1)

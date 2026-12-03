@@ -68,6 +68,7 @@ test('the guide says what is skipped, how money and time are read, and that noth
   expect(reads).toContain(`currency of the first completed ${year} ride listed in the file`)
   expect(reads).toContain(`currency of the first completed ${year} order listed in the file`)
   expect(reads).toMatch(/local time/)
+  expect(reads).toMatch(/three or more rides in one day.*three or more orders in one day/)
   expect(reads).toMatch(/2026/)
   expect(reads).toMatch(/nothing is uploaded/i)
 })

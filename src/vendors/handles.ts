@@ -52,7 +52,7 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
     label: 'GitHub handle',
     placeholder: 'octocat',
     malformed:
-      "A GitHub handle is up to 39 letters, digits and single hyphens, and doesn't start or end with a hyphen.",
+      "A GitHub handle has up to 39 letters, digits and hyphens. It can't start or end with a hyphen, or have two hyphens in a row.",
     parse: (raw) => {
       const handle = parseGithubHandle(raw)
       return handle === undefined
@@ -65,7 +65,7 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
     label: 'GitLab username',
     placeholder: 'tanuki',
     malformed:
-      "A GitLab username is up to 255 letters, digits, underscores, hyphens and dots. It doesn't start with a hyphen or end with a dot, .git or .atom.",
+      "A GitLab username has up to 255 letters, digits, underscores, hyphens and dots. It can't start with a hyphen, or end with a dot, .git or .atom.",
     parse: (raw) => {
       const handle = parseGitlabHandle(raw)
       return handle === undefined

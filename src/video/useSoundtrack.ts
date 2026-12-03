@@ -85,7 +85,7 @@ export function useSoundtrack(setError: (message: string) => void, duration: num
         buffer: await context().decodeAudioData(await file.arrayBuffer()),
       })
     } catch {
-      setError(`Couldn't read ${file.name} as audio.`)
+      setError(`Couldn't read ${file.name} as audio. Try another audio file.`)
     }
   }
 

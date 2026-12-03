@@ -98,7 +98,7 @@ const maxPushPages = 5
 const maxOpenedPages = 3
 const maxProjectPages = 2
 
-const unreadable = () => new Error("GitLab sent an answer this page can't read.")
+const unreadable = () => new Error("GitLab sent an answer this page can't read. Try again later.")
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 const isCount = (v: unknown): v is number =>
   typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
@@ -146,16 +146,19 @@ export async function fetchGitlab(handle: GitlabHandle, year: number, get: Get):
           signal: stop.signal,
         })
       } catch {
-        throw new Error("Couldn't reach GitLab.")
+        throw new Error("Couldn't reach GitLab. Check your connection and try again.")
       }
       if (res.status === 401) throw new Error('GitLab now needs a sign-in for this lookup.')
       if (res.status === 429)
-        throw new Error("GitLab's limit for signed-out lookups was hit. Try again later.")
-      if (!res.ok) throw new Error(`GitLab answered ${res.status}.`)
+        throw new Error(
+          'GitLab limits lookups without a sign-in, and the limit is used up. Try again later.',
+        )
+      if (!res.ok) throw new Error(`GitLab answered with error ${res.status}. Try again later.`)
       try {
         return await res.json()
       } catch {
-        if (stop.signal.aborted) throw new Error("Couldn't reach GitLab.")
+        if (stop.signal.aborted)
+          throw new Error("Couldn't reach GitLab. Check your connection and try again.")
         throw unreadable()
       }
     } finally {
@@ -175,7 +178,7 @@ export async function fetchGitlab(handle: GitlabHandle, year: number, get: Get):
   }
 
   const [user]: unknown[] = listOf(await json(`?username=${encodeURIComponent(handle)}`))
-  if (user === undefined) throw new Error(`No GitLab user named ${handle}.`)
+  if (user === undefined) throw new Error(`No GitLab user named ${handle}. Check the spelling.`)
   if (
     !isRecord(user) ||
     !isCount(user.id) ||
