@@ -208,9 +208,11 @@ function drawTitle(
   ctx.fillText(text, w / 2, y + (1 - rise) * 24 * unit, safeW)
 }
 
+const labelSize = 56
+
 function drawLabel(ctx: Ctx, frame: Frame, text: string, y: number) {
-  const size = 36 * frame.unit
-  const tracking = size * 0.16
+  const size = labelSize * frame.unit
+  const tracking = size * 0.06
   ctx.save()
   ctx.letterSpacing = `${tracking}px`
   // Canvas tracks after the last glyph too, so centred text sits half a tracking left without this.
@@ -220,7 +222,7 @@ function drawLabel(ctx: Ctx, frame: Frame, text: string, y: number) {
     { ...frame, safeW: frame.safeW - tracking },
     text.toUpperCase(),
     y,
-    labelFont(size),
+    `700 ${size}px ${display}`,
   )
   ctx.restore()
 }
@@ -239,7 +241,7 @@ function drawLead(ctx: Ctx, frame: Frame, lead: string, labelY: number) {
   const away = ease(revealTime / 0.3)
   ctx.globalAlpha = ease(sceneTime / 0.5) * (1 - away) * fadeOut
   ctx.fillStyle = pair.text
-  const clearOfLabel = labelY + (18 + 44) * unit + size * lineHalfHeight
+  const clearOfLabel = labelY + (labelSize / 2 + 44) * unit + size * lineHalfHeight
   const top =
     Math.max(h / 2 - ((lines.length - 1) * size * 1.15) / 2, clearOfLabel) - away * 40 * unit
   lines.forEach((l, i) => {
@@ -408,13 +410,9 @@ function drawIntro(ctx: Ctx, s: Intro, frame: Frame) {
 
 function drawOutro(ctx: Ctx, s: Outro, frame: Frame) {
   const { pair, w, h, unit, safeW, safeH, sceneTime } = frame
-  const [headingH, titleH, pillH, rowGap, gap] = [
-    88 * unit,
-    36 * unit,
-    64 * unit,
-    16 * unit,
-    40 * unit,
-  ]
+  const [headingH, titleH, pillH, rowGap] = [88 * unit, labelSize * unit, 64 * unit, 16 * unit]
+  // The four gaps give back what the label grew past 36 units, so the heading stays clear of the corner card.
+  const gap = (40 - (labelSize - 36) / 4) * unit
 
   ctx.font = pillFont(unit)
   const pad = pillPad * unit
@@ -488,7 +486,7 @@ function drawStat(ctx: Ctx, s: StatSlide, frame: Frame) {
   const detailLineH = 48 * unit
   ctx.font = detailFont
   const details = s.detail ? detailLines(ctx, s.detail, safeW) : []
-  const [labelH, badgeH, gap] = [36 * unit, 64 * unit, 44 * unit]
+  const [labelH, badgeH, gap] = [labelSize * unit, 64 * unit, 44 * unit]
   const detailH = 40 * unit + (details.length - 1) * detailLineH
   const tilt = degrees(s.funFact ? 4 : -3)
   const fixed = labelH + (s.detail ? detailH + gap : 0) + (s.funFact ? badgeH + gap : 0) + gap
@@ -554,16 +552,16 @@ const tintFor = ({ text }: Pair) =>
 
 function drawTopList(ctx: Ctx, s: RankingSlide, frame: Frame) {
   const { pair, w, h, unit, safeW, safeH, revealTime, fadeOut } = frame
-  const [labelH, gap] = [36 * unit, 44 * unit]
+  const [labelH, gap] = [labelSize * unit, 44 * unit]
   const portrait = h > w
   const pitch = Math.min((portrait ? 176 : 128) * unit, (safeH - labelH - gap) / s.items.length)
   const pillH = pitch * 0.8
   const listH = s.items.length * pitch - (pitch - pillH)
   const [labelY, listY] = stack(h / 2, gap, [labelH, listH]) as [number, number]
-  drawLabel(ctx, frame, s.title, labelY)
+  const listW = Math.min(safeW / settlePeak, 960 * unit)
+  drawLabel(ctx, { ...frame, safeW: listW }, s.title, labelY)
   if (s.lead) drawLead(ctx, frame, s.lead, labelY)
 
-  const pillW = Math.min(safeW / settlePeak, 960 * unit)
   const size = Math.min((portrait ? 46 : 42) * unit, pillH * 0.42)
   const pad = Math.min(pillH * 0.45, size * 1.1)
   s.items.forEach(({ label, count }, i) => {
@@ -577,10 +575,10 @@ function drawTopList(ctx: Ctx, s: RankingSlide, frame: Frame) {
     ctx.globalAlpha = ease(p / 0.4) * fadeOut
     ctx.fillStyle = fill
     ctx.beginPath()
-    ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, pillH / 2)
+    ctx.roundRect(-listW / 2, -pillH / 2, listW, pillH, pillH / 2)
     ctx.fill()
     ctx.fillStyle = ink
-    const left = -pillW / 2 + pad
+    const left = -listW / 2 + pad
     ctx.textAlign = 'left'
     ctx.font = `700 ${size * 1.15}px ${display}`
     ctx.fillText(`${i + 1}`, left, 0)
@@ -589,10 +587,10 @@ function drawTopList(ctx: Ctx, s: RankingSlide, frame: Frame) {
     const countW = ctx.measureText(countText).width
     ctx.font = `600 ${size}px ${body}`
     const labelX = left + size * 1.6
-    ctx.fillText(truncate(ctx, label, pillW / 2 - pad - countW - size * 0.8 - labelX), labelX, 0)
+    ctx.fillText(truncate(ctx, label, listW / 2 - pad - countW - size * 0.8 - labelX), labelX, 0)
     ctx.textAlign = 'right'
     ctx.font = `700 ${size}px ${body}`
-    ctx.fillText(countText, pillW / 2 - pad, 0)
+    ctx.fillText(countText, listW / 2 - pad, 0)
     ctx.restore()
   })
 }
