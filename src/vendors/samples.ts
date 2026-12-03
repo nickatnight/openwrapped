@@ -30,18 +30,20 @@ function deal<T>(random: Random, counts: [T, number][]) {
   return items
 }
 
-const streak = [10, 11, 12, 12, 12]
+const runInBusiestMonth = [10, 11, 12, 12, 12]
 
-function times(random: Random, count: number, late: number, busy: number) {
-  const months = [...Array(12).keys(), busy, busy]
+type Shape = { lateNight: number; busiestMonth: number }
+
+function times(random: Random, count: number, { lateNight, busiestMonth }: Shape) {
+  const months = [...Array(12).keys(), busiestMonth, busiestMonth]
   return Array.from({ length: count }, (_, i) => {
-    const fixed = streak[i - late]
+    const runDay = runInBusiestMonth[i - lateNight]
     const month = pick(random, months)
-    const day = fixed ?? 1 + Math.floor(random() * new Date(year, month + 1, 0).getDate())
-    const hour = i < late ? Math.floor(random() * 4) : 17 + Math.floor(random() * 7)
+    const day = runDay ?? 1 + Math.floor(random() * new Date(year, month + 1, 0).getDate())
+    const hour = i < lateNight ? Math.floor(random() * 4) : 17 + Math.floor(random() * 7)
     return new Date(
       year,
-      fixed ? busy : month,
+      runDay ? busiestMonth : month,
       day,
       hour,
       Math.floor(random() * 60),
@@ -76,7 +78,7 @@ function netflixSample() {
     ['iPhone', 59],
     ['Web Browser', 28],
   ])
-  const rows = times(random, shows.length, 23, 10).map((at, i) => {
+  const rows = times(random, shows.length, { lateNight: 23, busiestMonth: 10 }).map((at, i) => {
     const length = 1500 + Math.floor(random() * 2700)
     return {
       'Profile Name': 'Sam',
@@ -100,7 +102,7 @@ function uberSample() {
     ['San Jose', 4],
     ['Sacramento', 2],
   ])
-  const trips = times(random, cities.length, 7, 11).map((at, i) => ({
+  const trips = times(random, cities.length, { lateNight: 7, busiestMonth: 11 }).map((at, i) => ({
     city_name: cities[i],
     currency_code: 'USD',
     flow: 'UberX',
@@ -110,7 +112,7 @@ function uberSample() {
     trip_distance_miles: (1.2 + random() * 11).toFixed(2),
     original_fare_local: money(random, 9, 38),
   }))
-  const orders = times(random, 31, 4, 1).flatMap((at, i) =>
+  const orders = times(random, 31, { lateNight: 4, busiestMonth: 1 }).flatMap((at, i) =>
     Array.from({ length: 1 + (i % 3) }, (_, item) => ({
       Restaurant_Name: pick(random, ['Noodle Bar', 'Taqueria Uno', 'Green Bowl']),
       Request_Time_Local: localStamp(at),
@@ -152,7 +154,7 @@ function doordashSample() {
     ['Taqueria Sol', 9],
     ['Golden Wok', 6],
   ])
-  const rows = times(random, stores.length, 3, 0).flatMap((at, i) => {
+  const rows = times(random, stores.length, { lateNight: 3, busiestMonth: 0 }).flatMap((at, i) => {
     const store = stores[i] ?? ''
     const menu = menus[store] ?? []
     return menu.slice(0, 1 + (i % menu.length)).map(([item, price], n) => ({
@@ -175,10 +177,12 @@ function githubSample() {
     ['sam/notes', 52],
     ['lumen/lumen', 40],
   ])
-  const sample = times(random, repos.length, 31, 2).map((wallClock, i) => ({
-    wallClock,
-    repo: repos[i] ?? '',
-  }))
+  const sample = times(random, repos.length, { lateNight: 31, busiestMonth: 2 }).map(
+    (wallClock, i) => ({
+      wallClock,
+      repo: repos[i] ?? '',
+    }),
+  )
   return githubSlides({ commits: sample.length, sample, pulls: 38, issues: 17 })
 }
 
@@ -190,11 +194,13 @@ function gitlabSample() {
     [3, 35],
     [4, 27],
   ])
-  const pushes = times(random, projects.length, 12, 4).map((at, i) => ({
-    at,
-    project: projects[i] ?? 0,
-    commits: 1 + Math.floor(random() * 4),
-  }))
+  const pushes = times(random, projects.length, { lateNight: 12, busiestMonth: 4 }).map(
+    (at, i) => ({
+      at,
+      project: projects[i] ?? 0,
+      commits: 1 + Math.floor(random() * 4),
+    }),
+  )
   return gitlabSlides({
     pushes,
     projectNames: new Map([
@@ -209,14 +215,18 @@ function gitlabSample() {
   })
 }
 
+const topStory = 7
+const storyPoints: Record<number, number> = { [topStory]: 412, [topStory + 1]: 26 }
+const otherStoryPoints = 22
+
 function hackerNewsSample() {
   const random = seeded(6)
-  const stories = times(random, 42, 2, 9).map((at, i) => ({
+  const stories = times(random, 42, { lateNight: 2, busiestMonth: 9 }).map((at, i) => ({
     at,
-    title: i === 7 ? 'Show HN: A tide clock for your terminal' : `Story ${i + 1}`,
-    points: i === 7 ? 412 : i === 8 ? 26 : 22,
+    title: i === topStory ? 'Show HN: A tide clock for your terminal' : `Story ${i + 1}`,
+    points: storyPoints[i] ?? otherStoryPoints,
   }))
-  const comments = times(random, 287, 19, 9)
+  const comments = times(random, 287, { lateNight: 19, busiestMonth: 9 })
   return hackerNewsSlides({
     stories: { read: stories, total: stories.length },
     comments: { read: comments, total: comments.length },
