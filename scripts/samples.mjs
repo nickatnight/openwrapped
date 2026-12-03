@@ -118,14 +118,14 @@ async function renderInPage({ wanted, guided, hero }) {
     files[`${dir}/clip.webp`] = small.poster
     files[`${dir}/clip.mp4`] = small.video
     if (name !== hero) continue
-    const start = times[0].t - 1
-    const end = times[2].t
+    // End on the first card's number and hold it: the next card's label and question can't share the band whole.
+    const held = times[1].t
     const big = await clip({
       ...guideClip,
-      draw: band(tall),
-      from: start,
-      to: end,
-      posterAt: times[1].t,
+      draw: band((ctx, t) => tall(ctx, Math.min(t, held))),
+      from: times[0].t - 1,
+      to: held + 1.5,
+      posterAt: held,
     })
     files['hero.webp'] = big.poster
     files['hero.mp4'] = big.video

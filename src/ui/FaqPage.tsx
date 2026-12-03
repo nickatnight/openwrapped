@@ -258,7 +258,9 @@ export function FaqPage() {
       <div className="doc-hero">
         <DocTitle lines={['Questions,', 'answered.']} />
         <p className="lede">What people ask before they drop a file in.</p>
-        <WrapButton />
+        <div className="doc-hero-actions">
+          <WrapButton />
+        </div>
       </div>
       {answers.filter((answer) => !answer.band).map(section)}
       <div className="band">{answers.filter((answer) => answer.band).map(section)}</div>

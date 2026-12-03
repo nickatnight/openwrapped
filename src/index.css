@@ -236,9 +236,6 @@ main {
   .hero .lines .clip {
     width: 100%;
   }
-  .hero .lede {
-    font-size: 1.1875rem;
-  }
 }
 .hero-drop > .chips {
   margin-top: var(--s2);
@@ -703,9 +700,12 @@ main {
   vertical-align: -0.35em;
 }
 .slot-card {
-  width: 0.9em;
+  width: 1.15em;
   aspect-ratio: 9 / 16;
-  vertical-align: -0.5em;
+  vertical-align: -0.7em;
+}
+.statement .nowrap {
+  white-space: nowrap;
 }
 .features-more {
   display: grid;
@@ -893,8 +893,10 @@ main {
 .pause:active {
   opacity: 0.7;
 }
+/* A 44 px hit area that leaves the line box alone. */
 :is(figcaption, .lede) .pause {
-  padding-block: 0.4rem;
+  padding-block: 0.75rem;
+  margin-block: -0.75rem;
 }
 .doc-hero-actions {
   display: flex;

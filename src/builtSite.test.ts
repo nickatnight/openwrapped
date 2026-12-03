@@ -205,6 +205,13 @@ const webpSize = (file: Buffer) => {
   if (format === 'WEBPVP8 ') return [file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff]
   throw new Error(`not a lossy WebP: ${format}`)
 }
+// The video track's tkhd box ends with its width and height, each 16.16 fixed point.
+const mp4Size = (file: Buffer) => {
+  const at = file.indexOf('tkhd', 0, 'latin1')
+  if (at < 4) throw new Error('no tkhd box')
+  const end = at - 4 + file.readUInt32BE(at - 4)
+  return [file.readUInt32BE(end - 8) >>> 16, file.readUInt32BE(end - 4) >>> 16]
+}
 
 test('the home headline plays the sample wrap loop, muted, poster first, and with no source under reduced motion', () => {
   const h1 = parse(site.counted, 'index.html').querySelector('h1')
@@ -306,10 +313,23 @@ test.each(pages)(
   },
 )
 
-test('the home hero loop ships within its 300 kB budget, with a poster the size of the clip', () => {
-  expect(readFileSync(join(site.counted, 'samples/hero.mp4')).length).toBeLessThanOrEqual(300_000)
+test('the home hero loop ships within its 300 kB budget at 480x270, with a poster the size of the clip', () => {
+  const clip = readFileSync(join(site.counted, 'samples/hero.mp4'))
+  expect(clip.length).toBeLessThanOrEqual(300_000)
+  expect(mp4Size(clip)).toEqual([480, 270])
   expect(webpSize(readFileSync(join(site.counted, 'samples/hero.webp')))).toEqual([480, 270])
 })
+
+test.each(['faq/index.html', 'privacy/index.html', ...guides])(
+  "%s sets Make your wrap in the hero's actions row, so the hero grid doesn't stretch it",
+  (file) => {
+    const hero = parse(site.counted, file).querySelector('.doc-hero')
+    expect(hero?.querySelector(':scope > .button')).toBeNull()
+    expect(hero?.querySelector(':scope > .doc-hero-actions > .button')?.textContent).toBe(
+      'Make your wrap',
+    )
+  },
+)
 
 test.each(['faq/index.html', 'privacy/index.html', ...guides])(
   '%s loads no React and under 2 kB of JS',

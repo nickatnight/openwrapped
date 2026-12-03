@@ -95,21 +95,28 @@ function Features() {
     <section className="features">
       <h2 className="visually-hidden">What you get</h2>
       <p className="statement">
-        Your files open in this tab and stay there. You get an MP4
-        <span aria-hidden="true" className="slot slot-frame">
-          <img src={`${base}samples/hero.webp`} alt="" width={480} height={270} />
+        Your files open in this tab and stay there. You get an{' '}
+        <span className="nowrap">
+          MP4
+          <span aria-hidden="true" className="slot slot-frame">
+            <img src={`${base}samples/hero.webp`} alt="" width={480} height={270} />
+          </span>
         </span>{' '}
-        and every card as a PNG
-        <span aria-hidden="true" className="slot slot-card">
-          <img
-            src={`${base}samples/netflix/end.webp`}
-            alt=""
-            width={432}
-            height={768}
-            loading="lazy"
-          />
-        </span>
-        . The code is open.
+        and every card as a{' '}
+        <span className="nowrap">
+          PNG
+          <span aria-hidden="true" className="slot slot-card">
+            <img
+              src={`${base}samples/netflix/end.webp`}
+              alt=""
+              width={432}
+              height={768}
+              loading="lazy"
+            />
+          </span>
+          .
+        </span>{' '}
+        The code is open.
       </p>
       <div className="features-more">
         <p>Questions about files, handles or the video? The FAQ answers them.</p>
