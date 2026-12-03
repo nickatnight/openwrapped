@@ -287,7 +287,6 @@ test.each(pages)(
   },
 )
 
-// Showcase cards other than Netflix's render only once picked, so the built page can't show them; check them on disk.
 test('every showcase picture on the home page ships with the site as a 432x768 card', () => {
   const pictures = holds().flatMap((h) => h.pictures.map(([src]) => src))
   expect(pictures.length).toBeGreaterThanOrEqual(holds().length)
