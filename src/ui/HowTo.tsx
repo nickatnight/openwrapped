@@ -177,8 +177,8 @@ export function ExportProof({
         <div className="sheet-rows">
           <table>
             <caption className="visually-hidden">
-              {file}, from sample data: the columns, and the first rows where they fit. The columns
-              the wrap reads are lit.
+              {file} with sample data. It shows the columns, and as many of the first rows as fit.
+              The columns the wrap reads are highlighted.
             </caption>
             <thead>
               <tr>

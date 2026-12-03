@@ -77,26 +77,31 @@ export function HowToHackerNews() {
           <li>Your top story, by points.</li>
           <li>Comments you wrote.</li>
           <li>Your busiest month, and late-night posts, made between midnight and 4am.</li>
-          <li>Your busiest day and your longest run of days in a row, once each reaches three.</li>
+          <li>
+            Your busiest day, if you posted three or more times in one day, and your longest streak,
+            if you posted on three or more days in a row.
+          </li>
         </ul>
         <p>
-          Only posts from {year} count, and times are read in your device's time zone. The counts
-          are what HN Search has indexed, which leaves out dead and deleted posts, so they can
-          differ a little from your profile. With more than 5,000 stories or comments in the year,
-          the points, the top story and the timing cards come from your latest 5,000 of each.
+          Only posts from {year} count, and the wrap reads times in your device's time zone. The
+          counts come from HN Search, which leaves out dead and deleted posts. So they can differ a
+          little from your profile. If you posted more than 5,000 stories or comments in the year,
+          the points, the top story and the cards about when you posted use your latest 5,000 of
+          each.
         </p>
       </Section>
 
       <Section heading="If it goes wrong" shape="columns">
         <h3>"No Hacker News user named …"</h3>
         <p>
-          HN Search found no post ever by that name. Check the capitals against your profile. An
-          account that has never posted reads the same way.
+          HN Search found no posts at all by that name. Check the capitals against your profile. You
+          also see this message for an account that has never posted.
         </p>
         <h3>"No Hacker News stories or comments by … in {year}."</h3>
         <p>
-          The account has posts, but none dated {year}. Times are read in your device's time zone,
-          so a post in the first or last hours of the year can land in the year next to it.
+          The account has posts, but none dated {year}. The wrap reads times in your device's time
+          zone, so a post in the first or last hours of the year can count toward the year before or
+          after.
         </p>
         <h3>"Hacker News Search's limit for lookups was hit."</h3>
         <p>
