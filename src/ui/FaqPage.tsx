@@ -28,43 +28,23 @@ function Card({ name, title }: { name: SampleName; title: string }) {
 
 const guided: SampleName[] = ['Netflix', 'Uber', 'DoorDash', 'Hacker News']
 
-type Proof = { proof?: ReactNode; shape: ComponentProps<typeof Section>['shape'] }
-const beside = (proof: ReactNode): Proof => ({ proof, shape: 'aside' })
+type Answer = {
+  q: string
+  a: ReactNode
+  proof?: ReactNode
+  shape?: ComponentProps<typeof Section>['shape']
+}
 
-const proofs = (counting: boolean): Record<string, Proof> => ({
-  'What is OpenWrapped?': beside(
-    <figure className="proof">
-      <Clip name="Netflix" />
-      <figcaption>A sample Netflix wrap, playing.</figcaption>
-    </figure>,
-  ),
-  'Which services work?': beside(
-    <figure className="proof ends">
-      {guided.map((name) => (
-        <EndFrame key={name} name={name} />
-      ))}
-      <figcaption>
-        The last cards of sample Netflix, Uber, DoorDash and Hacker News wraps.
-      </figcaption>
-    </figure>,
-  ),
-  'How does the GitHub wrap work?': beside(<Card name="GitHub" title="Commits" />),
-  'How does the GitLab wrap work?': beside(<Card name="GitLab" title="Commits pushed" />),
-  'How does the Hacker News wrap work?': beside(<Card name="Hacker News" title="Stories" />),
-  'Are my files uploaded anywhere?': {
-    proof: (
-      <figure className="proof leaves-proof">
-        <WhatLeaves counting={counting} />
-        <ConnectSrc />
-      </figure>
-    ),
-    shape: undefined,
-  },
-})
-
-const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
+const faq = (analyticsOn: boolean): Answer[] => [
   {
     q: 'What is OpenWrapped?',
+    shape: 'aside',
+    proof: (
+      <figure className="proof">
+        <Clip name="Netflix" />
+        <figcaption>A sample Netflix wrap, playing.</figcaption>
+      </figure>
+    ),
     a: (
       <p>
         A web page that turns your {and} data exports, or your public GitHub, GitLab or Hacker News
@@ -76,6 +56,17 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: 'Which services work?',
+    shape: 'aside',
+    proof: (
+      <figure className="proof ends">
+        {guided.map((name) => (
+          <EndFrame key={name} name={name} />
+        ))}
+        <figcaption>
+          The last cards of sample Netflix, Uber, DoorDash and Hacker News wraps.
+        </figcaption>
+      </figure>
+    ),
     a: (
       <p>
         These, for now: <GuideLinks sources={[...vendors, ...handleSources]} />.
@@ -84,6 +75,7 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: 'How do I get my data?',
+    shape: 'aside',
     a: (
       <p>
         Ask the service for a copy of your data. It lets you download the file when it's ready. The
@@ -94,6 +86,8 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: 'How does the GitHub wrap work?',
+    shape: 'aside',
+    proof: <Card name="GitHub" title="Commits" />,
     a: (
       <>
         <p>
@@ -117,6 +111,8 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: 'How does the GitLab wrap work?',
+    shape: 'aside',
+    proof: <Card name="GitLab" title="Commits pushed" />,
     a: (
       <>
         <p>
@@ -141,6 +137,8 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: 'How does the Hacker News wrap work?',
+    shape: 'aside',
+    proof: <Card name="Hacker News" title="Stories" />,
     a: (
       <>
         <p>
@@ -165,6 +163,12 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: 'Are my files uploaded anywhere?',
+    proof: (
+      <figure className="proof leaves-proof">
+        <WhatLeaves counting={analyticsOn} />
+        <ConnectSrc />
+      </figure>
+    ),
     a: (
       <>
         <p>
@@ -185,6 +189,7 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: `Why only ${year}?`,
+    shape: 'aside',
     a: (
       <p>
         OpenWrapped makes one wrap, for {year}. Your export holds your whole history, and the wrap
@@ -194,6 +199,7 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: 'Which browsers can make the video?',
+    shape: 'aside',
     a: (
       <p>
         The preview and the cards work in any current browser. Saving the MP4 needs a browser that
@@ -205,6 +211,7 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: 'What does the analytics collect?',
+    shape: 'aside',
     a: analyticsOn ? (
       <p>
         Page counts, with Umami Cloud: the page you opened and its title, the page you came from,
@@ -225,6 +232,7 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: 'Is it free, and who makes it?',
+    shape: 'aside',
     a: (
       <p>
         It's free and open source under the MIT license. It's an independent project, not affiliated
@@ -236,7 +244,6 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
 
 export function FaqPage() {
   const counting = analyticsOn()
-  const proofOf = proofs(counting)
   return (
     <main className="doc">
       <div className="doc-hero">
@@ -244,14 +251,11 @@ export function FaqPage() {
         <p className="lede">What people ask before they drop a file in.</p>
         <WrapButton />
       </div>
-      {faq(counting).map(({ q, a }) => {
-        const { proof, shape } = proofOf[q] ?? beside(undefined)
-        return (
-          <Section key={q} heading={q} proof={proof} shape={shape}>
-            {a}
-          </Section>
-        )
-      })}
+      {faq(counting).map(({ q, a, proof, shape }) => (
+        <Section key={q} heading={q} proof={proof} shape={shape}>
+          {a}
+        </Section>
+      ))}
     </main>
   )
 }

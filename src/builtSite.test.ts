@@ -246,6 +246,36 @@ test.each(guides)('%s plays a clip of its sample wrap that ships with the site, 
   }
 })
 
+test.each(['faq/index.html', 'privacy/index.html', ...guides])(
+  '%s names only sample pictures and clips that ship with the site, at their real size',
+  (page) => {
+    const main = parse(site.counted, page).querySelector('main')
+    const images = [...(main?.querySelectorAll('img') ?? [])]
+    const posters = [...(main?.querySelectorAll('video[poster]') ?? [])]
+    expect(images.length).toBeGreaterThanOrEqual(4)
+    for (const img of images) {
+      const size = [Number(img.getAttribute('width')), Number(img.getAttribute('height'))]
+      expect([
+        [432, 768],
+        [480, 270],
+      ]).toContainEqual(size)
+      expect(webpSize(readFileSync(join(site.counted, img.getAttribute('src') ?? '')))).toEqual(
+        size,
+      )
+    }
+    for (const video of posters) {
+      expect(
+        webpSize(readFileSync(join(site.counted, video.getAttribute('poster') ?? ''))),
+      ).toEqual([480, 270])
+      for (const source of video.querySelectorAll('source')) {
+        expect(
+          readFileSync(join(site.counted, source.getAttribute('src') ?? '')).length,
+        ).toBeGreaterThan(0)
+      }
+    }
+  },
+)
+
 test('the home hero loop ships for job 036 within its 300 kB budget, with a card-sized poster', () => {
   expect(readFileSync(join(site.counted, 'samples/hero.mp4')).length).toBeLessThanOrEqual(300_000)
   expect(webpSize(readFileSync(join(site.counted, 'samples/hero.webp')))).toEqual([432, 768])
