@@ -277,10 +277,14 @@ main {
   cursor: pointer;
   transition:
     transform 200ms var(--ease-back),
+    scale 140ms var(--ease-out),
     background-color 150ms var(--ease-out);
 }
 .drop:hover {
   transform: translateY(-3px);
+}
+.drop:active {
+  scale: 0.98;
 }
 .drop:focus-within {
   outline: 3px solid var(--focus);
@@ -365,9 +369,6 @@ main {
   padding: 0.3rem 0.9rem;
   border-radius: 999px;
   cursor: pointer;
-  transition:
-    background-color 150ms var(--ease-out),
-    color 150ms var(--ease-out);
 }
 .handle-sources label {
   white-space: nowrap;
@@ -628,6 +629,12 @@ main {
   white-space: pre-line;
 }
 
+@keyframes rise-in-view {
+  from {
+    opacity: 0.3;
+    translate: 0 24px;
+  }
+}
 @keyframes rise {
   from {
     opacity: 0;
@@ -1068,6 +1075,69 @@ progress::-webkit-progress-value {
 }
 progress::-moz-progress-bar {
   background: var(--c1);
+}
+
+/* Press feedback on links and pill choices; buttons and the drop zone lift and press on their own. */
+:is(main, .site-header nav, .site-footer) a,
+a.wordmark {
+  transition: opacity 140ms var(--ease-out);
+}
+:is(main, .site-header nav, .site-footer) a:active,
+a.wordmark:active {
+  opacity: 0.7;
+}
+:is(.handle-sources, .profiles) label {
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    scale 140ms var(--ease-out);
+}
+:is(.handle-sources, .profiles) label:active {
+  scale: 0.96;
+}
+
+/* Home entrances: the hero's parts rise once on load, the export steps as they scroll in. Nothing here applies
+   under reduced motion, and without scroll timelines the steps stay put. The steps start at 30% opacity, not 0,
+   so text that has not scrolled in yet is never invisible. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.hero-head, .hero-actions) > *,
+  .sample figcaption {
+    animation: rise 500ms var(--ease-out) backwards;
+  }
+  .sample figcaption {
+    animation-delay: 400ms;
+  }
+  .hero-head > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .hero-actions > :nth-child(1) {
+    animation-delay: 140ms;
+  }
+  .hero-actions > :nth-child(2) {
+    animation-delay: 210ms;
+  }
+  .hero-actions > :nth-child(3) {
+    animation-delay: 280ms;
+  }
+  .hero-actions > :nth-child(n + 4) {
+    animation-delay: 350ms;
+  }
+  @supports (animation-timeline: view()) {
+    :is(.how > h2, .how > .lede, .steps li) {
+      animation: rise-in-view linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    .how > .lede {
+      animation-range: entry 10% entry 100%;
+    }
+    .steps li:nth-child(2) {
+      animation-range: entry 15% entry 100%;
+    }
+    .steps li:nth-child(3) {
+      animation-range: entry 30% entry 100%;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
