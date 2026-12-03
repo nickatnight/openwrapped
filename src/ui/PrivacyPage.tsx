@@ -4,6 +4,7 @@ import { analyticsOn } from '../analytics'
 import { year } from '../domain'
 import { optOutIds, optOutStatus } from '../optOut'
 import { notAffiliatedWith } from '../vendors/names'
+import { slug } from '../vendors/samples'
 import { ConnectSrc, WhatLeaves } from './ConnectSrc'
 import { DocTitle } from './DocTitle'
 import { Clip, cardText, SampleCard, Section, WrapButton } from './HowTo'
@@ -36,18 +37,18 @@ function OptOut() {
 
 function MadeHere() {
   const cards = [
-    ['Uber', 'Rides taken', 'rides-taken'],
-    ['DoorDash', 'Top restaurants', 'top-restaurants'],
-    ['Hacker News', 'Stories', 'stories'],
+    ['Uber', 'Rides taken'],
+    ['DoorDash', 'Top restaurants'],
+    ['Hacker News', 'Stories'],
   ] as const
   return (
     <figure className="proof made-here">
       <Clip name="Netflix" />
-      {cards.map(([name, title, file]) => (
+      {cards.map(([name, title]) => (
         <SampleCard
           key={name}
           name={name}
-          file={file}
+          file={slug(title)}
           alt={`A sample ${name} card: ${cardText(name, title)}`}
         />
       ))}

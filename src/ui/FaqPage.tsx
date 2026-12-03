@@ -5,7 +5,7 @@ import { year } from '../domain'
 import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
 import { notAffiliatedWith, vendorNames } from '../vendors/names'
-import type { SampleName } from '../vendors/samples'
+import { type SampleName, slug } from '../vendors/samples'
 import { ConnectSrc, WhatLeaves } from './ConnectSrc'
 import { DocTitle } from './DocTitle'
 import { GuideLinks } from './ExportGuide'
@@ -14,10 +14,10 @@ import { Clip, cardText, EndFrame, SampleCard, Section, WrapButton } from './How
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(vendorNames)
 
-function Card({ name, title, file }: { name: SampleName; title: string; file: string }) {
+function Card({ name, title }: { name: SampleName; title: string }) {
   return (
     <figure className="proof">
-      <SampleCard name={name} file={file} alt={cardText(name, title)} />
+      <SampleCard name={name} file={slug(title)} alt={cardText(name, title)} />
       <figcaption>
         A sample {name} wrap: the {title} card.
       </figcaption>
@@ -47,13 +47,9 @@ const proofs = (counting: boolean): Record<string, Proof> => ({
       </figcaption>
     </figure>,
   ),
-  'How does the GitHub wrap work?': beside(<Card name="GitHub" title="Commits" file="commits" />),
-  'How does the GitLab wrap work?': beside(
-    <Card name="GitLab" title="Commits pushed" file="commits-pushed" />,
-  ),
-  'How does the Hacker News wrap work?': beside(
-    <Card name="Hacker News" title="Stories" file="stories" />,
-  ),
+  'How does the GitHub wrap work?': beside(<Card name="GitHub" title="Commits" />),
+  'How does the GitLab wrap work?': beside(<Card name="GitLab" title="Commits pushed" />),
+  'How does the Hacker News wrap work?': beside(<Card name="Hacker News" title="Stories" />),
   'Are my files uploaded anywhere?': {
     proof: (
       <figure className="proof leaves-proof">
