@@ -49,11 +49,16 @@ test('the privacy page names its date and how to reach a person', () => {
   ])
   const updated = screen.getByText(/last updated/i)
   expect(updated.textContent).toMatch(/2 December 2026/)
+  for (const a of screen.getAllByRole('link', { name: 'support@openwrapped.com' }))
+    expect(a.getAttribute('href')).toBe('mailto:support@openwrapped.com')
+})
+
+test('the last-updated line ends the page, after Contact, not above a heading', () => {
+  page()
+  const updated = screen.getByText(/last updated/i)
   expect(updated.closest('main')?.lastElementChild).toBe(updated)
   const contact = screen.getByRole('heading', { level: 2, name: 'Contact' })
   expect(contact.compareDocumentPosition(updated) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  for (const a of screen.getAllByRole('link', { name: 'support@openwrapped.com' }))
-    expect(a.getAttribute('href')).toBe('mailto:support@openwrapped.com')
 })
 
 test('with page counting on, the page explains Umami and offers an opt-out', () => {
