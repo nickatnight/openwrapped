@@ -19,7 +19,7 @@ const wanted = {
 
 const hero = 'Netflix'
 
-async function render({ wanted, guided, hero }) {
+async function renderInPage({ wanted, guided, hero }) {
   const at = (path) => import(path)
   const { sampleSlides, slug } = await at('/src/vendors/samples.ts')
   const { buildScenes, cardTimes } = await at('/src/video/timeline.ts')
@@ -29,6 +29,11 @@ async function render({ wanted, guided, hero }) {
   const encoder = await (await fetch('/src/video/encode.ts')).text()
   const mb = await at(encoder.match(/from\s*["']([^"']*mediabunny[^"']*)["']/)[1])
   const year = 2026
+  const story = { width: 1080, height: 1920 }
+  // Twice the widest the site shows a card, in CSS pixels.
+  const cardFile = { width: 432, height: 768 }
+  const guideClip = { width: 480, height: 270, bitrate: 140_000 }
+  const heroBytes = 260_000
   const base64 = async (blob) => {
     const bytes = new Uint8Array(await blob.arrayBuffer())
     let s = ''
@@ -39,20 +44,20 @@ async function render({ wanted, guided, hero }) {
   const webp = async (canvas) =>
     base64(await new Promise((done) => canvas.toBlob(done, 'image/webp', 0.9)))
   const card = async (draw, t) => {
-    const full = Object.assign(document.createElement('canvas'), { width: 1080, height: 1920 })
+    const full = Object.assign(document.createElement('canvas'), story)
     draw(full.getContext('2d'), t)
-    const small = Object.assign(document.createElement('canvas'), { width: 432, height: 768 })
+    const small = Object.assign(document.createElement('canvas'), cardFile)
     const ctx = small.getContext('2d')
     ctx.imageSmoothingQuality = 'high'
-    ctx.drawImage(full, 0, 0, 432, 768)
+    ctx.drawImage(full, 0, 0, cardFile.width, cardFile.height)
     return webp(small)
   }
 
-  const clip = async (draw, w, h, from, to, still, bitrate) => {
-    const canvas = new OffscreenCanvas(w, h)
+  const clip = async ({ draw, width, height, from, to, posterAt, bitrate }) => {
+    const canvas = new OffscreenCanvas(width, height)
     const ctx = canvas.getContext('2d')
-    draw(ctx, still)
-    const poster = Object.assign(document.createElement('canvas'), { width: w, height: h })
+    draw(ctx, posterAt)
+    const poster = Object.assign(document.createElement('canvas'), { width, height })
     poster.getContext('2d').drawImage(canvas, 0, 0)
     const output = new mb.Output({
       format: new mb.Mp4OutputFormat(),
@@ -82,7 +87,7 @@ async function render({ wanted, guided, hero }) {
       if (!document.fonts.check(face)) throw new Error(`font not loaded: ${face}`)
     const dir = slug(name)
     const times = cardTimes(scenes)
-    const tall = createRenderer(scenes, { w: 1080, h: 1920 })
+    const tall = createRenderer(scenes, { w: story.width, h: story.height })
     for (const title of titles) {
       const found = times.find(({ scene }) => scene.title === title)
       if (!found) throw new Error(`${name} has no ${title} card`)
@@ -91,24 +96,27 @@ async function render({ wanted, guided, hero }) {
     if (!guided.includes(name)) continue
     files[`${dir}/end.webp`] = await card(tall, times.at(-1).t)
 
-    const wide = createRenderer(scenes, { w: 480, h: 270 })
     const from = times[1].t - 1
-    const small = await clip(wide, 480, 270, from, times[2].t, from, 140_000)
+    const small = await clip({
+      ...guideClip,
+      draw: createRenderer(scenes, { w: guideClip.width, h: guideClip.height }),
+      from,
+      to: times[2].t,
+      posterAt: from,
+    })
     files[`${dir}/clip.webp`] = small.poster
     files[`${dir}/clip.mp4`] = small.video
     if (name !== hero) continue
     const start = times[0].t - 1
     const end = times[2].t
-    const cardSized = createRenderer(scenes, { w: 432, h: 768 })
-    const big = await clip(
-      cardSized,
-      432,
-      768,
-      start,
-      end,
-      times[1].t,
-      Math.round((260_000 * 8) / (end - start)),
-    )
+    const big = await clip({
+      ...cardFile,
+      draw: createRenderer(scenes, { w: cardFile.width, h: cardFile.height }),
+      from: start,
+      to: end,
+      posterAt: times[1].t,
+      bitrate: Math.round((heroBytes * 8) / (end - start)),
+    })
     files['hero.webp'] = big.poster
     files['hero.mp4'] = big.video
   }
@@ -151,7 +159,7 @@ try {
   const { result, exceptionDetails } = await send(
     'Runtime.evaluate',
     {
-      expression: `(${render})(${JSON.stringify({ wanted, guided, hero })})`,
+      expression: `(${renderInPage})(${JSON.stringify({ wanted, guided, hero })})`,
       awaitPromise: true,
       returnByValue: true,
     },
