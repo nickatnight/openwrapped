@@ -18,7 +18,7 @@ const wanted = {
   Netflix: ['Hours watched', 'Top shows', 'Late-night sessions', 'Favorite device'],
   Uber: ['Rides taken', 'Miles traveled', 'Top cities', 'Late-night rides'],
   DoorDash: ['Orders placed', 'Spent on food', 'Top restaurants', 'Most ordered'],
-  'Hacker News': ['Stories', 'Points on your top story', 'Comments', 'Late-night posts'],
+  'Hacker News': ['Stories', 'Points on your top story', 'Busiest month', 'Late-night posts'],
   GitHub: ['Commits'],
   GitLab: ['Commits pushed'],
 }

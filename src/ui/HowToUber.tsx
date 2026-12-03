@@ -1,5 +1,5 @@
 import { year } from '../domain'
-import { GuideHero, MakeYourWrap, Section } from './HowTo'
+import { ExportProof, GuideHero, MakeYourWrap, Section } from './HowTo'
 import { unsupportedFile } from './useWraps'
 
 const rides = <code>rider_lifetime_trips-0.csv</code>
@@ -9,10 +9,9 @@ export function HowToUber() {
   return (
     <main className="doc">
       <GuideHero
+        name="Uber"
         title={['Your Uber', 'data.']}
         lede="How to get your rides and Uber Eats orders and turn them into a wrap."
-        card="rides-taken"
-        alt="86 rides taken"
       />
 
       <Section heading="Request your data">
@@ -39,7 +38,67 @@ export function HowToUber() {
         </p>
       </Section>
 
-      <Section heading="What the wrap reads">
+      <Section
+        heading="What the wrap reads"
+        proof={
+          <ExportProof
+            name="Uber"
+            file="rider_lifetime_trips-0.csv"
+            columns={[
+              'city_name',
+              'profile_type',
+              'currency_code',
+              'timezone',
+              'begintrip_timestamp_local',
+              'trip_distance_miles',
+              'status',
+              'original_fare_local',
+            ]}
+            more={79}
+            rows={[
+              [
+                'San Francisco',
+                'Personal',
+                'USD',
+                'America/Los_Angeles',
+                '2026-12-12 01:14:09',
+                '4.82',
+                'completed',
+                '18.40',
+              ],
+              [
+                'Oakland',
+                'Personal',
+                'USD',
+                'America/Los_Angeles',
+                '2026-12-11 18:42:51',
+                '7.15',
+                'completed',
+                '24.75',
+              ],
+              [
+                'San Francisco',
+                'Personal',
+                'USD',
+                'America/Los_Angeles',
+                '2026-12-10 22:05:37',
+                '0.00',
+                'rider_canceled',
+                '5.00',
+              ],
+            ]}
+            cards={[
+              {
+                title: 'Rides taken',
+                columns: ['status', 'original_fare_local', 'currency_code'],
+              },
+              { title: 'Miles traveled', columns: ['trip_distance_miles'] },
+              { title: 'Top cities', columns: ['city_name'] },
+              { title: 'Late-night rides', columns: ['begintrip_timestamp_local'] },
+            ]}
+          />
+        }
+      >
         <p>
           From the trips file it reads each ride's status, start time, fare, currency, distance in
           miles and city. Eats deliveries listed among the trips aren't rides, and are left out.
@@ -78,7 +137,7 @@ export function HowToUber() {
         </p>
       </Section>
 
-      <Section heading="If it goes wrong">
+      <Section heading="If it goes wrong" shape="columns">
         <h3>"{unsupportedFile}"</h3>
         <p>
           The page found neither {rides} nor {eats} in what you dropped. That can mean another file
@@ -95,7 +154,7 @@ export function HowToUber() {
         </p>
       </Section>
 
-      <MakeYourWrap>
+      <MakeYourWrap name="Uber">
         If Uber moves its menus, follow{' '}
         <a href="https://help.uber.com/riders/article/whats-in-your-data-download?nodeId=3d476006-87a4-4404-ac1e-216825414e05">
           Uber's own instructions

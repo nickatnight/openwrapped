@@ -208,9 +208,6 @@ main {
   height: 1.25em;
 }
 @media (max-width: 599px) {
-  .fork-me {
-    font-size: 0.6875rem;
-  }
   .site-header {
     --fork-room: 4rem;
   }
@@ -739,78 +736,66 @@ main {
 }
 
 .doc h1 {
-  max-width: 12ch;
   margin: 0 0 var(--s4);
-  font-size: clamp(2.625rem, 1.5rem + 6vw, 5.5rem);
+  font-size: clamp(2.75rem, 0.5rem + 8.6vw, 8.5rem);
   line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+/* The sample wrap at the size of a word, sitting on the baseline. */
+.lines .clip {
+  display: inline-block;
+  height: 0.8em;
+  aspect-ratio: 16 / 9;
+  margin-right: 0.16em;
+  overflow: hidden;
+  border-radius: 0.12em;
+  background: var(--c2);
+}
+.clip video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .guide-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    'title'
-    'lede'
-    'action'
-    'card';
-  align-items: start;
+  gap: var(--s3) var(--s5);
+  align-items: end;
   padding-bottom: var(--s4);
 }
 .guide-hero h1 {
-  grid-area: title;
+  margin-bottom: var(--s2);
 }
 .guide-hero .lede {
-  grid-area: lede;
+  max-width: 34ch;
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: 1.25;
 }
 .guide-hero .button {
-  grid-area: action;
   justify-self: start;
-}
-.guide-hero img {
-  grid-area: card;
-  justify-self: center;
-  width: min(60%, 216px);
-  margin-top: var(--s4);
-  height: auto;
-  border-radius: 8% / calc(8% * 9 / 16);
-  rotate: 3deg;
-}
-@media (min-width: 600px) {
-  .guide-hero {
-    grid-template-columns: minmax(0, 1fr) 11rem;
-    grid-template-rows: auto auto 1fr;
-    grid-template-areas:
-      'title title'
-      'lede card'
-      'action card';
-    column-gap: var(--s5);
-  }
-  /* Narrower than the column by the 3deg tilt's overhang, so the corner stays out of the gutter. */
-  .guide-hero img {
-    width: calc(100% - 16px);
-    margin-top: 0;
-  }
 }
 @media (min-width: 900px) {
   .guide-hero {
-    grid-template-columns: minmax(0, 1fr) 240px;
-    grid-template-areas:
-      'title card'
-      'lede card'
-      'action card';
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
-  .guide-hero img {
-    width: 216px;
+  .guide-hero h1 {
+    grid-column: 1 / -1;
+  }
+  .guide-hero .button {
+    justify-self: end;
   }
 }
 .qa {
   display: grid;
   gap: var(--s2);
-  padding-block: var(--s5);
+  padding-block: clamp(var(--s4), 1rem + 4vw, var(--s6));
 }
 @media (min-width: 900px) {
   .qa {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--s5);
+    gap: var(--s4) var(--s5);
   }
 }
 .qa h2 {
@@ -850,6 +835,8 @@ main {
 }
 .qa code {
   display: inline-block;
+  font-family: inherit;
+  font-weight: 600;
   max-width: 100%;
   padding: 0.1em 0.35em;
   overflow-wrap: anywhere;
@@ -859,6 +846,196 @@ main {
 }
 .qa code.path {
   display: inline;
+}
+
+/* What to drop: one sentence, set at statement size. */
+.qa.statement > * {
+  grid-column: 1 / -1;
+}
+.qa.statement > div p {
+  max-width: 46ch;
+  font-size: var(--text-title);
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+/* If it goes wrong: the heading on its own row, the problems side by side under it. */
+@media (min-width: 900px) {
+  .qa.columns > h2 {
+    grid-column: 1 / -1;
+  }
+  .qa.columns > div {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    grid-auto-flow: column;
+    gap: var(--s1) var(--s5);
+  }
+  .qa.columns h3 {
+    margin: 0;
+  }
+}
+/* Make your wrap: the close, on a field of the brand's lavender. */
+.qa.close {
+  margin-block: var(--s5) 0;
+  padding: clamp(var(--s4), 1rem + 3vw, var(--s6));
+  border-radius: var(--radius-l);
+  background: var(--ink);
+  color: var(--bg);
+}
+.qa.close .button.primary {
+  background: var(--bg);
+  color: var(--ink);
+}
+.qa.close > img {
+  justify-self: center;
+  width: min(70%, 256px);
+  height: auto;
+  border-radius: 8% / calc(8% * 9 / 16);
+  rotate: 3deg;
+}
+@media (min-width: 900px) {
+  .qa.close {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+  }
+  .qa.close > div {
+    grid-column: 1;
+  }
+  .qa.close > img {
+    grid-area: 1 / 2 / 3 / 3;
+    width: 256px;
+  }
+}
+
+.proof {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+}
+.sheet {
+  container: sheet / inline-size;
+  overflow: hidden;
+  border-radius: var(--radius-m);
+  background: var(--raised);
+  font-size: var(--text-small);
+}
+.sheet-name {
+  margin: 0;
+  padding: 0.6rem 1.1rem;
+  background: var(--surface);
+  font-weight: 700;
+}
+.sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.sheet :is(th, td) {
+  padding: 0.55rem 0.7rem;
+  color: var(--muted);
+  text-align: left;
+  vertical-align: top;
+  transition:
+    background-color 240ms var(--ease-out),
+    color 240ms var(--ease-out);
+}
+.sheet th {
+  font-weight: 700;
+}
+.sheet :is(th, td).read {
+  color: var(--ink);
+}
+.sheet th.read {
+  background: color-mix(in srgb, var(--c4) 30%, transparent);
+}
+.sheet .more {
+  font-weight: 500;
+  font-style: italic;
+}
+/* The picked card lights the columns it reads, in the brand's mint. */
+.export:has(.picker label:nth-of-type(1) :checked) :is(th, td).c1,
+.export:has(.picker label:nth-of-type(2) :checked) :is(th, td).c2,
+.export:has(.picker label:nth-of-type(3) :checked) :is(th, td).c3,
+.export:has(.picker label:nth-of-type(4) :checked) :is(th, td).c4 {
+  background: var(--c4);
+  color: #1b1030;
+}
+/* Where the rows can't fit, the header row is the picture: the column names wrap as chips, and the rows drop out. */
+@container sheet (width < 60rem) {
+  .sheet thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.8rem;
+  }
+  .sheet th {
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    overflow-wrap: anywhere;
+  }
+  .sheet tbody {
+    display: none;
+  }
+}
+
+.picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+  min-width: 0;
+  margin: var(--s4) 0 0;
+  padding: 0;
+  border: 0;
+}
+@media (min-width: 768px) {
+  .picker {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.picker legend {
+  margin-bottom: var(--s2);
+  padding: 0;
+  font-weight: 700;
+}
+.picker label {
+  display: grid;
+  align-content: start;
+  gap: var(--s1);
+  color: var(--muted);
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+.picker img {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  border-radius: 8% / calc(8% * 9 / 16);
+  outline: 3px solid transparent;
+  outline-offset: 4px;
+  transition:
+    outline-color 180ms var(--ease-out),
+    translate 240ms var(--ease-out);
+}
+.picker label:hover img {
+  translate: 0 -4px;
+}
+.picker label:has(:checked) img {
+  outline-color: var(--c4);
+  translate: 0 -8px;
+}
+.picker label:active img {
+  translate: 0 -4px;
+}
+.picker label:has(:focus-visible) img {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.picker .columns {
+  color: var(--ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 @media (scripting: none) {

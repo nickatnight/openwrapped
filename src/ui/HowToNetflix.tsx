@@ -1,5 +1,5 @@
 import { year } from '../domain'
-import { GuideHero, MakeYourWrap, Section } from './HowTo'
+import { ExportProof, GuideHero, MakeYourWrap, Section } from './HowTo'
 import { unsupportedFile } from './useWraps'
 
 const file = <code>ViewingActivity.csv</code>
@@ -8,10 +8,9 @@ export function HowToNetflix() {
   return (
     <main className="doc">
       <GuideHero
+        name="Netflix"
         title={['Your Netflix', 'data.']}
         lede="How to get your viewing history from Netflix and turn it into a wrap."
-        card="late-night-sessions"
-        alt="23 late-night sessions"
       />
 
       <Section heading="Request your data">
@@ -33,7 +32,7 @@ export function HowToNetflix() {
         </p>
       </Section>
 
-      <Section heading="What to drop">
+      <Section heading="What to drop" shape="statement">
         <p>
           Drop the ZIP as it arrives, or just{' '}
           <code className="path">
@@ -45,7 +44,84 @@ export function HowToNetflix() {
         </p>
       </Section>
 
-      <Section heading="What the wrap reads">
+      <Section
+        heading="What the wrap reads"
+        proof={
+          <ExportProof
+            name="Netflix"
+            file="ViewingActivity.csv"
+            columns={[
+              'Profile Name',
+              'Start Time',
+              'Duration',
+              'Attributes',
+              'Title',
+              'Supplemental Video Type',
+              'Device Type',
+              'Bookmark',
+              'Latest Bookmark',
+              'Country',
+            ]}
+            rows={[
+              [
+                'Sam',
+                '2026-11-18 01:12:09',
+                '00:47:12',
+                '',
+                'Harbor Lights: Season 2: Episode 4',
+                '',
+                'Smart TV',
+                '00:47:12',
+                '00:47:12',
+                'US (United States)',
+              ],
+              [
+                'Sam',
+                '2026-11-17 21:30:44',
+                '00:52:03',
+                '',
+                'The Quiet Year: Season 1: Episode 2',
+                '',
+                'Smart TV',
+                '00:52:03',
+                '00:52:03',
+                'US (United States)',
+              ],
+              [
+                'Alex',
+                '2026-11-17 19:02:15',
+                '00:38:40',
+                '',
+                'Salt & Smoke: Season 1: Episode 1',
+                '',
+                'iPhone',
+                '00:38:40',
+                '00:38:40',
+                'US (United States)',
+              ],
+              [
+                'Alex',
+                '2026-11-17 19:01:02',
+                '00:01:12',
+                '',
+                'Salt & Smoke: Season 1 (Trailer)',
+                'TRAILER',
+                'iPhone',
+                '00:01:12',
+                '00:01:12',
+                'US (United States)',
+              ],
+            ]}
+            cards={[
+              { title: 'Hours watched', columns: ['Duration'] },
+              { title: 'Top shows', columns: ['Title'] },
+              { title: 'Late-night sessions', columns: ['Start Time'] },
+              { title: 'Favorite device', columns: ['Device Type'] },
+            ]}
+            alsoRead={['Profile Name', 'Supplemental Video Type']}
+          />
+        }
+      >
         <p>
           From {file} it reads each viewing session's title, start time, duration and device.
           Sessions Netflix marks as supplemental video, such as trailers and previews, are skipped.
@@ -73,7 +149,7 @@ export function HowToNetflix() {
         </p>
       </Section>
 
-      <Section heading="If it goes wrong">
+      <Section heading="If it goes wrong" shape="columns">
         <h3>"{unsupportedFile}"</h3>
         <p>
           The page found no {file} in what you dropped. That can mean another file from the
@@ -93,7 +169,7 @@ export function HowToNetflix() {
         </p>
       </Section>
 
-      <MakeYourWrap>
+      <MakeYourWrap name="Netflix">
         If Netflix moves its menus, follow{' '}
         <a href="https://help.netflix.com/en/node/100624">Netflix's own instructions</a>.
       </MakeYourWrap>

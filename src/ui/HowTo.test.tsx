@@ -2,8 +2,14 @@
 
 import type { ReactNode } from 'react'
 import { cleanup, render, screen, within } from '@testing-library/react'
+import Papa from 'papaparse'
 import { afterEach, assert, expect, test, vi } from 'vitest'
 
+import type { Vendor } from '../domain'
+import { year } from '../domain'
+import { doordash } from '../vendors/doordash'
+import { netflix } from '../vendors/netflix'
+import { uber } from '../vendors/uber'
 import { FaqPage } from './FaqPage'
 import { HowToDoorDash } from './HowToDoorDash'
 import { HowToHackerNews } from './HowToHackerNews'
@@ -48,13 +54,13 @@ test.each<[string, () => ReactNode]>([
 )
 
 test.each<[string, () => ReactNode, string]>([
-  ['the DoorDash guide', () => <HowToDoorDash />, 'top-restaurants'],
-  ['the Hacker News guide', () => <HowToHackerNews />, 'stories'],
-  ['the Netflix guide', () => <HowToNetflix />, 'late-night-sessions'],
-  ['the Uber guide', () => <HowToUber />, 'rides-taken'],
+  ['the DoorDash guide', () => <HowToDoorDash />, 'doordash'],
+  ['the Hacker News guide', () => <HowToHackerNews />, 'hacker-news'],
+  ['the Netflix guide', () => <HowToNetflix />, 'netflix'],
+  ['the Uber guide', () => <HowToUber />, 'uber'],
 ])(
-  '%s opens with a Make your wrap button and the example card its data becomes',
-  (_, page, card) => {
+  '%s opens with its sample wrap playing in the title and a Make your wrap button, and closes on its last card',
+  (_, page, dir) => {
     render(page())
     const base = import.meta.env.BASE_URL
     const buttons = screen.getAllByRole('link', { name: 'Make your wrap' })
@@ -65,18 +71,74 @@ test.each<[string, () => ReactNode, string]>([
     expect(
       first.compareDocumentPosition(firstSection) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
-    const image = screen.getByRole('img', { name: /^Example card: / })
-    expect(image.getAttribute('src')).toBe(`${base}samples/${card}.webp`)
-    expect(
-      image.compareDocumentPosition(firstSection) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
-    expect([image.getAttribute('width'), image.getAttribute('height')]).toEqual(['432', '768'])
-    expect(image.getAttribute('decoding')).toBe('async')
-    const closing = screen.getByRole('heading', {
-      level: 2,
-      name: 'Make your wrap',
-    }).nextElementSibling
-    assert(closing instanceof HTMLElement)
-    expect(within(closing).queryByRole('link', { name: 'home page' })).toBeNull()
+    const video = screen.getByRole('heading', { level: 1 }).querySelector('video')
+    assert(video)
+    expect(video.getAttribute('poster')).toBe(`${base}samples/${dir}/clip.webp`)
+    expect(video.querySelector('source')?.getAttribute('src')).toBe(
+      `${base}samples/${dir}/clip.mp4`,
+    )
+    expect(video.muted && video.loop && video.autoplay).toBe(true)
+    const closing = screen.getByRole('heading', { level: 2, name: 'Make your wrap' })
+    const end = within(closing.parentElement as HTMLElement).getByRole('img', {
+      name: /^The last card of a sample .+ wrap: .+ 2026; /,
+    })
+    expect(end.getAttribute('src')).toBe(`${base}samples/${dir}/end.webp`)
+    const paragraph = closing.nextElementSibling
+    assert(paragraph instanceof HTMLElement)
+    expect(within(paragraph).queryByRole('link', { name: 'home page' })).toBeNull()
   },
 )
+
+test.each<[string, () => ReactNode, string[]]>([
+  [
+    'the DoorDash guide',
+    () => <HowToDoorDash />,
+    ['Orders placed', 'Spent on food', 'Top restaurants', 'Most ordered'],
+  ],
+  [
+    'the Hacker News guide',
+    () => <HowToHackerNews />,
+    ['Stories', 'Points on your top story', 'Busiest month', 'Late-night posts'],
+  ],
+  [
+    'the Netflix guide',
+    () => <HowToNetflix />,
+    ['Hours watched', 'Top shows', 'Late-night sessions', 'Favorite device'],
+  ],
+  [
+    'the Uber guide',
+    () => <HowToUber />,
+    ['Rides taken', 'Miles traveled', 'Top cities', 'Late-night rides'],
+  ],
+])('%s lets you pick each card the wrap makes, the first picked', (_, page, titles) => {
+  render(page())
+  const picker = screen.getByRole('group', { name: 'Pick a card to light the columns it reads' })
+  const radios = within(picker).getAllByRole('radio')
+  expect(radios.map((r) => (r as HTMLInputElement).checked)).toEqual([true, false, false, false])
+  expect(
+    within(picker)
+      .getAllByRole('img')
+      .map((i) => i.getAttribute('alt')?.split(',')[0]),
+  ).toEqual(titles)
+})
+
+// The table is the export's real shape: read back as a file, it makes the cards the picker shows.
+test.each<[string, () => ReactNode, Vendor]>([
+  ['the DoorDash guide', () => <HowToDoorDash />, doordash],
+  ['the Netflix guide', () => <HowToNetflix />, netflix],
+  ['the Uber guide', () => <HowToUber />, uber],
+])('%s shows export rows the wrap reads into the cards it shows', (_, page, vendor) => {
+  render(page())
+  const table = screen.getByRole('table')
+  const name = table.closest('[data-ui]')?.querySelector('.sheet-name')?.textContent ?? ''
+  const cells = (row: Element) =>
+    [...row.children].filter((c) => !c.classList.contains('more')).map((c) => c.textContent ?? '')
+  const [head, ...rows] = [...table.querySelectorAll('tr')].map(cells)
+  const file = Papa.unparse({ fields: head ?? [], data: rows })
+  const made = vendor.wrap({ [name]: file }, year).slides.map((s) => s.title)
+  const picker = screen.getByRole('group', { name: 'Pick a card to light the columns it reads' })
+  const shown = within(picker)
+    .getAllByRole('img')
+    .map((i) => i.getAttribute('alt')?.split(',')[0])
+  expect(made).toEqual(expect.arrayContaining(shown))
+})

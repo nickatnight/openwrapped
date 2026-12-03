@@ -204,14 +204,29 @@ test('the home page hero shows four sample card images that ship with the site, 
   }
 })
 
-test.each(guides)('%s shows an example card that ships with the site, at its real size', (page) => {
-  const images = [...parse(site.counted, page).querySelectorAll('main img')]
-  expect(images).toHaveLength(1)
-  for (const img of images) {
-    expect(webpSize(readFileSync(join(site.counted, img.getAttribute('src') ?? '')))).toEqual([
-      432, 768,
-    ])
-    expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['432', '768'])
+test.each(guides)(
+  '%s shows four cards and the last frame of its sample wrap, shipped at their real size',
+  (page) => {
+    const images = [...parse(site.counted, page).querySelectorAll('main img')]
+    expect(images).toHaveLength(5)
+    for (const img of images) {
+      expect(webpSize(readFileSync(join(site.counted, img.getAttribute('src') ?? '')))).toEqual([
+        432, 768,
+      ])
+      expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['432', '768'])
+    }
+  },
+)
+
+test.each(guides)('%s plays a clip of its sample wrap that ships with the site, muted', (page) => {
+  const videos = [...parse(site.counted, page).querySelectorAll('main video')]
+  expect(videos).toHaveLength(1)
+  for (const video of videos) {
+    expect(video.hasAttribute('muted')).toBe(true)
+    const poster = readFileSync(join(site.counted, video.getAttribute('poster') ?? ''))
+    expect(webpSize(poster)).toEqual([480, 270])
+    const src = video.querySelector('source')?.getAttribute('src') ?? ''
+    expect(readFileSync(join(site.counted, src)).length).toBeLessThan(100_000)
   }
 })
 
