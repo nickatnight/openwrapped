@@ -534,7 +534,7 @@ main {
 }
 @media (min-width: 960px) {
   .fan img {
-    width: min(39%, 250px);
+    width: min(39%, 216px);
   }
 }
 /* Browsers draw this only on an image that failed to load: a flat card instead of the broken-image icon. */
@@ -771,14 +771,14 @@ main {
 }
 @media (min-width: 900px) {
   .guide-hero {
-    grid-template-columns: minmax(0, 1fr) 264px;
+    grid-template-columns: minmax(0, 1fr) 240px;
     grid-template-areas:
       'title card'
       'lede card'
       'action card';
   }
   .guide-hero img {
-    width: 240px;
+    width: 216px;
   }
 }
 .qa {
