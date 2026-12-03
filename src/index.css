@@ -481,6 +481,7 @@ main {
 .chips {
   color: var(--muted);
   font-weight: 600;
+  text-wrap: balance;
 }
 .chips ul,
 .chips li {
@@ -501,6 +502,7 @@ main {
 .chips a {
   font-weight: inherit;
   text-decoration: underline 2px;
+  white-space: nowrap;
 }
 .chips a:hover,
 .chips a:focus-visible {

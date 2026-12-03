@@ -21,9 +21,9 @@ const showcase = (name: string) => {
 test('the showcase shows only the picked service, and switches when another is picked', () => {
   render(<Showcase holds={holds()} onSample={() => {}} error="" />)
   const lists = () => screen.getAllByRole('list').map((l) => l.getAttribute('aria-label'))
-  expect(lists()).toEqual(['The slides of a Netflix wrap'])
+  expect(lists()).toEqual(['The slides of a sample Netflix wrap'])
   fireEvent.click(within(picker()).getByRole('radio', { name: 'Uber' }))
-  expect(lists()).toEqual(['The slides of a Uber wrap'])
+  expect(lists()).toEqual(['The slides of a sample Uber wrap'])
   expect(screen.getAllByRole('img').map((i) => i.getAttribute('src'))).toEqual([
     '/samples/uber/rides-taken.webp',
     '/samples/uber/end.webp',
@@ -42,7 +42,7 @@ test('the showcase offers every sample wrap, in the Works with order, with Netfl
 
 test("the Netflix slides in the showcase read in the wrap's order, each once", () => {
   showcase('Netflix')
-  const list = screen.getByRole('list', { name: 'The slides of a Netflix wrap' })
+  const list = screen.getByRole('list', { name: 'The slides of a sample Netflix wrap' })
   expect(
     within(list)
       .getAllByRole('listitem')
@@ -61,7 +61,7 @@ test.each(sampleNames)(
   'the %s slides in the showcase are the ones its sample wrap makes, in order, each once',
   (name) => {
     showcase(name)
-    const list = screen.getByRole('list', { name: `The slides of a ${name} wrap` })
+    const list = screen.getByRole('list', { name: `The slides of a sample ${name} wrap` })
     const titles = within(list)
       .getAllByRole('listitem')
       .map((li) => li.textContent)

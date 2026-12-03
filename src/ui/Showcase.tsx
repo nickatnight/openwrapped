@@ -40,7 +40,7 @@ export function Showcase({
         </fieldset>
         {hold && (
           <div className="hold">
-            <ol aria-label={`The slides of a ${hold.name} wrap`}>
+            <ol aria-label={`The slides of a sample ${hold.name} wrap`}>
               {hold.slides.map((title) => (
                 <li key={title}>{title}</li>
               ))}
