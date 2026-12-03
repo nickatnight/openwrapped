@@ -137,7 +137,7 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 ## Measured, not yet enforced
 
 Current numbers only; how they're measured is in [CLAUDE.md](CLAUDE.md#measuring-sizes), past values in git history.
-Last measured 2026-12-02 (job 026, after merging main).
+Last measured 2026-12-02: the VideoStudio chunk, the hero sample cards and the test count in job 032, the rest in job 026.
 
 | What                                    | Size                                           | Direction                                                |
 | --------------------------------------- | ---------------------------------------------- | -------------------------------------------------------- |
