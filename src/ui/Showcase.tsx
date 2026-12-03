@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import type { Hold } from './HowTo'
 
 export function Showcase({
@@ -9,39 +11,42 @@ export function Showcase({
   onSample: (name: string) => void
   error: string
 }) {
+  const [picked, setPicked] = useState(holds[0]?.name)
+  const hold = holds.find((h) => h.name === picked)
   return (
     <section className="holds">
       <h2>What your wrap holds</h2>
       <form
         onSubmit={(e) => {
           e.preventDefault()
-          onSample(String(new FormData(e.currentTarget).get('service')))
+          if (hold) onSample(hold.name)
         }}
       >
         <fieldset className="holds-pick">
           <legend className="visually-hidden">Pick a service</legend>
-          {holds.map((h, i) => (
+          {holds.map((h) => (
             <label key={h.name}>
               <input
                 type="radio"
                 name="service"
                 value={h.name}
-                defaultChecked={i === 0}
+                checked={h.name === picked}
+                onChange={() => setPicked(h.name)}
                 className="visually-hidden"
               />
               {h.name}
             </label>
           ))}
         </fieldset>
-        {holds.map((h) => (
-          <div key={h.name} className="hold">
-            <ol aria-label={`The slides of a ${h.name} wrap`}>
-              {h.slides.map((title) => (
+        {hold && (
+          <div className="hold">
+            <ol aria-label={`The slides of a ${hold.name} wrap`}>
+              {hold.slides.map((title) => (
                 <li key={title}>{title}</li>
               ))}
             </ol>
             <div className="hold-cards">
-              {h.pictures.map(([src, alt]) => (
+              {hold.pictures.map(([src, alt]) => (
                 <img
                   key={src}
                   src={src}
@@ -54,7 +59,7 @@ export function Showcase({
               ))}
             </div>
           </div>
-        ))}
+        )}
         <div className="holds-play">
           <p>
             Busiest day and Longest streak show once each reaches three. See one played from a

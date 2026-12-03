@@ -154,7 +154,7 @@ Last measured 2026-12-03: the index page JS, the page JS row, the CSS, the home 
 | FAQ / privacy page media                | 200.1 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
 | How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.8–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
 | Home hero loop (in the headline)        | 268.5 kB MP4 + 13.8 kB poster                   | 300 kB cap, `src/builtSite.test.ts`                      |
-| Home page media (loop, showcase cards)  | 414.1 kB, of which a visit fetches 311.9 kB     | report in the PR when it changes                         |
+| Home page media (loop, Netflix's cards) | 312.0 kB                                        | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
 | Test count                              | 772                                             | must not fall                                            |
 

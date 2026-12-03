@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 
 import { vendors } from '../vendors'
@@ -11,6 +11,22 @@ import { Showcase } from './Showcase'
 afterEach(cleanup)
 
 const picker = () => screen.getByRole('group', { name: 'Pick a service' })
+const showcase = (name: string) => {
+  render(<Showcase holds={holds()} onSample={() => {}} error="" />)
+  fireEvent.click(within(picker()).getByRole('radio', { name }))
+}
+
+test('the showcase shows only the picked service, and switches when another is picked', () => {
+  render(<Showcase holds={holds()} onSample={() => {}} error="" />)
+  const lists = () => screen.getAllByRole('list').map((l) => l.getAttribute('aria-label'))
+  expect(lists()).toEqual(['The slides of a Netflix wrap'])
+  fireEvent.click(within(picker()).getByRole('radio', { name: 'Uber' }))
+  expect(lists()).toEqual(['The slides of a Uber wrap'])
+  expect(screen.getAllByRole('img').map((i) => i.getAttribute('src'))).toEqual([
+    '/samples/uber/rides-taken.webp',
+    '/samples/uber/end.webp',
+  ])
+})
 
 test('the showcase offers every sample wrap, in the Works with order, with Netflix picked', () => {
   render(<Showcase holds={holds()} onSample={() => {}} error="" />)
@@ -27,7 +43,7 @@ test('the showcase offers every sample wrap, in the Works with order, with Netfl
 test.each(sampleNames)(
   'the %s slides in the showcase are the ones its sample wrap makes, in order, each once',
   (name) => {
-    render(<Showcase holds={holds()} onSample={() => {}} error="" />)
+    showcase(name)
     const list = screen.getByRole('list', { name: `The slides of a ${name} wrap` })
     const titles = within(list)
       .getAllByRole('listitem')
@@ -44,7 +60,7 @@ test.each(guided)(
     const { container, unmount } = render(<EndFrame name={name} />)
     const [alt, src] = ['alt', 'src'].map((a) => container.querySelector('img')?.getAttribute(a))
     unmount()
-    render(<Showcase holds={holds()} onSample={() => {}} error="" />)
+    showcase(name)
     expect(screen.getByRole('img', { name: alt ?? '' }).getAttribute('src')).toBe(src)
   },
 )
@@ -59,7 +75,7 @@ test.each([
 ] as const)(
   'the %s picture in the showcase is its first card, named by what it says',
   (name, title, src) => {
-    render(<Showcase holds={holds()} onSample={() => {}} error="" />)
+    showcase(name)
     const img = screen.getByRole('img', {
       name: `The first card of a sample ${name} wrap: ${cardText(name, title)}`,
     })

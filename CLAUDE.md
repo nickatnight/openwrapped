@@ -77,8 +77,8 @@ pass. This file explains how the repo and its checks work.
 - `samples` (`src/vendors/samples.ts`, the bundled sample wraps) loads behind `import()` in `src/ui/useWraps.ts` on the
   first See a sample wrap. It imports the `github`, `gitlab` and `hackernews` chunks statically, so the first sample of
   any service fetches all three. `src/builtSite.test.ts` checks it stays out of the index page. The home page's
-  showcase ("What your wrap holds") needs the slide titles and card names before that, so `src/ui/Showcase.tsx` writes
-  them out; `src/ui/Showcase.test.tsx` keeps them equal to the samples.
+  showcase ("What your wrap holds") needs the slide titles and card names before that, so `holds()` in
+  `src/ui/HowTo.tsx` makes them at build time and `src/pages/index.astro` passes them to the island as props.
 
 ## Measuring sizes
 
@@ -92,8 +92,8 @@ pass. This file explains how the repo and its checks work.
   attributes name, summed. Lazy images count though they load only near the viewport. A clip counts though it never
   loads under reduced motion; otherwise `autoplay` fetches all of it at page load, wherever it sits, so a clip goes
   only where it shows in the first screens. Privacy's clip, further down, has controls and `preload="none"` instead:
-  it counts, but loads only when played. The home showcase names all six services' cards, but CSS hides all but the
-  picked one and they are lazy, so a visit fetches Netflix's two until another service is picked; all count.
+  it counts, but loads only when played. The home showcase renders only the picked service's cards (Netflix's two at
+  first); another service's cards load when it is picked and are not counted.
 - When you change a measured number, update its row in CONSTRAINTS.md and give the delta and its cause in the PR, not
   in the file.
 
