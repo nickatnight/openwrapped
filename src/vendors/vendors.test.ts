@@ -49,6 +49,28 @@ test('load picks vendor files out of a zip and accepts loose files', async () =>
   expect(await load([new File(['x'], 'random.txt')], vendors)).toEqual([])
 })
 
+test('load reads a ZIP whose extension is upper case', async () => {
+  const zip = zipSync({ 'netflix-report/ViewingActivity.csv': strToU8(netflixCsv) })
+  const loaded = await load([new File([zip], 'NETFLIX.ZIP')], vendors)
+  expect(loaded.map((l) => [l.vendor.name, Object.keys(l.files)])).toEqual([
+    ['Netflix', ['netflix-report/ViewingActivity.csv']],
+  ])
+})
+
+test('load never reads a loose file no source wants, even dropped beside one it does', async () => {
+  const keys = new File(['[{"key": "invented"}]'], 'API Keys.json')
+  const read = () => {
+    throw new Error('API Keys.json was read')
+  }
+  for (const method of ['arrayBuffer', 'text', 'bytes', 'stream', 'slice']) {
+    Object.defineProperty(keys, method, { value: read })
+  }
+  const loaded = await load([keys, new File(['[]'], 'Orders.json')], vendors)
+  expect(loaded.map((l) => [l.vendor.name, Object.keys(l.files)])).toEqual([
+    ['Eventbrite', ['Orders.json']],
+  ])
+})
+
 test('load takes only the rides and Eats files out of an Uber export ZIP', async () => {
   const zip = zipSync({
     'Uber Data/Rider/rider_lifetime_trips-0.csv': strToU8('x'),

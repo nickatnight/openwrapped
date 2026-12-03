@@ -206,10 +206,3 @@ test('only Orders.json is read out of the Eventbrite ZIP, and a loose one is rea
   const renamed = await load([new File([file(orders)], 'MyOrders.json')], [eventbrite])
   expect(renamed).toEqual([])
 })
-
-test('a loose export file the wrap does not need is never read, even dropped beside Orders.json', async () => {
-  const keys = new File(['[{"key": "invented"}]'], 'API Keys.json')
-  keys.arrayBuffer = () => Promise.reject(new Error('API Keys.json was read'))
-  const loaded = await load([keys, new File([JSON.stringify(orders)], 'Orders.json')], [eventbrite])
-  expect(loaded.map((l) => Object.keys(l.files))).toEqual([['Orders.json']])
-})
