@@ -103,6 +103,7 @@ test('the DoorDash guide has no axe violations inside the site layout', async ()
       <HowToDoorDash />
     </Layout>,
   )
-  const { violations } = await axe.run(document.body)
+  // jsdom never loads the clip, so axe's media preload would wait out its 10s timeout.
+  const { violations } = await axe.run(document.body, { preload: { assets: ['cssom'] } })
   expect(violations.map((v) => v.id)).toEqual([])
 })

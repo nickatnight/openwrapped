@@ -17,10 +17,17 @@ const worksWith = [
 ]
 
 export default function App() {
-  const { wraps, fileError, lookupError, busy, lookingUp, addFiles, addHandle } = useWraps(
-    vendors,
-    year,
-  )
+  const {
+    wraps,
+    fileError,
+    lookupError,
+    sampleError,
+    busy,
+    lookingUp,
+    addFiles,
+    addHandle,
+    addSample,
+  } = useWraps(vendors, year)
   const results = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!wraps.length) return
@@ -74,11 +81,35 @@ export default function App() {
               ))}
             </ul>
           </div>
+          <form
+            className="try-sample"
+            onSubmit={(e) => {
+              e.preventDefault()
+              void addSample(String(new FormData(e.currentTarget).get('service')))
+            }}
+          >
+            <label>
+              No export yet? Try
+              <select name="service">
+                {worksWith.map((s) => (
+                  <option key={s.name}>{s.name}</option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className="button secondary">
+              See a sample wrap
+            </button>
+          </form>
+          {sampleError && (
+            <p role="alert" className="callout callout-error">
+              {sampleError}
+            </p>
+          )}
         </div>
       </section>
       <div ref={results} className="results">
         {wraps.map((w) => (
-          <WrapSection key={w.name} wrap={w} year={year} />
+          <WrapSection key={`${w.sample ? 'sample ' : ''}${w.name}`} wrap={w} year={year} />
         ))}
       </div>
       <ExportGuide vendors={vendors} />

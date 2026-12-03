@@ -95,6 +95,17 @@ describe.each([
     },
   )
 
+  test.each(['privacy/index.html', 'faq/index.html'])(
+    '%s shows the connect-src its own policy carries',
+    (file) => {
+      const shown = [...parse(dir, file).querySelectorAll('.connect li')].map(
+        (li) => li.textContent,
+      )
+      const connect = policy(dir, file).directives.find((d) => d.startsWith('connect-src '))
+      expect(['connect-src', ...shown].join(' ')).toBe(connect)
+    },
+  )
+
   test.each(pages)('%s puts the CSP before every script and stylesheet it governs', (file) => {
     const head = parse(dir, file).head
     const before = [...head.children].slice(
@@ -179,6 +190,12 @@ test('the home page runs React, with the video studio left out until import()', 
   expect([...scripts.values()].some((code) => /import\(["'`]\.\/VideoStudio/.test(code))).toBe(true)
 })
 
+test('the home page leaves the sample wraps out until import(), so only See a sample wrap fetches them', () => {
+  const scripts = staticScripts(site.counted, 'index.html')
+  expect([...scripts.keys()].filter((path) => /samples/.test(path))).toEqual([])
+  expect([...scripts.values()].some((code) => /import\(["'`]\.\/samples/.test(code))).toBe(true)
+})
+
 // Chrome's encoder writes an extended (VP8X) WebP: width and height minus one, 24-bit little-endian, at bytes 24 and 27.
 // Other lossy encoders write a simple (VP8) one: width and height in the low 14 bits of the 16-bit words at 26 and 28.
 const webpSize = (file: Buffer) => {
@@ -204,15 +221,68 @@ test('the home page hero shows four sample card images that ship with the site, 
   }
 })
 
-test.each(guides)('%s shows an example card that ships with the site, at its real size', (page) => {
-  const images = [...parse(site.counted, page).querySelectorAll('main img')]
-  expect(images).toHaveLength(1)
-  for (const img of images) {
-    expect(webpSize(readFileSync(join(site.counted, img.getAttribute('src') ?? '')))).toEqual([
-      432, 768,
-    ])
-    expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['432', '768'])
+test.each(guides)(
+  '%s shows four cards and the last frame of its sample wrap, shipped at their real size',
+  (page) => {
+    const images = [...parse(site.counted, page).querySelectorAll('main img')]
+    expect(images).toHaveLength(5)
+    for (const img of images) {
+      expect(webpSize(readFileSync(join(site.counted, img.getAttribute('src') ?? '')))).toEqual([
+        432, 768,
+      ])
+      expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['432', '768'])
+    }
+  },
+)
+
+test.each(guides)('%s plays a clip of its sample wrap that ships with the site, muted', (page) => {
+  const videos = [...parse(site.counted, page).querySelectorAll('main video')]
+  expect(videos).toHaveLength(1)
+  for (const video of videos) {
+    expect(video.hasAttribute('muted')).toBe(true)
+    const poster = readFileSync(join(site.counted, video.getAttribute('poster') ?? ''))
+    expect(webpSize(poster)).toEqual([480, 270])
+    const source = video.querySelector('source')
+    expect(source?.getAttribute('media')).toBe('(prefers-reduced-motion: no-preference)')
+    expect(readFileSync(join(site.counted, source?.getAttribute('src') ?? '')).length).toBeLessThan(
+      100_000,
+    )
   }
+})
+
+test.each(['faq/index.html', 'privacy/index.html', ...guides])(
+  '%s names only sample pictures and clips that ship with the site, at their real size',
+  (page) => {
+    const main = parse(site.counted, page).querySelector('main')
+    const images = [...(main?.querySelectorAll('img') ?? [])]
+    const posters = [...(main?.querySelectorAll('video[poster]') ?? [])]
+    expect(images.length + posters.length).toBeGreaterThanOrEqual(4)
+    for (const img of images) {
+      const size = [Number(img.getAttribute('width')), Number(img.getAttribute('height'))]
+      expect([
+        [432, 768],
+        [480, 270],
+      ]).toContainEqual(size)
+      expect(webpSize(readFileSync(join(site.counted, img.getAttribute('src') ?? '')))).toEqual(
+        size,
+      )
+    }
+    for (const video of posters) {
+      expect(
+        webpSize(readFileSync(join(site.counted, video.getAttribute('poster') ?? ''))),
+      ).toEqual([480, 270])
+      for (const source of video.querySelectorAll('source')) {
+        expect(
+          readFileSync(join(site.counted, source.getAttribute('src') ?? '')).length,
+        ).toBeGreaterThan(0)
+      }
+    }
+  },
+)
+
+test('the home hero loop ships for job 036 within its 300 kB budget, with a card-sized poster', () => {
+  expect(readFileSync(join(site.counted, 'samples/hero.mp4')).length).toBeLessThanOrEqual(300_000)
+  expect(webpSize(readFileSync(join(site.counted, 'samples/hero.webp')))).toEqual([432, 768])
 })
 
 test.each(['faq/index.html', 'privacy/index.html', ...guides])(
@@ -258,6 +328,31 @@ test("the built CSS is lowered for Vite's default browser targets, as before Ast
 test('the built CSS draws every surface flat, with no gradients or shadows', () => {
   expect(builtCss()).not.toMatch(/gradient\(|shadow/)
 })
+
+const underline = (file: string, selector: string, hovered: boolean) => {
+  const style = document.createElement('style')
+  // jsdom can't hover, so a class stands in for :hover.
+  style.textContent = builtCss().replaceAll(':hover', '.hover-probe')
+  document.head.replaceChildren(style)
+  document.body.replaceChildren(...parse(site.counted, file).body.childNodes)
+  const link = document.querySelector(selector)
+  if (!link) throw new Error(`${file} has no ${selector}`)
+  link.classList.toggle('hover-probe', hovered)
+  const { textDecorationLine, textDecorationColor } = getComputedStyle(link)
+  return textDecorationLine === 'underline' && textDecorationColor !== 'rgba(0, 0, 0, 0)'
+}
+
+test("the home page's guide links are underlined at rest, as links", () => {
+  expect(underline('index.html', '.chips a', false)).toBe(true)
+})
+
+test.each(['faq/index.html', 'privacy/index.html', ...guides])(
+  '%s underlines a link in its text on hover, and only then',
+  (file) => {
+    expect(underline(file, 'main .qa p a', false)).toBe(false)
+    expect(underline(file, 'main .qa p a', true)).toBe(true)
+  },
+)
 
 test('without scripts, the privacy page hides the box and says visits are not counted', () => {
   const noscript = parse(site.counted, 'privacy/index.html').querySelector('noscript')

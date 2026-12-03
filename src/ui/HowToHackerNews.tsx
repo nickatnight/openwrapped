@@ -1,5 +1,5 @@
 import { year } from '../domain'
-import { GuideHero, Section, WrapButton } from './HowTo'
+import { EndFrame, ExportProof, GuideHero, Section, WrapButton } from './HowTo'
 
 const base = import.meta.env.BASE_URL
 
@@ -7,13 +7,12 @@ export function HowToHackerNews() {
   return (
     <main className="doc">
       <GuideHero
-        title="Your Hacker News year."
+        name="Hacker News"
+        title={['Your Hacker News', 'year.']}
         lede="How to make a wrap of your Hacker News stories and comments, and what a lookup sends."
-        card="stories"
-        alt="42 stories, for 1,318 points in all"
       />
 
-      <Section heading="What to type">
+      <Section heading="What to type" shape="numbered">
         <ol>
           <li>
             On the <a href={base}>home page</a>, pick Hacker News under "Or use your handle on".
@@ -47,7 +46,28 @@ export function HowToHackerNews() {
         </p>
       </Section>
 
-      <Section heading="What the wrap reads">
+      <Section
+        heading="What the wrap reads"
+        shape="spread"
+        proof={
+          <ExportProof
+            name="Hacker News"
+            file="HN Search stories"
+            columns={['objectID', 'title', 'points', 'created_at_i']}
+            rows={[
+              ['45512871', 'Show HN: A tide clock for your terminal', '412', '1791594764'],
+              ['45498120', 'Ask HN: What do you keep in a plain text file?', '22', '1791585663'],
+              ['45530947', 'Ferry timetables from 1924, digitized', '26', '1791831930'],
+            ]}
+            cards={[
+              { title: 'Stories', columns: ['objectID', 'points'] },
+              { title: 'Points on your top story', columns: ['points', 'title'] },
+              { title: 'Busiest month', columns: ['created_at_i'] },
+              { title: 'Late-night posts', columns: ['created_at_i'] },
+            ]}
+          />
+        }
+      >
         <p>
           From each story it reads the title, points and time. From each comment it reads only the
           time, never the text.
@@ -67,7 +87,7 @@ export function HowToHackerNews() {
         </p>
       </Section>
 
-      <Section heading="If it goes wrong">
+      <Section heading="If it goes wrong" shape="columns">
         <h3>"No Hacker News user named …"</h3>
         <p>
           HN Search found no post ever by that name. Check the capitals against your profile. An
@@ -85,7 +105,7 @@ export function HowToHackerNews() {
         </p>
       </Section>
 
-      <Section heading="Make your wrap">
+      <Section heading="Make your wrap" shape="close" proof={<EndFrame name="Hacker News" />}>
         <p>
           Go to the home page, pick Hacker News and type your username. The{' '}
           <a href={`${base}privacy/`}>privacy page</a> says what the site does with your data.

@@ -1,9 +1,14 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { analyticsOn } from '../analytics'
 import { year } from '../domain'
 import { optOutIds, optOutStatus } from '../optOut'
 import { notAffiliatedWith } from '../vendors/names'
+import { slug } from '../vendors/samples'
+import { ConnectSrc } from './ConnectSrc'
+import { DocTitle } from './DocTitle'
+import { ClipOnDemand, cardText, SampleCard, Section, WrapButton } from './HowTo'
+import { WhatLeaves } from './WhatLeaves'
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
 
@@ -31,9 +36,42 @@ function OptOut() {
   )
 }
 
-type Section = { heading: string; body: ReactNode }
+function MadeHere() {
+  const cards = [
+    ['Uber', 'Rides taken'],
+    ['DoorDash', 'Top restaurants'],
+    ['Hacker News', 'Stories'],
+  ] as const
+  return (
+    <figure className="proof made-here">
+      <ClipOnDemand name="Netflix" />
+      {cards.map(([name, title]) => (
+        <SampleCard
+          key={name}
+          name={name}
+          file={slug(title)}
+          alt={`A sample ${name} card: ${cardText(name, title)}`}
+        />
+      ))}
+      <figcaption>Made in a tab from sample exports: the video and three cards.</figcaption>
+    </figure>
+  )
+}
 
-const counted: Section[] = [
+type Part = {
+  heading: string
+  body: ReactNode
+  proof?: ReactNode
+  shape?: ComponentProps<typeof Section>['shape']
+}
+
+const contact: Part = {
+  heading: 'Contact',
+  body: <p>Write to {email} with any question about privacy on OpenWrapped.</p>,
+}
+
+// An array is a band: its sections side by side.
+const counted: (Part | Part[])[] = [
   {
     heading: 'Analytics',
     body: (
@@ -67,29 +105,51 @@ const counted: Section[] = [
       </>
     ),
   },
-  {
-    heading: 'Storage on your device',
-    body: (
-      <p>
-        One flag, and only if you opt out: <code>umami.disabled</code> in this browser's local
-        storage, so the page stops counting you. No cookies.
-      </p>
-    ),
-  },
-  { heading: 'Your choices', body: <OptOut /> },
+  [
+    {
+      heading: 'Storage on your device',
+      body: (
+        <p>
+          One flag, and only if you opt out: <code>umami.disabled</code> in this browser's local
+          storage, so the page stops counting you. No cookies.
+        </p>
+      ),
+    },
+    { heading: 'Your choices', body: <OptOut /> },
+    contact,
+  ],
 ]
 
-const uncounted: Section[] = [
-  { heading: 'Analytics', body: <p>None. Nothing on this site counts your visits.</p> },
-  {
-    heading: 'Storage on your device',
-    body: <p>Nothing. The site sets no cookies and keeps nothing in your browser's storage.</p>,
-  },
+const uncounted: (Part | Part[])[] = [
+  [
+    {
+      heading: 'Analytics',
+      body: <p>None. Nothing on this site counts your visits.</p>,
+      shape: 'statement',
+    },
+    {
+      heading: 'Storage on your device',
+      body: <p>Nothing. The site sets no cookies and keeps nothing in your browser's storage.</p>,
+      shape: 'statement',
+    },
+  ],
+  contact,
 ]
+
+const part = ({ heading, body, proof, shape }: Part) => (
+  <Section key={heading} heading={heading} proof={proof} shape={proof ? 'split' : shape}>
+    {body}
+  </Section>
+)
 
 export function PrivacyPage() {
   const counting = analyticsOn()
-  const sections: Section[] = [
+  const before: Part[] = [
+    {
+      heading: 'What leaves this tab',
+      body: <WhatLeaves counting={counting} />,
+      proof: <ConnectSrc />,
+    },
     {
       heading: 'Who runs OpenWrapped',
       body: (
@@ -102,6 +162,7 @@ export function PrivacyPage() {
     },
     {
       heading: 'Your files',
+      proof: <MadeHere />,
       body: (
         <>
           <p>
@@ -118,6 +179,8 @@ export function PrivacyPage() {
         </>
       ),
     },
+  ]
+  const lookups: Part[] = [
     {
       heading: 'GitHub lookups',
       body: (
@@ -177,26 +240,29 @@ export function PrivacyPage() {
         </>
       ),
     },
-    ...(counting ? counted : uncounted),
-    {
-      heading: 'Contact',
-      body: <p>Write to {email} with any question about privacy on OpenWrapped.</p>,
-    },
   ]
   return (
     <main className="doc">
-      <h1>Privacy</h1>
-      <p className="lede">
-        {counting
-          ? 'Your files never leave your browser. The site counts page views, with no cookies.'
-          : 'Your files never leave your browser, and nothing on this site tracks you.'}
-      </p>
-      {sections.map(({ heading, body }) => (
-        <div key={heading} className="qa">
-          <h2>{heading}</h2>
-          <div>{body}</div>
-        </div>
-      ))}
+      <div className="doc-hero">
+        <DocTitle lines={['Privacy']} />
+        <p className="lede">
+          {counting
+            ? 'Your files never leave your browser. The site counts page views, with no cookies.'
+            : 'Your files never leave your browser, and nothing on this site tracks you.'}
+        </p>
+        <WrapButton />
+      </div>
+      {before.map(part)}
+      <div className="band">{lookups.map(part)}</div>
+      {(counting ? counted : uncounted).map((p) =>
+        Array.isArray(p) ? (
+          <div className="band" key={p[0]?.heading}>
+            {p.map(part)}
+          </div>
+        ) : (
+          part(p)
+        ),
+      )}
       <p className="updated">Last updated 2 December 2026</p>
     </main>
   )

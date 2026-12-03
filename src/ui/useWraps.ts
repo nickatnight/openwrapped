@@ -5,7 +5,13 @@ import { errorMessage } from '../errorMessage'
 import type { Loaded } from '../ingest/load'
 import type { Lookup } from '../vendors/handles'
 
-export type Wrap = { name: string; slides: Slide[]; error?: string; profiles?: ProfileWrap[] }
+export type Wrap = {
+  name: string
+  slides: Slide[]
+  error?: string
+  profiles?: ProfileWrap[]
+  sample?: boolean
+}
 
 export const unsupportedFile = "Didn't find a supported export in that file."
 
@@ -16,6 +22,8 @@ export function useWraps(vendors: Vendor[], year: number) {
   const [lookupError, setLookupError] = useState('')
   const [busy, setBusy] = useState(false)
   const [lookingUp, setLookingUp] = useState(false)
+  const [sample, setSample] = useState<Wrap>()
+  const [sampleError, setSampleError] = useState('')
 
   async function addFiles(files: File[]) {
     setBusy(true)
@@ -51,6 +59,17 @@ export function useWraps(vendors: Vendor[], year: number) {
     setLookingUp(false)
   }
 
+  async function addSample(name: string) {
+    setSampleError('')
+    const samples = await import('../vendors/samples').catch(() => undefined)
+    const found = samples?.sampleNames.find((n) => n === name)
+    if (!samples || !found) {
+      setSampleError("The sample couldn't load. Reload the page to try again.")
+      return
+    }
+    setSample({ name: found, slides: samples.sampleSlides(found), sample: true })
+  }
+
   const fileWraps = useMemo(
     () =>
       loaded.map(({ vendor, files }): Wrap => {
@@ -62,7 +81,20 @@ export function useWraps(vendors: Vendor[], year: number) {
       }),
     [loaded, year],
   )
-  const wraps = useMemo(() => [...fileWraps, ...handleWraps.values()], [fileWraps, handleWraps])
+  const wraps = useMemo(
+    () => [...fileWraps, ...handleWraps.values(), ...(sample ? [sample] : [])],
+    [fileWraps, handleWraps, sample],
+  )
 
-  return { wraps, fileError, lookupError, busy, lookingUp, addFiles, addHandle }
+  return {
+    wraps,
+    fileError,
+    lookupError,
+    sampleError,
+    busy,
+    lookingUp,
+    addFiles,
+    addHandle,
+    addSample,
+  }
 }

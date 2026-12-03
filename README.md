@@ -21,8 +21,13 @@ Wrapped-style recaps, as an MP4 video and PNG cards, made from your own data exp
 
 Each file-based source has a guide that says how to request the export, which file to drop, and what the wrap reads
 from it: [Netflix](https://openwrapped.com/how-to/netflix/), [Uber](https://openwrapped.com/how-to/uber/) and
-[DoorDash](https://openwrapped.com/how-to/doordash/). Each guide, Hacker News's included, shows an example card from
-its wrap. The "Works with" list on the home page and the FAQ's list of services link to them.
+[DoorDash](https://openwrapped.com/how-to/doordash/). Each guide, Hacker News's included, plays a clip of a sample wrap
+in its title, shows the export (for Hacker News, a story's fields) as a table with the columns the wrap reads lit, and
+lets you pick a card to light the columns it comes from. The "Works with" list on the home page and the FAQ's list of
+services link to them.
+
+No export yet? On the home page, pick a service next to "No export yet? Try" and press See a sample wrap. The studio
+plays a wrap made from sample data bundled with the site, with no file and no network call.
 
 ## Privacy
 
@@ -50,5 +55,8 @@ The build counts page views only when `VITE_UMAMI_WEBSITE_ID` is set to an Umami
 ## Contributing
 
 To add a vendor, write a parser in `src/vendors/` whose `wrap()` returns `{ slides }` (Netflix also returns `profiles`, one wrap per person on a shared export; see `Vendor` in `src/domain.ts`), register it in `src/vendors/index.ts`, and add its name to the page description in `src/pages/index.astro`, which the layout in `src/layouts/Base.astro` uses for both the meta description and `og:description`. Add a fixture test like `src/vendors/doordash.test.ts`; shared fixtures live in `src/vendors/fixtures.ts`.
-A vendor that reads a file also needs a guide: set its `guide` to `how-to/<source>/`, add `src/pages/how-to/<source>.astro` and a component with its test like `src/ui/HowToDoorDash.tsx`. Then list the component in `src/ui/HowTo.test.tsx`. A handle source in `src/vendors/handles.ts` can set `guide` the same way, as Hacker News does. `src/builtSite.test.ts` and `src/meta.test.ts` take their guide pages from `vendors` and `handleSources`, so they need no entry.
+A vendor that reads a file also needs a guide: set its `guide` to `how-to/<source>/`, add `src/pages/how-to/<source>.astro` and a component with its test like `src/ui/HowToDoorDash.tsx`. Then list the component in `src/ui/HowTo.test.tsx`. Every source also needs a sample in `src/vendors/samples.ts`, a
+seeded export or activity run through the source's own parser; See a sample wrap and the guide's pictures use it.
+Render its cards, end frame and clip into `public/samples/<source>/` with `node scripts/samples.mjs` while
+`pnpm dev --port 5450` runs (see Assets in [CLAUDE.md](CLAUDE.md)). A handle source in `src/vendors/handles.ts` can set `guide` the same way, as Hacker News does. `src/builtSite.test.ts` and `src/meta.test.ts` take their guide pages from `vendors` and `handleSources`, so they need no entry.
 The quality bar for every change is in [CONSTRAINTS.md](CONSTRAINTS.md).

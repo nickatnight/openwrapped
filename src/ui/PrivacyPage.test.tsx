@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import axe from 'axe-core'
 import { afterEach, assert, expect, test, vi } from 'vitest'
 
+import { cspFor } from '../csp'
 import { optOutIds, wireOptOut } from '../optOut'
 import { Layout } from './Layout'
 import { PrivacyPage } from './PrivacyPage'
@@ -64,6 +65,7 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
   page()
   expect(headings()).toEqual([
+    'What leaves this tab',
     'Who runs OpenWrapped',
     'Your files',
     'GitHub lookups',
@@ -99,6 +101,7 @@ test('without a website ID the page says nothing is counted and offers no switch
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   page()
   expect(headings()).toEqual([
+    'What leaves this tab',
     'Who runs OpenWrapped',
     'Your files',
     'GitHub lookups',
@@ -273,4 +276,68 @@ test('who runs OpenWrapped names Spotify and every source as not affiliated, and
   expect(section.textContent).toMatch(
     /not affiliated with Spotify, Netflix, Uber, DoorDash, GitHub, GitLab, or Hacker News\. Wrapped® is a registered trademark of Spotify AB\. Questions about/,
   )
+})
+
+test.each([
+  ['on', '00000000-0000-4000-8000-000000000000'],
+  ['off', ''],
+])('with counting %s, the page shows its own connect-src, one source per row', (_, id) => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', id)
+  page()
+  const fragment = screen.getByText(/the only servers it may talk to/).closest('figure')
+  assert(fragment)
+  const rows = within(fragment)
+    .getAllByRole('listitem')
+    .map((li) => li.textContent)
+  expect(['connect-src', ...rows].join(' ')).toBe(cspFor(id)[1])
+  // The What leaves this tab picker lights rows by these classes, one per radio value.
+  expect(
+    within(fragment)
+      .getAllByRole('listitem')
+      .map((li) => li.className),
+  ).toEqual([
+    'github',
+    'github',
+    'github',
+    'gitlab',
+    'gitlab',
+    'hackernews',
+    ...(id ? ['umami'] : []),
+  ])
+})
+
+test('Your files shows the video and three cards made in a tab from sample exports', () => {
+  page()
+  const heading = screen.getByRole('heading', { level: 2, name: 'Your files' })
+  const figure = heading.parentElement?.querySelector('figure')
+  assert(figure)
+  expect(figure.querySelectorAll('video')).toHaveLength(1)
+  const cards = within(figure).getAllByRole('img')
+  expect(cards).toHaveLength(3)
+  for (const card of cards) expect(card.getAttribute('alt')).toMatch(/^A sample /)
+})
+
+test.each([
+  [
+    'on',
+    '00000000-0000-4000-8000-000000000000',
+    /^Which page, the one you came from, your browser, system, device, screen, language and your IP address, which it turns into a rough location, to the page counter\.$/,
+  ],
+  ['off', '', /^Nothing\. No page on this site is counted\.$/],
+])('with counting %s, What leaves this tab says what each action sends', (_, id, opening) => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', id)
+  page()
+  const picker = screen.getByRole('group', { name: 'Pick what you do on the site' })
+  const radios = within(picker).getAllByRole<HTMLInputElement>('radio')
+  expect(radios.map((r) => r.checked)).toEqual([true, false, false, false, false])
+  // index.css lights the connect-src rows by these values.
+  expect(radios.map((r) => r.value)).toEqual(['file', 'github', 'gitlab', 'hackernews', 'umami'])
+  const answers = [...picker.querySelectorAll('.answer')].map((a) => a.textContent ?? '')
+  expect(answers.slice(0, 4)).toEqual([
+    'Nothing. Your browser reads it here and makes the video and cards here.',
+    'The handle and the year, to api.github.com, which also sees your IP address.',
+    'The username, its account number and the year, to gitlab.com, which also sees your IP address.',
+    "The username and the year's start and end, to hn.algolia.com, which also sees your IP address.",
+  ])
+  expect(answers[4]).toMatch(opening)
 })

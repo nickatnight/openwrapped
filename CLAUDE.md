@@ -73,6 +73,9 @@ pass. This file explains how the repo and its checks work.
   its source.
 - `load` (the file reader) and the `browser` chunk it imports (fflate) load behind `import()` in `src/ui/useWraps.ts` on
   the first drop. `VideoStudio` imports the same `browser` chunk, so a lookup with no drop fetches it with the studio.
+- `samples` (`src/vendors/samples.ts`, the bundled sample wraps) loads behind `import()` in `src/ui/useWraps.ts` on the
+  first See a sample wrap. It imports the `github`, `gitlab` and `hackernews` chunks statically, so the first sample of
+  any service fetches all three. `src/builtSite.test.ts` checks it stays out of the index page.
 
 ## Measuring sizes
 
@@ -82,14 +85,25 @@ pass. This file explains how the repo and its checks work.
 - Measure the JS cap on the build with an Umami ID (the one `src/builtSite.test.ts` checks). The build without one is
   about 0.012 kB smaller.
 - Vite's build report reads slightly higher than this method; Astro prints no gzip sizes.
+- Page media is the bytes on disk (already compressed) of every distinct `/samples/` file a page's `src` and `poster`
+  attributes name, summed. Lazy images count though they load only near the viewport. A clip counts though it never
+  loads under reduced motion; otherwise `autoplay` fetches all of it at page load, wherever it sits, so a clip goes
+  only where it shows in the first screens. Privacy's clip, further down, has controls and `preload="none"` instead:
+  it counts, but loads only when played.
 - When you change a measured number, update its row in CONSTRAINTS.md and give the delta and its cause in the PR, not
   in the file.
 
 ## Assets
 
-- Sample cards in `public/samples/` are 432x768 WebP frames from the video renderer. The home page's fan fetches all
-  four; each how-to guide fetches the one card its service's wrap makes. Being pictures, they download no font. Remake
-  them after a card design change, with the steps in the commit that added them.
+- Sample cards in `public/samples/` are 432x768 WebP frames from the video renderer. The home page's fan fetches the
+  four at the top level; remake them with the steps in the commit that added them. Being pictures, they download no
+  font.
+- `public/samples/<service>/` holds frames and clips of the sample wraps (`src/vendors/samples.ts`): 432x768 cards, the
+  end frame, and a 480x270 H.264 clip with its WebP poster. `node scripts/samples.mjs`, with `pnpm dev --port 5450`
+  running, remakes them all in headless Chrome with the site's own renderer and encoder. Rerun it after any change to
+  the cards or the samples. The H.264 output differs byte for byte between runs, so check out unchanged clips again.
+- `public/samples/hero.mp4` (with `hero.webp`, its poster) is the home hero's loop: the Netflix sample from its intro
+  to its second card, 432x768, 11 s, held under 300 kB by a built-site test. The same script makes it.
 - Fonts are self-hosted, `font-display: swap`, latin only. Every page preloads Fredoka and DM Sans, because its text is
   static HTML and would otherwise paint in the fallback and shift on swap. DM Mono (video chart axis labels, weight 500)
   has its `@font-face` on every page for the canvas, but downloads only when the studio draws or exports.

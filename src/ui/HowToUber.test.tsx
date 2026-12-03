@@ -107,6 +107,7 @@ test('the Uber guide has no axe violations inside the site layout', async () => 
       <HowToUber />
     </Layout>,
   )
-  const { violations } = await axe.run(document.body)
+  // jsdom never loads the clip, so axe's media preload would wait out its 10s timeout.
+  const { violations } = await axe.run(document.body, { preload: { assets: ['cssom'] } })
   expect(violations.map((v) => v.id)).toEqual([])
 })

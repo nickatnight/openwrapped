@@ -1,5 +1,5 @@
 import { year } from '../domain'
-import { GuideHero, MakeYourWrap, Section } from './HowTo'
+import { ExportProof, GuideHero, MakeYourWrap, Section } from './HowTo'
 import { unsupportedFile } from './useWraps'
 
 const file = <code>consumer_order_details.csv</code>
@@ -8,13 +8,12 @@ export function HowToDoorDash() {
   return (
     <main className="doc">
       <GuideHero
-        title="Your DoorDash data."
+        name="DoorDash"
+        title={['Your DoorDash', 'data.']}
         lede="How to get your order history from DoorDash and turn it into a wrap."
-        card="top-restaurants"
-        alt="top restaurants, Pho Ha with 14 orders, Taqueria Sol with 9 and Golden Wok with 6"
       />
 
-      <Section heading="Request your data">
+      <Section heading="Request your data" shape="columns">
         <h3>On the web</h3>
         <ol>
           <li>On doordash.com, open Account Settings from the home page.</li>
@@ -39,13 +38,74 @@ export function HowToDoorDash() {
         </p>
       </Section>
 
-      <Section heading="What to drop">
+      <Section heading="What to drop" shape="statement">
         <p>
           Unzip the archive and drop {file} on the home page. It's the only file the wrap needs.
         </p>
       </Section>
 
-      <Section heading="What the wrap reads">
+      <Section
+        heading="What the wrap reads"
+        shape="spread"
+        proof={
+          <ExportProof
+            name="DoorDash"
+            file="consumer_order_details.csv"
+            columns={[
+              'ITEM',
+              'CATEGORY',
+              'STORE_NAME',
+              'UNIT_PRICE',
+              'QUANTITY',
+              'SUBTOTAL',
+              'CREATED_AT',
+              'DELIVERY_TIME',
+              'DELIVERY_ADDRESS',
+            ]}
+            rows={[
+              [
+                'Pho Tai',
+                'Noodle Soups',
+                'Pho Ha',
+                '14.50',
+                '2',
+                '29.00',
+                '2026-01-12 02:41:07.000000000',
+                '2026-01-12 03:20:44.000000000',
+                '455 Market St',
+              ],
+              [
+                'Spring Rolls',
+                'Appetizers',
+                'Pho Ha',
+                '7.25',
+                '1',
+                '7.25',
+                '2026-01-12 02:41:07.000000000',
+                '2026-01-12 03:20:44.000000000',
+                '455 Market St',
+              ],
+              [
+                'Carnitas Burrito',
+                'Burritos',
+                'Taqueria Sol',
+                '12.00',
+                '1',
+                '12.00',
+                '2026-01-11 19:16:52.000000000',
+                '2026-01-11 19:58:10.000000000',
+                '455 Market St',
+              ],
+            ]}
+            cards={[
+              { title: 'Orders placed', columns: ['STORE_NAME', 'CREATED_AT', 'QUANTITY'] },
+              { title: 'Spent on food', columns: ['UNIT_PRICE', 'QUANTITY'] },
+              { title: 'Top restaurants', columns: ['STORE_NAME'] },
+              { title: 'Most ordered', columns: ['ITEM'] },
+            ]}
+          />
+        }
+      >
         <p>
           From {file} it reads each item's order time, store, name, quantity and unit price. The
           file has one row per item and no order number, so items from one store with the same order
@@ -71,7 +131,7 @@ export function HowToDoorDash() {
         </p>
       </Section>
 
-      <Section heading="If it goes wrong">
+      <Section heading="If it goes wrong" shape="columns">
         <h3>Dropped the ZIP instead of the CSV</h3>
         <p>
           That works too: the wrap reads only {file} inside it. Unzipping first just means the page
@@ -89,7 +149,7 @@ export function HowToDoorDash() {
         </p>
       </Section>
 
-      <MakeYourWrap>
+      <MakeYourWrap name="DoorDash">
         If DoorDash moves its menus, see{' '}
         <a href="https://help.doordash.com/en-us/consumers/article/i-want-to-delete-my-personal-information-data-from-doordash">
           DoorDash's help article

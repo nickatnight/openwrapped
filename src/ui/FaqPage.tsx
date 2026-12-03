@@ -1,18 +1,51 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import { analyticsOn } from '../analytics'
 import { year } from '../domain'
 import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
 import { notAffiliatedWith, vendorNames } from '../vendors/names'
+import { type SampleName, slug } from '../vendors/samples'
+import { ConnectSrc } from './ConnectSrc'
+import { DocTitle } from './DocTitle'
 import { GuideLinks } from './ExportGuide'
+import { Clip, cardText, EndFrame, SampleCard, Section, WrapButton } from './HowTo'
+import { WhatLeaves } from './WhatLeaves'
 
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(vendorNames)
 
-const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
+function Card({ name, title }: { name: SampleName; title: string }) {
+  return (
+    <figure className="proof">
+      <SampleCard name={name} file={slug(title)} alt={cardText(name, title)} />
+      <figcaption>
+        A sample {name} wrap: the {title} card.
+      </figcaption>
+    </figure>
+  )
+}
+
+const guided: SampleName[] = ['Netflix', 'Uber', 'DoorDash', 'Hacker News']
+
+type Answer = {
+  q: string
+  a: ReactNode
+  proof?: ReactNode
+  shape?: ComponentProps<typeof Section>['shape']
+  band?: true
+}
+
+const faq = (analyticsOn: boolean): Answer[] => [
   {
     q: 'What is OpenWrapped?',
+    shape: 'aside',
+    proof: (
+      <figure className="proof">
+        <Clip name="Netflix" />
+        <figcaption>A sample Netflix wrap, playing.</figcaption>
+      </figure>
+    ),
     a: (
       <p>
         A web page that turns your {and} data exports, or your public GitHub, GitLab or Hacker News
@@ -24,6 +57,17 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: 'Which services work?',
+    shape: 'aside',
+    proof: (
+      <figure className="proof ends">
+        {guided.map((name) => (
+          <EndFrame key={name} name={name} />
+        ))}
+        <figcaption>
+          The last cards of sample Netflix, Uber, DoorDash and Hacker News wraps.
+        </figcaption>
+      </figure>
+    ),
     a: (
       <p>
         These, for now: <GuideLinks sources={[...vendors, ...handleSources]} />.
@@ -42,6 +86,8 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: 'How does the GitHub wrap work?',
+    shape: 'aside',
+    proof: <Card name="GitHub" title="Commits" />,
     a: (
       <>
         <p>
@@ -65,6 +111,8 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: 'How does the GitLab wrap work?',
+    shape: 'aside mirror',
+    proof: <Card name="GitLab" title="Commits pushed" />,
     a: (
       <>
         <p>
@@ -89,6 +137,8 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: 'How does the Hacker News wrap work?',
+    shape: 'aside',
+    proof: <Card name="Hacker News" title="Stories" />,
     a: (
       <>
         <p>
@@ -113,6 +163,13 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: 'Are my files uploaded anywhere?',
+    shape: 'aside',
+    proof: (
+      <figure className="proof leaves-proof">
+        <WhatLeaves counting={analyticsOn} />
+        <ConnectSrc />
+      </figure>
+    ),
     a: (
       <>
         <p>
@@ -132,15 +189,6 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     ),
   },
   {
-    q: `Why only ${year}?`,
-    a: (
-      <p>
-        OpenWrapped makes one wrap, for {year}. Your export holds your whole history, and the wrap
-        counts only what happened in {year}.
-      </p>
-    ),
-  },
-  {
     q: 'Which browsers can make the video?',
     a: (
       <p>
@@ -152,7 +200,18 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
     ),
   },
   {
+    q: `Why only ${year}?`,
+    band: true,
+    a: (
+      <p>
+        OpenWrapped makes one wrap, for {year}. Your export holds your whole history, and the wrap
+        counts only what happened in {year}.
+      </p>
+    ),
+  },
+  {
     q: 'What does the analytics collect?',
+    band: true,
     a: analyticsOn ? (
       <p>
         Page counts, with Umami Cloud: the page you opened and its title, the page you came from,
@@ -173,6 +232,7 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
   {
     q: 'Is it free, and who makes it?',
+    band: true,
     a: (
       <p>
         It's free and open source under the MIT license. It's an independent project, not affiliated
@@ -182,17 +242,23 @@ const faq = (analyticsOn: boolean): { q: string; a: ReactNode }[] => [
   },
 ]
 
+const section = ({ q, a, proof, shape }: Answer) => (
+  <Section key={q} heading={q} proof={proof} shape={shape}>
+    {a}
+  </Section>
+)
+
 export function FaqPage() {
+  const answers = faq(analyticsOn())
   return (
     <main className="doc">
-      <h1>Questions, answered.</h1>
-      <p className="lede">What people ask before they drop a file in.</p>
-      {faq(analyticsOn()).map(({ q, a }) => (
-        <div key={q} className="qa">
-          <h2>{q}</h2>
-          <div>{a}</div>
-        </div>
-      ))}
+      <div className="doc-hero">
+        <DocTitle lines={['Questions,', 'answered.']} />
+        <p className="lede">What people ask before they drop a file in.</p>
+        <WrapButton />
+      </div>
+      {answers.filter((answer) => !answer.band).map(section)}
+      <div className="band">{answers.filter((answer) => answer.band).map(section)}</div>
     </main>
   )
 }

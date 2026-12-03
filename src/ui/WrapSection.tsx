@@ -48,6 +48,7 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
   return (
     <section className="wrap">
       <h2>
+        {wrap.sample && 'Sample '}
         {wrap.name} {year}
       </h2>
       {wrap.profiles && (
