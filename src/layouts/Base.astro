@@ -7,6 +7,8 @@ import '@/styles/global.css'
 import dmSansLatin from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url'
 import fredokaLatin from '@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2?url'
 
+import { year } from '@/lib/year'
+
 import { Layout, type Page } from './Layout'
 
 interface Props {
@@ -18,7 +20,7 @@ interface Props {
 const { page, title, description } = Astro.props
 const base = import.meta.env.BASE_URL
 const imageAlt =
-  'Your year, wrapped: the headline beside a Netflix card of 188 hours watched, among Uber, DoorDash, GitLab and Hacker News cards.'
+  `Your ${year}, wrapped: the headline beside a phone showing a Netflix card of 188 hours watched, among Uber, DoorDash and GitLab cards.`
 ---
 
 <!doctype html>
