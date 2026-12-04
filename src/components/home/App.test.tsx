@@ -237,7 +237,7 @@ test('beside the drop zone, each export service links its guide and says how lon
     expect(within(list).getByRole('link', { name })).toBeTruthy()
 })
 
-test('the export section says the handle sources need no export, and links the one with a guide', () => {
+test('the export section says the handle sources need no export, and links each one with a guide', () => {
   render(<App holds={holds()} stage={stage()} />)
   const section = exportSection()
   expect(section.textContent).toContain(

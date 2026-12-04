@@ -472,6 +472,49 @@ test.each(['file', 'github', 'gitlab', 'hackernews', 'bluesky', 'umami'])(
   },
 )
 
+// jsdom lays pages out at 1024 px, so these read the rules from 900 px up.
+const styled = (file: string) => {
+  const style = document.createElement('style')
+  style.textContent = builtCss()
+  document.head.replaceChildren(style)
+  document.body.replaceChildren(...parse(site.counted, file).body.childNodes)
+}
+
+test("the Bluesky guide's six answers run two to a column, and no columns section of three or fewer does", () => {
+  const rows = guides.flatMap((file) => {
+    styled(file)
+    return [...document.querySelectorAll('.qa.columns > div')].map((div) => ({
+      file,
+      answers: div.querySelectorAll(':scope > h3').length,
+      rows: getComputedStyle(div).gridTemplateRows,
+    }))
+  })
+  expect(rows).toContainEqual({
+    file: 'how-to/bluesky/index.html',
+    answers: 6,
+    rows: 'auto auto auto 1fr',
+  })
+  const fewer = rows.filter((r) => r.answers <= 3)
+  expect(fewer.length).toBeGreaterThan(0)
+  for (const r of fewer) expect(r.rows, `${r.file} (${r.answers})`).not.toBe('auto auto auto 1fr')
+})
+
+test("the Privacy page's four lookup sections run two by two, and no other band does", () => {
+  const bands = ['faq/index.html', 'privacy/index.html'].flatMap((file) => {
+    styled(file)
+    return [...document.querySelectorAll('.band')].map((band) => {
+      const { gridAutoFlow, gridTemplateColumns } = getComputedStyle(band)
+      return {
+        file,
+        parts: band.children.length,
+        twoByTwo: gridAutoFlow === 'row' && gridTemplateColumns.startsWith('repeat(2,'),
+      }
+    })
+  })
+  expect(bands).toContainEqual({ file: 'privacy/index.html', parts: 4, twoByTwo: true })
+  for (const b of bands) expect(b.twoByTwo, `${b.file} (${b.parts})`).toBe(b.parts === 4)
+})
+
 test("the home page's links in running text are underlined at rest, as links", () => {
   for (const selector of ['.privacy a', '.file-hint a', '.guides p a', '.promise p a'])
     expect(underline('index.html', selector, false), selector).toBe(true)
