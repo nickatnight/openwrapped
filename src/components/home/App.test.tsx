@@ -4,6 +4,7 @@ import axe from 'axe-core'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
+import { PrivacyPage } from '@/components/privacy/PrivacyPage'
 import { Layout } from '@/layouts/Layout'
 import { vendors } from '@/lib/vendors'
 import {
@@ -204,27 +205,94 @@ test('while files are read, Choose files stays in place, keeps focus and opens n
   expect(button.hasAttribute('aria-disabled')).toBe(false)
 })
 
-const guides = [
-  ['Netflix', 'how-to/netflix/'],
-  ['Uber', 'how-to/uber/'],
-  ['DoorDash', 'how-to/doordash/'],
-  ['Eventbrite', 'how-to/eventbrite/'],
-  ['Hacker News', 'how-to/hacker-news/'],
-]
+const exportSection = () => {
+  const section = screen
+    .getByRole('heading', { level: 2, name: 'Have a data export?' })
+    .closest('section')
+  assert(section)
+  return section
+}
 
-test('each works-with service with a guide links to it, and the other handle sources stay plain text', () => {
+test('beside the drop zone, each export service links its guide and says how long its export takes', () => {
   render(<App holds={holds()} stage={stage()} />)
-  const worksWith = screen.getByText('Works with').parentElement
-  assert(worksWith)
-  expect(within(worksWith).getAllByRole('link')).toHaveLength(guides.length)
-  for (const [name, path] of guides)
+  const list = within(exportSection()).getByRole('list')
+  const links = within(list).getAllByRole('link')
+  expect(links.map((a) => a.getAttribute('href'))).toEqual(
+    vendors.map((v) => `${import.meta.env.BASE_URL}${v.guide}`),
+  )
+  // Each wait is the one its guide gives.
+  expect(links.map((a) => a.textContent)).toEqual([
+    'NetflixUp to 30 days',
+    "UberDownload Your Data, in Uber's Privacy Center",
+    "DoorDashEmailed when it's ready",
+    "EventbriteA ZIP, emailed when it's ready",
+  ])
+})
+
+test('the export section says the handle sources need no export, and links the one with a guide', () => {
+  render(<App holds={holds()} stage={stage()} />)
+  const section = exportSection()
+  expect(section.textContent).toContain(
+    'GitHub, GitLab, and Hacker News need no export: type your handle at the top of the page.',
+  )
+  const guided = handleSources.filter((s) => s.guide)
+  expect(guided.map((s) => s.name)).toEqual(['Hacker News'])
+  expect(
+    within(section).getByRole('link', { name: 'Hacker News guide' }).getAttribute('href'),
+  ).toBe(`${import.meta.env.BASE_URL}how-to/hacker-news/`)
+})
+
+test.each([
+  ['on', '00000000-0000-4000-8000-000000000000'],
+  ['off', ''],
+])(
+  "with counting %s, the home table of what leaves this tab has the Privacy page's rows",
+  (_, id) => {
+    vi.stubEnv('VITE_UMAMI_WEBSITE_ID', id)
+    render(<App holds={holds()} stage={stage()} />)
+    const table = screen.getByRole('table', { name: 'What each action sends, and where' })
     expect(
-      within(worksWith)
-        .getByRole('link', { name: `${name} guide` })
-        .getAttribute('href'),
-    ).toBe(`${import.meta.env.BASE_URL}${path}`)
-  for (const { name } of handleSources.filter((s) => !s.guide))
-    expect(within(worksWith).getByText(name).closest('a'), name).toBeNull()
+      within(table)
+        .getAllByRole('columnheader')
+        .map((th) => th.textContent),
+    ).toEqual(['When you', 'What leaves your browser', 'Where it goes'])
+    const home = within(table)
+      .getAllByRole('row')
+      .slice(1)
+      .map((tr) => [...tr.children].map((cell) => cell.textContent))
+    cleanup()
+    render(<PrivacyPage />)
+    const picker = screen.getByRole('group', { name: 'Pick what you do on the site' })
+    const privacy = [...picker.querySelectorAll('label')].map((label) => [
+      label.querySelector('.action')?.textContent,
+      label.querySelector('.answer')?.textContent,
+    ])
+    expect(home.map(([action]) => action)).toEqual(privacy.map(([action]) => action))
+    // The answer on the Privacy page is the table row's what, sent to its where.
+    expect(
+      home.map(([, what = '', to = '']) => {
+        if (to === 'Nowhere') return what
+        const [first = '', ...more] = what.split('. ')
+        return [`${first.replace(/\.$/, '')}, to ${to.replace(/^The /, 'the ')}.`, ...more].join(
+          ' ',
+        )
+      }),
+    ).toEqual(privacy.map(([, said]) => said))
+    expect(home.some(([, , to]) => to === 'Nowhere')).toBe(true)
+  },
+)
+
+test('the table of what leaves this tab links the Privacy page and offers a sample wrap', async () => {
+  render(<App holds={holds()} stage={stage()} />)
+  const section = screen
+    .getByRole('heading', { level: 2, name: 'What leaves this tab' })
+    .closest('section')
+  assert(section)
+  expect(
+    within(section).getByRole('link', { name: 'Read the privacy page' }).getAttribute('href'),
+  ).toBe(`${import.meta.env.BASE_URL}privacy/`)
+  fireEvent.click(within(section).getByRole('button', { name: 'See a sample wrap' }))
+  expect(await sectionNamed('Sample Netflix 2026')).toBeTruthy()
 })
 
 test('the drop zone says it is reading while files load', async () => {
@@ -416,8 +484,7 @@ test('a file with no supported export says so', async () => {
   })
   const alert = (await screen.findByRole('alert')).textContent
   expect(alert).toMatch(/^Didn't find a supported export in that file\./)
-  expect(alert).toMatch(/under Works with for its step-by-step guide/)
-  expect(alert).not.toMatch(/below/)
+  expect(alert).toMatch(/Your service's guide, beside the drop zone, says which file to drop\.$/)
 })
 
 test('a corrupt ZIP says the file could not be read', async () => {
@@ -1036,18 +1103,6 @@ test('a lookup sends the handle only to GitHub and leaves the page address and t
   expect(urls.every((u) => u.startsWith('https://api.github.com/'))).toBe(true)
   expect(location.href).toBe(address)
   expect(document.title).toBe(title)
-})
-
-test('the services next to the drop zone include GitHub, GitLab and Hacker News, those with a guide first', () => {
-  render(<App holds={holds()} stage={stage()} />)
-  const chips = screen.getByText('Works with').nextElementSibling
-  assert(chips)
-  expect([...chips.children].map((li) => li.textContent)).toEqual([
-    ...vendors.map((v) => v.name),
-    'Hacker News',
-    'GitHub',
-    'GitLab',
-  ])
 })
 
 test('the page has no axe violations with a handle error and after a lookup', async () => {

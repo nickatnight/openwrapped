@@ -10,6 +10,8 @@ import { assert, expect, inject, onTestFinished, test, vi } from 'vitest'
 import App from '@/components/home/App'
 import { holds, stage } from '@/components/home/holds'
 
+import { TEST_UMAMI_ID } from './builtSite.setup'
+
 const violations = async () => (await axe.run(document.body)).violations.map((v) => v.id)
 
 test('the built home page hydrates its pre-rendered app without a mismatch or axe violations', async () => {
@@ -32,6 +34,8 @@ test('the built home page hydrates its pre-rendered app without a mismatch or ax
     delete (Element.prototype as Partial<Element>).scrollIntoView
   })
   const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+  // The page was built counting, and the client bundle inlines the same ID, so What leaves this tab renders alike.
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', TEST_UMAMI_ID)
 
   await act(async () =>
     hydrate(island)(App, { holds: holds(), stage: stage() }, {}, { client: 'load' }),

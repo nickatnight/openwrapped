@@ -385,8 +385,9 @@ const underline = (file: string, selector: string, hovered: boolean) => {
   return textDecorationLine === 'underline' && textDecorationColor !== 'rgba(0, 0, 0, 0)'
 }
 
-test("the home page's guide links are underlined at rest, as links", () => {
-  expect(underline('index.html', '.chips a', false)).toBe(true)
+test("the home page's links in running text are underlined at rest, as links", () => {
+  for (const selector of ['.file-hint a', '.guides p a', '.promise p a'])
+    expect(underline('index.html', selector, false), selector).toBe(true)
 })
 
 test.each(['faq/index.html', 'privacy/index.html', ...guides])(

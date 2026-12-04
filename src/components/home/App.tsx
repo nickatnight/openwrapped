@@ -1,21 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { worksWith } from '@/components/guides/ExportGuide'
 import { DocTitle } from '@/components/ui/DocTitle'
 import { vendors } from '@/lib/vendors'
 import { year } from '@/lib/year'
 
 import { DropZone } from './DropZone'
+import { ExportChapter } from './ExportChapter'
 import { HandleForm } from './HandleForm'
 import { HowItWorks } from './HowItWorks'
 import type { Hold, StageProps } from './holds'
+import { LeavesChapter } from './LeavesChapter'
 import { Showcase } from './Showcase'
 import { Stage } from './Stage'
 import { exportNames, handleNames } from './sources'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
-
-const base = import.meta.env.BASE_URL
 
 export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps }) {
   const {
@@ -30,7 +29,7 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
     addSample,
   } = useWraps(vendors, year)
   // Which See a sample wrap was pressed, so a failure shows beside that button.
-  const [sampleFrom, setSampleFrom] = useState<'hero' | 'showcase'>()
+  const [sampleFrom, setSampleFrom] = useState<'hero' | 'showcase' | 'leaves'>()
   const sample = (from: typeof sampleFrom, name: string) => {
     setSampleFrom(from)
     void addSample(name)
@@ -93,31 +92,24 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
         error={sampleFrom === 'showcase' ? sampleError : ''}
       />
       <HowItWorks holds={holds} />
-      <section id="export" className="export">
-        <h2>Have a data export?</h2>
+      <ExportChapter>
         <DropZone busy={busy} onFiles={addFiles} />
         {fileError && (
           <p role="alert" className="callout callout-error">
             {fileError}
           </p>
         )}
-        <div className="chips">
-          <span>Works with</span>{' '}
-          <ul>
-            {worksWith.map((s) => (
-              <li key={s.name}>
-                {s.guide ? (
-                  <a href={`${base}${s.guide}`} aria-label={`${s.name} guide`}>
-                    {s.name}
-                  </a>
-                ) : (
-                  s.name
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      </ExportChapter>
+      <LeavesChapter>
+        <button type="button" className="button big" onClick={() => sample('leaves', 'Netflix')}>
+          See a sample wrap
+        </button>
+        {sampleFrom === 'leaves' && sampleError && (
+          <p role="alert" className="callout callout-error">
+            {sampleError}
+          </p>
+        )}
+      </LeavesChapter>
     </main>
   )
 }

@@ -37,7 +37,7 @@ export function useWraps(vendors: Vendor[], year: number) {
       const found = await reader.load(files, vendors)
       if (!found.length)
         setFileError(
-          `${unsupportedFile} Pick your service under Works with for its step-by-step guide.`,
+          `${unsupportedFile} Your service's guide, beside the drop zone, says which file to drop.`,
         )
       setLoaded(found)
     } catch (e) {

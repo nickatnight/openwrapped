@@ -87,7 +87,7 @@ a[aria-current='page'] {
 main a:not(.button) {
   text-decoration-color: transparent;
 }
-main a:not(.button):is(:hover, [aria-current='page'], .chips a, .file-hint a) {
+main a:not(.button):is(:hover, [aria-current='page'], .file-hint a, .guides p a, .promise p a) {
   text-decoration-color: currentColor;
 }
 main a {
@@ -212,8 +212,12 @@ main.home {
   max-width: none;
   padding-inline: 0;
 }
-.home > * {
+main.home > * {
   padding-inline: max(var(--page-gutter), (100% - var(--page-max)) / 2 + var(--page-gutter));
+}
+/* The last chapter's colour meets the footer's. */
+.site-footer.home {
+  margin-top: 0;
 }
 
 .hero {
@@ -703,40 +707,11 @@ main.home {
   }
 }
 
-.chips {
-  color: var(--muted);
-  font-weight: 600;
-  text-wrap: balance;
-}
-.chips ul,
-.chips li {
-  display: inline;
-  margin: 0;
-  padding: 0;
-}
-.chips li {
-  color: var(--ink);
-  font-weight: 700;
-}
-.chips li:not(:last-child)::after {
-  content: ', ';
-}
-.chips li:last-child::before {
-  content: 'and ';
-}
-.file-hint a {
+.file-hint a,
+.guides p a,
+.promise p a {
   text-decoration: underline 2px;
 }
-.chips a {
-  font-weight: inherit;
-  text-decoration: underline 2px;
-  white-space: nowrap;
-}
-.chips a:hover,
-.chips a:focus-visible {
-  text-decoration-thickness: 3px;
-}
-
 .results {
   scroll-margin-top: var(--s3);
 }
@@ -817,6 +792,175 @@ main.home {
 }
 .mint {
   background: var(--c4);
+}
+.lavender {
+  --focus: var(--c2-ink);
+  background: var(--c2);
+  color: var(--c2-ink);
+}
+
+/* Have a data export: the drop zone, then a guide per export service with its wait. */
+.export-chapter,
+.promise {
+  display: grid;
+  gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: start;
+}
+.export-chapter > div > p,
+.promise > div > p {
+  max-width: 34em;
+  margin: 1.25rem 0 0;
+}
+.export-chapter .drop {
+  margin-top: 2rem;
+  min-height: 18rem;
+  align-content: center;
+  border-radius: 36px;
+}
+.export-chapter .callout {
+  margin: 1rem 0 0;
+}
+.guides h3 {
+  margin: 0;
+  font-size: clamp(1.35rem, 1rem + 1vw, 1.75rem);
+  font-weight: 600;
+}
+.guides > p {
+  margin: 0.5rem 0 0;
+}
+.guides ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+.guides li a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1rem;
+  padding: 1rem 1.5rem;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--raised) 55%, transparent);
+  text-decoration: none;
+  transition:
+    background-color 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
+}
+.guides li a::after {
+  content: '';
+  grid-area: 1 / 2 / 3;
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  clip-path: polygon(0 40%, 55% 40%, 55% 10%, 100% 50%, 55% 90%, 55% 60%, 0 60%);
+}
+.guides li a:hover {
+  background: var(--raised);
+  transform: translateX(4px);
+}
+.guides b {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.guides li span {
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+.guides p a {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* What leaves this tab: the Privacy page's list as a table, on lavender. */
+.promise a:not(.button) {
+  color: inherit;
+  font-weight: 700;
+}
+.promise table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.promise :is(th, td) {
+  padding: 1.125rem 1.5rem 1.125rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--c2-ink) 40%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+.promise thead th {
+  padding-top: 0;
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.promise tbody th {
+  width: 30%;
+  font-weight: 700;
+}
+.promise .more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.promise .button {
+  background: var(--bg);
+  color: var(--ink);
+}
+.promise .button:hover {
+  background: var(--raised);
+}
+.promise .callout {
+  margin: 0;
+}
+@media (min-width: 960px) {
+  .export-chapter {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+  .export-chapter .guides {
+    padding-top: 1rem;
+  }
+  .promise {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+  }
+  .promise .more {
+    grid-column: 2;
+  }
+}
+@media (max-width: 719px) {
+  .promise :is(table, thead, tbody, tr, th, td) {
+    display: block;
+    width: auto;
+  }
+  .promise thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .promise tr {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--c2-ink) 40%, transparent);
+  }
+  .promise :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+  .promise tbody th {
+    width: auto;
+  }
+  .promise td:last-child {
+    font-weight: 600;
+  }
+  /* The column headings are hidden here; screen readers still get them from the table. */
+  .promise td:last-child::before {
+    content: 'Where it goes: ' / '';
+    font-weight: 400;
+  }
 }
 /* Cards in an ink frame, as they look on a phone. */
 .hold img,
