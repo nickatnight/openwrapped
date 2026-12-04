@@ -156,7 +156,7 @@ Last measured 2026-12-03, by job:
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 88.659 kB chunks + 2.057 kB loader = 90.716 kB  | must not grow > 2 kB without a reason in the PR          |
+| Index page JS (with Umami ID)           | 88.755 kB chunks + 2.057 kB loader = 90.812 kB  | must not grow > 2 kB without a reason in the PR          |
 | Lazy `VideoStudio` chunk                | 68.515 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
 | Lazy `github` / `gitlab` / `hackernews` | 1.739 / 1.828 / 1.722 kB                        | —                                                        |
@@ -164,12 +164,12 @@ Last measured 2026-12-03, by job:
 | Lazy `samples` (See a sample wrap)      | 2.603 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.9 / 1.4 / 0.9 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
-| CSS                                     | 8.574 kB                                        | report in the PR when it changes                         |
+| CSS                                     | 8.612 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy page media                | 214.8 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
 | How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.8–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
 | Home page media (cards, no clip)        | 131.5 kB                                        | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
-| Test count                              | 894                                             | must not fall                                            |
+| Test count                              | 902                                             | must not fall                                            |
 
 ## Not enforced (and why)
 
