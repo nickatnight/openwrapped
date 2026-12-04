@@ -1,4 +1,5 @@
-import { sampleNames, sampleSlides, slug } from '../vendors/samples'
+import { sampleNames, sampleSlides, slug } from '@/lib/vendors/samples'
+
 import { worksWith } from './ExportGuide'
 import { cardText, endAlt, sample } from './HowTo'
 

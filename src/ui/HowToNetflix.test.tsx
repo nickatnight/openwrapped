@@ -3,7 +3,8 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import axe from 'axe-core'
 import { afterEach, expect, test } from 'vitest'
 
-import { netflix } from '../vendors/netflix'
+import { netflix } from '@/lib/vendors/netflix'
+
 import { HowToNetflix } from './HowToNetflix'
 import { Layout } from './Layout'
 

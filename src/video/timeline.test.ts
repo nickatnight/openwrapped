@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest'
 
+import { netflixHouseholdCsv } from '@/lib/vendors/fixtures'
+import { netflix } from '@/lib/vendors/netflix'
 import type { Slide } from '@/types/domain'
 
-import { netflixHouseholdCsv } from '../vendors/fixtures'
-import { netflix } from '../vendors/netflix'
 import { buildScenes, cardTimes, sceneAt, totalDuration } from './timeline'
 
 test('scenes are laid end to end, each lasting what its kind needs', () => {

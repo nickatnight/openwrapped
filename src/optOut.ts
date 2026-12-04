@@ -1,4 +1,4 @@
-import { optedOut, privacySignal, trySaveOptOut } from './analytics'
+import { optedOut, privacySignal, trySaveOptOut } from '@/lib/analytics'
 
 export const optOutStatus = (out: boolean, saved = true) =>
   !saved

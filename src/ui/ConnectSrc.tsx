@@ -1,4 +1,5 @@
-import { cspFor } from '../csp'
+import { cspFor } from '@/lib/csp'
+
 import { breakAfter } from './breakAfter'
 
 const serviceOf: Record<string, string> = {

@@ -3,7 +3,8 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import axe from 'axe-core'
 import { afterEach, assert, expect, test, vi } from 'vitest'
 
-import { cspFor } from '../csp'
+import { cspFor } from '@/lib/csp'
+
 import { optOutIds, wireOptOut } from '../optOut'
 import { Layout } from './Layout'
 import { PrivacyPage } from './PrivacyPage'

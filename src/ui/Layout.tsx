@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
-import { analyticsOn } from '../analytics'
-import { notAffiliatedWith } from '../vendors/names'
+import { analyticsOn } from '@/lib/analytics'
+import { notAffiliatedWith } from '@/lib/vendors/names'
 
 const base = import.meta.env.BASE_URL
 

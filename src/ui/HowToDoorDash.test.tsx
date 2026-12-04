@@ -3,7 +3,8 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import axe from 'axe-core'
 import { afterEach, expect, test } from 'vitest'
 
-import { doordash } from '../vendors/doordash'
+import { doordash } from '@/lib/vendors/doordash'
+
 import { HowToDoorDash } from './HowToDoorDash'
 import { Layout } from './Layout'
 

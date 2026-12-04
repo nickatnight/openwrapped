@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 
-import { handleSources, type Lookup } from '../vendors/handles'
+import { handleSources, type Lookup } from '@/lib/vendors/handles'
 
 function SteadyWidthLabels({ busy }: { busy: boolean }) {
   return (

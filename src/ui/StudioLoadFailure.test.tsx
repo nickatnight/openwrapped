@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
-import { netflixCsv } from '../vendors/fixtures'
+import { netflixCsv } from '@/lib/vendors/fixtures'
+
 import App from './App'
 import { holds } from './holds'
 

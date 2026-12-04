@@ -1,8 +1,8 @@
 import { assert, expect, test, vi } from 'vitest'
 
+import { cspFor } from '@/lib/csp'
 import type { Slide } from '@/types/domain'
 
-import { cspFor } from '../csp'
 import { type Activity, fetchGithub, githubSlides } from './github'
 import { parseGithubHandle as parseHandle } from './handles'
 

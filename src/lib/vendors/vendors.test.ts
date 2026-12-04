@@ -2,7 +2,8 @@
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
 
-import { load } from '../ingest/load'
+import { load } from '@/lib/ingest/load'
+
 import { vendors } from '.'
 import { headline, netflixCsv } from './fixtures'
 import { netflix } from './netflix'

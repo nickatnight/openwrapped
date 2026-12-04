@@ -1,7 +1,6 @@
+import { csv, currencyCode, num } from '@/lib/ingest/csv'
+import { busiestMonth, funFacts, monthBlocks, ranking } from '@/lib/ingest/stats'
 import type { Slide, Vendor } from '@/types/domain'
-
-import { csv, currencyCode, num } from '../ingest/csv'
-import { busiestMonth, funFacts, monthBlocks, ranking } from '../ingest/stats'
 
 const toMilliseconds = (s: string) => s.replace(/(\.\d{3})\d+$/, '$1')
 

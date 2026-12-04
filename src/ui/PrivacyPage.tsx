@@ -1,11 +1,11 @@
 import type { ComponentProps, ReactNode } from 'react'
 
+import { analyticsOn } from '@/lib/analytics'
+import { notAffiliatedWith } from '@/lib/vendors/names'
+import { slug } from '@/lib/vendors/samples'
 import { year } from '@/lib/year'
 
-import { analyticsOn } from '../analytics'
 import { optOutIds, optOutStatus } from '../optOut'
-import { notAffiliatedWith } from '../vendors/names'
-import { slug } from '../vendors/samples'
 import { ConnectSrc } from './ConnectSrc'
 import { DocTitle } from './DocTitle'
 import { ClipOnDemand, cardText, SampleCard, Section, WrapButton } from './HowTo'

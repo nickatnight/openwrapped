@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 
+import { vendors } from '@/lib/vendors'
 import { year } from '@/lib/year'
 
-import { vendors } from '../vendors'
 import { DocTitle } from './DocTitle'
 import { DropZone } from './DropZone'
 import { ExportGuide, worksWith } from './ExportGuide'

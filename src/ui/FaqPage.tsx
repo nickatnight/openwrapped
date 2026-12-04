@@ -1,12 +1,12 @@
 import type { ComponentProps, ReactNode } from 'react'
 
+import { analyticsOn } from '@/lib/analytics'
+import { vendors } from '@/lib/vendors'
+import { handleSources } from '@/lib/vendors/handles'
+import { notAffiliatedWith, vendorNames } from '@/lib/vendors/names'
+import { type SampleName, slug } from '@/lib/vendors/samples'
 import { year } from '@/lib/year'
 
-import { analyticsOn } from '../analytics'
-import { vendors } from '../vendors'
-import { handleSources } from '../vendors/handles'
-import { notAffiliatedWith, vendorNames } from '../vendors/names'
-import { type SampleName, slug } from '../vendors/samples'
 import { ConnectSrc } from './ConnectSrc'
 import { DocTitle } from './DocTitle'
 import { GuideLinks } from './ExportGuide'

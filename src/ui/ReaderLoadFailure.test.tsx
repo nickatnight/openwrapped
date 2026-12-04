@@ -2,11 +2,12 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { netflixCsv } from '../vendors/fixtures'
+import { netflixCsv } from '@/lib/vendors/fixtures'
+
 import App from './App'
 import { holds } from './holds'
 
-vi.mock('../ingest/load', async () => {
+vi.mock('@/lib/ingest/load', async () => {
   throw new TypeError('Failed to fetch dynamically imported module')
 })
 

@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest'
 
+import { currencyCode } from '@/lib/ingest/csv'
 import type { RankingSlide } from '@/types/domain'
 
 import { formatStat, rankingLines, topLabel } from './format'
-import { currencyCode } from './ingest/csv'
 
 const usd = { style: 'currency', currency: currencyCode('USD') } as const
 

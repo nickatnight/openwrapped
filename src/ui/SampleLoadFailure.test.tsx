@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import App from './App'
 
-vi.mock('../vendors/samples', async () => {
+vi.mock('@/lib/vendors/samples', async () => {
   throw new TypeError('Failed to fetch dynamically imported module')
 })
 

@@ -1,6 +1,6 @@
+import { busiestMonth, funFacts, lateNight, monthBlocks, rankingOf } from '@/lib/ingest/stats'
 import type { Slide, StatSlide } from '@/types/domain'
 
-import { busiestMonth, funFacts, lateNight, monthBlocks, rankingOf } from '../ingest/stats'
 import type { GitlabHandle } from './handles'
 
 export type Activity = {

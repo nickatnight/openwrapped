@@ -1,7 +1,6 @@
+import { csv, currencyCode, num } from '@/lib/ingest/csv'
+import { funFacts, lateNight, ranking } from '@/lib/ingest/stats'
 import type { Slide, Vendor } from '@/types/domain'
-
-import { csv, currencyCode, num } from '../ingest/csv'
-import { funFacts, lateNight, ranking } from '../ingest/stats'
 
 type Row = Record<string, string>
 

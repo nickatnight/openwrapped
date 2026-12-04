@@ -1,4 +1,5 @@
-import { formatStat } from '../format'
+import { formatStat } from '@/lib/format'
+
 import { theme } from './theme'
 import type { Scenes } from './timeline'
 

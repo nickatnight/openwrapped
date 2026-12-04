@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 
+import { formatStat, topLabel } from '@/lib/format'
+import { type SampleName, sampleSlides, slug } from '@/lib/vendors/samples'
 import { year } from '@/lib/year'
 
-import { formatStat, topLabel } from '../format'
-import { type SampleName, sampleSlides, slug } from '../vendors/samples'
 import { breakAfter } from './breakAfter'
 import { DocTitle } from './DocTitle'
 import { Loop, PauseLoops } from './Loop'

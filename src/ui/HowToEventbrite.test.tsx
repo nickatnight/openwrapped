@@ -3,9 +3,9 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import axe from 'axe-core'
 import { afterEach, expect, test } from 'vitest'
 
+import { eventbrite } from '@/lib/vendors/eventbrite'
 import { year } from '@/lib/year'
 
-import { eventbrite } from '../vendors/eventbrite'
 import { HowToEventbrite } from './HowToEventbrite'
 import { Layout } from './Layout'
 

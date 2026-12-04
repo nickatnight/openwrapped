@@ -1,7 +1,6 @@
+import { currencyCode, num } from '@/lib/ingest/csv'
+import { busiestMonth, funFacts, monthBlocks, ranking } from '@/lib/ingest/stats'
 import type { Slide, Vendor } from '@/types/domain'
-
-import { currencyCode, num } from '../ingest/csv'
-import { busiestMonth, funFacts, monthBlocks, ranking } from '../ingest/stats'
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 

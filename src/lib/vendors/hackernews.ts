@@ -1,6 +1,6 @@
+import { busiestMonth, funFacts, lateNight, monthBlocks } from '@/lib/ingest/stats'
 import type { Slide, StatSlide } from '@/types/domain'
 
-import { busiestMonth, funFacts, lateNight, monthBlocks } from '../ingest/stats'
 import type { HackerNewsHandle } from './handles'
 
 type Story = { at: Date; title: string; points: number }

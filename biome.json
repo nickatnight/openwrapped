@@ -75,9 +75,9 @@
       "includes": [
         "src/types/**",
         "src/lib/year.ts",
-        "src/format.ts",
-        "src/errorMessage.ts",
-        "src/ingest/**"
+        "src/lib/format.ts",
+        "src/lib/errorMessage.ts",
+        "src/lib/ingest/**"
       ],
       "linter": {
         "rules": {
@@ -110,7 +110,7 @@
       }
     },
     {
-      "includes": ["src/vendors/**"],
+      "includes": ["src/lib/vendors/**"],
       "linter": {
         "rules": {
           "style": {
@@ -188,8 +188,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**", "!./analytics"],
-                    "message": "Page scripts import only src/analytics.ts, so they stay small."
+                    "group": ["**", "!@/lib/analytics"],
+                    "message": "Page scripts import only @/lib/analytics, so they stay small."
                   }
                 ]
               }
@@ -199,7 +199,7 @@
       }
     },
     {
-      "includes": ["src/analytics.ts", "src/csp.ts"],
+      "includes": ["src/lib/analytics.ts", "src/lib/csp.ts"],
       "linter": {
         "rules": {
           "style": {

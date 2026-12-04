@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react'
 
+import { errorMessage } from '@/lib/errorMessage'
+import type { Loaded } from '@/lib/ingest/load'
+import type { Lookup } from '@/lib/vendors/handles'
 import type { ProfileWrap, Slide, Vendor } from '@/types/domain'
-
-import { errorMessage } from '../errorMessage'
-import type { Loaded } from '../ingest/load'
-import type { Lookup } from '../vendors/handles'
 
 export type Wrap = {
   name: string
@@ -30,7 +29,7 @@ export function useWraps(vendors: Vendor[], year: number) {
     setBusy(true)
     setFileError('')
     try {
-      const reader = await import('../ingest/load').catch(() => undefined)
+      const reader = await import('@/lib/ingest/load').catch(() => undefined)
       if (!reader) {
         setFileError("The file reader couldn't load. Reload the page to try again.")
         return
@@ -62,7 +61,7 @@ export function useWraps(vendors: Vendor[], year: number) {
 
   async function addSample(name: string) {
     setSampleError('')
-    const samples = await import('../vendors/samples').catch(() => undefined)
+    const samples = await import('@/lib/vendors/samples').catch(() => undefined)
     const found = samples?.sampleNames.find((n) => n === name)
     if (!samples || !found) {
       setSampleError("The sample couldn't load. Reload the page to try again.")

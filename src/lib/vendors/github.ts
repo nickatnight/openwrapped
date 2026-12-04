@@ -1,6 +1,6 @@
+import { funFacts, lateNight, ranking } from '@/lib/ingest/stats'
 import type { Slide, StatSlide } from '@/types/domain'
 
-import { funFacts, lateNight, ranking } from '../ingest/stats'
 import { type GithubHandle, parseGithubHandle } from './handles'
 
 export type Activity = {

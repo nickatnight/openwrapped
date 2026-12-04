@@ -2,9 +2,10 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 
-import { vendors } from '../vendors'
-import { handleSources } from '../vendors/handles'
-import { type SampleName, sampleNames, sampleSlides } from '../vendors/samples'
+import { vendors } from '@/lib/vendors'
+import { handleSources } from '@/lib/vendors/handles'
+import { type SampleName, sampleNames, sampleSlides } from '@/lib/vendors/samples'
+
 import { worksWith } from './ExportGuide'
 import { cardText, EndFrame } from './HowTo'
 import { holds } from './holds'

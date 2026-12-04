@@ -1,7 +1,6 @@
+import { vendors } from '@/lib/vendors'
+import { handleSources } from '@/lib/vendors/handles'
 import type { Vendor } from '@/types/domain'
-
-import { vendors } from '../vendors'
-import { handleSources } from '../vendors/handles'
 
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' })

@@ -6,12 +6,12 @@ import { gzipSync } from 'node:zlib'
 
 import { describe, expect, inject, test } from 'vitest'
 
-import { cspFor } from '@/csp'
-import { staticImports } from '@/modulePreload'
+import { cspFor } from '@/lib/csp'
+import { staticImports } from '@/lib/modulePreload'
+import { vendors } from '@/lib/vendors'
+import { handleSources } from '@/lib/vendors/handles'
 import { optOutIds } from '@/optOut'
 import { holds } from '@/ui/holds'
-import { vendors } from '@/vendors'
-import { handleSources } from '@/vendors/handles'
 
 import { TEST_UMAMI_ID } from './builtSite.setup'
 

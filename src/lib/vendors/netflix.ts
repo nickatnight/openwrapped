@@ -1,7 +1,6 @@
+import { csv } from '@/lib/ingest/csv'
+import { funFacts, lateNight, mostCommon, ranking, rankingOf, top } from '@/lib/ingest/stats'
 import type { Slide, Vendor } from '@/types/domain'
-
-import { csv } from '../ingest/csv'
-import { funFacts, lateNight, mostCommon, ranking, rankingOf, top } from '../ingest/stats'
 
 const seconds = (d = '') => d.split(':').reduce((s, part) => s * 60 + Number(part), 0)
 

@@ -4,7 +4,7 @@ import axe from 'axe-core'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
-import { vendors } from '../vendors'
+import { vendors } from '@/lib/vendors'
 import {
   gitlabOpened,
   gitlabProjects,
@@ -19,9 +19,10 @@ import {
   uberEatsCsv,
   uberTrips,
   uberTripsCsv,
-} from '../vendors/fixtures'
-import { handleSources } from '../vendors/handles'
-import { sampleNames } from '../vendors/samples'
+} from '@/lib/vendors/fixtures'
+import { handleSources } from '@/lib/vendors/handles'
+import { sampleNames } from '@/lib/vendors/samples'
+
 import App from './App'
 import { holds } from './holds'
 import { Layout } from './Layout'

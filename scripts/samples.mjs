@@ -22,7 +22,7 @@ const hero = 'Netflix'
 
 async function renderInPage({ wanted, guided, hero }) {
   const at = (path) => import(path)
-  const { sampleSlides, slug } = await at('/src/vendors/samples.ts')
+  const { sampleSlides, slug } = await at('/src/lib/vendors/samples.ts')
   const { buildScenes, cardTimes } = await at('/src/video/timeline.ts')
   const { createRenderer } = await at('/src/video/render.ts')
   const { glyphsDrawn, loadFonts } = await at('/src/video/fonts.ts')

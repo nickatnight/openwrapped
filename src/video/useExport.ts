@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Zip, ZipPassThrough } from 'fflate'
 
-import { errorMessage } from '../errorMessage'
+import { errorMessage } from '@/lib/errorMessage'
+
 import { type ExportOptions, exportMp4 } from './encode'
 import { loadFonts } from './fonts'
 import type { Format } from './formats'
