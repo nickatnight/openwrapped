@@ -23,7 +23,7 @@ From a username, with no export:
 - GitLab (gitlab.com only): public pushes, merge requests and issues.
 - [Hacker News](https://openwrapped.com/how-to/hacker-news/): stories, their points, and comments. Usernames are case-sensitive.
 
-No export yet? On the home page, pick a service under "What your wrap holds" and press See a sample wrap. It plays a wrap made from sample data that ships with the site.
+No export yet? On the home page, press See a sample wrap, or pick a service under "What's in a wrap" first. It plays a wrap made from sample data that ships with the site.
 
 ## Privacy
 
