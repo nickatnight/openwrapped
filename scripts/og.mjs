@@ -32,7 +32,7 @@ ${card('gitlab/commits-pushed', 1050, 110, 10)}
 <img class="phone" src="${at('public/samples/netflix/hours-watched.webp')}">
 <div class="stack">
 <h1>Your ${year},<br>wrapped.</h1>
-<p>A short video and cards from your Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab or Hacker&nbsp;News data.</p>
+<p>A short video and cards from your Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, Hacker&nbsp;News or Bluesky data.</p>
 </div>`
 
 const dir = mkdtempSync(join(tmpdir(), 'og-'))
