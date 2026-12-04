@@ -142,9 +142,13 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 ## Measured, not yet enforced
 
 Current numbers only; how they're measured is in [AGENTS.md](AGENTS.md#measuring-sizes), past values in git history.
-Last measured 2026-12-03: the index page JS and the `github` and `samples` chunks in job 042; the CSS, the `load`
-chunk, the page media and the test count in job 037; the VideoStudio chunk and the `gitlab` / `hackernews` chunks in
-job 040; the page JS row in job 036, the rest in job 026.
+Last measured 2026-12-03, by job:
+
+- 042: the index page JS, and the `github` and `samples` chunks.
+- 040: the VideoStudio chunk, and the `gitlab` and `hackernews` chunks.
+- 037: the CSS, the `load` chunk, the page media and the test count.
+- 036: the FAQ / privacy / how-to page JS row.
+- 026: every other row.
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |

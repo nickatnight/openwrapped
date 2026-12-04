@@ -15,14 +15,15 @@ import directions below (see Architecture).
 
 - `src/pages/`: routes only. Each page renders its component inside `@/layouts/Base.astro`.
 - `src/layouts/`: the page shell, `Base.astro` and `Layout.tsx`. Imports nothing from the studio or `src/lib/video`.
-- `src/components/ui/`: primitives more than one page uses.
-- `src/components/<feature>/`: one folder per page: `home` (the index island), `guides`, `faq`, `privacy`. Imports
-  `src/lib/video` and `src/components/studio` only as types; the studio loads with `import()`. Components never go
-  under `src/pages/`, which coverage skips.
+- `src/components/ui/`: small components and helpers that more than one page uses (`DocTitle`, `Loop`, `breakAfter`).
+- `src/components/<feature>/`: one folder per page or kind of page (`home` for the index island, `guides`, `faq`,
+  `privacy`). Imports `src/lib/video` and `src/components/studio` only as types; the studio loads with `import()`.
+  Components never go under `src/pages/`, which coverage skips.
 - `src/components/studio/`: the React side of the lazy video studio. Imports nothing from other components.
 - `src/lib/`: framework-free TypeScript, no React. `ingest/` reads files, `vendors/` holds one parser per source and
-  the registry, `video/` renders and encodes. `vendors/` never imports `video/`; `ingest/`, `format.ts`,
-  `errorMessage.ts` and `year.ts` import neither.
+  the registry that lists them (`index.ts`), and `video/` renders and encodes. `vendors/` never imports `video/`.
+  `ingest/`, `format.ts`, `errorMessage.ts`, `year.ts`, `analytics.ts` and `csp.ts` import neither `vendors/` nor
+  `video/`.
 - `src/scripts/`: the page scripts Astro bundles from `<script>` tags. They import only `@/lib/analytics`.
 - `src/styles/global.css`: the site's one stylesheet.
 - `src/types/`: shared types, no runtime values.
@@ -76,15 +77,18 @@ import directions below (see Architecture).
 
 ## Architecture
 
-- Dependency direction: UI (`src/pages`, `src/layouts`, `src/components`) → video (`src/components/studio`,
-  `src/lib/video`) → domain and ingest (`src/lib`, `src/types`), never back. It is enforced with Biome's
-  `noRestrictedImports`, so it costs no new tool.
+- Imports point one way, from each level to the levels below it, never back up:
+  1. UI: `src/pages`, `src/layouts`, and `src/components` other than `studio/`.
+  2. Video: `src/components/studio` and `src/lib/video`.
+  3. Domain and ingest: the rest of `src/lib`, and `src/types`.
+
+  Biome's `noRestrictedImports` enforces this, so it needs no extra tool.
 - `noRestrictedImports` also flags type-only imports, so the "components import video only as types" rule lives in the
   GritQL plugin `no-static-video-in-ui.grit`.
-- Pages and layouts render at build time; the studio stays behind `import()` in `src/components/home`.
-- The page scripts (`src/scripts/count.ts`, `src/scripts/optOut.ts`, and `src/scripts/pause.ts`, the one pause control
-  for every looping clip under WCAG 2.2.2) import only `src/lib/analytics.ts` so FAQ, Privacy and the how-to guides stay
-  small.
+- Pages and layouts render at build time. `src/components/home` loads the studio with `import()`.
+- The page scripts `src/scripts/count.ts`, `src/scripts/optOut.ts` and `src/scripts/pause.ts` import only
+  `src/lib/analytics.ts`, so FAQ, Privacy and the how-to guides stay small. `pause.ts` is the one pause control for
+  every looping clip, as WCAG 2.2.2 requires.
 - The home page's `<App client:load />` is rendered at build time and hydrated. The island costs 3.7 kB over mounting
   from a bundled script (the inline loader, and 1.7 kB of chunks for the renderer and React split across more files).
 
@@ -98,11 +102,11 @@ import directions below (see Architecture).
   `src/components/home/useWraps.ts` on the first drop. `VideoStudio` imports the same `browser` chunk, so a lookup with
   no drop fetches it with the studio.
 - `samples` (`src/lib/vendors/samples.ts`, the bundled sample wraps) loads behind `import()` in
-  `src/components/home/useWraps.ts` on the first See a sample wrap. It imports the `github`, `gitlab` and `hackernews`
-  chunks statically, so the first sample of any service fetches all three. `tests/builtSite.test.ts` checks it stays out
-  of the index page. The home page's showcase ("What your wrap holds") needs the slide titles and card names before
-  that, so `holds()` in `src/components/home/holds.ts` makes them at build time and `src/pages/index.astro` passes them
-  to the island as props.
+  `src/components/home/useWraps.ts` the first time someone clicks See a sample wrap. It imports the `github`, `gitlab`
+  and `hackernews` chunks statically, so the first sample of any service fetches all three. `tests/builtSite.test.ts`
+  checks it stays out of the index page. The home page's showcase ("What your wrap holds") needs the slide titles and
+  card names before that, so `holds()` in `src/components/home/holds.ts` makes them at build time and
+  `src/pages/index.astro` passes them to the island as props.
 
 ## Measuring sizes
 
