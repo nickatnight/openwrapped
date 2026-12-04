@@ -8,6 +8,8 @@ const base = import.meta.env.BASE_URL
 export type Page = 'home' | 'faq' | 'privacy' | 'how-to'
 
 export function Layout({ page, children }: { page: Page; children: ReactNode }) {
+  // On the home page a path, even ./, reloads it and drops any wraps already made: link only to fragments there.
+  const onHome = (fragment: `#${string}`) => (page === 'home' ? fragment : `${base}${fragment}`)
   const link = (to: Exclude<Page, 'home'>, label: string) => (
     <a href={`${base}${to}/`} aria-current={page === to ? 'page' : undefined}>
       {label}
@@ -22,7 +24,6 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
   return (
     <>
       <header className="site-header">
-        {/* On the home page a link would reload it and drop any wraps already made. */}
         {page === 'home' ? (
           <span className="wordmark">{wordmark}</span>
         ) : (
@@ -31,7 +32,7 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
           </a>
         )}
         <nav aria-label="Site">
-          <a href={page === 'home' ? '#export' : `${base}#export`}>Get your data</a>
+          <a href={onHome('#export')}>Get your data</a>
           {link('faq', 'FAQ')}
           {link('privacy', 'Privacy')}
         </nav>
