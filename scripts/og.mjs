@@ -8,6 +8,7 @@ import sharp from 'sharp'
 const root = join(import.meta.dirname, '..')
 const chrome =
   process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+const colorsUnder150kB = 256
 const at = (path) => `file://${join(root, path)}`
 const card = (path, left, top, turn) =>
   `<img class="card" src="${at(`public/samples/${path}.webp`)}" style="left:${left}px;top:${top}px;transform:rotate(${turn}deg)">`
@@ -51,7 +52,7 @@ try {
   ])
   if (run.status !== 0) throw new Error(`Chrome exited ${run.status}: ${run.stderr}`)
   const { size } = await sharp(shot)
-    .png({ palette: true, colors: 256, effort: 10, compressionLevel: 9, dither: 0.6 })
+    .png({ palette: true, colors: colorsUnder150kB, effort: 10, compressionLevel: 9, dither: 0.6 })
     .toFile(join(root, 'public/og.png'))
   console.log(`public/og.png: ${size} bytes`)
 } finally {
