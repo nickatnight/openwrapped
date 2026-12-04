@@ -120,7 +120,7 @@ const perPage = 100
 // shortcut: Bluesky has no date filter, so the feed is read back from today and 20 pages of 100 items (reposts included) end a busy year early, with slides that say "at least"; raise it if heavy posters ask.
 const maxPages = 20
 
-const unreadable = () => new Error("Bluesky sent an answer this page can't read.")
+const unreadable = () => new Error("Bluesky sent an answer this page can't read. Try again later.")
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 const isCount = (v: unknown): v is number =>
   typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
@@ -215,20 +215,23 @@ export async function fetchBluesky(
           signal: stop.signal,
         })
       } catch {
-        throw new Error("Couldn't reach Bluesky.")
+        throw new Error("Couldn't reach Bluesky. Check your connection and try again.")
       }
       if (res.status === 429)
-        throw new Error("Bluesky's limit for lookups was hit. Try again in a few minutes.")
+        throw new Error(
+          'Bluesky limits lookups, and the limit is used up. Try again in a few minutes.',
+        )
       if (res.status === 400) {
         const body: unknown = await res.json().catch(() => undefined)
         if (isRecord(body) && body.message === 'Profile not found')
-          throw new Error(`No Bluesky account named ${handle}.`)
+          throw new Error(`No Bluesky account named ${handle}. Check the spelling.`)
       }
-      if (!res.ok) throw new Error(`Bluesky answered ${res.status}.`)
+      if (!res.ok) throw new Error(`Bluesky answered with error ${res.status}. Try again later.`)
       try {
         return await res.json()
       } catch {
-        if (stop.signal.aborted) throw new Error("Couldn't reach Bluesky.")
+        if (stop.signal.aborted)
+          throw new Error("Couldn't reach Bluesky. Check your connection and try again.")
         throw unreadable()
       }
     } finally {
@@ -252,7 +255,7 @@ export async function fetchBluesky(
     const own = items.filter((i) => i.actor.did === account?.did)
     if (own.some((i) => i.actor.optedOut))
       throw new Error(
-        `${handle} asked Bluesky not to show their posts to signed-out viewers, so there's no wrap for them.`,
+        `${handle} asked Bluesky to hide their posts from people who aren't signed in, so there's no wrap.`,
       )
     let passed = false
     for (const item of own) {

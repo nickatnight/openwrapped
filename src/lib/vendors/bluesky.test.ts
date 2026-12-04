@@ -370,7 +370,7 @@ test.each([
 ])('the opt-out is read from the account even when the first item is %s', async (_, first) => {
   const { get } = pagedFeed([first, bskyPost('2026-11-01T12:00:00.000Z', { labels: [bskyOptOut] })])
   await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
-    'bsky.app asked Bluesky not to show their posts to signed-out viewers',
+    "bsky.app asked Bluesky to hide their posts from people who aren't signed in",
   )
 })
 
@@ -380,7 +380,7 @@ test('an opt-out label seen only on a later page still stops the wrap', async ()
     [bskyPost('2026-10-01T12:00:00.000Z', { labels: [bskyOptOut] })],
   )
   await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
-    'asked Bluesky not to show their posts to signed-out viewers',
+    "asked Bluesky to hide their posts from people who aren't signed in",
   )
 })
 
@@ -533,7 +533,7 @@ test('every URL a lookup requests is the feed path, carrying only the handle, fi
 test('an unknown handle is reported by name', async () => {
   const { get } = stubFetch(() => ({ status: 400, body: bskyNotFound }))
   await expect(fetchBluesky(handle('nobody.bsky.social'), 2026, get)).rejects.toThrow(
-    'No Bluesky account named nobody.bsky.social.',
+    'No Bluesky account named nobody.bsky.social. Check the spelling.',
   )
 })
 
@@ -560,7 +560,7 @@ test('an account labelled !no-unauthenticated gets no wrap, and no further page 
     [bskyPost('2026-10-01T12:00:00.000Z', { labels: [bskyOptOut] })],
   )
   await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
-    "bsky.app asked Bluesky not to show their posts to signed-out viewers, so there's no wrap for them.",
+    "bsky.app asked Bluesky to hide their posts from people who aren't signed in, so there's no wrap.",
   )
   expect(calls).toHaveLength(1)
 })
@@ -571,7 +571,7 @@ test('the opt-out label is honored when it shows only on the reposter, with no p
     { ...repost, reason: { ...repost.reason, by: { ...repost.reason.by, labels: [bskyOptOut] } } },
   ])
   await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
-    'asked Bluesky not to show their posts to signed-out viewers',
+    "asked Bluesky to hide their posts from people who aren't signed in",
   )
 })
 
@@ -579,15 +579,15 @@ test.each([
   [
     429,
     { error: 'RateLimitExceeded' },
-    "Bluesky's limit for lookups was hit. Try again in a few minutes.",
+    'Bluesky limits lookups, and the limit is used up. Try again in a few minutes.',
   ],
   [
     400,
     { error: 'InvalidRequest', message: 'Invalid app.bsky.feed.getAuthorFeed params' },
-    'Bluesky answered 400.',
+    'Bluesky answered with error 400. Try again later.',
   ],
-  [400, '<html>Bad Request</html>', 'Bluesky answered 400.'],
-  [502, { error: 'UpstreamFailure' }, 'Bluesky answered 502.'],
+  [400, '<html>Bad Request</html>', 'Bluesky answered with error 400. Try again later.'],
+  [502, { error: 'UpstreamFailure' }, 'Bluesky answered with error 502. Try again later.'],
 ])('a %i (%j) is reported', async (status, body, message) => {
   const { get } = stubFetch(() =>
     typeof body === 'string' ? { status, raw: body } : { status, body },
@@ -598,14 +598,14 @@ test.each([
 test('a network failure says Bluesky could not be reached', async () => {
   const { get } = stubFetch(() => 'offline')
   await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
-    "Couldn't reach Bluesky.",
+    "Couldn't reach Bluesky. Check your connection and try again.",
   )
 })
 
 test('an answer that is not JSON is reported as unreadable, not as a parser error', async () => {
   const { get } = stubFetch(() => ({ status: 200, raw: '<html>Error</html>' }))
   await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
-    "Bluesky sent an answer this page can't read.",
+    "Bluesky sent an answer this page can't read. Try again later.",
   )
 })
 
@@ -656,7 +656,7 @@ test.each([
 ])('%s is reported as an answer the page cannot read', async (_, body) => {
   const { get } = stubFetch(() => ({ status: 200, body }))
   await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
-    "Bluesky sent an answer this page can't read.",
+    "Bluesky sent an answer this page can't read. Try again later.",
   )
 })
 
@@ -714,7 +714,7 @@ test('a request Bluesky never answers gives up after 15 seconds and says it coul
       })
     }
     const lookup = expect(fetchBluesky(handle('bsky.app'), 2026, hangs)).rejects.toThrow(
-      "Couldn't reach Bluesky.",
+      "Couldn't reach Bluesky. Check your connection and try again.",
     )
     await vi.advanceTimersByTimeAsync(14_999)
     expect(calls[0]?.signal?.aborted).toBe(false)
@@ -736,7 +736,7 @@ test('an answer whose body stalls past 15 seconds says Bluesky could not be reac
         }),
       )
     const lookup = expect(fetchBluesky(handle('bsky.app'), 2026, stallsBody)).rejects.toThrow(
-      "Couldn't reach Bluesky.",
+      "Couldn't reach Bluesky. Check your connection and try again.",
     )
     await vi.advanceTimersByTimeAsync(15_000)
     await lookup

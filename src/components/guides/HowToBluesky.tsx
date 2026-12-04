@@ -165,12 +165,12 @@ export function HowToBluesky() {
           The lookup made its 20 requests and read 2,000 feed items, reposts included. All of them
           are newer than {year}. A very busy account can't be wrapped for a year that far back.
         </p>
-        <h3>"… asked Bluesky not to show their posts"</h3>
+        <h3>"… asked Bluesky to hide their posts"</h3>
         <p>
           The account has the setting for people who aren't signed in turned on. Turn it off in
           Bluesky's privacy settings to make a wrap.
         </p>
-        <h3>"Bluesky's limit for lookups was hit."</h3>
+        <h3>"Bluesky limits lookups, and the limit is used up."</h3>
         <p>
           Too many requests came from your IP address, perhaps from other people on your network.
           Try again in a few minutes.

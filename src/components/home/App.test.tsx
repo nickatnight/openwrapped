@@ -1582,17 +1582,21 @@ test('a Bluesky lookup in progress is announced by name', () => {
 })
 
 test.each([
-  ['an unknown handle', { status: 400, body: bskyNotFound }, 'No Bluesky account named bsky.app.'],
+  [
+    'an unknown handle',
+    { status: 400, body: bskyNotFound },
+    'No Bluesky account named bsky.app. Check the spelling.',
+  ],
   ['a quiet year', { body: bskyPage([]) }, 'No Bluesky posts or replies by bsky.app in 2026.'],
   [
     'an account that opted out',
     { body: bskyPage([bskyPost('2026-04-01T09:00:00.000Z', { labels: [bskyOptOut] })]) },
-    "bsky.app asked Bluesky not to show their posts to signed-out viewers, so there's no wrap for them.",
+    "bsky.app asked Bluesky to hide their posts from people who aren't signed in, so there's no wrap.",
   ],
   [
     'a rate limit',
     { status: 429, body: { error: 'RateLimitExceeded' } },
-    "Bluesky's limit for lookups was hit. Try again in a few minutes.",
+    'Bluesky limits lookups, and the limit is used up. Try again in a few minutes.',
   ],
 ])('a Bluesky lookup with %s shows the error in the form', async (_, failure, message) => {
   stubBluesky(failure)
@@ -1616,7 +1620,7 @@ test('the page has no axe violations with Bluesky picked, its error, and its wra
   expect(await violations()).toEqual([])
   stubBluesky({ status: 400, body: bskyNotFound })
   lookUp('bsky.app', 'Bluesky handle')
-  await screen.findByText('No Bluesky account named bsky.app.')
+  await screen.findByText('No Bluesky account named bsky.app. Check the spelling.')
   expect(await violations()).toEqual([])
   stubBluesky()
   lookUp('bsky.app', 'Bluesky handle')

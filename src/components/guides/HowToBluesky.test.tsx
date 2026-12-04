@@ -80,8 +80,8 @@ test('troubleshooting covers an unknown handle, an unconfirmed handle, an empty 
     `"Bluesky didn't confirm that … is this account's handle"`,
     '"No Bluesky posts or replies by … in 2026."',
     `"… don't reach back to 2026."`,
-    '"… asked Bluesky not to show their posts"',
-    `"Bluesky's limit for lookups was hit."`,
+    '"… asked Bluesky to hide their posts"',
+    `"Bluesky limits lookups, and the limit is used up."`,
   ])
 })
 
