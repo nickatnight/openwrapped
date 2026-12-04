@@ -10,7 +10,7 @@ import { cspFor } from '@/lib/csp'
 import { staticImports } from '@/lib/modulePreload'
 import { vendors } from '@/lib/vendors'
 import { handleSources } from '@/lib/vendors/handles'
-import { optOutIds } from '@/optOut'
+import { optOutIds } from '@/scripts/optOut'
 import { holds } from '@/ui/holds'
 
 import { TEST_UMAMI_ID } from './builtSite.setup'

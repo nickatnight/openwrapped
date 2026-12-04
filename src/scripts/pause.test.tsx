@@ -4,8 +4,9 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { screen } from '@testing-library/react'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 
+import { Loop, PauseLoops } from '@/ui/Loop'
+
 import { wirePause } from './pause'
-import { Loop, PauseLoops } from './ui/Loop'
 
 // One listener for the file: it reads the page each click, as on a real page.
 beforeAll(() => wirePause(document))

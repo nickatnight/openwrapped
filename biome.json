@@ -247,7 +247,7 @@
       }
     },
     {
-      "includes": ["src/count.ts", "src/optOut.ts", "src/pause.ts"],
+      "includes": ["src/scripts/count.ts", "src/scripts/optOut.ts", "src/scripts/pause.ts"],
       "linter": {
         "rules": {
           "style": {

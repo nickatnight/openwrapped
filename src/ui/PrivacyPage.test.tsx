@@ -4,8 +4,8 @@ import axe from 'axe-core'
 import { afterEach, assert, expect, test, vi } from 'vitest'
 
 import { cspFor } from '@/lib/csp'
+import { optOutIds, wireOptOut } from '@/scripts/optOut'
 
-import { optOutIds, wireOptOut } from '../optOut'
 import { Layout } from './Layout'
 import { PrivacyPage } from './PrivacyPage'
 
