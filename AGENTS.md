@@ -17,9 +17,10 @@ import directions below (see Architecture).
 - `src/layouts/`: the page shell, `Base.astro` and `Layout.tsx`. Imports nothing from the studio or `src/lib/video`.
 - `src/components/ui/`: small components and helpers that more than one page uses (`DocTitle`, `Loop`, `breakAfter`).
 - `src/components/<feature>/`: one folder per page or kind of page (`home` for the index island, `guides`, `faq`,
-  `privacy`). Imports `src/lib/video` and `src/components/studio` only as types; the studio loads with `import()`.
-  Components never go under `src/pages/`, which coverage skips.
-- `src/components/studio/`: the React side of the lazy video studio. Imports nothing from other components.
+  `privacy`). Uses `src/lib/video` and `src/components/studio` only as types or through `import()` (the studio and
+  its fonts). Components never go under `src/pages/`, which coverage skips.
+- `src/components/studio/`: the React side of the lazy video studio. Imports nothing from other components or from
+  layouts.
 - `src/lib/`: framework-free TypeScript, no React. `ingest/` reads files, `vendors/` holds one parser per source and
   the registry that lists them (`index.ts`), and `video/` renders and encodes. `vendors/` never imports `video/`.
   `ingest/`, `format.ts`, `errorMessage.ts`, `year.ts`, `analytics.ts` and `csp.ts` import neither `vendors/` nor
@@ -61,7 +62,7 @@ import directions below (see Architecture).
 - `ignoreRestSiblings: false` makes an unused binding next to a `...rest` fail, as under typescript-eslint.
 - After Biome, `pnpm lint` runs a `git grep` for `@ts-ignore`, `@ts-nocheck` and `@ts-expect-error` in `.ts`, `.tsx`,
   `.mts` and `.cts` files, because Biome's `noTsIgnore` covers only `@ts-ignore`.
-- `organizeImports` order: node, then `react`/`react-dom`, then packages, then `@/` aliases, then relative paths.
+- `organizeImports` order: node, then `react`/`react-dom`, then packages, then the `@/` alias, then relative paths.
 - Format excludes git-ignored files (`.gitignore`, and `.git/info/exclude`, which keeps `.emgee/` out), `public/umami.js`
   and `pnpm-lock.yaml`. HTML, including `.astro` markup, is not formatted: Biome's HTML formatter is experimental.
 - `html.experimentalFullSupportEnabled` lets Biome lint `.astro` frontmatter knowing what the template uses (otherwise
@@ -83,8 +84,8 @@ import directions below (see Architecture).
   3. Domain and ingest: the rest of `src/lib`, and `src/types`.
 
   Biome's `noRestrictedImports` enforces this, so it needs no extra tool.
-- `noRestrictedImports` also flags type-only imports, so the "components import video only as types" rule lives in the
-  GritQL plugin `no-static-video-in-ui.grit`.
+- `noRestrictedImports` also flags type-only imports, so the "components import video only as types" rule is checked
+  by the GritQL plugin `no-static-video-in-ui.grit`.
 - Pages and layouts render at build time. `src/components/home` loads the studio with `import()`.
 - The page scripts `src/scripts/count.ts`, `src/scripts/optOut.ts` and `src/scripts/pause.ts` import only
   `src/lib/analytics.ts`, so FAQ, Privacy and the how-to guides stay small. `pause.ts` is the one pause control for
