@@ -412,6 +412,26 @@ main.home > * {
   }
 }
 
+/* Beside a tablet-sized phone the right column has room for the handle form too, so it doesn't sit empty. */
+@media (min-width: 640px) and (max-width: 959px) {
+  .hero {
+    grid-template-areas:
+      'title title'
+      'lede lede'
+      'phone sample'
+      'phone actions'
+      'caption actions';
+    grid-template-rows: auto auto auto auto 1fr;
+  }
+  .hero-actions {
+    margin-top: var(--s3);
+  }
+  .stage figcaption {
+    align-self: start;
+    margin-top: var(--s2);
+  }
+}
+
 @media (min-width: 960px) {
   .hero {
     grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
@@ -690,9 +710,10 @@ main.home > * {
   font-weight: 700;
 }
 
+/* Not lower: the busy label must keep AA contrast at the pulse's low point. */
 @keyframes pulse {
   to {
-    opacity: 0.45;
+    opacity: 0.7;
   }
 }
 
