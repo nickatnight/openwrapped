@@ -405,13 +405,14 @@ test('How it works names its three steps, then shows two last cards, each named 
   assert(section)
   const steps = within(section).getAllByRole('listitem')
   expect(steps.map((li) => within(li).getByRole('heading', { level: 3 }).textContent)).toEqual([
-    'Pick where your year lives',
+    'Pick a source',
     'Watch it play',
     'Save it and share it',
   ])
   expect(steps[0]?.textContent).toContain(
-    'A sample, a GitHub, GitLab, or Hacker News handle, or a data export from Netflix, Uber, DoorDash, or Eventbrite.',
+    'Open a sample, type a GitHub, GitLab, or Hacker News handle, or drop a data export from Netflix, Uber, DoorDash, or Eventbrite.',
   )
+  expect(steps[1]?.textContent).toContain('never uploads your files')
   expect(steps[2]?.textContent).toMatch(/MP4.*PNG/)
   expect(
     within(section)
@@ -479,7 +480,7 @@ test('a file with no supported export says so', async () => {
   })
   const alert = (await screen.findByRole('alert')).textContent
   expect(alert).toMatch(/^Didn't find a supported export in that file\./)
-  expect(alert).toMatch(/Your service's guide, beside the drop zone, says which file to drop\.$/)
+  expect(alert).toMatch(/Open your service's guide in this section to see which file to drop\.$/)
 })
 
 test('a corrupt ZIP says the file could not be read', async () => {
@@ -1124,7 +1125,7 @@ test('the page has no axe violations with a handle error and after a lookup', as
 test('the sentence under the headline says what you get, and from which sources', () => {
   render(<App holds={holds()} stage={stage()} />)
   expect(screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent).toBe(
-    'Turn your Netflix, Uber, DoorDash, or Eventbrite history, or a public GitHub, GitLab, or Hacker News profile, into a short video and cards to share.',
+    'Turn your Netflix, Uber, DoorDash, or Eventbrite history into a short video and cards to share. A public GitHub, GitLab, or Hacker News profile works too.',
   )
 })
 

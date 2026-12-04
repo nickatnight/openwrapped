@@ -13,16 +13,14 @@ export function HowItWorks({ holds }: { holds: Hold[] }) {
         <h2>How it works</h2>
         <ol className="steps">
           <li>
-            <h3>Pick where your year lives</h3>
+            <h3>Pick a source</h3>
             <p>
-              A sample, a {handleNames} handle, or a data export from {exportNames}.
+              Open a sample, type a {handleNames} handle, or drop a data export from {exportNames}.
             </p>
           </li>
           <li>
             <h3>Watch it play</h3>
-            <p>
-              This tab makes your wrap on your device. Nothing is uploaded, and no server waits.
-            </p>
+            <p>Your browser makes the wrap on your device, and never uploads your files.</p>
           </li>
           <li>
             <h3>Save it and share it</h3>

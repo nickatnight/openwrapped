@@ -11,8 +11,8 @@ export function LeavesChapter({ children }: { children: ReactNode }) {
       <div>
         <h2>What leaves this tab</h2>
         <p>
-          You never upload your history here. Your browser reads the file and makes the video
-          itself, on your device.
+          You never upload your history here. Your browser reads your export and makes the video and
+          cards on your device.
         </p>
         <p>
           <a href={`${base}privacy/`}>Read the privacy page</a>

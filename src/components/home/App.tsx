@@ -52,8 +52,8 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
       <section className="hero">
         <DocTitle lines={[`Your ${year},`, 'wrapped.']} />
         <p className="lede">
-          Turn your {exportNames} history, or a public {handleNames} profile, into a short video and
-          cards to share.
+          Turn your {exportNames} history into a short video and cards to share. A public{' '}
+          {handleNames} profile works too.
         </p>
         <div className="hero-sample">
           <button
