@@ -162,7 +162,9 @@ in job 036, the rest in job 026.
 ## Not enforced (and why)
 
 - Coverage: measured, not enforced. CI uploads `coverage/lcov.info` to Codecov; no threshold fails CI, and a failed
-  upload doesn't either. Tests are still written per new pure function.
+  upload doesn't either. Tests are still written per new pure function. `vitest.config.ts` leaves the route pages
+  (`src/pages/**`) out of coverage. Only `astro build` renders them, and Vitest's v8 coverage doesn't instrument that
+  build. `src/builtSite.test.ts` and `src/meta.test.ts` check them on the real build instead.
 - Performance budgets (Lighthouse): no Lighthouse run in CI yet. The JS and CSS sizes above are the proxy.
   Add a Lighthouse row when the site has a deploy to measure.
 
