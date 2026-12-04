@@ -85,7 +85,7 @@ Read this before writing code. Do not weaken it to make a change pass.
     rendered as shipped: the static page, then the opt-out script (`src/scripts/optOut.ts`) run on it.
   - `HowToDoorDash.test.tsx`, `HowToEventbrite.test.tsx`, `HowToHackerNews.test.tsx`, `HowToNetflix.test.tsx` and
     `HowToUber.test.tsx` in `src/components/guides/`: each how-to guide inside `Layout`.
-- On UI changes, check contrast in Chrome, by hand or script: every text pair AA in light and dark, on every page.
+- On UI changes, check contrast in Chrome, by hand or script: every text pair AA, on every page (the site is light only).
   In the same pass, check that no page scrolls sideways at 320, 340, 360, 375 and 390 px (WCAG 1.4.10 Reflow).
 
 ### Architecture
