@@ -126,4 +126,5 @@ pass. This file explains how the repo and its checks work.
 
 - Runs on `main` are serialized: one running, at most one pending, and a newer run replaces the pending one, so the
   newest commit is always checked.
-- Coverage (`@vitest/coverage-v8`, every file under `src/` except tests) uploads to Codecov.
+- Coverage (`@vitest/coverage-v8`, every file under `src/` except tests and the route pages `src/pages/**`, which only
+  `astro build` renders and the built-site tests check) uploads to Codecov.
