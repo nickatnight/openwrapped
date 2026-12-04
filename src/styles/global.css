@@ -87,7 +87,7 @@ a[aria-current='page'] {
 main a:not(.button) {
   text-decoration-color: transparent;
 }
-main a:not(.button):is(:hover, [aria-current='page'], .chips a) {
+main a:not(.button):is(:hover, [aria-current='page'], .chips a, .file-hint a) {
   text-decoration-color: currentColor;
 }
 main a {
@@ -207,62 +207,65 @@ main {
   }
 }
 
+/* The home page's sections run edge to edge; their content keeps the header's width. */
+main.home {
+  max-width: none;
+  padding-inline: 0;
+}
+.home > * {
+  padding-inline: max(var(--page-gutter), (100% - var(--page-max)) / 2 + var(--page-gutter));
+}
+
 .hero {
   display: grid;
-  gap: var(--s4) var(--s5);
-  padding-block: var(--s3) var(--s6);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'title' 'lede' 'sample' 'actions';
+  padding-block: var(--s2) var(--s6);
 }
 .hero h1 {
+  grid-area: title;
   margin: 0;
-  font-size: clamp(3.5rem, 0.5rem + 10vw, 9.75rem);
+  font-size: clamp(2.55rem, 1rem + 5vw, 5.4rem);
   line-height: 0.95;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
+}
+.hero .lede {
+  grid-area: lede;
+  max-width: 36em;
+  margin: 1.75rem 0 0;
+  font-size: 1.25rem;
+}
+.hero-sample {
+  grid-area: sample;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.125rem;
+  margin-top: 2.5rem;
+}
+.hero-sample p {
+  margin: 0;
+  font-size: var(--text-small);
+}
+.hero-actions {
+  grid-area: actions;
+  display: grid;
+  gap: 1.375rem;
+  max-width: 40rem;
+  margin-top: 1.375rem;
+}
+.hero-actions > p {
+  margin: 0;
 }
 @media (max-width: 599px) {
-  .hero h1 {
-    font-size: min(13.5vw, 4.25rem);
-  }
-  .hero .lines .clip {
-    width: 100%;
-  }
-}
-.hero-drop > .chips {
-  margin-top: var(--s2);
-}
-@media (min-width: 960px) {
-  .hero {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-areas:
-      'title title'
-      'lede drop'
-      'actions drop';
-    grid-template-rows: auto auto 1fr;
-    align-items: start;
-  }
-  .hero h1 {
-    grid-area: title;
-  }
   .hero .lede {
-    grid-area: lede;
-  }
-  /* The drop zone grows so both columns end together. */
-  .hero-drop {
-    grid-area: drop;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-  }
-  .hero-drop > .drop {
-    flex: 1;
-    align-content: center;
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    line-height: 1.45;
   }
   .hero-actions {
-    grid-area: actions;
+    gap: 0.75rem;
   }
-}
-.hero .lede,
-.hero-actions > :first-child {
-  margin: 0;
 }
 .lede {
   margin: 0 0 var(--s4);
@@ -326,7 +329,9 @@ main {
 .handle {
   display: grid;
   gap: var(--s1);
-  margin-top: var(--s3);
+  padding: 1.25rem 1.25rem 0.5rem;
+  border-radius: 28px;
+  background: var(--surface);
 }
 .handle label {
   font-weight: 700;
@@ -341,19 +346,21 @@ main {
   padding: 0;
   border: 0;
 }
-/* Floated, the legend lays out as a flex item, so the picker sits beside it on one line. */
+/* Floated, the legend lays out as a flex item, on its own line above the picker. */
 .handle legend {
   float: left;
+  flex-basis: 100%;
   padding: 0;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.2;
 }
 .handle-sources {
   display: inline-flex;
   flex-wrap: wrap;
+  gap: 6px;
   max-width: 100%;
-  padding: 0.25rem;
-  border-radius: 1.25rem;
-  background: var(--surface);
 }
 .handle-sources label,
 .profiles label {
@@ -371,11 +378,16 @@ main {
   scale: 0.96;
 }
 .handle-sources label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding-inline: 1rem;
+  background: var(--bg);
   white-space: nowrap;
 }
 @media (max-width: 399px) {
   .handle-sources label {
-    padding-inline: 0.55rem;
+    padding-inline: 0.7rem;
   }
 }
 .handle-sources label:has(:checked),
@@ -417,8 +429,9 @@ main {
   flex: 1;
   width: 0;
   min-width: 0;
+  min-height: 3.25rem;
   padding: 0.65rem 1.1rem;
-  border: 2px solid var(--line);
+  border: 2px solid var(--ink);
   border-radius: 999px;
   background: var(--raised);
   color: var(--ink);
@@ -432,9 +445,15 @@ main {
 .handle input[aria-invalid='true'] {
   border-color: var(--error-ink);
 }
-.handle .handle-button {
+.handle .button.handle-button {
   display: inline-grid;
+  align-items: center;
   flex: none;
+  background: var(--c2);
+  color: var(--c2-ink);
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
 }
 .handle-button > span {
   grid-area: 1 / 1;
@@ -464,7 +483,27 @@ main {
 }
 
 .privacy {
-  margin: var(--s1) 0 var(--s3);
+  display: flex;
+  gap: 0.75rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+/* A mint dot ringed in ink: the files-stay-here mark. */
+.privacy::before {
+  content: '';
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: 0.4em;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--c4);
+}
+@media (max-width: 599px) {
+  .privacy,
+  .file-hint {
+    font-size: 0.875rem;
+  }
 }
 
 .chips {
@@ -487,6 +526,9 @@ main {
 }
 .chips li:last-child::before {
   content: 'and ';
+}
+.file-hint a {
+  text-decoration: underline 2px;
 }
 .chips a {
   font-weight: inherit;
@@ -1600,6 +1642,23 @@ main {
   background: var(--ink);
   color: var(--bg);
 }
+.button.big {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3.5rem;
+  padding-inline: 1.75rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.button.big::before {
+  content: '';
+  width: 0.6em;
+  height: 0.7em;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
 .button.secondary {
   background: var(--raised);
   color: var(--ink);
@@ -1656,7 +1715,7 @@ a.wordmark:active {
   .hero .lede {
     animation: rise-from-dim 500ms var(--ease-out) 350ms backwards;
   }
-  :is(.hero-drop, .hero-actions) > * {
+  :is(.hero-sample, .hero-actions) > * {
     animation: rise 500ms var(--ease-out) 350ms backwards;
   }
   @supports (animation-timeline: view()) {

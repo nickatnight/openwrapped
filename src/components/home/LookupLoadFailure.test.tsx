@@ -21,7 +21,7 @@ test('a lookup whose code fails to load asks for a reload in the form and sends 
   vi.stubGlobal('fetch', fetch)
   render(<App holds={[]} />)
   fireEvent.click(
-    within(screen.getByRole('group', { name: 'Or use your handle on' })).getByRole('radio', {
+    within(screen.getByRole('group', { name: 'Or try it with your handle' })).getByRole('radio', {
       name: 'GitLab',
     }),
   )

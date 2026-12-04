@@ -44,7 +44,7 @@ export function HandleForm({
       }}
     >
       <fieldset>
-        <legend>Or use your handle on</legend>
+        <legend>Or try it with your handle</legend>
         <div className="handle-sources">
           {handleSources.map((s) => (
             <label key={s.name}>

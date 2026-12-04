@@ -101,7 +101,7 @@ const faq = (analyticsOn: boolean): Answer[] => [
     a: (
       <>
         <p>
-          Type your handle under "Or use your handle on". Your browser asks GitHub's public API
+          Type your handle under "Or try it with your handle". Your browser asks GitHub's public API
           about your {year}: commits, pull requests and issues. There's no sign-in and no token, so
           only public activity counts.
         </p>
@@ -127,7 +127,7 @@ const faq = (analyticsOn: boolean): Answer[] => [
     a: (
       <>
         <p>
-          Pick GitLab under "Or use your handle on" and type your username. Your browser asks
+          Pick GitLab under "Or try it with your handle" and type your username. Your browser asks
           GitLab's public API about your {year}: pushes, merge requests and issues you opened, and
           the names of the projects you worked on. Only gitlab.com accounts work, not self-managed
           GitLab. There's no sign-in and no token, so only public activity counts, and a private
@@ -153,7 +153,7 @@ const faq = (analyticsOn: boolean): Answer[] => [
     a: (
       <>
         <p>
-          Pick Hacker News under "Or use your handle on" and type your username, with the same
+          Pick Hacker News under "Or try it with your handle" and type your username, with the same
           capitals as on your profile. Your browser asks Hacker News Search, which Algolia runs for
           Hacker News, for your stories and comments in {year}. There's no sign-in. It reads each
           story's title, points and time, and only the time of each comment, never the text. The{' '}

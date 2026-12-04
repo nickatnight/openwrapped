@@ -214,19 +214,10 @@ const mp4Size = (file: Buffer) => {
   return [file.readUInt32BE(end - 8) >>> 16, file.readUInt32BE(end - 4) >>> 16]
 }
 
-test('the home headline plays the sample wrap loop, muted, poster first, and with no source under reduced motion', () => {
+test('the home headline is the sentence, with no clip inside it', () => {
   const h1 = parse(site.counted, 'index.html').querySelector('h1')
   expect(h1?.textContent).toBe('Your 2026, wrapped.')
-  const video = h1?.querySelector('video')
-  expect(
-    ['autoplay', 'muted', 'loop', 'playsinline'].filter((a) => video?.hasAttribute(a)),
-  ).toEqual(['autoplay', 'muted', 'loop', 'playsinline'])
-  expect(video?.getAttribute('poster')).toBe('/samples/hero.webp')
-  expect([video?.getAttribute('width'), video?.getAttribute('height')]).toEqual(['480', '270'])
-  const sources = video?.querySelectorAll('source') ?? []
-  expect(sources).toHaveLength(1)
-  expect(sources[0]?.getAttribute('src')).toBe('/samples/hero.mp4')
-  expect(sources[0]?.getAttribute('media')).toBe('(prefers-reduced-motion: no-preference)')
+  expect(h1?.querySelector('video, img')).toBeNull()
 })
 
 test.each(guides)(

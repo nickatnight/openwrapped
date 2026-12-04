@@ -238,35 +238,52 @@ test('the drop zone says it is reading while files load', async () => {
   expect(within(dropZone).queryByText(/reading/i)).toBeNull()
 })
 
-test('the sample wrap playing in the headline is not mistaken for a real wrap', () => {
+test('the sample playing in the hero is not mistaken for a real wrap', () => {
   render(<App holds={holds()} />)
-  expect(screen.getByRole('heading', { level: 1 }).querySelector('video')).not.toBeNull()
   expect(screen.queryAllByRole('heading', { level: 2, name: /2026/ })).toEqual([])
   expect(screen.queryAllByRole('article')).toEqual([])
 })
 
 test('the handle form carries the label the FAQ and the Hacker News guide point to', () => {
   render(<App holds={holds()} />)
-  expect(screen.getByRole('group', { name: 'Or use your handle on' })).toBeTruthy()
+  expect(screen.getByRole('group', { name: 'Or try it with your handle' })).toBeTruthy()
 })
 
-test('the hero reads headline, drop zone, then the handle form', () => {
+test('the hero reads headline, See a sample wrap, the handle form and the privacy line, and the drop zone comes after it', () => {
   render(<App holds={holds()} />)
+  const hero = screen.getByRole('heading', { level: 1 }).closest('section')
+  assert(hero)
   const order = [
     screen.getByRole('heading', { level: 1 }),
+    within(hero).getByRole('button', { name: 'See a sample wrap' }),
+    within(hero).getByRole('textbox'),
+    within(hero).getByText(/^It all runs in this tab\./),
     getDropZone(),
-    screen.getByRole('textbox'),
   ]
+  expect(hero.contains(getDropZone())).toBe(false)
   order.reduce((before, el) => {
     expect(before.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     return el
   })
 })
 
-test('screen readers read the headline as one sentence and skip the clip inside it', () => {
+test('the headline reads as one sentence, with the year in it', () => {
   render(<App holds={holds()} />)
-  const heading = screen.getByRole('heading', { level: 1, name: 'Your 2026, wrapped.' })
-  expect(heading.querySelector('video')?.closest('[aria-hidden="true"]')).not.toBeNull()
+  expect(screen.getByRole('heading', { level: 1, name: 'Your 2026, wrapped.' })).toBeTruthy()
+})
+
+test('See a sample wrap in the hero opens the Netflix sample in one tap, with no file and no network call', async () => {
+  const fetch = vi.fn(() => Promise.reject(new Error('unexpected network call')))
+  vi.stubGlobal('fetch', fetch)
+  render(<App holds={holds()} />)
+  const hero = screen.getByRole('heading', { level: 1 }).closest('section')
+  assert(hero)
+  const button = within(hero).getByRole('button', { name: 'See a sample wrap' })
+  expect(button.nextElementSibling?.textContent).toBe('No file, no sign-up.')
+  fireEvent.click(button)
+  const section = await sectionNamed('Sample Netflix 2026')
+  expect(await within(section).findByRole('button', { name: 'Export MP4' })).toBeTruthy()
+  expect(fetch).not.toHaveBeenCalled()
 })
 
 test("the drop zone's Choose files button opens the file picker", () => {
@@ -777,6 +794,12 @@ const lookUp = (handle: string, field = 'GitHub handle') => {
   fireEvent.click(screen.getByRole('button', { name: 'Look up' }))
 }
 
+const showcaseSample = () => {
+  const form = screen.getByRole('group', { name: 'Pick a service' }).closest('form')
+  assert(form)
+  return within(form).getByRole('button', { name: 'See a sample wrap' })
+}
+
 const sectionNamed = async (name: string) => {
   const section = (await screen.findByRole('heading', { level: 2, name })).closest('section')
   assert(section)
@@ -1041,21 +1064,31 @@ test('the page has no axe violations with a handle error and after a lookup', as
   expect(await violations()).toEqual([])
 })
 
-test("the sentence under the headline says what the page does, and ends with the clip's pause control", () => {
+test('the sentence under the headline says what you get, and from which sources', () => {
   render(<App holds={holds()} />)
-  const lede = screen.getByRole('heading', { level: 1 }).nextElementSibling
-  assert(lede instanceof HTMLElement)
-  const pause = within(lede).getByRole('button', { name: 'Pause the clip' })
-  expect(lede.textContent?.replace(pause.textContent ?? '', '').trim()).toMatch(
-    /^Drop an export or type a handle, and this tab makes your video and cards\. Files are never uploaded\.$/,
+  expect(screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent).toBe(
+    'Turn your Netflix, Uber, DoorDash, or Eventbrite history, or a public GitHub, GitLab, or Hacker News profile, into a short video and cards to share.',
   )
-  expect(lede.lastElementChild).toBe(pause)
 })
 
-test("right after the handle form, the page says a lookup sends only the handle and the year, plus GitLab's account number", () => {
+test("right after the handle form, the page says files stay in the tab, and a lookup sends only the handle and the year, plus GitLab's account number", () => {
   render(<App holds={holds()} />)
-  expect(screen.getByRole('textbox').closest('form')?.nextElementSibling?.textContent).toBe(
-    "A lookup sends only your handle and the year (for GitLab, also the account number GitLab gives your handle), and only to the site you pick. For Hacker News, that's HN Search, which Algolia runs.",
+  const line = screen.getByRole('textbox').closest('form')?.nextElementSibling?.textContent
+  expect(line).toBe(
+    "It all runs in this tab. Your files never leave your browser. A lookup sends only your handle and the year (for GitLab, also the account number GitLab gives your handle), and only to the site you pick. For Hacker News, that's HN Search, which Algolia runs.",
+  )
+})
+
+test('the hero points owners of an export to the drop zone further down', () => {
+  render(<App holds={holds()} />)
+  const hero = screen.getByRole('heading', { level: 1 }).closest('section')
+  assert(hero)
+  const link = within(hero).getByRole('link', { name: 'Drop it in below' })
+  const target = document.querySelector(link.getAttribute('href') ?? '')
+  assert(target)
+  expect(target.contains(getDropZone())).toBe(true)
+  expect(link.parentElement?.textContent).toBe(
+    'Have a Netflix, Uber, DoorDash, or Eventbrite export? Drop it in below.',
   )
 })
 
@@ -1081,13 +1114,13 @@ function stubGitlab({ users = gitlabUser as unknown, status = 200, hang = false 
   return { fetch, urls }
 }
 
-const handleSourcesGroup = () => screen.getByRole('group', { name: 'Or use your handle on' })
+const handleSourcesGroup = () => screen.getByRole('group', { name: 'Or try it with your handle' })
 const pickGitlab = () =>
   fireEvent.click(within(handleSourcesGroup()).getByRole('radio', { name: 'GitLab' }))
 
 test('the handle form offers GitHub, GitLab and Hacker News as radios in one group, GitHub first and picked', () => {
   render(<App holds={holds()} />)
-  const group = screen.getByRole('group', { name: 'Or use your handle on' })
+  const group = screen.getByRole('group', { name: 'Or try it with your handle' })
   const radios = within(group).getAllByRole('radio')
   expect(radios.map((r) => [r.getAttribute('value'), (r as HTMLInputElement).checked])).toEqual([
     ['GitHub', true],
@@ -1533,7 +1566,7 @@ test('See a sample wrap plays the picked service from bundled data, with no file
       .sort(),
   ).toEqual([...sampleNames].sort())
   fireEvent.click(within(services).getByRole('radio', { name: 'Hacker News' }))
-  fireEvent.click(screen.getByRole('button', { name: 'See a sample wrap' }))
+  fireEvent.click(showcaseSample())
   const section = await sectionNamed('Sample Hacker News 2026')
   expect(await within(section).findByRole('button', { name: 'Export MP4' })).toBeTruthy()
   expect(within(section).getAllByRole('article')[0]?.textContent).toMatch(/Stories.*42/)
@@ -1560,12 +1593,12 @@ test('a second sample replaces the first, and a sample sits beside your own wrap
       .filter((name) => name.startsWith('Sample '))
 
   fireEvent.click(within(services).getByRole('radio', { name: 'Netflix' }))
-  fireEvent.click(screen.getByRole('button', { name: 'See a sample wrap' }))
+  fireEvent.click(showcaseSample())
   await sectionNamed('Sample Netflix 2026')
   expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
 
   fireEvent.click(within(services).getByRole('radio', { name: 'Uber' }))
-  fireEvent.click(screen.getByRole('button', { name: 'See a sample wrap' }))
+  fireEvent.click(showcaseSample())
   await sectionNamed('Sample Uber 2026')
   expect(screen.queryByRole('heading', { level: 2, name: 'Sample Netflix 2026' })).toBeNull()
   expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()

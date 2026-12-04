@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { ExportGuide, worksWith } from '@/components/guides/ExportGuide'
 import { DocTitle } from '@/components/ui/DocTitle'
-import { Loop, PauseLoops } from '@/components/ui/Loop'
 import { vendors } from '@/lib/vendors'
+import { handleSources } from '@/lib/vendors/handles'
 import { year } from '@/lib/year'
 
 import { DropZone } from './DropZone'
@@ -14,6 +14,9 @@ import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
 const base = import.meta.env.BASE_URL
+const or = new Intl.ListFormat('en', { type: 'disjunction' })
+const exports = or.format(vendors.map((v) => v.name))
+const handles = or.format(handleSources.map((s) => s.name))
 
 export default function App({ holds }: { holds: Hold[] }) {
   const {
@@ -27,6 +30,12 @@ export default function App({ holds }: { holds: Hold[] }) {
     addHandle,
     addSample,
   } = useWraps(vendors, year)
+  // Which See a sample wrap was pressed, so a failure shows beside that button.
+  const [sampleFrom, setSampleFrom] = useState<'hero' | 'showcase'>()
+  const sample = (from: typeof sampleFrom, name: string) => {
+    setSampleFrom(from)
+    void addSample(name)
+  }
   const results = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!wraps.length) return
@@ -37,46 +46,40 @@ export default function App({ holds }: { holds: Hold[] }) {
     return () => cancelAnimationFrame(id)
   }, [wraps])
   return (
-    <main>
+    <main className="home">
       <section className="hero">
-        <DocTitle
-          lines={[`Your ${year},`, 'wrapped.']}
-          slot={<Loop src={`${base}samples/hero.mp4`} poster={`${base}samples/hero.webp`} />}
-        />
+        <DocTitle lines={[`Your ${year},`, 'wrapped.']} />
         <p className="lede">
-          Drop an export or type a handle, and this tab makes your video and cards. Files are never
-          uploaded. <PauseLoops />
+          Turn your {exports} history, or a public {handles} profile, into a short video and cards
+          to share.
         </p>
-        <div className="hero-drop">
-          <DropZone busy={busy} onFiles={addFiles} />
-          {fileError && (
+        <div className="hero-sample">
+          <button
+            type="button"
+            className="button primary big"
+            onClick={() => sample('hero', 'Netflix')}
+          >
+            See a sample wrap
+          </button>
+          <p>No file, no sign-up.</p>
+          {sampleFrom === 'hero' && sampleError && (
             <p role="alert" className="callout callout-error">
-              {fileError}
+              {sampleError}
             </p>
           )}
-          <div className="chips">
-            <span>Works with</span>{' '}
-            <ul>
-              {worksWith.map((s) => (
-                <li key={s.name}>
-                  {s.guide ? (
-                    <a href={`${base}${s.guide}`} aria-label={`${s.name} guide`}>
-                      {s.name}
-                    </a>
-                  ) : (
-                    s.name
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
         <div className="hero-actions">
           <HandleForm busy={lookingUp} lookupError={lookupError} onLookup={addHandle} />
           <p className="privacy">
-            A lookup sends only your handle and the year (for GitLab, also the account number GitLab
-            gives your handle), and only to the site you pick. For Hacker News, that's HN Search,
-            which Algolia runs.
+            <span>
+              <b>It all runs in this tab.</b> Your files never leave your browser. A lookup sends
+              only your handle and the year (for GitLab, also the account number GitLab gives your
+              handle), and only to the site you pick. For Hacker News, that's HN Search, which
+              Algolia runs.
+            </span>
+          </p>
+          <p className="file-hint">
+            Have a {exports} export? <a href="#export">Drop it in below</a>.
           </p>
         </div>
       </section>
@@ -85,8 +88,37 @@ export default function App({ holds }: { holds: Hold[] }) {
           <WrapSection key={`${w.sample ? 'sample ' : ''}${w.name}`} wrap={w} year={year} />
         ))}
       </div>
-      <Showcase holds={holds} onSample={(name) => void addSample(name)} error={sampleError} />
+      <Showcase
+        holds={holds}
+        onSample={(name) => sample('showcase', name)}
+        error={sampleFrom === 'showcase' ? sampleError : ''}
+      />
       <ExportGuide vendors={vendors} />
+      <section id="export" className="export">
+        <h2>Have a data export?</h2>
+        <DropZone busy={busy} onFiles={addFiles} />
+        {fileError && (
+          <p role="alert" className="callout callout-error">
+            {fileError}
+          </p>
+        )}
+        <div className="chips">
+          <span>Works with</span>{' '}
+          <ul>
+            {worksWith.map((s) => (
+              <li key={s.name}>
+                {s.guide ? (
+                  <a href={`${base}${s.guide}`} aria-label={`${s.name} guide`}>
+                    {s.name}
+                  </a>
+                ) : (
+                  s.name
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
       <Features />
     </main>
   )
