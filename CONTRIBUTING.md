@@ -52,7 +52,7 @@ A few lists name each source by hand, so add the new one to each:
 - `guided` in `src/ui/FaqPage.tsx`, for a source with a guide: its end frame joins the FAQ's services answer.
 - The first-card table in `src/ui/Showcase.test.tsx`: the card the home page's "What your wrap holds" shows first.
 - The verbs in the Busiest day sentence in `src/ui/Showcase.tsx` and its test, if none of them fits what the new
-  source counts (Eventbrite added "went out").
+  source counts (Eventbrite added "attended").
 - The sentence in `scripts/og.mjs`: the share image names every source.
 
 Then render its cards, end frame and clip into `public/samples/<source>/`, and remake the share image:

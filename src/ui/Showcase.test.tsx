@@ -34,7 +34,7 @@ test('next to its button, the showcase says when a wrap gets Busiest day and Lon
   render(<Showcase holds={holds()} onSample={() => {}} error="" />)
   const button = screen.getByRole('button', { name: 'See a sample wrap' })
   expect(button.previousElementSibling?.textContent).toBe(
-    "Your wrap gets a Busiest day slide if you watched, rode, ordered, went out, committed, pushed or posted at least three times in one day. It gets a Longest streak slide if you did it on three days in a row. Want to see a wrap first? You don't need a file.",
+    "Your wrap gets a Busiest day slide if you watched, rode, ordered, attended, committed, pushed or posted at least three times in one day. It gets a Longest streak slide if you did it on three days in a row. Want to see a wrap first? You don't need a file.",
   )
 })
 

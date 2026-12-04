@@ -62,7 +62,7 @@ export function Showcase({
         )}
         <div className="holds-play">
           <p>
-            Your wrap gets a Busiest day slide if you watched, rode, ordered, went out, committed,
+            Your wrap gets a Busiest day slide if you watched, rode, ordered, attended, committed,
             pushed or posted at least three times in one day. It gets a Longest streak slide if you
             did it on three days in a row. Want to see a wrap first? You don't need a file.
           </p>

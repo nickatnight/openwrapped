@@ -143,7 +143,7 @@ in job 036, the rest in job 026.
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 87.332 kB chunks + 2.057 kB loader = 89.389 kB  | must not grow > 2 kB without a reason in the PR          |
+| Index page JS (with Umami ID)           | 87.331 kB chunks + 2.057 kB loader = 89.388 kB  | must not grow > 2 kB without a reason in the PR          |
 | Lazy `VideoStudio` chunk                | 68.325 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
 | Lazy `github` / `gitlab` / `hackernews` | 1.741 / 1.828 / 1.722 kB                        | —                                                        |
