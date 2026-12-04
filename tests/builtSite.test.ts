@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
-import { describe, expect, inject, test } from 'vitest'
+import { assert, describe, expect, inject, test } from 'vitest'
 
 import { holds } from '@/components/home/holds'
 import { cspFor } from '@/lib/csp'
@@ -320,6 +320,40 @@ test("the home page's wrap cycles its cards, and Pause holds every card where it
   expect(states()).not.toContain('paused')
   document.querySelector('[data-cycles]')?.setAttribute('data-paused', '')
   expect(states()).toEqual(Array(5).fill('paused'))
+})
+
+test("under reduced motion, or with no script, the home page's wrap shows its first card still", () => {
+  const style = document.createElement('style')
+  style.textContent = builtCss()
+  document.head.replaceChildren(style)
+  // Every rule that animates the cards, with the media conditions it sits under.
+  const animating: string[][] = []
+  const walk = (rules: CSSRuleList, media: string[]) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSMediaRule) walk(rule.cssRules, [...media, rule.conditionText])
+      else if (
+        rule instanceof CSSStyleRule &&
+        /\.phone|data-cycles/.test(rule.selectorText) &&
+        (rule.style.animation || rule.style.animationName)
+      )
+        animating.push(media.map((m) => m.replaceAll(' ', '')))
+    }
+  }
+  assert(style.sheet)
+  walk(style.sheet.cssRules, [])
+  expect(animating.length).toBeGreaterThan(0)
+  for (const media of animating)
+    expect(
+      media.some(
+        (m) =>
+          m.includes('(prefers-reduced-motion:no-preference)') && m.includes('(scripting:enabled)'),
+      ),
+    ).toBe(true)
+  document.body.replaceChildren(...parse(site.counted, 'index.html').body.childNodes)
+  const opacity = [...document.querySelectorAll('[data-cycles] img')].map(
+    (img) => getComputedStyle(img).opacity,
+  )
+  expect(opacity).toEqual(['1', '0', '0', '0', '0'])
 })
 
 test.each(['faq/index.html', 'privacy/index.html', ...guides])(

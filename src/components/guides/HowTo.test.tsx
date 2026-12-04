@@ -8,6 +8,7 @@ import { afterEach, assert, expect, test, vi } from 'vitest'
 import { FaqPage } from '@/components/faq/FaqPage'
 import { PrivacyPage } from '@/components/privacy/PrivacyPage'
 import { doordash } from '@/lib/vendors/doordash'
+import { eventbrite } from '@/lib/vendors/eventbrite'
 import { hnPage } from '@/lib/vendors/fixtures'
 import { fetchHackerNews } from '@/lib/vendors/hackernews'
 import { parseHackerNewsHandle } from '@/lib/vendors/handles'
@@ -214,3 +215,17 @@ test('the Hacker News guide lights every field the lookup reads: story hits with
     value: Math.max(...hits.map((h) => Number(h.points))),
   })
 })
+
+test.each([
+  ['Netflix', netflix, HowToNetflix, /up to 30 days/i, /up to 30 days/i],
+  ['Uber', uber, HowToUber, /Privacy Center[\s\S]*Download Your Data/, /Uber's Privacy Center/],
+  ['DoorDash', doordash, HowToDoorDash, /emails you when/i, /^Emailed when/],
+  ['Eventbrite', eventbrite, HowToEventbrite, /emails you a ZIP/i, /^Emailed as a ZIP/],
+])(
+  "the home page's line on how %s's export arrives is what its guide says",
+  (_, vendor, Guide, guideSays, homeSays) => {
+    render(<Guide />)
+    expect(document.body.textContent).toMatch(guideSays)
+    expect(vendor.delivery).toMatch(homeSays)
+  },
+)

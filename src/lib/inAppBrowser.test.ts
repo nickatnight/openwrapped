@@ -27,6 +27,22 @@ test.each([
     'Snapchat on iOS',
     'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Snapchat/12.80.0.40 (like Safari/8617.1.17.10.9, panda)',
   ],
+  [
+    'LINE on iOS',
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari Line/14.3.1',
+  ],
+  [
+    'Facebook on Android',
+    'Mozilla/5.0 (Linux; Android 14; Pixel 8 Build/AP1A.240505.005) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/125.0.6422.165 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/466.0.0.47.106;]',
+  ],
+  [
+    'TikTok on iOS, by its Bytedance token',
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 BytedanceWebview/d8a21c6',
+  ],
+  [
+    'TikTok by name',
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 TikTok 35.1.0',
+  ],
 ])('%s is an in-app browser', (_, ua) => {
   expect(inAppBrowser(ua)).toBe(true)
 })
@@ -47,6 +63,10 @@ test.each([
   [
     'Firefox on a desktop',
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0',
+  ],
+  [
+    'a desktop browser with "line" only in lowercase',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 offline/1.0',
   ],
 ])('%s is not an in-app browser', (_, ua) => {
   expect(inAppBrowser(ua)).toBe(false)
