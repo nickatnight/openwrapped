@@ -391,7 +391,7 @@ const underline = (file: string, selector: string, hovered: boolean) => {
 }
 
 test("the home page's links in running text are underlined at rest, as links", () => {
-  for (const selector of ['.file-hint a', '.guides p a', '.promise p a'])
+  for (const selector of ['.privacy a', '.file-hint a', '.guides p a', '.promise p a'])
     expect(underline('index.html', selector, false), selector).toBe(true)
 })
 

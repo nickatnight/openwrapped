@@ -1129,8 +1129,11 @@ test("right after the handle form, the page says files stay in the tab, and a lo
   render(<App holds={holds()} stage={stage()} />)
   const line = screen.getByRole('textbox').closest('form')?.nextElementSibling?.textContent
   expect(line).toBe(
-    "It all runs in this tab. Your files never leave your browser. A lookup sends only your handle and the year (for GitLab, also the account number GitLab gives it), and only to the site you pick. For Hacker News, that's HN Search, run by Algolia.",
+    "It all runs in this tab. Your files never leave your browser. A lookup sends only your handle and the year (for GitLab, also the account number GitLab gives it), and only to the site you pick. For Hacker News, that's HN Search, run by Algolia. See what leaves this tab.",
   )
+  const link = screen.getByRole('link', { name: 'See what leaves this tab' })
+  const target = document.querySelector(link.getAttribute('href') ?? '')
+  expect(target?.querySelector('table')).toBeTruthy()
 })
 
 test('the hero points owners of an export to the drop zone further down', () => {

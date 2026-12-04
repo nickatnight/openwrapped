@@ -87,7 +87,15 @@ a[aria-current='page'] {
 main a:not(.button) {
   text-decoration-color: transparent;
 }
-main a:not(.button):is(:hover, [aria-current='page'], .file-hint a, .guides p a, .promise p a) {
+main
+  a:not(.button):is(
+    :hover,
+    [aria-current='page'],
+    .privacy a,
+    .file-hint a,
+    .guides p a,
+    .promise p a
+  ) {
   text-decoration-color: currentColor;
 }
 main a {
@@ -707,6 +715,7 @@ main.home > * {
   }
 }
 
+.privacy a,
 .file-hint a,
 .guides p a,
 .promise p a {
