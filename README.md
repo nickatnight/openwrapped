@@ -27,7 +27,7 @@ No export yet? On the home page, press See a sample wrap, or pick a service unde
 
 ## Privacy
 
-Your browser reads your files and never uploads them. A lookup sends the following to the service you pick, and nothing from your files.
+Your browser reads your files and never uploads them. A lookup sends only the following, and only to the service you pick. It never sends anything from your files. When the build counts visits (below), the page counter also learns that a lookup happened, by the event name `lookup`, never the handle.
 
 - GitHub: the handle and the year.
 - GitLab: the username, the account number GitLab returns for it, and the year, with no cookies ([GitLab's privacy statement](https://about.gitlab.com/privacy/)).
