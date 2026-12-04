@@ -8,7 +8,7 @@ import axe from 'axe-core'
 import { assert, expect, inject, onTestFinished, test, vi } from 'vitest'
 
 import App from '@/components/home/App'
-import { holds } from '@/components/home/holds'
+import { holds, stage } from '@/components/home/holds'
 
 const violations = async () => (await axe.run(document.body)).violations.map((v) => v.id)
 
@@ -23,6 +23,8 @@ test('the built home page hydrates its pre-rendered app without a mismatch or ax
   for (const hold of holds())
     for (const text of [hold.name, ...hold.slides, ...hold.pictures.flat()])
       expect(props).toContain(JSON.stringify(text))
+  for (const text of [stage().label, ...stage().cards])
+    expect(props).toContain(JSON.stringify(text))
   const heading = screen.getByRole('heading', { level: 1 })
   expect(await violations()).toEqual([])
   Element.prototype.scrollIntoView = () => {}
@@ -31,7 +33,9 @@ test('the built home page hydrates its pre-rendered app without a mismatch or ax
   })
   const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
 
-  await act(async () => hydrate(island)(App, { holds: holds() }, {}, { client: 'load' }))
+  await act(async () =>
+    hydrate(island)(App, { holds: holds(), stage: stage() }, {}, { client: 'load' }),
+  )
 
   expect(errors.mock.calls).toEqual([])
   expect(screen.getByRole('heading', { level: 1 })).toBe(heading)

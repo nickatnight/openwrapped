@@ -206,14 +206,6 @@ const webpSize = (file: Buffer) => {
   if (format === 'WEBPVP8 ') return [file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff]
   throw new Error(`not a lossy WebP: ${format}`)
 }
-// The video track's tkhd box ends with its width and height, each 16.16 fixed point.
-const mp4Size = (file: Buffer) => {
-  const at = file.indexOf('tkhd', 0, 'latin1')
-  if (at < 4) throw new Error('no tkhd box')
-  const end = at - 4 + file.readUInt32BE(at - 4)
-  return [file.readUInt32BE(end - 8) >>> 16, file.readUInt32BE(end - 4) >>> 16]
-}
-
 test('the home headline is the sentence, with no clip inside it', () => {
   const h1 = parse(site.counted, 'index.html').querySelector('h1')
   expect(h1?.textContent).toBe('Your 2026, wrapped.')
@@ -287,28 +279,42 @@ test("every showcase picture is a 432x768 card on disk, since the built page hol
 })
 
 test.each(pages)(
-  '%s gives its looping clips one pause control, with the script that drives it (WCAG 2.2.2)',
+  '%s gives whatever moves on it, looping clips or cycling cards, one pause control, with the script that drives it (WCAG 2.2.2)',
   (file) => {
     const doc = parse(site.counted, file)
     const loops = doc.querySelectorAll('video[loop]')
+    const cycles = doc.querySelectorAll('[data-cycles]')
     const controls = [...doc.querySelectorAll('button[data-pauses-loops]')]
     expect(controls.map((b) => b.textContent)).toEqual(
-      loops.length ? ['Pause the clipPlay the clip'] : [],
+      loops.length
+        ? ['Pause the clipPlay the clip']
+        : cycles.length
+          ? ['Pause the wrapPlay the wrap']
+          : [],
     )
-    if (loops.length)
+    if (loops.length || cycles.length)
       expect(
         [...staticScripts(site.counted, file).values()].some(
-          (code) => code.includes('video[loop]') && code.includes('data-pauses-loops'),
+          (code) =>
+            code.includes('video[loop]') &&
+            code.includes('[data-cycles]') &&
+            code.includes('data-pauses-loops'),
         ),
       ).toBe(true)
   },
 )
 
-test('the home hero loop ships within its 300 kB budget at 480x270, with a poster the size of the clip', () => {
-  const clip = readFileSync(join(site.counted, 'samples/hero.mp4'))
-  expect(clip.length).toBeLessThanOrEqual(300_000)
-  expect(mp4Size(clip)).toEqual([480, 270])
-  expect(webpSize(readFileSync(join(site.counted, 'samples/hero.webp')))).toEqual([480, 270])
+test("the home page's wrap cycles its cards, and Pause holds every card where it is", () => {
+  const style = document.createElement('style')
+  style.textContent = builtCss()
+  document.head.replaceChildren(style)
+  document.body.replaceChildren(...parse(site.counted, 'index.html').body.childNodes)
+  const cards = [...document.querySelectorAll('[data-cycles] img')]
+  expect(cards).toHaveLength(5)
+  const states = () => cards.map((img) => getComputedStyle(img).animationPlayState)
+  expect(states()).not.toContain('paused')
+  document.querySelector('[data-cycles]')?.setAttribute('data-paused', '')
+  expect(states()).toEqual(Array(5).fill('paused'))
 })
 
 test.each(['faq/index.html', 'privacy/index.html', ...guides])(

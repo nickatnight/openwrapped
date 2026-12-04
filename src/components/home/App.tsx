@@ -8,8 +8,9 @@ import { year } from '@/lib/year'
 
 import { DropZone } from './DropZone'
 import { HandleForm } from './HandleForm'
-import type { Hold } from './holds'
+import type { Hold, StageProps } from './holds'
 import { Showcase } from './Showcase'
+import { Stage } from './Stage'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
@@ -18,7 +19,7 @@ const or = new Intl.ListFormat('en', { type: 'disjunction' })
 const exports = or.format(vendors.map((v) => v.name))
 const handles = or.format(handleSources.map((s) => s.name))
 
-export default function App({ holds }: { holds: Hold[] }) {
+export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps }) {
   const {
     wraps,
     fileError,
@@ -68,14 +69,14 @@ export default function App({ holds }: { holds: Hold[] }) {
             </p>
           )}
         </div>
+        <Stage {...stage} />
         <div className="hero-actions">
           <HandleForm busy={lookingUp} lookupError={lookupError} onLookup={addHandle} />
           <p className="privacy">
             <span>
               <b>It all runs in this tab.</b> Your files never leave your browser. A lookup sends
-              only your handle and the year (for GitLab, also the account number GitLab gives your
-              handle), and only to the site you pick. For Hacker News, that's HN Search, which
-              Algolia runs.
+              only your handle and the year (for GitLab, also the account number GitLab gives it),
+              and only to the site you pick. For Hacker News, that's HN Search, run by Algolia.
             </span>
           </p>
           <p className="file-hint">

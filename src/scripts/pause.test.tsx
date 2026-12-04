@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { screen } from '@testing-library/react'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 
+import { stage } from '@/components/home/holds'
+import { Stage } from '@/components/home/Stage'
 import { Loop, PauseLoops } from '@/components/ui/Loop'
 
 import { wirePause } from './pause'
@@ -79,4 +81,17 @@ test('when the browser refuses to play, the control offers Play again and logs n
 
   button('Pause the clip').click()
   await vi.waitFor(() => expect(button('Play the clip')).toBeTruthy())
+})
+
+test('on the home page the control stops the cycling cards, then plays them again', () => {
+  document.body.innerHTML = renderToStaticMarkup(<Stage {...stage()} />)
+  const cycle = document.querySelector('[data-cycles]')
+  expect(cycle?.hasAttribute('data-paused')).toBe(false)
+
+  screen.getByRole('button', { name: 'Pause the wrap' }).click()
+  expect(cycle?.hasAttribute('data-paused')).toBe(true)
+
+  screen.getByRole('button', { name: 'Play the wrap' }).click()
+  expect(cycle?.hasAttribute('data-paused')).toBe(false)
+  expect(screen.getByRole('button', { name: 'Pause the wrap' })).toBeTruthy()
 })

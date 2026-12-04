@@ -19,7 +19,7 @@ afterEach(() => {
 test('a lookup whose code fails to load asks for a reload in the form and sends nothing', async () => {
   const fetch = vi.fn()
   vi.stubGlobal('fetch', fetch)
-  render(<App holds={[]} />)
+  render(<App holds={[]} stage={{ cards: [], label: '' }} />)
   fireEvent.click(
     within(screen.getByRole('group', { name: 'Or try it with your handle' })).getByRole('radio', {
       name: 'GitLab',

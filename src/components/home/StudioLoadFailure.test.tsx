@@ -17,7 +17,7 @@ beforeEach(() => {
 afterEach(cleanup)
 
 test('a studio that fails to load says so and keeps the wrap on the page', async () => {
-  render(<App holds={holds()} />)
+  render(<App holds={holds()} stage={{ cards: [], label: '' }} />)
   fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })
