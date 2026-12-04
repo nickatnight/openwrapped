@@ -16,9 +16,9 @@ Netflix or DoorDash. Others look up a handle, like GitHub or Hacker News.
 3. Add its name to the page description in `src/pages/index.astro`. The layout, `src/layouts/Base.astro`, uses that
    description for both the meta description and `og:description`.
 4. Add it to the source list in the README.
-5. If its file can be dropped outside a ZIP and has an extension the file picker doesn't accept yet (Eventbrite
-   added `.json`), add the extension to `accept` in `src/ui/DropZone.tsx` and name it in the hint below the button. A test in `src/ui/App.test.tsx` fails until both
-   match every source's `filePattern`.
+5. If its file can be dropped outside a ZIP and has an extension the file picker doesn't accept yet (Eventbrite added
+   `.json`), add the extension to `accept` in `src/ui/DropZone.tsx` and name it in the hint below the button. A test in
+   `src/ui/App.test.tsx` fails until both match every source's `filePattern`.
 
 ### 2. Test it
 
@@ -64,5 +64,5 @@ node scripts/og.mjs         # after samples.mjs; needs no dev server
 ```
 
 `scripts/samples.mjs` rewrites every service's files, and its H.264 clips differ byte for byte on every run. Restore
-with `git checkout` any other service's file you didn't mean to change. Look at `public/og.png` to check the sentence still
-fits. See Assets in [CLAUDE.md](CLAUDE.md) for details on these files.
+with `git checkout` any other service's file you didn't mean to change. Look at `public/og.png` to check the sentence
+still fits. See Assets in [CLAUDE.md](CLAUDE.md) for details on these files.
