@@ -2103,11 +2103,13 @@ a.wordmark:active {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* The lede is an LCP candidate on a phone, and Chrome skips paints at opacity 0, so it starts dim, not hidden. */
-  .hero .lede {
+  /* The lede and the privacy line are LCP candidates on a phone, and Chrome skips paints at opacity 0, so they start
+     dim, not hidden. */
+  .hero .lede,
+  .hero-actions > .privacy {
     animation: rise-from-dim 500ms var(--ease-out) 350ms backwards;
   }
-  :is(.hero-sample, .hero-actions) > * {
+  :is(.hero-sample, .hero-actions) > :not(.privacy) {
     animation: rise 500ms var(--ease-out) 350ms backwards;
   }
   @supports (animation-timeline: view()) {

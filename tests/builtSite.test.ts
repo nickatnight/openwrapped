@@ -322,6 +322,22 @@ test("the home page's wrap cycles its cards, and Pause holds every card where it
   expect(states()).toEqual(Array(5).fill('paused'))
 })
 
+test("the home page's first phone card loads first, and is the one sample card it preloads", () => {
+  const page = parse(site.counted, 'index.html')
+  const cards = [...page.querySelectorAll('[data-cycles] img')]
+  expect(cards.map((img) => img.getAttribute('fetchpriority'))).toEqual([
+    'high',
+    'low',
+    'low',
+    'low',
+    'low',
+  ])
+  const preloaded = [...page.querySelectorAll('link[rel="preload"][as="image"]')]
+    .map((link) => link.getAttribute('href'))
+    .filter((href) => href?.startsWith('/samples/'))
+  expect(preloaded).toEqual([cards[0]?.getAttribute('src')])
+})
+
 test("under reduced motion, or with no script, the home page's wrap shows its first card still", () => {
   const style = document.createElement('style')
   style.textContent = builtCss()
