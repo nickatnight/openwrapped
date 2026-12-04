@@ -26,7 +26,7 @@ import directions below (see Architecture).
 - `src/scripts/`: the page scripts Astro bundles from `<script>` tags. They import only `@/lib/analytics`.
 - `src/styles/global.css`: the site's one stylesheet.
 - `src/types/`: shared types, no runtime values.
-- `tests/`: tests of the built site. Every other test sits beside the file it tests.
+- `tests/`: tests of the built site. Every other test sits in the folder of the code it tests.
 
 ## Git
 

@@ -1,31 +1,11 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "vcs": {
-    "enabled": true,
-    "clientKind": "git",
-    "useIgnoreFile": true
-  },
-  "files": {
-    "includes": ["**", "!public/umami.js", "!pnpm-lock.yaml"]
-  },
-  "formatter": {
-    "indentStyle": "space",
-    "lineWidth": 100
-  },
-  "javascript": {
-    "formatter": {
-      "semicolons": "asNeeded",
-      "quoteStyle": "single"
-    }
-  },
-  "css": {
-    "formatter": {
-      "quoteStyle": "single"
-    }
-  },
-  "html": {
-    "experimentalFullSupportEnabled": true
-  },
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**", "!public/umami.js", "!pnpm-lock.yaml"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "javascript": { "formatter": { "semicolons": "asNeeded", "quoteStyle": "single" } },
+  "css": { "formatter": { "quoteStyle": "single" } },
+  "html": { "experimentalFullSupportEnabled": true },
   "linter": {
     "rules": {
       "preset": "recommended",
@@ -38,23 +18,14 @@
       "correctness": {
         "noUnusedFunctionParameters": {
           "level": "error",
-          "options": {
-            "ignoreRestSiblings": false
-          }
+          "options": { "ignoreRestSiblings": false }
         },
         "noUnusedImports": "error",
-        "noUnusedVariables": {
-          "level": "error",
-          "options": {
-            "ignoreRestSiblings": false
-          }
-        },
+        "noUnusedVariables": { "level": "error", "options": { "ignoreRestSiblings": false } },
         "useExhaustiveDependencies": "error",
         "useHookAtTopLevel": "error"
       },
-      "nursery": {
-        "noTripleSlashReference": "error"
-      },
+      "nursery": { "noTripleSlashReference": "error" },
       "style": {
         "noCommonJs": "error",
         "noNamespace": "error",
@@ -276,12 +247,8 @@
       "includes": ["**/*.css"],
       "linter": {
         "rules": {
-          "complexity": {
-            "noImportantStyles": "off"
-          },
-          "style": {
-            "noDescendingSpecificity": "off"
-          }
+          "complexity": { "noImportantStyles": "off" },
+          "style": { "noDescendingSpecificity": "off" }
         }
       }
     }

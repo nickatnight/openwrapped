@@ -1,6 +1,6 @@
 # Constraints
 
-Last reviewed: 2026-12-02. History: `git log -p CONSTRAINTS.md`. How the checks work: [AGENTS.md](AGENTS.md).
+Last reviewed: 2026-12-03. History: `git log -p CONSTRAINTS.md`. How the checks work: [AGENTS.md](AGENTS.md).
 
 Read this before writing code. Do not weaken it to make a change pass.
 
