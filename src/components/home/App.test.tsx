@@ -382,14 +382,17 @@ test("the drop zone's Choose files button opens the file picker", () => {
   ])
 })
 
-test('the header link leads to the drop zone, with a guide for every export service', () => {
+test('the header and footer links lead to the drop zone, with a guide for every export service', () => {
   render(
     <Layout page="home">
       <App holds={holds()} stage={stage()} />
     </Layout>,
   )
-  const href = screen.getByRole('link', { name: /get your data/i }).getAttribute('href')
+  const [href, ...others] = screen
+    .getAllByRole('link', { name: /get your data/i })
+    .map((a) => a.getAttribute('href'))
   assert(href)
+  expect(others).toEqual([href])
   const target = document.querySelector<HTMLElement>(href)
   assert(target)
   expect(target.contains(getDropZone())).toBe(true)

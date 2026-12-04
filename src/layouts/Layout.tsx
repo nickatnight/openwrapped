@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 
-import { analyticsOn } from '@/lib/analytics'
 import { notAffiliatedWith } from '@/lib/vendors/names'
 
 const base = import.meta.env.BASE_URL
@@ -47,27 +46,18 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
       </header>
       {children}
       <footer className={page === 'home' ? 'site-footer home' : 'site-footer'}>
-        <div>
-          <p>
-            Your files are read in this browser tab and never leave your device.{' '}
-            {analyticsOn()
-              ? 'No accounts, no cookies, only page and action counts.'
-              : 'No accounts, no cookies, no tracking.'}
-          </p>
-          <p>
-            Not affiliated with {notAffiliatedWith}. Wrapped® is a registered trademark of Spotify
-            AB.
-          </p>
-          <p>Open source under the MIT license.</p>
+        <div className="footer-bar">
           <p className="footer-mark">OpenWrapped</p>
-          <div className="footer-row">
-            <nav aria-label="Footer" className="footer-links">
-              {link('faq', 'FAQ')}
-              {link('privacy', 'Privacy')}
-            </nav>
-            <p className="copyright">© 2026 OpenWrapped</p>
-          </div>
+          <nav aria-label="Footer">
+            <a href={onHome('#export')}>Get your data</a>
+            {link('faq', 'FAQ')}
+            {link('privacy', 'Privacy')}
+            <a href="https://github.com/nickatnight/openwrapped">GitHub</a>
+          </nav>
         </div>
+        <p className="legal">
+          Not affiliated with {notAffiliatedWith}. Wrapped® is a registered trademark of Spotify AB.
+        </p>
       </footer>
     </>
   )

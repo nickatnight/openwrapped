@@ -64,15 +64,17 @@ describe.each([
     build: 'with an Umami ID',
     dir: site.counted,
     id: TEST_UMAMI_ID,
-    promise: 'only page and action counts',
   },
-  { build: 'without an Umami ID', dir: site.uncounted, id: '', promise: 'no tracking' },
-])('the site built $build', ({ dir, id, promise }) => {
-  test.each(pages)('%s ships its header and footer as HTML, true to the build', (file) => {
+  { build: 'without an Umami ID', dir: site.uncounted, id: '' },
+])('the site built $build', ({ dir, id }) => {
+  test.each(pages)('%s ships its header and footer as HTML, with the trademark notice', (file) => {
     const body = parse(dir, file).body
     expect(body.querySelector('header nav[aria-label="Site"]')).not.toBeNull()
-    expect(body.querySelector('footer')?.textContent).toContain(
-      `No accounts, no cookies, ${promise}.`,
+    expect(body.querySelector('footer nav[aria-label="Footer"]')?.textContent).toBe(
+      'Get your dataFAQPrivacyGitHub',
+    )
+    expect(body.querySelector('footer')?.textContent).toMatch(
+      /^OpenWrapped.*Not affiliated with .+\. Wrapped® is a registered trademark of Spotify AB\.$/,
     )
   })
 
