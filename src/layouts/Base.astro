@@ -2,12 +2,14 @@
 import '@fontsource/dm-mono/latin-500.css'
 import '@fontsource-variable/dm-sans/wght.css'
 import '@fontsource-variable/fredoka/wght.css'
-import '../index.css'
+import '@/styles/global.css'
 
 import dmSansLatin from '@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url'
 import fredokaLatin from '@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2?url'
 
-import { Layout, type Page } from '../ui/Layout'
+import { year } from '@/lib/year'
+
+import { Layout, type Page } from './Layout'
 
 interface Props {
   page: Page
@@ -17,7 +19,8 @@ interface Props {
 
 const { page, title, description } = Astro.props
 const base = import.meta.env.BASE_URL
-const imageAlt = 'OpenWrapped logo and wordmark with the tagline: Your year, wrapped. From your own data.'
+const imageAlt =
+  `Your ${year}, wrapped: the headline beside a phone showing a Netflix card of 188 hours watched, among Uber, DoorDash and GitLab cards.`
 ---
 
 <!doctype html>
@@ -37,8 +40,7 @@ const imageAlt = 'OpenWrapped logo and wordmark with the tagline: Your year, wra
     <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image:alt" content={imageAlt} />
-    <meta name="theme-color" content="#fff4f6" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1b1030" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#fff4f6" />
     <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
     <link rel="preload" href={fredokaLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={dmSansLatin} as="font" type="font/woff2" crossorigin />
@@ -49,7 +51,10 @@ const imageAlt = 'OpenWrapped logo and wordmark with the tagline: Your year, wra
       <slot />
     </Layout>
     <script>
-      import '../count'
+      import '@/scripts/count'
+      import { wirePause } from '@/scripts/pause'
+
+      wirePause(document)
     </script>
   </body>
 </html>

@@ -61,6 +61,8 @@
               ["react", "react/**", "react-dom", "react-dom/**"],
               ":PACKAGE:",
               ":BLANK_LINE:",
+              ":ALIAS:",
+              ":BLANK_LINE:",
               ":PATH:"
             ]
           }
@@ -70,7 +72,15 @@
   },
   "overrides": [
     {
-      "includes": ["src/domain.ts", "src/format.ts", "src/errorMessage.ts", "src/ingest/**"],
+      "includes": [
+        "src/types/**",
+        "src/lib/year.ts",
+        "src/lib/format.ts",
+        "src/lib/errorMessage.ts",
+        "src/lib/ingest/**",
+        "src/lib/analytics.ts",
+        "src/lib/csp.ts"
+      ],
       "linter": {
         "rules": {
           "style": {
@@ -83,11 +93,11 @@
                     "message": "Domain, ingest and vendors stay framework-free."
                   },
                   {
-                    "group": ["**/ui", "**/ui/**"],
-                    "message": "Only src/ui may depend on the UI."
+                    "group": ["**/components", "**/components/**", "**/layouts", "**/layouts/**"],
+                    "message": "Only src/components, src/layouts and src/pages may depend on the UI."
                   },
                   {
-                    "group": ["**/video", "**/video/**"],
+                    "group": ["**/video", "**/video/**", "**/studio", "**/studio/**"],
                     "message": "Domain, ingest and vendors must not depend on the video engine."
                   },
                   {
@@ -102,7 +112,7 @@
       }
     },
     {
-      "includes": ["src/vendors/**"],
+      "includes": ["src/lib/vendors/**"],
       "linter": {
         "rules": {
           "style": {
@@ -115,11 +125,11 @@
                     "message": "Domain, ingest and vendors stay framework-free."
                   },
                   {
-                    "group": ["**/ui", "**/ui/**"],
-                    "message": "Only src/ui may depend on the UI."
+                    "group": ["**/components", "**/components/**", "**/layouts", "**/layouts/**"],
+                    "message": "Only src/components, src/layouts and src/pages may depend on the UI."
                   },
                   {
-                    "group": ["**/video", "**/video/**"],
+                    "group": ["**/video", "**/video/**", "**/studio", "**/studio/**"],
                     "message": "Domain, ingest and vendors must not depend on the video engine."
                   }
                 ]
@@ -130,7 +140,7 @@
       }
     },
     {
-      "includes": ["src/video/**"],
+      "includes": ["src/lib/video/**"],
       "linter": {
         "rules": {
           "style": {
@@ -138,7 +148,14 @@
               "level": "error",
               "options": {
                 "patterns": [
-                  { "group": ["**/ui", "**/ui/**"], "message": "Only src/ui may depend on the UI." }
+                  {
+                    "group": ["react", "react/**", "react-dom", "react-dom/**"],
+                    "message": "The video engine stays framework-free; its React side is src/components/studio."
+                  },
+                  {
+                    "group": ["**/components", "**/components/**", "**/layouts", "**/layouts/**"],
+                    "message": "The video engine must not depend on the UI."
+                  }
                 ]
               }
             }
@@ -147,7 +164,43 @@
       }
     },
     {
-      "includes": ["src/ui/**", "!src/ui/**/*.test.tsx"],
+      "includes": ["src/components/studio/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "../*",
+                      "../*/**",
+                      "!../../**",
+                      "**/layouts",
+                      "**/layouts/**",
+                      "**/components",
+                      "**/components/**",
+                      "!**/components/studio",
+                      "!**/components/studio/**"
+                    ],
+                    "message": "The studio loads lazily on its own; it imports nothing from other components or layouts."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/components/**",
+        "src/layouts/**",
+        "!src/components/studio/**",
+        "!src/components/**/*.test.tsx",
+        "!src/layouts/**/*.test.tsx"
+      ],
       "plugins": ["./no-static-video-in-ui.grit"]
     },
     {
@@ -160,8 +213,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/video", "**/video/**"],
-                    "message": "Pages and layouts render at build time; the studio loads with import() from src/ui."
+                    "group": ["**/video", "**/video/**", "**/studio", "**/studio/**"],
+                    "message": "Pages and layouts render at build time; the studio loads with import() from src/components/home."
                   }
                 ]
               }
@@ -171,7 +224,7 @@
       }
     },
     {
-      "includes": ["src/count.ts", "src/optOut.ts"],
+      "includes": ["src/scripts/count.ts", "src/scripts/optOut.ts", "src/scripts/pause.ts"],
       "linter": {
         "rules": {
           "style": {
@@ -180,40 +233,8 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**", "!./analytics"],
-                    "message": "Page scripts import only src/analytics.ts, so they stay small."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["src/analytics.ts", "src/csp.ts"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["react", "react/**", "react-dom", "react-dom/**"],
-                    "message": "Domain, ingest and vendors stay framework-free."
-                  },
-                  {
-                    "group": ["**/ui", "**/ui/**"],
-                    "message": "Only src/ui may depend on the UI."
-                  },
-                  {
-                    "group": ["**/video", "**/video/**"],
-                    "message": "Domain, ingest and vendors must not depend on the video engine."
-                  },
-                  {
-                    "group": ["**/vendors", "**/vendors/**"],
-                    "message": "Take the vendor list as a parameter instead of importing the registry."
+                    "group": ["**", "!@/lib/analytics"],
+                    "message": "Page scripts import only @/lib/analytics, so they stay small."
                   }
                 ]
               }

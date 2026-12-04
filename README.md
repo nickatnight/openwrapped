@@ -6,34 +6,40 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
 </p>
 
-Wrapped-style recaps, as an MP4 video and PNG cards, made from your own data exports or a GitHub, GitLab, Hacker News or Bluesky handle. Every card and the video carry openwrapped.com in a pill. Your browser reads your files and never uploads them. Try it at [openwrapped.com](https://openwrapped.com).
+OpenWrapped turns your own data into a Wrapped-style recap: an MP4 video and a set of PNG cards. It works from a data export or a public username. Your browser reads your files and never uploads them. Try it at [openwrapped.com](https://openwrapped.com).
 
 ## Supported sources
 
-- Netflix: viewing history from your personal information download. When two or more profiles watched in the year,
-  the wrap compares them and you can pick one profile to get its own wrap and video.
-- Uber: rides and Uber Eats orders, either or both, from your data download.
-- DoorDash: orders from your copy of your data.
-- GitHub: no export. Type a handle to see a year of public commits, pull requests and issues.
-- GitLab (gitlab.com): no export. Pick GitLab and type a username to see a year of public pushes, merge requests and issues.
-- Hacker News: no export. Pick Hacker News and type a username (case-sensitive) to see a year of stories, their points,
-  and comments. Its [guide](https://openwrapped.com/how-to/hacker-news/) says what a lookup sends and what the wrap reads.
-- Bluesky: no export. Pick Bluesky and type a full handle (`name.bsky.social` or a custom domain) to see a year of public
-  posts and replies, their likes and reposts, and hashtags. Its [guide](https://openwrapped.com/how-to/bluesky/) says
-  what a lookup sends and what the wrap reads.
+From a data export, each with a step-by-step guide:
 
-Each file-based source has a guide that says how to request the export, which file to drop, and what the wrap reads
-from it: [Netflix](https://openwrapped.com/how-to/netflix/), [Uber](https://openwrapped.com/how-to/uber/) and
-[DoorDash](https://openwrapped.com/how-to/doordash/). Each guide, Hacker News's and Bluesky's included, shows an example
-card from its wrap. The "Works with" list on the home page and the FAQ's list of services link to them.
+- [Netflix](https://openwrapped.com/how-to/netflix/): viewing history. If two or more profiles watched, you can also make a wrap for each one.
+- [Uber](https://openwrapped.com/how-to/uber/): rides, Uber Eats orders, or both.
+- [DoorDash](https://openwrapped.com/how-to/doordash/): orders.
+- [Eventbrite](https://openwrapped.com/how-to/eventbrite/): ticket orders.
+
+From a username, with no export:
+
+- GitHub: public commits, pull requests and issues.
+- GitLab (gitlab.com only): public pushes, merge requests and issues.
+- [Hacker News](https://openwrapped.com/how-to/hacker-news/): stories, their points, and comments. Usernames are case-sensitive.
+- [Bluesky](https://openwrapped.com/how-to/bluesky/): public posts and replies, their likes and reposts, and hashtags. Type the full handle, like `name.bsky.social` or your own domain.
+
+No export yet? On the home page, press See a sample wrap, or pick a service under "What's in a wrap" first. It plays a wrap made from sample data that ships with the site.
 
 ## Privacy
 
-The app parses your files in the browser and never uploads them. A GitHub lookup sends only the handle and the year to GitHub's user, commit and issue search endpoints, and GitHub sees your IP address, as with any site that uses its API. A GitLab lookup sends only the username, the account number GitLab returns for it, and the year to gitlab.com's users API (`/api/v4/users`, then the user's events and contributed projects), with no cookies, and GitLab sees your IP address ([GitLab's privacy statement](https://about.gitlab.com/privacy/)). A Hacker News lookup sends only the username and the start and end of the year to Hacker News Search, which Algolia runs (`https://hn.algolia.com/api/v1/search_by_date`), with no cookies, and Algolia sees your IP address ([Algolia's privacy policy](https://www.algolia.com/policies/privacy)). A Bluesky lookup sends only the handle, the feed filter and page size, and the page cursor Bluesky returned to Bluesky's public AppView, which Bluesky Social PBC runs (`https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`), with no cookies, and Bluesky sees your IP address ([Bluesky's privacy policy](https://bsky.social/about/support/privacy-policy)). The production build's Content Security Policy lets pages load only the site's own files and connect only to those three GitHub search paths, GitLab's users API, that one HN Search path and that one Bluesky feed path, plus Umami Cloud's page-view endpoint when an Umami website ID is set at build time. Page-view counting skips visitors who send Do Not Track or Global Privacy Control or who opt out. Read the full policy at [openwrapped.com/privacy/](https://openwrapped.com/privacy/).
+Your browser reads your files and never uploads them. A lookup sends only the following to the service you pick, and never anything from your files. When the build counts visits (see Develop), the page counter also gets the event name `lookup`, but never the handle.
+
+- GitHub: the handle and the year.
+- GitLab: the username, the account number GitLab returns for it, and the year, with no cookies ([GitLab's privacy statement](https://about.gitlab.com/privacy/)).
+- Hacker News Search (`hn.algolia.com`), which Algolia runs: the username and the start and end of the year, with no cookies ([Algolia's privacy policy](https://www.algolia.com/policies/privacy)).
+- Bluesky's public AppView (`public.api.bsky.app`), which Bluesky Social PBC runs: the handle, the kind of feed, the page size, and the page marker Bluesky sent back, with no cookies ([Bluesky's privacy policy](https://bsky.social/about/support/privacy-policy)).
+
+That service also sees your IP address, as with any site that uses its API. The built site's Content Security Policy lets pages load only the site's own files. It lets them connect only to these API paths: GitHub's user, commit and issue search, GitLab's `/api/v4/users` and every path under it, Hacker News Search's `/api/v1/search_by_date`, and Bluesky's `/xrpc/app.bsky.feed.getAuthorFeed`. When the build sets an Umami website ID, it also allows Umami Cloud's page counter. That counter gets page views and the names of four actions (`sample`, `lookup`, `drop`, `save`), each with the same details as a page view. It never gets a handle or anything from a file. The counter skips visitors who send Do Not Track or Global Privacy Control, or who opt out. The full policy is at [openwrapped.com/privacy/](https://openwrapped.com/privacy/).
 
 ## Develop
 
-You need Node 24 and pnpm (the version is pinned by `packageManager` in `package.json`).
+You need Node 24 and pnpm (`packageManager` in `package.json` pins the version).
 
 ```sh
 pnpm install
@@ -43,15 +49,12 @@ pnpm lint       # Biome, then a check for TypeScript suppression comments
 pnpm format     # apply Biome formatting and safe fixes
 pnpm exec tsc   # type check
 pnpm build      # type check, then build to dist/
-pnpm preview    # serve dist/; the Content Security Policy is only in built pages
+pnpm preview    # serve dist/; only built pages have the Content Security Policy
 ```
 
-Astro builds eight static pages from `src/pages/` and one layout, `src/layouts/Base.astro`: `/`, `/faq/`, `/privacy/`, one guide per file-based source under `/how-to/`, `/how-to/hacker-news/` and `/how-to/bluesky/`. The old `/faq.html` and `/privacy.html` addresses redirect to the FAQ and privacy pages. Only the home page loads React; the other pages ship a script of about 1 kB or less. A fork served from a sub-path sets `base` in `astro.config.ts`, with a trailing slash (`/openwrapped/`). Astro's telemetry, update check and dev toolbar are off.
-
-The build counts page views only when `VITE_UMAMI_WEBSITE_ID` is set to an Umami website ID, as in `VITE_UMAMI_WEBSITE_ID=<id> pnpm build`. CI reads it from the `VITE_UMAMI_WEBSITE_ID` repository variable, so a fork builds without analytics unless it sets its own.
+The site counts page views and four named events (`sample`, `lookup`, `drop`, `save`) only when you build it with an Umami website ID: `VITE_UMAMI_WEBSITE_ID=<id> pnpm build`. CI reads it from the `VITE_UMAMI_WEBSITE_ID` repository variable, so a fork builds without analytics unless it sets its own. To serve a fork from a sub-path, set `base` in `astro.config.ts`, with a trailing slash (`/openwrapped/`).
 
 ## Contributing
 
-To add a vendor, write a parser in `src/vendors/` whose `wrap()` returns `{ slides }` (Netflix also returns `profiles`, one wrap per person on a shared export; see `Vendor` in `src/domain.ts`), register it in `src/vendors/index.ts`, and add its name to the page description in `src/pages/index.astro`, which the layout in `src/layouts/Base.astro` uses for both the meta description and `og:description`. Add a fixture test like `src/vendors/doordash.test.ts`; shared fixtures live in `src/vendors/fixtures.ts`.
-A vendor that reads a file also needs a guide: set its `guide` to `how-to/<source>/`, add `src/pages/how-to/<source>.astro` and a component with its test like `src/ui/HowToDoorDash.tsx`. Then list the component in `src/ui/HowTo.test.tsx`. A handle source in `src/vendors/handles.ts` can set `guide` the same way, as Hacker News and Bluesky do. `src/builtSite.test.ts` and `src/meta.test.ts` take their guide pages from `vendors` and `handleSources`, so they need no entry.
-The quality bar for every change is in [CONSTRAINTS.md](CONSTRAINTS.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add a source. The quality bar for every change is in
+[CONSTRAINTS.md](CONSTRAINTS.md).

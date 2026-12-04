@@ -1,6 +1,6 @@
 # Constraints
 
-Last reviewed: 2026-12-02. History: `git log -p CONSTRAINTS.md`. How the checks work: [CLAUDE.md](CLAUDE.md).
+Last reviewed: 2026-12-03. History: `git log -p CONSTRAINTS.md`. How the checks work: [AGENTS.md](AGENTS.md).
 
 Read this before writing code. Do not weaken it to make a change pass.
 
@@ -10,8 +10,9 @@ Read this before writing code. Do not weaken it to make a change pass.
 - No unimplemented stubs: `throw new Error('Not implemented')`, or an empty `catch {}` that swallows an error the user should see.
 - No skipped (`.skip`, `.todo`) or deleted tests without a reason in the commit message.
 - No network calls from app code except these five:
-  - Umami Cloud page views, only when a valid `VITE_UMAMI_WEBSITE_ID` is set at build and the visitor has not opted out
-    or set Do Not Track or Global Privacy Control.
+  - Umami Cloud page views, and four named events (`sample`, `lookup`, `drop`, `save`) with no properties, only when
+    a valid `VITE_UMAMI_WEBSITE_ID` is set at build and the visitor has not opted out or set Do Not Track or Global
+    Privacy Control.
   - GitHub's public REST API (`https://api.github.com`), only after the user submits a GitHub handle, sending only the
     handle and the year.
   - GitLab's public REST API (`https://gitlab.com/api/v4/users`), only after the user submits a GitLab username, sending
@@ -25,17 +26,17 @@ Read this before writing code. Do not weaken it to make a change pass.
   - Dropped files, parsed data and other vendors' results never go to GitHub, GitLab, Hacker News Search or Bluesky.
   - File contents, file names, parsed data, vendor names, the GitHub handle, the GitLab username, the Hacker News
     username and the Bluesky handle never go to analytics.
-- Every request to gitlab.com, hn.algolia.com and public.api.bsky.app sends no credentials (`credentials: 'omit'`),
-  and the page holds no token.
+- Every request to gitlab.com, hn.algolia.com and public.api.bsky.app sends no credentials (`credentials: 'omit'`), and
+  the page holds no token.
 - Beyond `'self'`, the build CSP's `connect-src` allows exactly these, and nothing else:
   - With a valid Umami ID:
     `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/ https://hn.algolia.com/api/v1/search_by_date https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed https://gateway.umami.is/api/send`
   - Without a valid Umami ID, the same without the Umami path.
   - Paths are exact, with no trailing `/`. The one exception is the prefix `https://gitlab.com/api/v4/users/`
-    (see Amendments). `src/csp.test.ts` checks that it stays the only one.
+    (see Amendments). `src/lib/csp.test.ts` checks that it stays the only one.
 - `script-src` allows no host but `'self'`. `script-src` and `style-src` carry only `'self'` and the sha256 hashes of
   Astro's own inline code (see Amendments). No other inline `<script>`, `<style>` or `style` attribute ships.
-  `src/builtSite.test.ts` checks this on a real build.
+  `tests/builtSite.test.ts` checks this on a real build.
 - Privacy is the product.
 - No secrets in source.
 - This file does not get weakened to make a change pass.
@@ -71,45 +72,50 @@ Read this before writing code. Do not weaken it to make a change pass.
 
 - `pnpm test`: all pass. `pnpm build` (`tsc && astro build`): succeeds.
 - Every build environment targets Vite's default, `baseline-widely-available`, not Astro's `esnext`.
-  `src/builtSite.test.ts` checks one fallback.
-- Page JS caps, gzip as measured in [CLAUDE.md](CLAUDE.md#measuring-sizes), checked by `src/builtSite.test.ts`:
+  `tests/builtSite.test.ts` checks one fallback.
+- Page JS caps, gzip as measured in [AGENTS.md](AGENTS.md#measuring-sizes), checked by `tests/builtSite.test.ts`:
   - index page: at most 91.1 kB, Astro's inline island loader included;
-  - FAQ, privacy and the five how-to guide pages (`/how-to/bluesky/`, `/how-to/doordash/`, `/how-to/hacker-news/`,
-    `/how-to/netflix/`, `/how-to/uber/`): under 2 kB each, and no React.
+  - FAQ, privacy and the six how-to guide pages (`/how-to/bluesky/`, `/how-to/doordash/`, `/how-to/eventbrite/`,
+    `/how-to/hacker-news/`, `/how-to/netflix/`, `/how-to/uber/`): under 2 kB each, and no React.
 
 ### Accessibility
 
 - Zero axe violations, all rules on, via `axe-core` in `pnpm test`:
-  - `src/homeHydration.test.tsx`: the built index page's body as it ships, before hydration (also the no-JS state)
+  - `tests/homeHydration.test.tsx`: the built index page's body as it ships, before hydration (also the no-JS state)
     and after.
-  - `src/ui/App.test.tsx`: the index page before and after a drop (studio open, an error callout shown) and with a
-    handle error, rendered in the client inside `Layout`.
-  - `src/ui/FaqPage.test.tsx`: the FAQ page with page counting on and off.
-  - `src/ui/PrivacyPage.test.tsx`: the privacy page with counting on (box ticked and unticked) and off,
-    rendered as shipped: the static page, then the opt-out script (`src/optOut.ts`) run on it.
-  - `src/ui/HowToBluesky.test.tsx`, `src/ui/HowToDoorDash.test.tsx`, `src/ui/HowToHackerNews.test.tsx`,
-    `src/ui/HowToNetflix.test.tsx`, `src/ui/HowToUber.test.tsx`: each how-to guide inside `Layout`.
-- On UI changes, check contrast in Chrome, by hand or script: every text pair AA in light and dark, on every page.
+  - `src/components/home/App.test.tsx`: the index page before and after a drop (studio open, an error callout shown)
+    and with a handle error, rendered in the client inside `Layout`.
+  - `src/components/faq/FaqPage.test.tsx`: the FAQ page with page counting on and off.
+  - `src/components/privacy/PrivacyPage.test.tsx`: the privacy page with counting on (box ticked and unticked) and off,
+    rendered as shipped: the static page, then the opt-out script (`src/scripts/optOut.ts`) run on it.
+  - `HowToBluesky.test.tsx`, `HowToDoorDash.test.tsx`, `HowToEventbrite.test.tsx`, `HowToHackerNews.test.tsx`,
+    `HowToNetflix.test.tsx` and `HowToUber.test.tsx` in `src/components/guides/`: each how-to guide inside `Layout`.
+- On UI changes, check contrast in Chrome, by hand or script: every text pair AA, on every page (the site is light only).
   In the same pass, check that no page scrolls sideways at 320, 340, 360, 375 and 390 px (WCAG 1.4.10 Reflow).
 
 ### Architecture
 
 Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless noted.
 
-- `src/domain.ts`, `src/format.ts`, `src/errorMessage.ts`, `src/ingest/**` and `src/vendors/**` import nothing from `react`,
-  `src/ui/**` or `src/video/**`.
-- `src/domain.ts`, `src/format.ts`, `src/errorMessage.ts` and `src/ingest/**` also import nothing from `src/vendors/**`.
-  The vendor list is passed in.
-- `src/video/**` imports nothing from `src/ui/**`.
-- `src/ui/**` imports `src/video/**` only as types (tests excepted). Checked by `no-static-video-in-ui.grit`.
-- `src/analytics.ts` and `src/csp.ts` import nothing from `react`, `src/ui/**`, `src/video/**` or `src/vendors/**`.
-- `src/pages/**` and `src/layouts/**` may import `src/ui/**` but nothing from `src/video/**`.
-- The page scripts `src/count.ts` and `src/optOut.ts` import only `src/analytics.ts`.
-- The studio and the file reader (`src/ingest/load.ts` with fflate) load with `import()`, so they stay out of the
-  index page. `src/builtSite.test.ts` checks the studio. A failed reader chunk shows an error callout that asks for a
-  reload (`src/ui/ReaderLoadFailure.test.tsx`).
+- `src/types/**`, `src/lib/year.ts`, `src/lib/format.ts`, `src/lib/errorMessage.ts`, `src/lib/ingest/**` and
+  `src/lib/vendors/**` import nothing from `react`, `src/components/**`, `src/layouts/**` or `src/lib/video/**`.
+- `src/types/**`, `src/lib/year.ts`, `src/lib/format.ts`, `src/lib/errorMessage.ts` and `src/lib/ingest/**` also import
+  nothing from `src/lib/vendors/**`. The vendor list is passed in.
+- `src/lib/video/**` imports nothing from `react`, `src/components/**` or `src/layouts/**`.
+- `src/components/studio/**` imports nothing from other `src/components/**` or from `src/layouts/**`.
+- `src/components/**` and `src/layouts/**` import `src/lib/video/**` and `src/components/studio/**` only as types (tests
+  and the studio itself excepted). Checked by `no-static-video-in-ui.grit`.
+- `src/lib/analytics.ts` and `src/lib/csp.ts` import nothing from `react`, `src/components/**`, `src/layouts/**`,
+  `src/lib/video/**` or `src/lib/vendors/**`.
+- `src/pages/**` and `src/layouts/**` may import `src/components/**` but nothing from `src/lib/video/**` or
+  `src/components/studio/**`.
+- The page scripts `src/scripts/count.ts`, `src/scripts/optOut.ts` and `src/scripts/pause.ts` import only
+  `src/lib/analytics.ts`.
+- The studio and the file reader (`src/lib/ingest/load.ts` with fflate) load with `import()`, so they stay out of the
+  index page. `tests/builtSite.test.ts` checks the studio. A failed reader chunk shows an error callout that asks for a
+  reload (`src/components/home/ReaderLoadFailure.test.tsx`).
 - Only the home page uses a `client:*` directive: `<App client:load />`. FAQ, Privacy and the how-to guides load no
-  React. `src/builtSite.test.ts` checks both, and `src/homeHydration.test.tsx` fails on any React hydration error.
+  React. `tests/builtSite.test.ts` checks both, and `tests/homeHydration.test.tsx` fails on any React hydration error.
 
 ### Trust boundary
 
@@ -138,31 +144,44 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
   endpoints under the prefix can't act for anyone.
 - Job 027, approved 2026-12-02: `connect-src` adds `https://hn.algolia.com/api/v1/search_by_date`, exact.
 - Job 029, approved 2026-12-02: `connect-src` adds `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`, exact.
+- Job 043, approved 2026-12-03: besides page views, Umami Cloud gets four named events (`sample`, `lookup`, `drop`,
+  `save`) with no properties, under the same conditions as page views. The "never sent to analytics" list is unchanged.
 
 ## Measured, not yet enforced
 
-Current numbers only; how they're measured is in [CLAUDE.md](CLAUDE.md#measuring-sizes), past values in git history.
-Last measured 2026-12-02 (job 029, after merging main at c03c62a and ending the Bluesky guide on its button).
+Current numbers only; how they're measured is in [AGENTS.md](AGENTS.md#measuring-sizes), past values in git history.
+Last measured 2026-12-03, by job:
 
-| What                                                | Size                                                                                  | Direction                                                |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)                       | 85.219 kB chunks + 2.057 kB loader = 87.276 kB                                        | must not grow > 2 kB without a reason in the PR          |
-| Lazy `VideoStudio` chunk                            | 68.303 kB, plus 0.7 kB `fonts`                                                        | report in the PR when it changes                         |
-| Lazy `soundtrack.worker`                            | 1.493 kB                                                                              | report in the PR when it changes                         |
-| Lazy `github` / `gitlab` / `hackernews` / `bluesky` | 1.690 / 1.783 / 1.681 / 2.239 kB                                                      | —                                                        |
-| Lazy `load` + `browser` (fflate)                    | 0.325 + 4.192 = 4.517 kB                                                              | —                                                        |
-| FAQ / privacy / each how-to page JS                 | 0.5 / 1.0 / 0.5 kB                                                                    | 2 kB cap (Tests and build)                               |
-| Umami tracker (`public/umami.js`)                   | 4.5 kB, async, only when counting is on                                               | outside the 2 kB rule (owner's choice)                   |
-| CSS                                                 | 5.442 kB                                                                              | report in the PR when it changes                         |
-| Sample cards (`public/samples/`)                    | 10.6 + 14.7 + 12.5 + 12.0 + 13.2 = 63.0 kB WebP; the home page fetches the first four | report in the PR when they change                        |
-| How-to page image (one sample card)                 | Bluesky 13.2 / DoorDash 14.7 / HN 12.0 / Netflix 12.5 / Uber 10.6 kB                  | report in the PR when it changes                         |
-| Fonts (Fredoka / DM Sans / DM Mono)                 | 29.7 / 36.9 / 15.0 kB woff2                                                           | no remote fonts; another family needs a reason in the PR |
-| Test count                                          | 822                                                                                   | must not fall                                            |
+- 043: the index page JS, the VideoStudio chunk, the FAQ / privacy / how-to page JS, the CSS, the home page media and
+  the test count.
+- 042: the `github` and `samples` chunks.
+- 040: the `gitlab` and `hackernews` chunks.
+- 037: the `load` chunk, and the FAQ, privacy and how-to page media.
+- 026: every other row.
+
+| What                                    | Size                                            | Direction                                                |
+| --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
+| Index page JS (with Umami ID)           | 88.755 kB chunks + 2.057 kB loader = 90.812 kB  | must not grow > 2 kB without a reason in the PR          |
+| Lazy `VideoStudio` chunk                | 68.515 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
+| Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
+| Lazy `github` / `gitlab` / `hackernews` | 1.739 / 1.828 / 1.722 kB                        | —                                                        |
+| Lazy `load` + `browser` (fflate)        | 0.349 + 4.192 = 4.541 kB                        | —                                                        |
+| Lazy `samples` (See a sample wrap)      | 2.603 kB                                        | report in the PR when it changes                         |
+| FAQ / privacy / each how-to page JS     | 0.9 / 1.4 / 0.9 kB                              | 2 kB cap (Tests and build)                               |
+| Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
+| CSS                                     | 8.612 kB                                        | report in the PR when it changes                         |
+| FAQ / privacy page media                | 214.8 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
+| How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.8–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
+| Home page media (cards, no clip)        | 131.5 kB                                        | report in the PR when it changes                         |
+| Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
+| Test count                              | 902                                             | must not fall                                            |
 
 ## Not enforced (and why)
 
 - Coverage: measured, not enforced. CI uploads `coverage/lcov.info` to Codecov; no threshold fails CI, and a failed
-  upload doesn't either. Tests are still written per new pure function.
+  upload doesn't either. Tests are still written per new pure function. `vitest.config.ts` leaves the route pages
+  (`src/pages/**`) out of coverage. Only `astro build` renders them, and Vitest's v8 coverage doesn't instrument that
+  build. `tests/builtSite.test.ts` and `tests/meta.test.ts` check them on the real build instead.
 - Performance budgets (Lighthouse): no Lighthouse run in CI yet. The JS and CSS sizes above are the proxy.
   Add a Lighthouse row when the site has a deploy to measure.
 

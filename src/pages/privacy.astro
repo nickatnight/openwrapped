@@ -1,6 +1,6 @@
 ---
-import Base from '../layouts/Base.astro'
-import { PrivacyPage } from '../ui/PrivacyPage'
+import { PrivacyPage } from '@/components/privacy/PrivacyPage'
+import Base from '@/layouts/Base.astro'
 ---
 
 <Base
@@ -10,7 +10,7 @@ import { PrivacyPage } from '../ui/PrivacyPage'
 >
   <PrivacyPage />
   <script>
-    import { wireOptOut } from '../optOut'
+    import { wireOptOut } from '@/scripts/optOut'
 
     wireOptOut(document)
   </script>
