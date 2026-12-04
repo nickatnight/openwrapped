@@ -28,14 +28,16 @@ export function LeavesChapter({ children }: { children: ReactNode }) {
           </tr>
         </thead>
         <tbody>
-          {leaves(analyticsOn()).map((leave) => (
-            <tr key={leave.value}>
-              <th scope="row">{leave.action}</th>
-              {cells(leave).map((text) => (
-                <td key={text}>{text}</td>
-              ))}
-            </tr>
-          ))}
+          {leaves(analyticsOn()).map((leave) => {
+            const [what, where] = cells(leave)
+            return (
+              <tr key={leave.value}>
+                <th scope="row">{leave.action}</th>
+                <td>{what}</td>
+                <td>{where}</td>
+              </tr>
+            )
+          })}
         </tbody>
       </table>
       <div className="more">{children}</div>

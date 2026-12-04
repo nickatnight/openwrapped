@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { DocTitle } from '@/components/ui/DocTitle'
+import { analyticsOn } from '@/lib/analytics'
 import { vendors } from '@/lib/vendors'
 import { year } from '@/lib/year'
 
@@ -32,12 +33,30 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
   } = useWraps(vendors, year)
   const [sampleFrom, setSampleFrom] = useState<'hero' | 'showcase' | 'leaves'>()
   const sample = (from: typeof sampleFrom, name: string) => {
+    // The buttons stay enabled while a sample loads, so a second tap must not count a second sample.
+    if (sampleLoading) return
     setSampleFrom(from)
     void addSample(name)
   }
   const sampleErrorAt = (from: typeof sampleFrom) => (sampleFrom === from ? sampleError : '')
   // Shown as aria-busy, not disabled, so the tapped button keeps focus while the sample loads.
   const opening = (from: typeof sampleFrom) => sampleLoading && sampleFrom === from
+  const sampleButton = (from: 'hero' | 'leaves', className: string) => (
+    <button
+      type="button"
+      className={className}
+      aria-busy={opening(from) || undefined}
+      onClick={() => sample(from, 'Netflix')}
+    >
+      <SampleLabels busy={opening(from)} />
+    </button>
+  )
+  const sampleAlert = (from: typeof sampleFrom) =>
+    sampleErrorAt(from) && (
+      <p role="alert" className="callout callout-error">
+        {sampleError}
+      </p>
+    )
   const results = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!wraps.length) return
@@ -56,20 +75,9 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
           {handleNames} profile works too.
         </p>
         <div className="hero-sample">
-          <button
-            type="button"
-            className="button primary big"
-            aria-busy={opening('hero') || undefined}
-            onClick={() => sample('hero', 'Netflix')}
-          >
-            <SampleLabels busy={opening('hero')} />
-          </button>
+          {sampleButton('hero', 'button primary big')}
           <p>No file, no sign-up.</p>
-          {sampleErrorAt('hero') && (
-            <p role="alert" className="callout callout-error">
-              {sampleError}
-            </p>
-          )}
+          {sampleAlert('hero')}
         </div>
         <Stage {...stage} />
         <div className="hero-actions">
@@ -77,7 +85,11 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
           <p className="privacy">
             <span>
               <b>It all runs in this tab.</b> Your files never leave your browser. A lookup sends
-              your handle to the site you pick. <a href="#leaves">See what leaves this tab</a>.
+              your handle and the year to the site you pick, and for GitLab also your account
+              number. For Hacker News, that site is HN Search, which Algolia runs.{' '}
+              {analyticsOn() &&
+                'The page counter learns only that a lookup happened, never the handle. '}
+              <a href="#leaves">See what leaves this tab</a>.
             </span>
           </p>
           <p className="file-hint">
@@ -106,19 +118,8 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
         )}
       </ExportChapter>
       <LeavesChapter>
-        <button
-          type="button"
-          className="button big"
-          aria-busy={opening('leaves') || undefined}
-          onClick={() => sample('leaves', 'Netflix')}
-        >
-          <SampleLabels busy={opening('leaves')} />
-        </button>
-        {sampleErrorAt('leaves') && (
-          <p role="alert" className="callout callout-error">
-            {sampleError}
-          </p>
-        )}
+        {sampleButton('leaves', 'button big')}
+        {sampleAlert('leaves')}
       </LeavesChapter>
     </main>
   )

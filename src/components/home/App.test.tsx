@@ -1129,16 +1129,29 @@ test('the sentence under the headline says what you get, and from which sources'
   )
 })
 
-test('right after the handle form, a short privacy line that claims nothing the events break, linking the full table', () => {
-  render(<App holds={holds()} stage={stage()} />)
-  const line = screen.getByRole('textbox').closest('form')?.nextElementSibling?.textContent
-  expect(line).toBe(
-    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle to the site you pick. See what leaves this tab.',
-  )
-  const link = screen.getByRole('link', { name: 'See what leaves this tab' })
-  const target = document.querySelector(link.getAttribute('href') ?? '')
-  expect(target?.querySelector('table')).toBeTruthy()
-})
+test.each([
+  [
+    'on',
+    '00000000-0000-4000-8000-000000000000',
+    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle and the year to the site you pick, and for GitLab also your account number. For Hacker News, that site is HN Search, which Algolia runs. The page counter learns only that a lookup happened, never the handle. See what leaves this tab.',
+  ],
+  [
+    'off',
+    '',
+    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle and the year to the site you pick, and for GitLab also your account number. For Hacker News, that site is HN Search, which Algolia runs. See what leaves this tab.',
+  ],
+])(
+  'with counting %s, the line after the handle form says what a lookup sends and where, and links the full table',
+  (_, id, said) => {
+    vi.stubEnv('VITE_UMAMI_WEBSITE_ID', id)
+    render(<App holds={holds()} stage={stage()} />)
+    const line = screen.getByRole('textbox').closest('form')?.nextElementSibling?.textContent
+    expect(line).toBe(said)
+    const link = screen.getByRole('link', { name: 'See what leaves this tab' })
+    const target = document.querySelector(link.getAttribute('href') ?? '')
+    expect(target?.querySelector('table')).toBeTruthy()
+  },
+)
 
 test('the hero points owners of an export to the drop zone further down', () => {
   render(<App holds={holds()} stage={stage()} />)
@@ -1762,3 +1775,16 @@ test.each([
     expect(document.querySelectorAll('[aria-busy="true"]')).toHaveLength(0)
   },
 )
+
+test('a second tap while the sample opens sends no second sample event', async () => {
+  const sent = vi.fn()
+  vi.stubGlobal('umami', { track: sent })
+  render(<App holds={holds()} stage={stage()} />)
+  const hero = screen.getByRole('heading', { level: 1 }).closest('section')
+  assert(hero)
+  fireEvent.click(within(hero).getByRole('button', { name: 'See a sample wrap' }))
+  fireEvent.click(within(hero).getByRole('button', { name: 'Opening sample…' }))
+  await screen.findByRole('heading', { level: 2, name: 'Sample Netflix 2026' })
+  await new Promise((r) => setTimeout(r, 20))
+  expect(sent.mock.calls).toEqual([['sample']])
+})

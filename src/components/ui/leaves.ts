@@ -66,7 +66,8 @@ export const answer = ({ what, to, more }: Leave) =>
   [to ? `${what}, to ${to}.` : what, more].filter(Boolean).join(' ')
 
 /** The home table's two cells: what leaves (with any more), and where it goes. */
-export const cells = ({ what, to, more }: Leave) => [
-  [to ? `${what}.` : what, more].filter(Boolean).join(' '),
-  to === undefined ? 'Nowhere' : to.replace(/^the /, 'The '),
-]
+export const cells = ({ what, to, more }: Leave) =>
+  [
+    [to ? `${what}.` : what, more].filter(Boolean).join(' '),
+    to === undefined ? 'Nowhere' : to.replace(/^the /, 'The '),
+  ] as const
