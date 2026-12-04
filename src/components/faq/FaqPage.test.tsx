@@ -3,10 +3,10 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import axe from 'axe-core'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { Layout } from '@/layouts/Layout'
 import { handleSources } from '@/lib/vendors/handles'
 
 import { FaqPage } from './FaqPage'
-import { Layout } from './Layout'
 
 afterEach(() => {
   cleanup()

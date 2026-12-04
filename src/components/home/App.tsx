@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react'
 
+import { ExportGuide, worksWith } from '@/components/guides/ExportGuide'
+import { DocTitle } from '@/components/ui/DocTitle'
+import { Loop, PauseLoops } from '@/components/ui/Loop'
 import { vendors } from '@/lib/vendors'
 import { year } from '@/lib/year'
 
-import { DocTitle } from './DocTitle'
 import { DropZone } from './DropZone'
-import { ExportGuide, worksWith } from './ExportGuide'
 import { HandleForm } from './HandleForm'
 import type { Hold } from './holds'
-import { Loop, PauseLoops } from './Loop'
 import { Showcase } from './Showcase'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'

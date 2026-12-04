@@ -1,7 +1,6 @@
+import { worksWith } from '@/components/guides/ExportGuide'
+import { cardText, endAlt, sample } from '@/components/guides/HowTo'
 import { sampleNames, sampleSlides, slug } from '@/lib/vendors/samples'
-
-import { worksWith } from './ExportGuide'
-import { cardText, endAlt, sample } from './HowTo'
 
 export type Hold = { name: string; slides: string[]; pictures: [src: string, alt: string][] }
 

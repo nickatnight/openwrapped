@@ -5,6 +5,8 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import Papa from 'papaparse'
 import { afterEach, assert, expect, test, vi } from 'vitest'
 
+import { FaqPage } from '@/components/faq/FaqPage'
+import { PrivacyPage } from '@/components/privacy/PrivacyPage'
 import { doordash } from '@/lib/vendors/doordash'
 import { hnPage } from '@/lib/vendors/fixtures'
 import { fetchHackerNews } from '@/lib/vendors/hackernews'
@@ -14,13 +16,11 @@ import { uber } from '@/lib/vendors/uber'
 import { year } from '@/lib/year'
 import type { Vendor } from '@/types/domain'
 
-import { FaqPage } from './FaqPage'
 import { HowToDoorDash } from './HowToDoorDash'
 import { HowToEventbrite } from './HowToEventbrite'
 import { HowToHackerNews } from './HowToHackerNews'
 import { HowToNetflix } from './HowToNetflix'
 import { HowToUber } from './HowToUber'
-import { PrivacyPage } from './PrivacyPage'
 
 // The first text after the code in document order, so a chip inside a link or emphasis is still checked.
 const textAfter = (code: Element) => {

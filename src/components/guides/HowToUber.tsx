@@ -1,7 +1,7 @@
+import { unsupportedFile } from '@/components/home/useWraps'
 import { year } from '@/lib/year'
 
 import { ExportProof, GuideHero, MakeYourWrap, Section } from './HowTo'
-import { unsupportedFile } from './useWraps'
 
 const rides = <code>rider_lifetime_trips-0.csv</code>
 const eats = <code>eats_order_details-0.csv</code>

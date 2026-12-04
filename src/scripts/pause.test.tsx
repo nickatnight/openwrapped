@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { screen } from '@testing-library/react'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 
-import { Loop, PauseLoops } from '@/ui/Loop'
+import { Loop, PauseLoops } from '@/components/ui/Loop'
 
 import { wirePause } from './pause'
 

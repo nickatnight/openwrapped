@@ -1,18 +1,24 @@
 import type { ComponentProps, ReactNode } from 'react'
 
+import { GuideLinks } from '@/components/guides/ExportGuide'
+import {
+  Clip,
+  cardText,
+  EndFrame,
+  SampleCard,
+  Section,
+  WrapButton,
+} from '@/components/guides/HowTo'
+import { ConnectSrc } from '@/components/privacy/ConnectSrc'
+import { WhatLeaves } from '@/components/privacy/WhatLeaves'
+import { DocTitle } from '@/components/ui/DocTitle'
+import { PauseLoops } from '@/components/ui/Loop'
 import { analyticsOn } from '@/lib/analytics'
 import { vendors } from '@/lib/vendors'
 import { handleSources } from '@/lib/vendors/handles'
 import { notAffiliatedWith, vendorNames } from '@/lib/vendors/names'
 import { type SampleName, slug } from '@/lib/vendors/samples'
 import { year } from '@/lib/year'
-
-import { ConnectSrc } from './ConnectSrc'
-import { DocTitle } from './DocTitle'
-import { GuideLinks } from './ExportGuide'
-import { Clip, cardText, EndFrame, SampleCard, Section, WrapButton } from './HowTo'
-import { PauseLoops } from './Loop'
-import { WhatLeaves } from './WhatLeaves'
 
 const base = import.meta.env.BASE_URL
 const and = new Intl.ListFormat('en', { type: 'conjunction' }).format(vendorNames)

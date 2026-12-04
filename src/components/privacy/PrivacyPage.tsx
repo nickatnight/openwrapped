@@ -1,5 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 
+import { ClipOnDemand, cardText, SampleCard, Section, WrapButton } from '@/components/guides/HowTo'
+import { DocTitle } from '@/components/ui/DocTitle'
 import { analyticsOn } from '@/lib/analytics'
 import { notAffiliatedWith } from '@/lib/vendors/names'
 import { slug } from '@/lib/vendors/samples'
@@ -7,8 +9,6 @@ import { year } from '@/lib/year'
 import { optOutIds, optOutStatus } from '@/scripts/optOut'
 
 import { ConnectSrc } from './ConnectSrc'
-import { DocTitle } from './DocTitle'
-import { ClipOnDemand, cardText, SampleCard, Section, WrapButton } from './HowTo'
 import { WhatLeaves } from './WhatLeaves'
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>

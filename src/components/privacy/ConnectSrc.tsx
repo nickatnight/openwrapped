@@ -1,6 +1,5 @@
+import { breakAfter } from '@/components/ui/breakAfter'
 import { cspFor } from '@/lib/csp'
-
-import { breakAfter } from './breakAfter'
 
 const serviceOf: Record<string, string> = {
   'api.github.com': 'github',

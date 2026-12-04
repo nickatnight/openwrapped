@@ -120,8 +120,8 @@
                     "message": "Domain, ingest and vendors stay framework-free."
                   },
                   {
-                    "group": ["**/ui", "**/ui/**"],
-                    "message": "Only src/ui may depend on the UI."
+                    "group": ["**/components", "**/components/**", "**/layouts", "**/layouts/**"],
+                    "message": "Only src/components, src/layouts and src/pages may depend on the UI."
                   },
                   {
                     "group": ["**/video", "**/video/**", "**/studio", "**/studio/**"],
@@ -152,8 +152,8 @@
                     "message": "Domain, ingest and vendors stay framework-free."
                   },
                   {
-                    "group": ["**/ui", "**/ui/**"],
-                    "message": "Only src/ui may depend on the UI."
+                    "group": ["**/components", "**/components/**", "**/layouts", "**/layouts/**"],
+                    "message": "Only src/components, src/layouts and src/pages may depend on the UI."
                   },
                   {
                     "group": ["**/video", "**/video/**", "**/studio", "**/studio/**"],
@@ -180,7 +180,7 @@
                     "message": "The video engine stays framework-free; its React side is src/components/studio."
                   },
                   {
-                    "group": ["**/ui", "**/ui/**", "**/components", "**/components/**"],
+                    "group": ["**/components", "**/components/**", "**/layouts", "**/layouts/**"],
                     "message": "The video engine must not depend on the UI."
                   }
                 ]
@@ -200,20 +200,18 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/ui", "**/ui/**"],
-                    "message": "Only src/ui may depend on the UI."
-                  },
-                  {
                     "group": [
                       "../*",
                       "../*/**",
                       "!../../**",
+                      "**/layouts",
+                      "**/layouts/**",
                       "**/components",
                       "**/components/**",
                       "!**/components/studio",
                       "!**/components/studio/**"
                     ],
-                    "message": "The studio loads lazily on its own; it imports nothing from other components."
+                    "message": "The studio loads lazily on its own; it imports nothing from other components or layouts."
                   }
                 ]
               }
@@ -223,7 +221,13 @@
       }
     },
     {
-      "includes": ["src/ui/**", "!src/ui/**/*.test.tsx"],
+      "includes": [
+        "src/components/**",
+        "src/layouts/**",
+        "!src/components/studio/**",
+        "!src/components/**/*.test.tsx",
+        "!src/layouts/**/*.test.tsx"
+      ],
       "plugins": ["./no-static-video-in-ui.grit"]
     },
     {
@@ -237,7 +241,7 @@
                 "patterns": [
                   {
                     "group": ["**/video", "**/video/**", "**/studio", "**/studio/**"],
-                    "message": "Pages and layouts render at build time; the studio loads with import() from src/ui."
+                    "message": "Pages and layouts render at build time; the studio loads with import() from src/components/home."
                   }
                 ]
               }
@@ -280,8 +284,8 @@
                     "message": "Domain, ingest and vendors stay framework-free."
                   },
                   {
-                    "group": ["**/ui", "**/ui/**"],
-                    "message": "Only src/ui may depend on the UI."
+                    "group": ["**/components", "**/components/**", "**/layouts", "**/layouts/**"],
+                    "message": "Only src/components, src/layouts and src/pages may depend on the UI."
                   },
                   {
                     "group": ["**/video", "**/video/**", "**/studio", "**/studio/**"],

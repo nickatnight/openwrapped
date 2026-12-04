@@ -4,6 +4,7 @@ import axe from 'axe-core'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
+import { Layout } from '@/layouts/Layout'
 import { vendors } from '@/lib/vendors'
 import {
   gitlabOpened,
@@ -25,7 +26,6 @@ import { sampleNames } from '@/lib/vendors/samples'
 
 import App from './App'
 import { holds } from './holds'
-import { Layout } from './Layout'
 
 const fileDrag = { dataTransfer: { types: ['Files'] } }
 

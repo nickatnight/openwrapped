@@ -1,7 +1,7 @@
+import { unsupportedFile } from '@/components/home/useWraps'
 import { year } from '@/lib/year'
 
 import { ExportProof, GuideHero, MakeYourWrap, Section } from './HowTo'
-import { unsupportedFile } from './useWraps'
 
 const file = <code>Orders.json</code>
 const privacyCenter = 'https://privacy.eventbrite.com/policies'

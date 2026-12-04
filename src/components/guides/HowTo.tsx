@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react'
 
+import { breakAfter } from '@/components/ui/breakAfter'
+import { DocTitle } from '@/components/ui/DocTitle'
+import { Loop, PauseLoops } from '@/components/ui/Loop'
 import { formatStat, topLabel } from '@/lib/format'
 import { type SampleName, sampleSlides, slug } from '@/lib/vendors/samples'
 import { year } from '@/lib/year'
-
-import { breakAfter } from './breakAfter'
-import { DocTitle } from './DocTitle'
-import { Loop, PauseLoops } from './Loop'
 
 const base = import.meta.env.BASE_URL
 

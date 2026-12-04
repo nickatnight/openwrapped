@@ -3,10 +3,10 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import axe from 'axe-core'
 import { afterEach, assert, expect, test, vi } from 'vitest'
 
+import { Layout } from '@/layouts/Layout'
 import { cspFor } from '@/lib/csp'
 import { optOutIds, wireOptOut } from '@/scripts/optOut'
 
-import { Layout } from './Layout'
 import { PrivacyPage } from './PrivacyPage'
 
 const staticPage = () =>

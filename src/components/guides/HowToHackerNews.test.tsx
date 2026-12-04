@@ -3,11 +3,11 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import axe from 'axe-core'
 import { afterEach, expect, test } from 'vitest'
 
+import { Layout } from '@/layouts/Layout'
 import { cspFor } from '@/lib/csp'
 import { handleSources } from '@/lib/vendors/handles'
 
 import { HowToHackerNews } from './HowToHackerNews'
-import { Layout } from './Layout'
 
 afterEach(cleanup)
 

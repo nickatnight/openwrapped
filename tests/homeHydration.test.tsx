@@ -7,8 +7,8 @@ import { act, fireEvent, screen } from '@testing-library/react'
 import axe from 'axe-core'
 import { assert, expect, inject, onTestFinished, test, vi } from 'vitest'
 
-import App from '@/ui/App'
-import { holds } from '@/ui/holds'
+import App from '@/components/home/App'
+import { holds } from '@/components/home/holds'
 
 const violations = async () => (await axe.run(document.body)).violations.map((v) => v.id)
 
