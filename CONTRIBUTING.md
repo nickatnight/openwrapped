@@ -51,7 +51,7 @@ A few lists name each source by hand, so add the new one to each:
   goes in `guided` there, which renders its end frame and the clip its guide plays.
 - `guided` in `src/components/faq/FaqPage.tsx`, for a source with a guide: its end frame joins the FAQ's services
   answer.
-- The first-card table in `src/components/home/Showcase.test.tsx`: the card the home page's "What your wrap holds" shows
+- The first-card table in `src/components/home/Showcase.test.tsx`: the card the home page's "What's in a wrap" shows
   first.
 - The verbs in the Busiest day sentence in `src/components/home/Showcase.tsx` and its test, if none of them fits what
   the new source counts (Eventbrite added "attended").

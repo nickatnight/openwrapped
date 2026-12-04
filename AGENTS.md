@@ -15,7 +15,8 @@ import directions below (see Architecture).
 
 - `src/pages/`: routes only. Each page renders its component inside `@/layouts/Base.astro`.
 - `src/layouts/`: the page shell, `Base.astro` and `Layout.tsx`. Imports nothing from the studio or `src/lib/video`.
-- `src/components/ui/`: small components and helpers that more than one page uses (`DocTitle`, `Loop`, `breakAfter`).
+- `src/components/ui/`: small components and helpers that more than one page uses (`DocTitle`, `Loop`, `breakAfter`,
+  and `leaves`, the rows of what each action sends that the home table and the Privacy picker share).
 - `src/components/<feature>/`: one folder per page or kind of page (`home` for the index island, `guides`, `faq`,
   `privacy`). Uses `src/lib/video` and `src/components/studio` only as types or through `import()` (the studio and
   its fonts). Components never go under `src/pages/`, which coverage skips.
