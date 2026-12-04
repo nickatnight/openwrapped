@@ -33,6 +33,7 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
     setSampleFrom(from)
     void addSample(name)
   }
+  const sampleErrorAt = (from: typeof sampleFrom) => (sampleFrom === from ? sampleError : '')
   const results = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!wraps.length) return
@@ -59,7 +60,7 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
             See a sample wrap
           </button>
           <p>No file, no sign-up.</p>
-          {sampleFrom === 'hero' && sampleError && (
+          {sampleErrorAt('hero') && (
             <p role="alert" className="callout callout-error">
               {sampleError}
             </p>
@@ -89,7 +90,7 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
       <Showcase
         holds={holds}
         onSample={(name) => sample('showcase', name)}
-        error={sampleFrom === 'showcase' ? sampleError : ''}
+        error={sampleErrorAt('showcase')}
       />
       <HowItWorks holds={holds} />
       <ExportChapter>
@@ -104,7 +105,7 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
         <button type="button" className="button big" onClick={() => sample('leaves', 'Netflix')}>
           See a sample wrap
         </button>
-        {sampleFrom === 'leaves' && sampleError && (
+        {sampleErrorAt('leaves') && (
           <p role="alert" className="callout callout-error">
             {sampleError}
           </p>
