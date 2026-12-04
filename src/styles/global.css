@@ -679,6 +679,13 @@ main.home > * {
   font-family: var(--font-display);
   font-weight: 600;
 }
+/* Slim enough that Bluesky's placeholder, name.bsky.social, shows whole at 320 px. */
+@media (max-width: 359px) {
+  .handle input,
+  .handle .button.handle-button {
+    padding-inline: 0.6rem;
+  }
+}
 .steady {
   display: inline-grid;
 }
