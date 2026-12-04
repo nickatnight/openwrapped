@@ -1,8 +1,5 @@
 import type { RankingSlide, StatSlide } from '@/types/domain'
 
-// The same grouping formatStat gives the big number on the card.
-export const grouped = new Intl.NumberFormat().format
-
 export function formatStat(slide: StatSlide, progress = 1, locale?: string): string {
   if (typeof slide.value === 'string') return slide.value
   const final = new Intl.NumberFormat(locale, slide.format)

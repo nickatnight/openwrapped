@@ -1,8 +1,10 @@
-import { grouped } from '@/lib/format'
 import { busiestMonth, funFacts, lateNight, monthBlocks, ranking } from '@/lib/ingest/stats'
 import type { Slide, StatSlide } from '@/types/domain'
 
 import type { BlueskyHandle } from './handles'
+
+// The same grouping formatStat gives the big number on the card.
+const grouped = new Intl.NumberFormat().format
 
 type Post = {
   at: Date

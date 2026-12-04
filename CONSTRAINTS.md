@@ -152,21 +152,20 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 Current numbers only; how they're measured is in [AGENTS.md](AGENTS.md#measuring-sizes), past values in git history.
 Last measured 2026-12-04, by job:
 
-- 029: the index page JS, the VideoStudio, `bluesky`, `hackernews` and `samples` chunks, the CSS, the FAQ and how-to
-  page media and the test count.
-- 043: the FAQ / privacy / how-to page JS and the home page media.
-- 042: the `github` chunk.
-- 040: the `gitlab` chunk.
+- 029: the index page JS, the `github`, `bluesky` and `samples` chunks, the CSS, the FAQ and how-to page media and the
+  test count.
+- 043: the VideoStudio chunk, the FAQ / privacy / how-to page JS and the home page media.
+- 040: the `gitlab` and `hackernews` chunks.
 - 037: the `load` chunk, and the FAQ, privacy and how-to page media.
 - 026: every other row.
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 89.020 kB chunks + 2.057 kB loader = 91.077 kB  | must not grow > 2 kB without a reason in the PR          |
-| Lazy `VideoStudio` chunk                | 68.516 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
+| Index page JS (with Umami ID)           | 88.990 kB chunks + 2.057 kB loader = 91.047 kB  | must not grow > 2 kB without a reason in the PR          |
+| Lazy `VideoStudio` chunk                | 68.515 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
-| Lazy `github` / `gitlab` / `hackernews` | 1.739 / 1.828 / 1.725 kB                        | —                                                        |
-| Lazy `bluesky`                          | 2.279 kB                                        | —                                                        |
+| Lazy `github` / `gitlab` / `hackernews` | 1.740 / 1.828 / 1.722 kB                        | —                                                        |
+| Lazy `bluesky`                          | 2.271 kB                                        | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.349 + 4.192 = 4.541 kB                        | —                                                        |
 | Lazy `samples` (See a sample wrap)      | 2.832 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.9 / 1.4 / 0.9 kB                              | 2 kB cap (Tests and build)                               |
