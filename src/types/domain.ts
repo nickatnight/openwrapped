@@ -29,6 +29,8 @@ export type Vendor = {
   name: string
   filePattern: RegExp
   guide: `how-to/${string}/`
+  /** How long the export takes to arrive, as its guide says. */
+  wait: string
   /**
    * Throws a readable message on a malformed export; the page shows it on this vendor's section.
    * `profiles` is one wrap per profile with activity in the year, most-watched first,

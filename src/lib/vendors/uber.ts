@@ -99,6 +99,7 @@ export const uber: Vendor = {
   name: 'Uber',
   filePattern: /(rider_lifetime_trips|eats_order_details)[^/]*\.csv$/,
   guide: 'how-to/uber/',
+  wait: "Download Your Data, in Uber's Privacy Center",
   wrap(files, year) {
     const rows = (file: RegExp) =>
       Object.entries(files).flatMap(([path, text]) => (file.test(path) ? csv(text) : []))

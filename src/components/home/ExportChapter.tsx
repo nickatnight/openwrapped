@@ -7,12 +7,6 @@ const base = import.meta.env.BASE_URL
 const handles = new Intl.ListFormat('en', { type: 'conjunction' }).format(
   handleSources.map((s) => s.name),
 )
-const waits: Record<string, string> = {
-  Netflix: 'Up to 30 days',
-  Uber: "Download Your Data, in Uber's Privacy Center",
-  DoorDash: "Emailed when it's ready",
-  Eventbrite: "A ZIP, emailed when it's ready",
-}
 
 export function ExportChapter({ children }: { children: ReactNode }) {
   return (
@@ -30,7 +24,7 @@ export function ExportChapter({ children }: { children: ReactNode }) {
             <li key={v.name}>
               <a href={`${base}${v.guide}`}>
                 <b>{v.name}</b>
-                <span>{waits[v.name]}</span>
+                <span>{v.wait}</span>
               </a>
             </li>
           ))}
