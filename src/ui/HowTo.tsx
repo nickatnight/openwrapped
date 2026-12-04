@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
-import { year } from '../domain'
+import { year } from '@/lib/year'
+
 import { formatStat, topLabel } from '../format'
 import { type SampleName, sampleSlides, slug } from '../vendors/samples'
 import { breakAfter } from './breakAfter'

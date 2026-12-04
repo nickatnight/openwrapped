@@ -3,7 +3,8 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import axe from 'axe-core'
 import { afterEach, expect, test } from 'vitest'
 
-import { year } from '../domain'
+import { year } from '@/lib/year'
+
 import { uber } from '../vendors/uber'
 import { HowToUber } from './HowToUber'
 import { Layout } from './Layout'

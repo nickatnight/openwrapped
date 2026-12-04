@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 
-import type { Slide } from '../domain'
+import type { Slide } from '@/types/domain'
+
 import { netflixHouseholdCsv } from '../vendors/fixtures'
 import { netflix } from '../vendors/netflix'
 import { buildScenes, cardTimes, sceneAt, totalDuration } from './timeline'

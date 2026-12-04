@@ -1,4 +1,5 @@
-import { year } from '../domain'
+import { year } from '@/lib/year'
+
 import { EndFrame, ExportProof, GuideHero, Section, WrapButton } from './HowTo'
 
 const base = import.meta.env.BASE_URL

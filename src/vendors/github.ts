@@ -1,4 +1,5 @@
-import type { Slide, StatSlide } from '../domain'
+import type { Slide, StatSlide } from '@/types/domain'
+
 import { funFacts, lateNight, ranking } from '../ingest/stats'
 import { type GithubHandle, parseGithubHandle } from './handles'
 

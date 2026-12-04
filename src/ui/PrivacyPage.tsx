@@ -1,7 +1,8 @@
 import type { ComponentProps, ReactNode } from 'react'
 
+import { year } from '@/lib/year'
+
 import { analyticsOn } from '../analytics'
-import { year } from '../domain'
 import { optOutIds, optOutStatus } from '../optOut'
 import { notAffiliatedWith } from '../vendors/names'
 import { slug } from '../vendors/samples'

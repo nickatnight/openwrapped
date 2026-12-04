@@ -5,8 +5,9 @@ import { cleanup, render, screen, within } from '@testing-library/react'
 import Papa from 'papaparse'
 import { afterEach, assert, expect, test, vi } from 'vitest'
 
-import type { Vendor } from '../domain'
-import { year } from '../domain'
+import { year } from '@/lib/year'
+import type { Vendor } from '@/types/domain'
+
 import { doordash } from '../vendors/doordash'
 import { hnPage } from '../vendors/fixtures'
 import { fetchHackerNews } from '../vendors/hackernews'

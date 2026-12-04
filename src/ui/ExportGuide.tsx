@@ -1,4 +1,5 @@
-import type { Vendor } from '../domain'
+import type { Vendor } from '@/types/domain'
+
 import { vendors } from '../vendors'
 import { handleSources } from '../vendors/handles'
 

@@ -1,6 +1,6 @@
 import Papa from 'papaparse'
 
-import type { CurrencyCode } from '../domain'
+import type { CurrencyCode } from '@/types/domain'
 
 export const csv = (text: string) =>
   Papa.parse<Record<string, string>>(text, { header: true, skipEmptyLines: true }).data

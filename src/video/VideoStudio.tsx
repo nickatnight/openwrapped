@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef, useState } from 'react'
 
-import type { Slide } from '../domain'
+import type { Slide } from '@/types/domain'
+
 import { glyphsDrawn } from './fonts'
 import { formats } from './formats'
 import { createRenderer } from './render'

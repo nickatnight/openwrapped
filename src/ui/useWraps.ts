@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 
-import type { ProfileWrap, Slide, Vendor } from '../domain'
+import type { ProfileWrap, Slide, Vendor } from '@/types/domain'
+
 import { errorMessage } from '../errorMessage'
 import type { Loaded } from '../ingest/load'
 import type { Lookup } from '../vendors/handles'

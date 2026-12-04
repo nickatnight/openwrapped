@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
-import type { ByKind, Slide } from '../domain'
+import type { ByKind, Slide } from '@/types/domain'
+
 import { formatStat, rankingLines, topLabel } from '../format'
 
 type SlideViews = { [K in Slide['kind']]: (slide: ByKind<Slide>[K]) => ReactNode }

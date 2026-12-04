@@ -1,4 +1,5 @@
-import { year } from '../domain'
+import { year } from '@/lib/year'
+
 import { ExportProof, GuideHero, MakeYourWrap, Section } from './HowTo'
 import { unsupportedFile } from './useWraps'
 

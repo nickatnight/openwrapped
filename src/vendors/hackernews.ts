@@ -1,4 +1,5 @@
-import type { Slide, StatSlide } from '../domain'
+import type { Slide, StatSlide } from '@/types/domain'
+
 import { busiestMonth, funFacts, lateNight, monthBlocks } from '../ingest/stats'
 import type { HackerNewsHandle } from './handles'
 

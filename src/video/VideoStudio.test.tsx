@@ -3,7 +3,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import axe from 'axe-core'
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
-import type { Slide } from '../domain'
+import type { Slide } from '@/types/domain'
+
 import { playAudio } from './audio'
 import { exportMp4 } from './encode'
 import { composeSoundtrack, sampleRate } from './music'

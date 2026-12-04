@@ -1,4 +1,4 @@
-import type { RankingSlide, StatSlide } from './domain'
+import type { RankingSlide, StatSlide } from '@/types/domain'
 
 export function formatStat(slide: StatSlide, progress = 1, locale?: string): string {
   if (typeof slide.value === 'string') return slide.value

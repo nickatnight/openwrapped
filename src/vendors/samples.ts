@@ -1,6 +1,8 @@
 import Papa from 'papaparse'
 
-import { type Slide, year } from '../domain'
+import { year } from '@/lib/year'
+import type { Slide } from '@/types/domain'
+
 import { doordash } from './doordash'
 import { eventbrite } from './eventbrite'
 import { githubSlides } from './github'

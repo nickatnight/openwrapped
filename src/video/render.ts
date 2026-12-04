@@ -1,4 +1,5 @@
-import type { ByKind, RankingSlide, StatSlide } from '../domain'
+import type { ByKind, RankingSlide, StatSlide } from '@/types/domain'
+
 import { formatStat } from '../format'
 import type { Format } from './formats'
 import { type Pair, pairBefore, pairFor, theme } from './theme'

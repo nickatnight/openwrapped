@@ -1,4 +1,5 @@
-import type { Slide, StatSlide } from '../domain'
+import type { Slide, StatSlide } from '@/types/domain'
+
 import { theme } from './theme'
 
 export type Intro = { kind: 'intro'; title: string; value: string }

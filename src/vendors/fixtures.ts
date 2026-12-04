@@ -1,6 +1,7 @@
 import Papa from 'papaparse'
 
-import type { Slide } from '../domain'
+import type { Slide } from '@/types/domain'
+
 import { formatStat, topLabel } from '../format'
 
 // shortcut: synthetic, written from memory of the Netflix export with unverified columns; replace with a real anonymized sample before trusting the numbers.

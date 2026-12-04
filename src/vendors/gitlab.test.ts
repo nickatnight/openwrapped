@@ -1,7 +1,8 @@
 import { assert, expect, test, vi } from 'vitest'
 
+import type { Slide } from '@/types/domain'
+
 import { cspFor } from '../csp'
-import type { Slide } from '../domain'
 import {
   gitlabBranchDeleted,
   gitlabOpened,

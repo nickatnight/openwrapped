@@ -1,4 +1,4 @@
-import type { Slide, Vendor } from '../domain'
+import type { Slide, Vendor } from '@/types/domain'
 
 export type GithubHandle = string & { readonly brand: 'GithubHandle' }
 export type GitlabHandle = string & { readonly brand: 'GitlabHandle' }

@@ -1,4 +1,4 @@
-import type { RankingSlide, StatSlide } from '../domain'
+import type { RankingSlide, StatSlide } from '@/types/domain'
 
 function tally(items: string[]) {
   const counts = new Map<string, number>()

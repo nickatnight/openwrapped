@@ -1,4 +1,5 @@
-import type { Slide, Vendor } from '../domain'
+import type { Slide, Vendor } from '@/types/domain'
+
 import { csv } from '../ingest/csv'
 import { funFacts, lateNight, mostCommon, ranking, rankingOf, top } from '../ingest/stats'
 

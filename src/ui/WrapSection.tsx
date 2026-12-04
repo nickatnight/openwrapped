@@ -1,6 +1,7 @@
 import { lazy, Suspense, useId, useState } from 'react'
 
-import type { ProfileWrap, Slide } from '../domain'
+import type { ProfileWrap, Slide } from '@/types/domain'
+
 import type { VideoStudio as Studio } from '../video/VideoStudio'
 import { SlideView } from './SlideView'
 import type { Wrap } from './useWraps'

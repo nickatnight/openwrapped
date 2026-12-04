@@ -72,7 +72,13 @@
   },
   "overrides": [
     {
-      "includes": ["src/domain.ts", "src/format.ts", "src/errorMessage.ts", "src/ingest/**"],
+      "includes": [
+        "src/types/**",
+        "src/lib/year.ts",
+        "src/format.ts",
+        "src/errorMessage.ts",
+        "src/ingest/**"
+      ],
       "linter": {
         "rules": {
           "style": {
