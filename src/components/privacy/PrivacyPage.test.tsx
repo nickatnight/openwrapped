@@ -349,6 +349,7 @@ test.each([
   const picker = screen.getByRole('group', { name: 'Pick what you do on the site' })
   const radios = within(picker).getAllByRole<HTMLInputElement>('radio')
   expect(radios.map((r) => r.checked)).toEqual([true, false, false, false, false])
+  // global.css lights the connect-src rows by these values.
   expect(radios.map((r) => r.value)).toEqual(['file', 'github', 'gitlab', 'hackernews', 'umami'])
   const answers = [...picker.querySelectorAll('.answer')].map((a) => a.textContent ?? '')
   expect(answers.slice(0, 4)).toEqual([
