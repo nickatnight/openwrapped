@@ -106,7 +106,9 @@
         "src/lib/year.ts",
         "src/lib/format.ts",
         "src/lib/errorMessage.ts",
-        "src/lib/ingest/**"
+        "src/lib/ingest/**",
+        "src/lib/analytics.ts",
+        "src/lib/csp.ts"
       ],
       "linter": {
         "rules": {
@@ -262,38 +264,6 @@
                   {
                     "group": ["**", "!@/lib/analytics"],
                     "message": "Page scripts import only @/lib/analytics, so they stay small."
-                  }
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "includes": ["src/lib/analytics.ts", "src/lib/csp.ts"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noRestrictedImports": {
-              "level": "error",
-              "options": {
-                "patterns": [
-                  {
-                    "group": ["react", "react/**", "react-dom", "react-dom/**"],
-                    "message": "Domain, ingest and vendors stay framework-free."
-                  },
-                  {
-                    "group": ["**/components", "**/components/**", "**/layouts", "**/layouts/**"],
-                    "message": "Only src/components, src/layouts and src/pages may depend on the UI."
-                  },
-                  {
-                    "group": ["**/video", "**/video/**", "**/studio", "**/studio/**"],
-                    "message": "Domain, ingest and vendors must not depend on the video engine."
-                  },
-                  {
-                    "group": ["**/vendors", "**/vendors/**"],
-                    "message": "Take the vendor list as a parameter instead of importing the registry."
                   }
                 ]
               }
