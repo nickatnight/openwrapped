@@ -147,29 +147,29 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 Current numbers only; how they're measured is in [AGENTS.md](AGENTS.md#measuring-sizes), past values in git history.
 Last measured 2026-12-03, by job:
 
-- 042: the index page JS, and the `github` and `samples` chunks.
-- 040: the VideoStudio chunk, and the `gitlab` and `hackernews` chunks.
-- 037: the CSS, the `load` chunk, the page media and the test count.
-- 036: the FAQ / privacy / how-to page JS row.
+- 043: the index page JS, the VideoStudio chunk, the FAQ / privacy / how-to page JS, the CSS, the home page media and
+  the test count.
+- 042: the `github` and `samples` chunks.
+- 040: the `gitlab` and `hackernews` chunks.
+- 037: the `load` chunk, and the FAQ, privacy and how-to page media.
 - 026: every other row.
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 87.328 kB chunks + 2.057 kB loader = 89.385 kB  | must not grow > 2 kB without a reason in the PR          |
-| Lazy `VideoStudio` chunk                | 68.325 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
+| Index page JS (with Umami ID)           | 88.379 kB chunks + 2.057 kB loader = 90.436 kB  | must not grow > 2 kB without a reason in the PR          |
+| Lazy `VideoStudio` chunk                | 68.510 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
 | Lazy `github` / `gitlab` / `hackernews` | 1.739 / 1.828 / 1.722 kB                        | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.349 + 4.192 = 4.541 kB                        | —                                                        |
 | Lazy `samples` (See a sample wrap)      | 2.602 kB                                        | report in the PR when it changes                         |
-| FAQ / privacy / each how-to page JS     | 0.8 / 1.2 / 0.8 kB                              | 2 kB cap (Tests and build)                               |
+| FAQ / privacy / each how-to page JS     | 0.9 / 1.4 / 0.9 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
-| CSS                                     | 7.155 kB                                        | report in the PR when it changes                         |
+| CSS                                     | 8.527 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy page media                | 214.8 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
 | How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.8–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
-| Home hero loop (in the headline)        | 120.3 kB MP4 + 9.4 kB poster                    | 300 kB cap, `tests/builtSite.test.ts`                    |
-| Home page media (loop, Netflix's cards) | 159.4 kB                                        | report in the PR when it changes                         |
+| Home page media (cards, no clip)        | 131.5 kB                                        | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
-| Test count                              | 850                                             | must not fall                                            |
+| Test count                              | 874                                             | must not fall                                            |
 
 ## Not enforced (and why)
 
