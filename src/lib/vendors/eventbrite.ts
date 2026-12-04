@@ -70,6 +70,7 @@ export const eventbrite: Vendor = {
   name: 'Eventbrite',
   filePattern: /(^|\/)Orders\.json$/,
   guide: 'how-to/eventbrite/',
+  delivery: "Emailed as a ZIP when it's ready",
   wrap(files, year) {
     const orders = Object.values(files)
       .flatMap(parse)

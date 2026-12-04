@@ -18,9 +18,7 @@ const wanted = {
   GitLab: ['Commits pushed'],
 }
 
-const hero = 'Netflix'
-
-async function renderInPage({ wanted, guided, hero }) {
+async function renderInPage({ wanted, guided }) {
   const at = (path) => import(path)
   const { sampleSlides, slug } = await at('/src/lib/vendors/samples.ts')
   const { buildScenes, cardTimes } = await at('/src/lib/video/timeline.ts')
@@ -35,7 +33,6 @@ async function renderInPage({ wanted, guided, hero }) {
   const cardFile = { width: 432, height: 768 }
   const guideClip = { width: 480, height: 270 }
   const guideClipBytes = 99_000
-  const heroBitrate = 140_000
   const base64 = async (blob) => {
     const bytes = new Uint8Array(await blob.arrayBuffer())
     let s = ''
@@ -53,18 +50,6 @@ async function renderInPage({ wanted, guided, hero }) {
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(full, 0, 0, cardFile.width, cardFile.height)
     return webp(small)
-  }
-
-  // The home headline's 16:9 slot shows this band of a card, 40% of the way down: draw only that, at clip size.
-  const band = (draw) => {
-    const full = new OffscreenCanvas(story.width, story.height)
-    const h = (story.width * 9) / 16
-    const top = (story.height - h) * 0.4
-    return (ctx, t) => {
-      draw(full.getContext('2d'), t)
-      ctx.imageSmoothingQuality = 'high'
-      ctx.drawImage(full, 0, top, story.width, h, 0, 0, ctx.canvas.width, ctx.canvas.height)
-    }
   }
 
   const clip = async ({ draw, width, height, from, to, posterAt, bitrate }) => {
@@ -122,19 +107,6 @@ async function renderInPage({ wanted, guided, hero }) {
     })
     files[`${dir}/clip.webp`] = small.poster
     files[`${dir}/clip.mp4`] = small.video
-    if (name !== hero) continue
-    // End on the first card's number and hold it: the next card's label and question can't share the band whole.
-    const held = times[1].t
-    const big = await clip({
-      ...guideClip,
-      draw: band((ctx, t) => tall(ctx, Math.min(t, held))),
-      from: times[0].t - 1,
-      to: held + 1.5,
-      posterAt: held,
-      bitrate: heroBitrate,
-    })
-    files['hero.webp'] = big.poster
-    files['hero.mp4'] = big.video
   }
   return files
 }
@@ -181,7 +153,7 @@ try {
   const { result, exceptionDetails } = await send(
     'Runtime.evaluate',
     {
-      expression: `(${renderInPage})(${JSON.stringify({ wanted, guided, hero })})`,
+      expression: `(${renderInPage})(${JSON.stringify({ wanted, guided })})`,
       awaitPromise: true,
       returnByValue: true,
     },

@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import axe from 'axe-core'
 import { afterEach, assert, expect, test, vi } from 'vitest'
 
+import { answer, leaves } from '@/components/ui/leaves'
 import { Layout } from '@/layouts/Layout'
 import { cspFor } from '@/lib/csp'
 import { optOutIds, wireOptOut } from '@/scripts/optOut'
@@ -336,14 +337,33 @@ test('Your files shows the video and three cards made in a tab from sample expor
   for (const card of cards) expect(card.getAttribute('alt')).toMatch(/^A sample /)
 })
 
+const lookupCounted =
+  ' The page counter also gets the action\'s name, "lookup", with the same details as a page view, but not the name you typed.'
+
 test.each([
   [
     'on',
     '00000000-0000-4000-8000-000000000000',
-    /^Which page you opened, the page you came from, your browser, system, device, screen size, language and IP address, to the page counter\. The counter turns the IP address into a rough location\.$/,
+    [
+      'The action\'s name, "drop", with the same details as a page view, to the page counter. The counter gets it only if the file makes a wrap. Nothing from the file leaves your browser. Your browser reads the file and makes the video and cards on your device.',
+      `The handle and the year, to api.github.com, which also sees your IP address.${lookupCounted}`,
+      `The username, its account number and the year, to gitlab.com, which also sees your IP address.${lookupCounted}`,
+      `The username and the year's start and end, to hn.algolia.com, which also sees your IP address.${lookupCounted}`,
+      'Which page you opened, the page you came from, your browser, system, device, screen size, language and IP address, to the page counter. The counter turns the IP address into a rough location. When you open a sample, make a wrap from a handle or a file, or save a wrap, the counter also gets that action\'s name, such as "save", with the same details. It gets nothing about your service, handle or file.',
+    ],
   ],
-  ['off', '', /^Nothing\. No page on this site is counted\.$/],
-])('with counting %s, What leaves this tab says what each action sends', (_, id, opening) => {
+  [
+    'off',
+    '',
+    [
+      'Nothing. Your browser reads it and makes the video and cards on your device.',
+      'The handle and the year, to api.github.com, which also sees your IP address.',
+      'The username, its account number and the year, to gitlab.com, which also sees your IP address.',
+      "The username and the year's start and end, to hn.algolia.com, which also sees your IP address.",
+      'Nothing. No page on this site is counted.',
+    ],
+  ],
+])('with counting %s, What leaves this tab says what each action sends', (_, id, said) => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', id)
   page()
   const picker = screen.getByRole('group', { name: 'Pick what you do on the site' })
@@ -351,12 +371,9 @@ test.each([
   expect(radios.map((r) => r.checked)).toEqual([true, false, false, false, false])
   // global.css lights the connect-src rows by these values.
   expect(radios.map((r) => r.value)).toEqual(['file', 'github', 'gitlab', 'hackernews', 'umami'])
-  const answers = [...picker.querySelectorAll('.answer')].map((a) => a.textContent ?? '')
-  expect(answers.slice(0, 4)).toEqual([
-    'Nothing. Your browser reads it and makes the video and cards on your device.',
-    'The handle and the year, to api.github.com, which also sees your IP address.',
-    'The username, its account number and the year, to gitlab.com, which also sees your IP address.',
-    "The username and the year's start and end, to hn.algolia.com, which also sees your IP address.",
-  ])
-  expect(answers[4]).toMatch(opening)
+  expect([...picker.querySelectorAll('.answer')].map((a) => a.textContent)).toEqual(said)
+})
+
+test('with counting on, every row whose action sends an event names the page counter', () => {
+  for (const leave of leaves(true)) expect(answer(leave), leave.value).toContain('page counter')
 })

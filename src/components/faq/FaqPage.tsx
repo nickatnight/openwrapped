@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react'
 
-import { GuideLinks } from '@/components/guides/ExportGuide'
+import { GuideLinks } from '@/components/guides/GuideLinks'
 import {
   Clip,
   cardText,
@@ -60,8 +60,9 @@ const faq = (analyticsOn: boolean): Answer[] => [
       <p>
         It's a web page that turns your {and} data exports into a video about your {year}. It can
         also use your public GitHub, GitLab or Hacker News activity. You can save the video and post
-        it, and download its cards as PNG images. Drop your files on the page, or type your handle,
-        and the video appears right below.
+        it, and download its cards as PNG images. Type your handle at the top of the home page, or
+        drop your export under "Have a data export?" further down. The page then scrolls to your
+        video.
       </p>
     ),
   },
@@ -101,7 +102,7 @@ const faq = (analyticsOn: boolean): Answer[] => [
     a: (
       <>
         <p>
-          Type your handle under "Or use your handle on". Your browser asks GitHub's public API
+          Type your handle under "Or try it with your handle". Your browser asks GitHub's public API
           about your {year}: commits, pull requests and issues. There's no sign-in and no token, so
           only public activity counts.
         </p>
@@ -127,7 +128,7 @@ const faq = (analyticsOn: boolean): Answer[] => [
     a: (
       <>
         <p>
-          Pick GitLab under "Or use your handle on" and type your username. Your browser asks
+          Pick GitLab under "Or try it with your handle" and type your username. Your browser asks
           GitLab's public API about your {year}: pushes, merge requests and issues you opened, and
           the names of the projects you worked on. Only gitlab.com accounts work, not self-managed
           GitLab. There's no sign-in and no token, so only public activity counts, and a private
@@ -153,7 +154,7 @@ const faq = (analyticsOn: boolean): Answer[] => [
     a: (
       <>
         <p>
-          Pick Hacker News under "Or use your handle on" and type your username, with the same
+          Pick Hacker News under "Or try it with your handle" and type your username, with the same
           capitals as on your profile. Your browser asks Hacker News Search, which Algolia runs for
           Hacker News, for your stories and comments in {year}. There's no sign-in. It reads each
           story's title, points and time, and only the time of each comment, never the text. The{' '}
@@ -231,7 +232,10 @@ const faq = (analyticsOn: boolean): Answer[] => [
         counts like any page, so opening one records its path, such as <code>/how-to/uber/</code>{' '}
         for the Uber guide. It counts page views from one browser as one visitor for about a month,
         using a hash of your IP address and browser. It sets no cookies and doesn't store your IP
-        address. It never gets your files, what's in them or their names. The{' '}
+        address. It also counts four actions: opening a sample, making a wrap from a handle, making
+        one from a file, and saving one. Each count carries the action's name, such as "save", and
+        the same details as a page view. It carries nothing about your service, handle or file. It
+        never gets your files, what's in them or their names. The{' '}
         <a href={`${base}privacy/`}>privacy page</a> has the details and a box to opt out.
       </p>
     ) : (

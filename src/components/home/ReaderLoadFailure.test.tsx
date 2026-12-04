@@ -14,7 +14,7 @@ vi.mock('@/lib/ingest/load', async () => {
 afterEach(cleanup)
 
 test('a file reader that fails to load asks for a reload and frees the drop zone', async () => {
-  render(<App holds={holds()} />)
+  render(<App holds={holds()} stage={{ cards: [], label: '' }} />)
   fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
   })

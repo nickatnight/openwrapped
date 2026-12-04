@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState } from 'react'
 
+import { inAppBrowser } from '@/lib/inAppBrowser'
 import { glyphsDrawn } from '@/lib/video/fonts'
 import { formats } from '@/lib/video/formats'
 import { createRenderer } from '@/lib/video/render'
@@ -78,6 +79,12 @@ export function VideoStudio({
         aria-describedby={textAlternativeId}
       />
       <div className="controls">
+        {inAppBrowser(navigator.userAgent) && (
+          <p className="callout in-app">
+            Saving may not work inside this app. Open {location.host} in Safari or Chrome to save
+            your video.
+          </p>
+        )}
         <div className="actions">
           <button type="button" className="button secondary" onClick={toggle} disabled={busy}>
             {playing ? 'Pause' : 'Play'}

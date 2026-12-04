@@ -1,6 +1,7 @@
-import { worksWith } from '@/components/guides/ExportGuide'
+import { worksWith } from '@/components/guides/GuideLinks'
 import { cardText, endAlt, sample } from '@/components/guides/HowTo'
 import { sampleNames, sampleSlides, slug } from '@/lib/vendors/samples'
+import { year } from '@/lib/year'
 
 export type Hold = { name: string; slides: string[]; pictures: [src: string, alt: string][] }
 
@@ -19,4 +20,16 @@ export function holds(): Hold[] {
       { name, slides, pictures: guide ? [card, [sample(name, 'end.webp'), endAlt(name)]] : [card] },
     ]
   })
+}
+
+export type StageProps = { cards: string[]; label: string }
+
+export function stage(): StageProps {
+  const name = 'Netflix'
+  // scripts/samples.mjs renders the sample's first four cards.
+  const titles = [...new Set(sampleSlides(name).map((s) => s.title))].slice(0, 4)
+  return {
+    cards: [...titles.map((t) => sample(name, `${slug(t)}.webp`)), sample(name, 'end.webp')],
+    label: `A sample ${name} wrap, with these cards: ${titles.map((t) => cardText(name, t)).join('; ')}; and an end card, ${name} ${year}.`,
+  }
 }

@@ -1,6 +1,6 @@
 ---
 import App from '@/components/home/App'
-import { holds } from '@/components/home/holds'
+import { holds, stage } from '@/components/home/holds'
 import Base from '@/layouts/Base.astro'
 ---
 
@@ -9,5 +9,5 @@ import Base from '@/layouts/Base.astro'
   title="OpenWrapped: your year, wrapped, from your own data"
   description="Turn your Netflix, Uber, DoorDash and Eventbrite data exports, or your public GitHub, GitLab or Hacker News activity, into a video and image cards. Files are read in your browser and never uploaded."
 >
-  <App client:load holds={holds()} />
+  <App client:load holds={holds()} stage={stage()} />
 </Base>

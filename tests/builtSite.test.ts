@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
-import { describe, expect, inject, test } from 'vitest'
+import { assert, describe, expect, inject, test } from 'vitest'
 
 import { holds } from '@/components/home/holds'
 import { cspFor } from '@/lib/csp'
@@ -60,14 +60,21 @@ const gzipKb = (scripts: Map<string, string>) =>
   [...scripts.values()].reduce((sum, code) => sum + gzipSync(code).length, 0) / 1000
 
 describe.each([
-  { build: 'with an Umami ID', dir: site.counted, id: TEST_UMAMI_ID, promise: 'page counts only' },
-  { build: 'without an Umami ID', dir: site.uncounted, id: '', promise: 'no tracking' },
-])('the site built $build', ({ dir, id, promise }) => {
-  test.each(pages)('%s ships its header and footer as HTML, true to the build', (file) => {
+  {
+    build: 'with an Umami ID',
+    dir: site.counted,
+    id: TEST_UMAMI_ID,
+  },
+  { build: 'without an Umami ID', dir: site.uncounted, id: '' },
+])('the site built $build', ({ dir, id }) => {
+  test.each(pages)('%s ships its header and footer as HTML, with the trademark notice', (file) => {
     const body = parse(dir, file).body
     expect(body.querySelector('header nav[aria-label="Site"]')).not.toBeNull()
-    expect(body.querySelector('footer')?.textContent).toContain(
-      `No accounts, no cookies, ${promise}.`,
+    expect(body.querySelector('footer nav[aria-label="Footer"]')?.textContent).toBe(
+      'Get your dataFAQPrivacyGitHub',
+    )
+    expect(body.querySelector('footer')?.textContent).toMatch(
+      /^OpenWrapped.*Not affiliated with .+\. Wrapped® is a registered trademark of Spotify AB\.$/,
     )
   })
 
@@ -206,27 +213,10 @@ const webpSize = (file: Buffer) => {
   if (format === 'WEBPVP8 ') return [file.readUInt16LE(26) & 0x3fff, file.readUInt16LE(28) & 0x3fff]
   throw new Error(`not a lossy WebP: ${format}`)
 }
-// The video track's tkhd box ends with its width and height, each 16.16 fixed point.
-const mp4Size = (file: Buffer) => {
-  const at = file.indexOf('tkhd', 0, 'latin1')
-  if (at < 4) throw new Error('no tkhd box')
-  const end = at - 4 + file.readUInt32BE(at - 4)
-  return [file.readUInt32BE(end - 8) >>> 16, file.readUInt32BE(end - 4) >>> 16]
-}
-
-test('the home headline plays the sample wrap loop, muted, poster first, and with no source under reduced motion', () => {
+test('the home headline is the sentence, with no clip inside it', () => {
   const h1 = parse(site.counted, 'index.html').querySelector('h1')
   expect(h1?.textContent).toBe('Your 2026, wrapped.')
-  const video = h1?.querySelector('video')
-  expect(
-    ['autoplay', 'muted', 'loop', 'playsinline'].filter((a) => video?.hasAttribute(a)),
-  ).toEqual(['autoplay', 'muted', 'loop', 'playsinline'])
-  expect(video?.getAttribute('poster')).toBe('/samples/hero.webp')
-  expect([video?.getAttribute('width'), video?.getAttribute('height')]).toEqual(['480', '270'])
-  const sources = video?.querySelectorAll('source') ?? []
-  expect(sources).toHaveLength(1)
-  expect(sources[0]?.getAttribute('src')).toBe('/samples/hero.mp4')
-  expect(sources[0]?.getAttribute('media')).toBe('(prefers-reduced-motion: no-preference)')
+  expect(h1?.querySelector('video, img')).toBeNull()
 })
 
 test.each(guides)(
@@ -296,28 +286,92 @@ test("every showcase picture is a 432x768 card on disk, since the built page hol
 })
 
 test.each(pages)(
-  '%s gives its looping clips one pause control, with the script that drives it (WCAG 2.2.2)',
+  '%s gives whatever moves on it, looping clips or cycling cards, one pause control, with the script that drives it (WCAG 2.2.2)',
   (file) => {
     const doc = parse(site.counted, file)
     const loops = doc.querySelectorAll('video[loop]')
+    const cycles = doc.querySelectorAll('[data-cycles]')
     const controls = [...doc.querySelectorAll('button[data-pauses-loops]')]
     expect(controls.map((b) => b.textContent)).toEqual(
-      loops.length ? ['Pause the clipPlay the clip'] : [],
+      loops.length
+        ? ['Pause the clipPlay the clip']
+        : cycles.length
+          ? ['Pause the wrapPlay the wrap']
+          : [],
     )
-    if (loops.length)
+    if (loops.length || cycles.length)
       expect(
         [...staticScripts(site.counted, file).values()].some(
-          (code) => code.includes('video[loop]') && code.includes('data-pauses-loops'),
+          (code) =>
+            code.includes('video[loop]') &&
+            code.includes('[data-cycles]') &&
+            code.includes('data-pauses-loops'),
         ),
       ).toBe(true)
   },
 )
 
-test('the home hero loop ships within its 300 kB budget at 480x270, with a poster the size of the clip', () => {
-  const clip = readFileSync(join(site.counted, 'samples/hero.mp4'))
-  expect(clip.length).toBeLessThanOrEqual(300_000)
-  expect(mp4Size(clip)).toEqual([480, 270])
-  expect(webpSize(readFileSync(join(site.counted, 'samples/hero.webp')))).toEqual([480, 270])
+test("the home page's wrap cycles its cards, and Pause holds every card where it is", () => {
+  const style = document.createElement('style')
+  style.textContent = builtCss()
+  document.head.replaceChildren(style)
+  document.body.replaceChildren(...parse(site.counted, 'index.html').body.childNodes)
+  const cards = [...document.querySelectorAll('[data-cycles] img')]
+  expect(cards).toHaveLength(5)
+  const states = () => cards.map((img) => getComputedStyle(img).animationPlayState)
+  expect(states()).not.toContain('paused')
+  document.querySelector('[data-cycles]')?.setAttribute('data-paused', '')
+  expect(states()).toEqual(Array(5).fill('paused'))
+})
+
+test("the home page's first phone card loads first, and is the one sample card it preloads", () => {
+  const page = parse(site.counted, 'index.html')
+  const cards = [...page.querySelectorAll('[data-cycles] img')]
+  expect(cards.map((img) => img.getAttribute('fetchpriority'))).toEqual([
+    'high',
+    'low',
+    'low',
+    'low',
+    'low',
+  ])
+  const preloaded = [...page.querySelectorAll('link[rel="preload"][as="image"]')]
+    .map((link) => link.getAttribute('href'))
+    .filter((href) => href?.startsWith('/samples/'))
+  expect(preloaded).toEqual([cards[0]?.getAttribute('src')])
+})
+
+test("under reduced motion, or with no script, the home page's wrap shows its first card still", () => {
+  const style = document.createElement('style')
+  style.textContent = builtCss()
+  document.head.replaceChildren(style)
+  // Every rule that animates the cards, with the media conditions it sits under.
+  const animating: string[][] = []
+  const walk = (rules: CSSRuleList, media: string[]) => {
+    for (const rule of rules) {
+      if (rule instanceof CSSMediaRule) walk(rule.cssRules, [...media, rule.conditionText])
+      else if (
+        rule instanceof CSSStyleRule &&
+        /\.phone|data-cycles/.test(rule.selectorText) &&
+        (rule.style.animation || rule.style.animationName)
+      )
+        animating.push(media.map((m) => m.replaceAll(' ', '')))
+    }
+  }
+  assert(style.sheet)
+  walk(style.sheet.cssRules, [])
+  expect(animating.length).toBeGreaterThan(0)
+  for (const media of animating)
+    expect(
+      media.some(
+        (m) =>
+          m.includes('(prefers-reduced-motion:no-preference)') && m.includes('(scripting:enabled)'),
+      ),
+    ).toBe(true)
+  document.body.replaceChildren(...parse(site.counted, 'index.html').body.childNodes)
+  const opacity = [...document.querySelectorAll('[data-cycles] img')].map(
+    (img) => getComputedStyle(img).opacity,
+  )
+  expect(opacity).toEqual(['1', '0', '0', '0', '0'])
 })
 
 test.each(['faq/index.html', 'privacy/index.html', ...guides])(
@@ -388,8 +442,29 @@ const underline = (file: string, selector: string, hovered: boolean) => {
   return textDecorationLine === 'underline' && textDecorationColor !== 'rgba(0, 0, 0, 0)'
 }
 
-test("the home page's guide links are underlined at rest, as links", () => {
-  expect(underline('index.html', '.chips a', false)).toBe(true)
+test.each(['file', 'github', 'gitlab', 'hackernews', 'umami'])(
+  'with counting on, picking %s on the Privacy page lights its servers in the connect-src list, and always the page counter',
+  (value) => {
+    const style = document.createElement('style')
+    style.textContent = builtCss()
+    document.head.replaceChildren(style)
+    document.body.replaceChildren(...parse(site.counted, 'privacy/index.html').body.childNodes)
+    const radio = document.querySelector<HTMLInputElement>(`.leaves input[value="${value}"]`)
+    assert(radio)
+    radio.checked = true
+    const lit = (row: string) => {
+      const li = document.querySelector(`.connect .${row}`)
+      assert(li, row)
+      return getComputedStyle(li).backgroundColor === 'rgb(111, 242, 176)'
+    }
+    expect(lit('umami')).toBe(true)
+    for (const row of ['github', 'gitlab', 'hackernews']) expect(lit(row), row).toBe(row === value)
+  },
+)
+
+test("the home page's links in running text are underlined at rest, as links", () => {
+  for (const selector of ['.privacy a', '.file-hint a', '.guides p a', '.promise p a'])
+    expect(underline('index.html', selector, false), selector).toBe(true)
 })
 
 test.each(['faq/index.html', 'privacy/index.html', ...guides])(

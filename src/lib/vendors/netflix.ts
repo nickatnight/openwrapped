@@ -71,6 +71,7 @@ export const netflix: Vendor = {
   name: 'Netflix',
   filePattern: /ViewingActivity\.csv$/,
   guide: 'how-to/netflix/',
+  delivery: 'Arrives in up to 30 days',
   wrap(files, year) {
     const rows = rowsOf(files, year)
     const slides = slidesOf(rows)

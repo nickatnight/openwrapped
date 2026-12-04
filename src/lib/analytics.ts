@@ -50,3 +50,14 @@ export function count(rawId: string | undefined) {
   script.dataset.domains = 'openwrapped.com,www.openwrapped.com'
   document.head.append(script)
 }
+
+declare global {
+  interface Window {
+    umami?: { track: (name: string) => unknown }
+  }
+}
+
+export function track(name: 'sample' | 'lookup' | 'drop' | 'save') {
+  if (optedOut() || privacySignal()) return
+  window.umami?.track(name)
+}

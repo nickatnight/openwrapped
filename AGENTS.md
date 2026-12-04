@@ -15,7 +15,9 @@ import directions below (see Architecture).
 
 - `src/pages/`: routes only. Each page renders its component inside `@/layouts/Base.astro`.
 - `src/layouts/`: the page shell, `Base.astro` and `Layout.tsx`. Imports nothing from the studio or `src/lib/video`.
-- `src/components/ui/`: small components and helpers that more than one page uses (`DocTitle`, `Loop`, `breakAfter`).
+- `src/components/ui/`: small components and helpers that more than one page uses (`DocTitle`, `Loop`, `breakAfter`,
+  `leaves`). `leaves` lists what each action sends. The home page's "What leaves this tab" table and the Privacy
+  picker both show its rows.
 - `src/components/<feature>/`: one folder per page or kind of page (`home` for the index island, `guides`, `faq`,
   `privacy`). Uses `src/lib/video` and `src/components/studio` only as types or through `import()` (the studio and
   its fonts). Components never go under `src/pages/`, which coverage skips.
@@ -89,7 +91,7 @@ import directions below (see Architecture).
 - Pages and layouts render at build time. `src/components/home` loads the studio with `import()`.
 - The page scripts `src/scripts/count.ts`, `src/scripts/optOut.ts` and `src/scripts/pause.ts` import only
   `src/lib/analytics.ts`, so FAQ, Privacy and the how-to guides stay small. `pause.ts` is the one pause control for
-  every looping clip, as WCAG 2.2.2 requires.
+  every looping clip and cycling card set (`[data-cycles]`), as WCAG 2.2.2 requires.
 - The home page's `<App client:load />` is rendered at build time and hydrated. The island costs 3.7 kB over mounting
   from a bundled script (the inline loader, and 1.7 kB of chunks for the renderer and React split across more files).
 
@@ -105,9 +107,10 @@ import directions below (see Architecture).
 - `samples` (`src/lib/vendors/samples.ts`, the bundled sample wraps) loads behind `import()` in
   `src/components/home/useWraps.ts` the first time someone clicks See a sample wrap. It imports the `github`, `gitlab`
   and `hackernews` chunks statically, so the first sample of any service fetches all three. `tests/builtSite.test.ts`
-  checks it stays out of the index page. The home page's showcase ("What your wrap holds") needs the slide titles and
-  card names before that, so `holds()` in `src/components/home/holds.ts` makes them at build time and
-  `src/pages/index.astro` passes them to the island as props.
+  checks it stays out of the index page. The home page's showcase ("What's in a wrap") needs the slide titles and
+  card names before that, and the hero's phone needs the Netflix cards and their text, so `holds()` and `stage()` in
+  `src/components/home/holds.ts` make them at build time and `src/pages/index.astro` passes them to the island as
+  props.
 
 ## Measuring sizes
 
@@ -135,18 +138,15 @@ import directions below (see Architecture).
 - `scripts/samples.mjs` sets each guide clip's bitrate from a byte budget, `guideClipBytes`, because
   `tests/builtSite.test.ts` fails a clip of 100 kB or more. The budget counts the whole file as video, so if a clip goes
   over, lower the budget, not the test.
-- `public/samples/hero.mp4` (with `hero.webp`, its poster) is the loop in the home headline: the Netflix sample from
-  its intro to its first card's number, which it holds 1.5 s, 7.5 s in all. A built-site test keeps it under 300 kB
-  and at 480x270. It stops there because the second card's label and question can't share the band whole. The same
-  script makes it: 480x270 at its own 140 kbps (`heroBitrate`, not the guide clips' budget), cut from each 9:16 frame
-  to the 16:9 band, 40% of the way down, that the headline's slot shows. Being pictures and video, the samples
-  download no font.
-- `public/og.png`, the share image, is the headline over `hero.webp` among four sample cards. `node scripts/og.mjs`
+- The home hero's phone plays no clip. It cycles the Netflix sample's card images in CSS, and `pause.ts` pauses them.
+  The samples are images and video, so they download no font.
+- `public/og.png`, the share image, is the home page's first screen: the headline beside a phone with Netflix's first
+  card, among three sample cards. `node scripts/og.mjs`
   remakes it in headless Chrome from the files in `public/samples/` (no dev server), so rerun it after `samples.mjs`.
   It quantizes to 256 colours with sharp to stay under the 150 kB `tests/meta.test.ts` allows. Its sentence names every
   source by hand, so a new source means editing it and rerunning the script.
-- The home showcase shows each service's first card and its end frame (GitHub and GitLab: their one card). The "What
-  you get" statement's pictures reuse `hero.webp` and Netflix's `end.webp`, so they add no bytes.
+- The home showcase shows each service's first card and its end frame (GitHub and GitLab: their one card). How it works
+  shows Uber's and Hacker News's end frames.
 - Fonts are self-hosted, `font-display: swap`, latin only. Every page preloads Fredoka and DM Sans, because its text is
   static HTML and would otherwise paint in the fallback and shift on swap. DM Mono (video chart axis labels, weight 500)
   has its `@font-face` on every page for the canvas, but downloads only when the studio draws or exports.

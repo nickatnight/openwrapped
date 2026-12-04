@@ -321,3 +321,50 @@ test('the soundtrack group is described by what plays', async () => {
     screen.getByRole('group', { name: 'Soundtrack', description: 'None. The video is silent.' }),
   ).toBeTruthy()
 })
+
+test('a saved MP4 sends one save event, by name alone, and a failed export sends none', async () => {
+  const sent = vi.fn()
+  vi.stubGlobal('umami', { track: sent })
+  vi.stubGlobal(
+    'URL',
+    class extends URL {
+      static override createObjectURL = () => 'blob:wrap'
+      static override revokeObjectURL = () => {}
+    },
+  )
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+  render(studio())
+  await exportedAudio()
+  expect(sent).not.toHaveBeenCalled()
+
+  vi.mocked(exportMp4).mockResolvedValue(new Blob(['mp4']))
+  await exportedAudio()
+  expect(sent.mock.calls).toEqual([['save']])
+})
+
+const ua = (value: string) =>
+  Object.defineProperty(navigator, 'userAgent', { value, configurable: true })
+
+test('inside an app’s own browser, the studio says saving may not work and where to open the page', () => {
+  const was = navigator.userAgent
+  try {
+    ua(
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 357.0.0.25.101',
+    )
+    render(studio())
+    const hint = screen.getByText(
+      `Saving may not work inside this app. Open ${location.host} in Safari or Chrome to save your video.`,
+    )
+    // Read before the save buttons, not after a save fails.
+    expect(
+      hint.compareDocumentPosition(screen.getByRole('button', { name: 'Export MP4' })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    cleanup()
+    ua(was)
+    render(studio())
+    expect(screen.queryByText(/Saving may not work/)).toBeNull()
+  } finally {
+    ua(was)
+  }
+})

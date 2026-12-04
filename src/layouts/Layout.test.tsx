@@ -27,7 +27,7 @@ test('the header links home, to the export steps, the FAQ, the privacy page and 
   )
   expect(hrefs(screen.getByRole('banner'))).toEqual({
     OpenWrapped: base,
-    'Get your data': `${base}#how`,
+    'Get your data': `${base}#export`,
     FAQ: `${base}faq/`,
     Privacy: `${base}privacy/`,
     'Fork me on GitHub': 'https://github.com/nickatnight/openwrapped',
@@ -49,19 +49,27 @@ test.each(['home', 'faq', 'privacy'] as const)(
   },
 )
 
-test('the footer links to the FAQ and the privacy page', () => {
-  render(
-    <Layout page="faq">
-      <main />
-    </Layout>,
-  )
-  expect(hrefs(screen.getByRole('contentinfo'))).toMatchObject({
-    FAQ: `${base}faq/`,
-    Privacy: `${base}privacy/`,
-  })
-})
+test.each([
+  ['home', '#export'],
+  ['faq', `${base}#export`],
+] as const)(
+  'on the %s page the footer links the export steps, the FAQ, the privacy page and the source code',
+  (page, exportHref) => {
+    render(
+      <Layout page={page}>
+        <main />
+      </Layout>,
+    )
+    expect(hrefs(screen.getByRole('navigation', { name: 'Footer' }))).toEqual({
+      'Get your data': exportHref,
+      FAQ: `${base}faq/`,
+      Privacy: `${base}privacy/`,
+      GitHub: 'https://github.com/nickatnight/openwrapped',
+    })
+  },
+)
 
-test('the footer closes with the facts, then the name, then its links and the copyright', () => {
+test('the footer is the name and its links, then the trademark notice on its own line', () => {
   render(
     <Layout page="faq">
       <main />
@@ -70,48 +78,24 @@ test('the footer closes with the facts, then the name, then its links and the co
   const lines = [...screen.getByRole('contentinfo').querySelectorAll('p, nav')].map((el) =>
     el.textContent?.slice(0, 24),
   )
-  expect(lines).toEqual([
-    'Your files are read in t',
-    'Not affiliated with Spot',
-    'Open source under the MI',
-    'OpenWrapped',
-    'FAQPrivacy',
-    '© 2026 OpenWrapped',
-  ])
-})
-
-test('the footer carries one 2026 copyright line', () => {
-  render(
-    <Layout page="faq">
-      <main />
-    </Layout>,
-  )
-  expect(within(screen.getByRole('contentinfo')).getAllByText('© 2026 OpenWrapped')).toHaveLength(1)
-})
-
-test('the footer promises no tracking only when nothing is counted', () => {
-  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '00000000-0000-4000-8000-000000000000')
-  render(
-    <Layout page="faq">
-      <main />
-    </Layout>,
-  )
-  const counted = screen.getByRole('contentinfo').textContent
-  expect(counted).toMatch(/No accounts, no cookies, page counts only\./)
-  expect(counted).not.toMatch(/personal data/)
-  expect(counted).not.toMatch(/no (analytics|tracking)/i)
-
-  cleanup()
-  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
-  render(
-    <Layout page="faq">
-      <main />
-    </Layout>,
-  )
+  expect(lines).toEqual(['OpenWrapped', 'Get your dataFAQPrivacyG', 'Not affiliated with Spot'])
   expect(screen.getByRole('contentinfo').textContent).toMatch(
-    /No accounts, no cookies, no tracking\./,
+    /Wrapped® is a registered trademark of Spotify AB\.$/,
   )
 })
+
+test.each(['00000000-0000-4000-8000-000000000000', ''])(
+  'the footer makes no tracking promise that counting could break (id %j)',
+  (id) => {
+    vi.stubEnv('VITE_UMAMI_WEBSITE_ID', id)
+    render(
+      <Layout page="faq">
+        <main />
+      </Layout>,
+    )
+    expect(screen.getByRole('contentinfo').textContent).not.toMatch(/tracking|analytics|count/i)
+  },
+)
 
 test('the current page is marked in the header and the footer, and nothing else is', () => {
   const current = () =>
@@ -212,5 +196,5 @@ test('on the home page Get your data is a pure fragment link, so it scrolls inst
     within(screen.getByRole('banner'))
       .getByRole('link', { name: 'Get your data' })
       .getAttribute('href'),
-  ).toBe('#how')
+  ).toBe('#export')
 })

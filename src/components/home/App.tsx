@@ -1,32 +1,62 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
-import { ExportGuide, worksWith } from '@/components/guides/ExportGuide'
 import { DocTitle } from '@/components/ui/DocTitle'
-import { Loop, PauseLoops } from '@/components/ui/Loop'
+import { analyticsOn } from '@/lib/analytics'
 import { vendors } from '@/lib/vendors'
 import { year } from '@/lib/year'
 
 import { DropZone } from './DropZone'
+import { ExportChapter } from './ExportChapter'
 import { HandleForm } from './HandleForm'
-import type { Hold } from './holds'
+import { HowItWorks } from './HowItWorks'
+import type { Hold, StageProps } from './holds'
+import { LeavesChapter } from './LeavesChapter'
 import { Showcase } from './Showcase'
+import { Stage } from './Stage'
+import { SampleLabels } from './SteadyWidthLabels'
+import { exportNames, handleNames } from './sources'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
-const base = import.meta.env.BASE_URL
-
-export default function App({ holds }: { holds: Hold[] }) {
+export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps }) {
   const {
     wraps,
     fileError,
     lookupError,
     sampleError,
+    sampleLoading,
     busy,
     lookingUp,
     addFiles,
     addHandle,
     addSample,
   } = useWraps(vendors, year)
+  const [sampleFrom, setSampleFrom] = useState<'hero' | 'showcase' | 'leaves'>()
+  const sample = (from: typeof sampleFrom, name: string) => {
+    // The buttons stay enabled while a sample loads, so a second tap must not count a second sample.
+    if (sampleLoading) return
+    setSampleFrom(from)
+    void addSample(name)
+  }
+  const sampleErrorAt = (from: typeof sampleFrom) => (sampleFrom === from ? sampleError : '')
+  // Shown as aria-busy, not disabled, so the tapped button keeps focus while the sample loads.
+  const opening = (from: typeof sampleFrom) => sampleLoading && sampleFrom === from
+  const sampleButton = (from: 'hero' | 'leaves', className: string) => (
+    <button
+      type="button"
+      className={className}
+      aria-busy={opening(from) || undefined}
+      onClick={() => sample(from, 'Netflix')}
+    >
+      <SampleLabels busy={opening(from)} />
+    </button>
+  )
+  const sampleAlert = (from: typeof sampleFrom) =>
+    sampleErrorAt(from) && (
+      <p role="alert" className="callout callout-error">
+        {sampleError}
+      </p>
+    )
   const results = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!wraps.length) return
@@ -37,46 +67,33 @@ export default function App({ holds }: { holds: Hold[] }) {
     return () => cancelAnimationFrame(id)
   }, [wraps])
   return (
-    <main>
+    <main className="home">
       <section className="hero">
-        <DocTitle
-          lines={[`Your ${year},`, 'wrapped.']}
-          slot={<Loop src={`${base}samples/hero.mp4`} poster={`${base}samples/hero.webp`} />}
-        />
+        <DocTitle lines={[`Your ${year},`, 'wrapped.']} />
         <p className="lede">
-          Drop an export or type a handle, and this tab makes your video and cards. Files are never
-          uploaded. <PauseLoops />
+          Turn your {exportNames} history into a short video and cards to share. A public{' '}
+          {handleNames} profile works too.
         </p>
-        <div className="hero-drop">
-          <DropZone busy={busy} onFiles={addFiles} />
-          {fileError && (
-            <p role="alert" className="callout callout-error">
-              {fileError}
-            </p>
-          )}
-          <div className="chips">
-            <span>Works with</span>{' '}
-            <ul>
-              {worksWith.map((s) => (
-                <li key={s.name}>
-                  {s.guide ? (
-                    <a href={`${base}${s.guide}`} aria-label={`${s.name} guide`}>
-                      {s.name}
-                    </a>
-                  ) : (
-                    s.name
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+        <div className="hero-sample">
+          {sampleButton('hero', 'button primary big')}
+          <p>No file, no sign-up.</p>
+          {sampleAlert('hero')}
         </div>
+        <Stage {...stage} />
         <div className="hero-actions">
           <HandleForm busy={lookingUp} lookupError={lookupError} onLookup={addHandle} />
           <p className="privacy">
-            A lookup sends only your handle and the year (for GitLab, also the account number GitLab
-            gives your handle), and only to the site you pick. For Hacker News, that's HN Search,
-            which Algolia runs.
+            <span>
+              <b>It all runs in this tab.</b> Your files never leave your browser. A lookup sends
+              your handle and the year to the site you pick, and for GitLab also your account
+              number. For Hacker News, that site is HN Search, which Algolia runs.{' '}
+              {analyticsOn() &&
+                'The page counter learns only that a lookup happened, never the handle. '}
+              <a href="#leaves">See what leaves this tab</a>.
+            </span>
+          </p>
+          <p className="file-hint">
+            Have a {exportNames} export? <a href="#export">Drop it in below</a>.
           </p>
         </div>
       </section>
@@ -85,45 +102,25 @@ export default function App({ holds }: { holds: Hold[] }) {
           <WrapSection key={`${w.sample ? 'sample ' : ''}${w.name}`} wrap={w} year={year} />
         ))}
       </div>
-      <Showcase holds={holds} onSample={(name) => void addSample(name)} error={sampleError} />
-      <ExportGuide vendors={vendors} />
-      <Features />
+      <Showcase
+        holds={holds}
+        onSample={(name) => sample('showcase', name)}
+        error={sampleErrorAt('showcase')}
+        busy={opening('showcase')}
+      />
+      <HowItWorks holds={holds} />
+      <ExportChapter>
+        <DropZone busy={busy} onFiles={addFiles} />
+        {fileError && (
+          <p role="alert" className="callout callout-error">
+            {fileError}
+          </p>
+        )}
+      </ExportChapter>
+      <LeavesChapter>
+        {sampleButton('leaves', 'button big')}
+        {sampleAlert('leaves')}
+      </LeavesChapter>
     </main>
-  )
-}
-
-function Features() {
-  return (
-    <section className="features">
-      <h2 className="visually-hidden">What you get</h2>
-      <p className="statement">
-        Your files open in this tab and stay there. You get an{' '}
-        <span className="nowrap">
-          MP4
-          <span aria-hidden="true" className="slot slot-frame">
-            <img src={`${base}samples/hero.webp`} alt="" width={480} height={270} />
-          </span>
-        </span>{' '}
-        and every card as a{' '}
-        <span className="nowrap">
-          PNG
-          <span aria-hidden="true" className="slot slot-card">
-            <img
-              src={`${base}samples/netflix/end.webp`}
-              alt=""
-              width={432}
-              height={768}
-              loading="lazy"
-            />
-          </span>
-          .
-        </span>{' '}
-        The code is open.
-      </p>
-      <div className="features-more">
-        <p>Questions about files, handles or the video? The FAQ answers them.</p>
-        <a href={`${base}faq/`}>Read the FAQ</a>
-      </div>
-    </section>
   )
 }

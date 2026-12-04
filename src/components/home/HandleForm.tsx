@@ -2,14 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 
 import { handleSources, type Lookup } from '@/lib/vendors/handles'
 
-function SteadyWidthLabels({ busy }: { busy: boolean }) {
-  return (
-    <>
-      <span aria-hidden={busy || undefined}>Look up</span>
-      <span aria-hidden={!busy || undefined}>Looking…</span>
-    </>
-  )
-}
+import { SteadyWidthLabels } from './SteadyWidthLabels'
 
 export function HandleForm({
   busy,
@@ -44,7 +37,7 @@ export function HandleForm({
       }}
     >
       <fieldset>
-        <legend>Or use your handle on</legend>
+        <legend>Or try it with your handle</legend>
         <div className="handle-sources">
           {handleSources.map((s) => (
             <label key={s.name}>
@@ -89,7 +82,7 @@ export function HandleForm({
             className="button primary handle-button"
             aria-disabled={busy || undefined}
           >
-            <SteadyWidthLabels busy={busy} />
+            <SteadyWidthLabels busy={busy} idle="Look up" pending="Looking…" />
           </button>
         </div>
       </fieldset>

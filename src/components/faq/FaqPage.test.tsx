@@ -20,7 +20,7 @@ test('each handle answer points to the form by its label, not by where it sits',
   render(<FaqPage />)
   for (const { name } of handleSources)
     expect(answerTo(`How does the ${name} wrap work?`).textContent).toContain(
-      'under "Or use your handle on"',
+      'under "Or try it with your handle"',
     )
 })
 

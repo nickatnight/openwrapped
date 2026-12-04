@@ -9,11 +9,11 @@ export function Loop({ src, poster }: { src: string; poster: string }) {
   )
 }
 
-export function PauseLoops() {
+export function PauseLoops({ what = 'clip' }: { what?: 'clip' | 'wrap' }) {
   return (
     <button type="button" className="pause" data-pauses-loops>
-      <span>Pause the clip</span>
-      <span hidden>Play the clip</span>
+      <span>Pause the {what}</span>
+      <span hidden>Play the {what}</span>
     </button>
   )
 }

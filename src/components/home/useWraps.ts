@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 
+import { track } from '@/lib/analytics'
 import { errorMessage } from '@/lib/errorMessage'
-import type { Loaded } from '@/lib/ingest/load'
 import type { Lookup } from '@/lib/vendors/handles'
 import type { ProfileWrap, Slide, Vendor } from '@/types/domain'
 
@@ -16,7 +16,7 @@ export type Wrap = {
 export const unsupportedFile = "Didn't find a supported export in that file."
 
 export function useWraps(vendors: Vendor[], year: number) {
-  const [loaded, setLoaded] = useState<Loaded[]>([])
+  const [fileWraps, setFileWraps] = useState<Wrap[]>([])
   const [handleWraps, setHandleWraps] = useState(() => new Map<string, Wrap>())
   const [fileError, setFileError] = useState('')
   const [lookupError, setLookupError] = useState('')
@@ -24,6 +24,7 @@ export function useWraps(vendors: Vendor[], year: number) {
   const [lookingUp, setLookingUp] = useState(false)
   const [sample, setSample] = useState<Wrap>()
   const [sampleError, setSampleError] = useState('')
+  const [sampleLoading, setSampleLoading] = useState(false)
 
   async function addFiles(files: File[]) {
     setBusy(true)
@@ -37,9 +38,17 @@ export function useWraps(vendors: Vendor[], year: number) {
       const found = await reader.load(files, vendors)
       if (!found.length)
         setFileError(
-          `${unsupportedFile} Pick your service under Works with for its step-by-step guide.`,
+          `${unsupportedFile} Open your service's guide in this section to see which file to drop.`,
         )
-      setLoaded(found)
+      const made = found.map(({ vendor, files }): Wrap => {
+        try {
+          return { name: vendor.name, ...vendor.wrap(files, year) }
+        } catch (e) {
+          return { name: vendor.name, slides: [], error: errorMessage(e) }
+        }
+      })
+      setFileWraps(made)
+      if (made.some((w) => !w.error && w.slides.length)) track('drop')
     } catch (e) {
       setFileError(`Couldn't read that file: ${errorMessage(e)}`)
     } finally {
@@ -53,6 +62,7 @@ export function useWraps(vendors: Vendor[], year: number) {
     try {
       const slides = await lookup(year, fetch)
       setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides }))
+      if (slides.length) track('lookup')
     } catch (e) {
       setLookupError(errorMessage(e))
     }
@@ -61,26 +71,18 @@ export function useWraps(vendors: Vendor[], year: number) {
 
   async function addSample(name: string) {
     setSampleError('')
+    setSampleLoading(true)
     const samples = await import('@/lib/vendors/samples').catch(() => undefined)
+    setSampleLoading(false)
     const found = samples?.sampleNames.find((n) => n === name)
     if (!samples || !found) {
       setSampleError("The sample couldn't load. Reload the page to try again.")
       return
     }
     setSample({ name: found, slides: samples.sampleSlides(found), sample: true })
+    track('sample')
   }
 
-  const fileWraps = useMemo(
-    () =>
-      loaded.map(({ vendor, files }): Wrap => {
-        try {
-          return { name: vendor.name, ...vendor.wrap(files, year) }
-        } catch (e) {
-          return { name: vendor.name, slides: [], error: errorMessage(e) }
-        }
-      }),
-    [loaded, year],
-  )
   const wraps = useMemo(
     () => [...fileWraps, ...handleWraps.values(), ...(sample ? [sample] : [])],
     [fileWraps, handleWraps, sample],
@@ -91,6 +93,7 @@ export function useWraps(vendors: Vendor[], year: number) {
     fileError,
     lookupError,
     sampleError,
+    sampleLoading,
     busy,
     lookingUp,
     addFiles,

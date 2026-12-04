@@ -15,6 +15,7 @@ export const doordash: Vendor = {
   // Only the order file is read; the export's profile, payment and demographic files never leave the ZIP.
   filePattern: /consumer_order_details\.csv$/,
   guide: 'how-to/doordash/',
+  delivery: "Emailed when it's ready",
   wrap(files, year) {
     const rows = Object.values(files)
       .flatMap(csv)

@@ -1,14 +1,21 @@
 // @vitest-environment jsdom
 import { afterEach, assert, expect, test, vi } from 'vitest'
 
-import { count, optedOut, trySaveOptOut, validId } from './analytics'
+import { count, optedOut, track, trySaveOptOut, validId } from './analytics'
 
 const ID = '00000000-0000-4000-8000-000000000000'
 const trackers = () => document.querySelectorAll<HTMLScriptElement>('script[data-website-id]')
 const setDoNotTrack = (value: string | null) =>
   Object.defineProperty(navigator, 'doNotTrack', { value, configurable: true })
 
+const umami = () => {
+  const spy = vi.fn()
+  vi.stubGlobal('umami', { track: spy })
+  return spy
+}
+
 afterEach(() => {
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
   localStorage.clear()
   for (const s of trackers()) s.remove()
@@ -106,4 +113,38 @@ test('storage that throws reads as not opted out and reports the failed save', (
 test('a saved opt-out reports success', () => {
   expect(trySaveOptOut(true)).toBe(true)
   expect(trySaveOptOut(false)).toBe(true)
+})
+
+test('an event goes to the tracker by name alone, with no data', () => {
+  const sent = umami()
+  for (const name of ['sample', 'lookup', 'drop', 'save'] as const) track(name)
+  expect(sent.mock.calls).toEqual([['sample'], ['lookup'], ['drop'], ['save']])
+})
+
+test('with no tracker on the page, an event is dropped without an error', () => {
+  expect(() => track('save')).not.toThrow()
+})
+
+test('an opted-out visitor sends no event, even with the tracker already loaded', () => {
+  const sent = umami()
+  trySaveOptOut(true)
+  track('drop')
+  expect(sent).not.toHaveBeenCalled()
+})
+
+test('Do Not Track and Global Privacy Control send no event', () => {
+  const sent = umami()
+  setDoNotTrack('1')
+  track('lookup')
+  setDoNotTrack(null)
+  Object.defineProperty(navigator, 'globalPrivacyControl', { value: true, configurable: true })
+  try {
+    track('lookup')
+  } finally {
+    Object.defineProperty(navigator, 'globalPrivacyControl', {
+      value: undefined,
+      configurable: true,
+    })
+  }
+  expect(sent).not.toHaveBeenCalled()
 })

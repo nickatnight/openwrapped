@@ -16,7 +16,8 @@ export function HowToHackerNews() {
       <Section heading="What to type" shape="numbered">
         <ol>
           <li>
-            On the <a href={base}>home page</a>, pick Hacker News under "Or use your handle on".
+            On the <a href={base}>home page</a>, pick Hacker News under "Or try it with your
+            handle".
           </li>
           <li>Type your username with the same capitals as on your HN profile.</li>
           <li>Press Look up.</li>
