@@ -6,13 +6,14 @@ import { gzipSync } from 'node:zlib'
 
 import { describe, expect, inject, test } from 'vitest'
 
+import { cspFor } from '@/csp'
+import { staticImports } from '@/modulePreload'
+import { optOutIds } from '@/optOut'
+import { holds } from '@/ui/holds'
+import { vendors } from '@/vendors'
+import { handleSources } from '@/vendors/handles'
+
 import { TEST_UMAMI_ID } from './builtSite.setup'
-import { cspFor } from './csp'
-import { staticImports } from './modulePreload'
-import { optOutIds } from './optOut'
-import { holds } from './ui/holds'
-import { vendors } from './vendors'
-import { handleSources } from './vendors/handles'
 
 const site = inject('builtSite')
 const guides = [...vendors, ...handleSources].flatMap((s) =>

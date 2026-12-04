@@ -4,8 +4,8 @@ import { join } from 'node:path'
 
 import { expect, inject, test } from 'vitest'
 
-import { vendors } from './vendors'
-import { handleSources } from './vendors/handles'
+import { vendors } from '@/vendors'
+import { handleSources } from '@/vendors/handles'
 
 const publicPngs = Object.fromEntries(
   Object.entries(
