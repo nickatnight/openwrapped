@@ -103,14 +103,19 @@ pass. This file explains how the repo and its checks work.
   end frame, and a 480x270 H.264 clip with its WebP poster. `node scripts/samples.mjs`, with `pnpm dev --port 5450`
   running, remakes them all in headless Chrome with the site's own renderer and encoder. Rerun it after any change to
   the cards or the samples. The H.264 output differs byte for byte between runs, so check out unchanged clips again.
+- `scripts/samples.mjs` sets each guide clip's bitrate from a byte budget, `guideClipBytes`, because
+  `src/builtSite.test.ts` fails a clip of 100 kB or more. The budget counts the whole file as video, so if a clip goes
+  over, lower the budget, not the test.
 - `public/samples/hero.mp4` (with `hero.webp`, its poster) is the loop in the home headline: the Netflix sample from
   its intro to its first card's number, which it holds 1.5 s, 7.5 s in all. A built-site test keeps it under 300 kB
   and at 480x270. It stops there because the second card's label and question can't share the band whole. The same
-  script makes it: 480x270 at the guide clips' 140 kbps, cut from each 9:16 frame to the 16:9 band, 40% of the way
-  down, that the headline's slot shows. Being pictures and video, the samples download no font.
+  script makes it: 480x270 at its own 140 kbps (`heroBitrate`, not the guide clips' budget), cut from each 9:16 frame
+  to the 16:9 band, 40% of the way down, that the headline's slot shows. Being pictures and video, the samples
+  download no font.
 - `public/og.png`, the share image, is the headline over `hero.webp` among four sample cards. `node scripts/og.mjs`
   remakes it in headless Chrome from the files in `public/samples/` (no dev server), so rerun it after `samples.mjs`.
-  It quantizes to 256 colours with sharp to stay under the 150 kB `src/meta.test.ts` allows.
+  It quantizes to 256 colours with sharp to stay under the 150 kB `src/meta.test.ts` allows. Its sentence names every
+  source by hand, so a new source means editing it and rerunning the script.
 - The home showcase shows each service's first card and its end frame (GitHub and GitLab: their one card). The "What
   you get" statement's pictures reuse `hero.webp` and Netflix's `end.webp`, so they add no bytes.
 - Fonts are self-hosted, `font-display: swap`, latin only. Every page preloads Fredoka and DM Sans, because its text is

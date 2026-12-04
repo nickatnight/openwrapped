@@ -280,7 +280,7 @@ test("the privacy page says what a Hacker News lookup sends, that Algolia runs H
 test('the footer names Spotify and every source as not affiliated, and the Wrapped trademark', () => {
   page()
   expect(screen.getByRole('contentinfo').textContent).toContain(
-    'Not affiliated with Spotify, Netflix, Uber, DoorDash, GitHub, GitLab, or Hacker News. Wrapped® is a registered trademark of Spotify AB.',
+    'Not affiliated with Spotify, Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, or Hacker News. Wrapped® is a registered trademark of Spotify AB.',
   )
 })
 
@@ -292,7 +292,7 @@ test('who runs OpenWrapped names Spotify and every source as not affiliated, and
   }).nextElementSibling
   assert(section)
   expect(section.textContent).toMatch(
-    /not affiliated with Spotify, Netflix, Uber, DoorDash, GitHub, GitLab, or Hacker News\. Wrapped® is a registered trademark of Spotify AB\. Questions about/,
+    /not affiliated with Spotify, Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, or Hacker News\. Wrapped® is a registered trademark of Spotify AB\. Questions about/,
   )
 })
 

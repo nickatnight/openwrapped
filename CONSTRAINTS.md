@@ -70,8 +70,8 @@ Read this before writing code. Do not weaken it to make a change pass.
   `src/builtSite.test.ts` checks one fallback.
 - Page JS caps, gzip as measured in [CLAUDE.md](CLAUDE.md#measuring-sizes), checked by `src/builtSite.test.ts`:
   - index page: at most 91.1 kB, Astro's inline island loader included;
-  - FAQ, privacy and the four how-to guide pages (`/how-to/doordash/`, `/how-to/hacker-news/`, `/how-to/netflix/`,
-    `/how-to/uber/`): under 2 kB each, and no React.
+  - FAQ, privacy and the five how-to guide pages (`/how-to/doordash/`, `/how-to/eventbrite/`, `/how-to/hacker-news/`,
+    `/how-to/netflix/`, `/how-to/uber/`): under 2 kB each, and no React.
 
 ### Accessibility
 
@@ -83,8 +83,8 @@ Read this before writing code. Do not weaken it to make a change pass.
   - `src/ui/FaqPage.test.tsx`: the FAQ page with page counting on and off.
   - `src/ui/PrivacyPage.test.tsx`: the privacy page with counting on (box ticked and unticked) and off,
     rendered as shipped: the static page, then the opt-out script (`src/optOut.ts`) run on it.
-  - `src/ui/HowToDoorDash.test.tsx`, `src/ui/HowToHackerNews.test.tsx`, `src/ui/HowToNetflix.test.tsx`,
-    `src/ui/HowToUber.test.tsx`: each how-to guide inside `Layout`.
+  - `src/ui/HowToDoorDash.test.tsx`, `src/ui/HowToEventbrite.test.tsx`, `src/ui/HowToHackerNews.test.tsx`,
+    `src/ui/HowToNetflix.test.tsx`, `src/ui/HowToUber.test.tsx`: each how-to guide inside `Layout`.
 - On UI changes, check contrast in Chrome, by hand or script: every text pair AA in light and dark, on every page.
   In the same pass, check that no page scrolls sideways at 320, 340, 360, 375 and 390 px (WCAG 1.4.10 Reflow).
 
@@ -137,27 +137,27 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 ## Measured, not yet enforced
 
 Current numbers only; how they're measured is in [CLAUDE.md](CLAUDE.md#measuring-sizes), past values in git history.
-Last measured 2026-12-03: the index page JS, the VideoStudio chunk, the `github` / `gitlab` / `hackernews` chunks and
-the test count in job 040; the page JS row, the CSS and the home page media in job 036; the samples chunk and
-the other page media in job 035, the rest in job 026.
+Last measured 2026-12-03: the index page JS, the CSS, the `samples` and `load` chunks, the page media and the test
+count in job 037; the VideoStudio chunk and the `github` / `gitlab` / `hackernews` chunks in job 040; the page JS row
+in job 036, the rest in job 026.
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 86.658 kB chunks + 2.057 kB loader = 88.715 kB  | must not grow > 2 kB without a reason in the PR          |
+| Index page JS (with Umami ID)           | 87.331 kB chunks + 2.057 kB loader = 89.388 kB  | must not grow > 2 kB without a reason in the PR          |
 | Lazy `VideoStudio` chunk                | 68.325 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
 | Lazy `github` / `gitlab` / `hackernews` | 1.741 / 1.828 / 1.722 kB                        | —                                                        |
-| Lazy `load` + `browser` (fflate)        | 0.325 + 4.192 = 4.517 kB                        | —                                                        |
-| Lazy `samples` (See a sample wrap)      | 2.277 kB                                        | report in the PR when it changes                         |
+| Lazy `load` + `browser` (fflate)        | 0.349 + 4.192 = 4.541 kB                        | —                                                        |
+| Lazy `samples` (See a sample wrap)      | 2.605 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.8 / 1.2 / 0.8 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
-| CSS                                     | 7.149 kB                                        | report in the PR when it changes                         |
-| FAQ / privacy page media                | 200.1 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
+| CSS                                     | 7.155 kB                                        | report in the PR when it changes                         |
+| FAQ / privacy page media                | 214.8 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
 | How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.8–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
 | Home hero loop (in the headline)        | 120.3 kB MP4 + 9.4 kB poster                    | 300 kB cap, `src/builtSite.test.ts`                      |
 | Home page media (loop, Netflix's cards) | 159.4 kB                                        | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
-| Test count                              | 789                                             | must not fall                                            |
+| Test count                              | 850                                             | must not fall                                            |
 
 ## Not enforced (and why)
 

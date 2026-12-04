@@ -10,7 +10,15 @@ afterEach(() => {
 })
 
 test('there is a sample wrap for every service the page reads', () => {
-  expect(sampleNames).toEqual(['Netflix', 'Uber', 'DoorDash', 'GitHub', 'GitLab', 'Hacker News'])
+  expect(sampleNames).toEqual([
+    'Netflix',
+    'Uber',
+    'DoorDash',
+    'Eventbrite',
+    'GitHub',
+    'GitLab',
+    'Hacker News',
+  ])
 })
 
 test.each<[SampleName, string[]]>([
@@ -46,6 +54,18 @@ test.each<[SampleName, string[]]>([
       'Spent on food',
       'Top restaurants',
       'Most ordered',
+      'Busiest month',
+      'Busiest day',
+      'Longest streak',
+    ],
+  ],
+  [
+    'Eventbrite',
+    [
+      'Events',
+      'Spent on tickets',
+      'Top venues',
+      'Top organizers',
       'Busiest month',
       'Busiest day',
       'Longest streak',
@@ -99,6 +119,13 @@ test('the samples hold the numbers the shipped sample cards show', () => {
       { label: 'Taqueria Sol', count: 9 },
       { label: 'Golden Wok', count: 6 },
     ],
+  })
+  expect(sampleSlides('Eventbrite').find((s) => s.title === 'Events')).toMatchObject({
+    value: 24,
+    detail: '4 free',
+  })
+  expect(sampleSlides('Eventbrite').find((s) => s.title === 'Top organizers')).toMatchObject({
+    items: expect.arrayContaining([{ label: 'Salt & Co', count: 3 }]),
   })
   expect(sampleSlides('Hacker News').find((s) => s.title === 'Stories')).toMatchObject({
     value: 42,

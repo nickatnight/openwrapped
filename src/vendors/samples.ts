@@ -2,6 +2,7 @@ import Papa from 'papaparse'
 
 import { type Slide, year } from '../domain'
 import { doordash } from './doordash'
+import { eventbrite } from './eventbrite'
 import { githubSlides } from './github'
 import { gitlabSlides } from './gitlab'
 import { hackerNewsSlides } from './hackernews'
@@ -168,6 +169,44 @@ function doordashSample() {
   return doordash.wrap({ 'consumer_order_details.csv': Papa.unparse(rows) }, year).slides
 }
 
+function eventbriteSample() {
+  const random = seeded(7)
+  const venues = deal(random, [
+    ['The Lantern Room', 9],
+    ['Harbor Hall', 6],
+    ['Pier 9 Warehouse', 4],
+    ['Old Town Square', 3],
+    ['Riverside Stage', 2],
+  ])
+  const organizers = deal(random, [
+    ['Tidewater Live', 8],
+    ['Night Ferry Presents', 6],
+    ['City Lanterns', 5],
+    ['Salt &amp; Co', 3],
+    ['Open Air Society', 2],
+  ])
+  const shows = ['Night Ferry', 'Lumen', 'Paper Moons', 'Harbor Lights']
+  const kinds = ['Live', 'Late Show', 'Album Night', 'Supper Club']
+  const orders = times(random, venues.length, { lateNight: 0, busiestMonth: 8 }).flatMap(
+    (at, i) => {
+      const free = i % 6 === 0
+      const boughtAFriendsTicket = i % 8 === 3
+      const order = {
+        event_data: {
+          event_name: `${pick(random, shows)} ${pick(random, kinds)}`,
+          organizer: organizers[i],
+          venue: venues[i],
+          start_date: localStamp(at),
+          end_date: localStamp(at),
+        },
+        gross: free ? '0.00' : money(random, 12, 55),
+      }
+      return boughtAFriendsTicket ? [order, { ...order, gross: money(random, 12, 40) }] : [order]
+    },
+  )
+  return eventbrite.wrap({ 'Orders.json': JSON.stringify(orders) }, year).slides
+}
+
 function githubSample() {
   const random = seeded(4)
   const repos = deal(random, [
@@ -237,6 +276,7 @@ const samples = {
   Netflix: netflixSample,
   Uber: uberSample,
   DoorDash: doordashSample,
+  Eventbrite: eventbriteSample,
   GitHub: githubSample,
   GitLab: gitlabSample,
   'Hacker News': hackerNewsSample,

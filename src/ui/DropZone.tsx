@@ -50,13 +50,13 @@ export function DropZone({ busy, onFiles }: { busy: boolean; onFiles: (files: Fi
       >
         Choose files
       </button>
-      <span className="drop-hint">ZIP or CSV, several at once is fine</span>
+      <span className="drop-hint">ZIP, CSV or JSON, several at once is fine</span>
       <input
         ref={input}
         hidden
         type="file"
         multiple
-        accept=".zip,.csv"
+        accept=".zip,.csv,.json"
         aria-labelledby={title}
         onChange={(e) => pick(e.target.files)}
       />

@@ -7,11 +7,12 @@ const origin = process.env.ORIGIN ?? 'http://127.0.0.1:5450'
 const chrome =
   process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
-const guided = ['Netflix', 'Uber', 'DoorDash', 'Hacker News']
+const guided = ['Netflix', 'Uber', 'DoorDash', 'Eventbrite', 'Hacker News']
 const wanted = {
   Netflix: ['Hours watched', 'Top shows', 'Late-night sessions', 'Favorite device'],
   Uber: ['Rides taken', 'Miles traveled', 'Top cities', 'Late-night rides'],
   DoorDash: ['Orders placed', 'Spent on food', 'Top restaurants', 'Most ordered'],
+  Eventbrite: ['Events', 'Spent on tickets', 'Top venues', 'Busiest month'],
   'Hacker News': ['Stories', 'Points on your top story', 'Busiest month', 'Late-night posts'],
   GitHub: ['Commits'],
   GitLab: ['Commits pushed'],
@@ -32,7 +33,9 @@ async function renderInPage({ wanted, guided, hero }) {
   const story = { width: 1080, height: 1920 }
   // Twice the widest the site shows a card, in CSS pixels.
   const cardFile = { width: 432, height: 768 }
-  const guideClip = { width: 480, height: 270, bitrate: 140_000 }
+  const guideClip = { width: 480, height: 270 }
+  const guideClipBytes = 99_000
+  const heroBitrate = 140_000
   const base64 = async (blob) => {
     const bytes = new Uint8Array(await blob.arrayBuffer())
     let s = ''
@@ -108,12 +111,14 @@ async function renderInPage({ wanted, guided, hero }) {
     files[`${dir}/end.webp`] = await card(tall, times.at(-1).t)
 
     const from = times[1].t - 1
+    const to = times[2].t
     const small = await clip({
       ...guideClip,
       draw: createRenderer(scenes, { w: guideClip.width, h: guideClip.height }),
       from,
-      to: times[2].t,
+      to,
       posterAt: from,
+      bitrate: Math.round((guideClipBytes * 8) / (to - from)),
     })
     files[`${dir}/clip.webp`] = small.poster
     files[`${dir}/clip.mp4`] = small.video
@@ -126,6 +131,7 @@ async function renderInPage({ wanted, guided, hero }) {
       from: times[0].t - 1,
       to: held + 1.5,
       posterAt: held,
+      bitrate: heroBitrate,
     })
     files['hero.webp'] = big.poster
     files['hero.mp4'] = big.video

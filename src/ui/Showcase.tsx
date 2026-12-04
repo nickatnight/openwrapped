@@ -40,7 +40,7 @@ export function Showcase({
         </fieldset>
         {hold && (
           <div className="hold">
-            <ol aria-label={`The slides of a ${hold.name} wrap`}>
+            <ol aria-label={`The slides of a sample ${hold.name} wrap`}>
               {hold.slides.map((title) => (
                 <li key={title}>{title}</li>
               ))}
@@ -62,9 +62,9 @@ export function Showcase({
         )}
         <div className="holds-play">
           <p>
-            Your wrap gets a Busiest day slide if you watched, rode, ordered, committed, pushed or
-            posted at least three times in one day. It gets a Longest streak slide if you did it on
-            three days in a row. Want to see a wrap first? You don't need a file.
+            Your wrap gets a Busiest day slide if you watched, rode, ordered, attended, committed,
+            pushed or posted at least three times in one day. It gets a Longest streak slide if you
+            did it on three days in a row. Want to see a wrap first? You don't need a file.
           </p>
           <button type="submit" className="button primary">
             See a sample wrap

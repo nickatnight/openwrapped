@@ -15,6 +15,7 @@ import { netflix } from '../vendors/netflix'
 import { uber } from '../vendors/uber'
 import { FaqPage } from './FaqPage'
 import { HowToDoorDash } from './HowToDoorDash'
+import { HowToEventbrite } from './HowToEventbrite'
 import { HowToHackerNews } from './HowToHackerNews'
 import { HowToNetflix } from './HowToNetflix'
 import { HowToUber } from './HowToUber'
@@ -36,6 +37,7 @@ afterEach(() => {
 
 test.each<[string, () => ReactNode]>([
   ['the DoorDash guide', () => <HowToDoorDash />],
+  ['the Eventbrite guide', () => <HowToEventbrite />],
   ['the Hacker News guide', () => <HowToHackerNews />],
   ['the Netflix guide', () => <HowToNetflix />],
   ['the Uber guide', () => <HowToUber />],
@@ -58,6 +60,7 @@ test.each<[string, () => ReactNode]>([
 
 test.each<[string, () => ReactNode, string]>([
   ['the DoorDash guide', () => <HowToDoorDash />, 'doordash'],
+  ['the Eventbrite guide', () => <HowToEventbrite />, 'eventbrite'],
   ['the Hacker News guide', () => <HowToHackerNews />, 'hacker-news'],
   ['the Netflix guide', () => <HowToNetflix />, 'netflix'],
   ['the Uber guide', () => <HowToUber />, 'uber'],
@@ -98,6 +101,11 @@ test.each<[string, () => ReactNode, string[]]>([
     'the DoorDash guide',
     () => <HowToDoorDash />,
     ['Orders placed', 'Spent on food', 'Top restaurants', 'Most ordered'],
+  ],
+  [
+    'the Eventbrite guide',
+    () => <HowToEventbrite />,
+    ['Events', 'Spent on tickets', 'Top venues', 'Busiest month'],
   ],
   [
     'the Hacker News guide',
