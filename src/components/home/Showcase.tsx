@@ -14,8 +14,8 @@ export function Showcase({
   const [picked, setPicked] = useState(holds[0]?.name)
   const hold = holds.find((h) => h.name === picked)
   return (
-    <section className="holds">
-      <h2>What your wrap holds</h2>
+    <section className="chapter pink holds">
+      <h2>What's in a wrap</h2>
       <form
         onSubmit={(e) => {
           e.preventDefault()

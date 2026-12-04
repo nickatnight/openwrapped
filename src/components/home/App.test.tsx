@@ -312,7 +312,7 @@ test("the drop zone's Choose files button opens the file picker", () => {
   ])
 })
 
-test('the header link leads to export steps for every supported service', () => {
+test('the header link leads to the drop zone, with a guide for every export service', () => {
   render(
     <Layout page="home">
       <App holds={holds()} stage={stage()} />
@@ -320,61 +320,44 @@ test('the header link leads to export steps for every supported service', () => 
   )
   const href = screen.getByRole('link', { name: /get your data/i }).getAttribute('href')
   assert(href)
-  const guide = document.querySelector<HTMLElement>(href)
-  assert(guide)
-  const steps = within(guide).getAllByRole('list')
-  expect(steps).toHaveLength(1)
-  expect(steps[0]?.children).toHaveLength(3)
-  const firstStep = steps[0]?.children[0] as HTMLElement
-  expect(within(firstStep).getAllByRole('link')).toHaveLength(guides.length)
-  for (const [name, path] of guides)
-    expect(within(firstStep).getByRole('link', { name }).getAttribute('href')).toBe(
-      `${import.meta.env.BASE_URL}${path}`,
-    )
-  const noExport = within(firstStep).getByText(/need an export/)
-  expect(noExport.textContent).toBe(
-    "GitHub, GitLab, and Hacker News don't need an export. Type your handle at the top of the page.",
-  )
-  for (const { name } of handleSources) expect(noExport.textContent).toContain(name)
-  expect(guide.textContent).toMatch(/lets you download the file when it's ready/)
-  expect(guide.textContent).not.toMatch(/email/i)
+  const target = document.querySelector<HTMLElement>(href)
+  assert(target)
+  expect(target.contains(getDropZone())).toBe(true)
+  for (const { name, guide } of vendors)
+    expect(
+      within(target)
+        .getAllByRole('link')
+        .some(
+          (a) =>
+            a.textContent?.includes(name) &&
+            a.getAttribute('href') === `${import.meta.env.BASE_URL}${guide}`,
+        ),
+      name,
+    ).toBe(true)
 })
 
-test('the stages bar says the export takes days, then dropping and the wrap take seconds', () => {
+test('How it works names its three steps, then shows two last cards, each named by what it says', () => {
   render(<App holds={holds()} stage={stage()} />)
-  const section = screen.getByRole('heading', {
-    level: 2,
-    name: 'Days, then seconds',
-  }).parentElement
+  const section = screen.getByRole('heading', { level: 2, name: 'How it works' }).closest('section')
   assert(section)
-  const stages = [...within(section).getByRole('list').children]
-  expect(stages.map((li) => li.firstElementChild?.textContent)).toEqual([
-    'Days',
-    'Seconds',
-    'Seconds',
+  const steps = within(section).getAllByRole('listitem')
+  expect(steps.map((li) => within(li).getByRole('heading', { level: 3 }).textContent)).toEqual([
+    'Pick where your year lives',
+    'Watch it play',
+    'Save it and share it',
   ])
-  expect(stages.map((li) => li.textContent?.match(/(First|Then),? \w+/)?.[0])).toEqual([
-    'First, request',
-    'Then drop',
-    'Then watch',
+  expect(steps[0]?.textContent).toContain(
+    'A sample, a GitHub, GitLab, or Hacker News handle, or a data export from Netflix, Uber, DoorDash, or Eventbrite.',
+  )
+  expect(steps[2]?.textContent).toMatch(/MP4.*PNG/)
+  expect(
+    within(section)
+      .getAllByRole('img')
+      .map((img) => img.getAttribute('alt')),
+  ).toEqual([
+    expect.stringMatching(/^The last card of a sample Uber wrap: /),
+    expect.stringMatching(/^The last card of a sample Hacker News wrap: /),
   ])
-})
-
-test('what you get is one statement, one claim a sentence, with its pictures hidden from screen readers and kept with their nouns', () => {
-  render(<App holds={holds()} stage={stage()} />)
-  const section = screen.getByRole('heading', { level: 2, name: 'What you get' }).parentElement
-  assert(section)
-  const [statement] = section.getElementsByTagName('p')
-  expect(statement?.textContent).toBe(
-    'Your files open in this tab and stay there. You get an MP4 and every card as a PNG. The code is open.',
-  )
-  const pictures = [...(statement?.getElementsByTagName('img') ?? [])]
-  expect(pictures.map((img) => img.closest('[aria-hidden="true"]') !== null)).toEqual([true, true])
-  // Each picture breaks with its noun (and the PNG with its full stop), never onto a line of its own.
-  expect(pictures.map((img) => img.closest('.nowrap')?.textContent)).toEqual(['MP4', 'PNG.'])
-  expect(within(section).getByRole('link', { name: 'Read the FAQ' }).getAttribute('href')).toBe(
-    `${import.meta.env.BASE_URL}faq/`,
-  )
 })
 
 test('the drop zone stays ready while the drag moves over its own text', () => {

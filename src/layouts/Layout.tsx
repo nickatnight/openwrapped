@@ -31,8 +31,8 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
           </a>
         )}
         <nav aria-label="Site">
-          {/* Same reason: on the home page a path (./#how) reloads it when the URL has a query or index.html. */}
-          <a href={page === 'home' ? '#how' : `${base}#how`}>Get your data</a>
+          {/* Same reason: on the home page a path (./#export) reloads it when the URL has a query or index.html. */}
+          <a href={page === 'home' ? '#export' : `${base}#export`}>Get your data</a>
           {link('faq', 'FAQ')}
           {link('privacy', 'Privacy')}
         </nav>

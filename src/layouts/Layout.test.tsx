@@ -27,7 +27,7 @@ test('the header links home, to the export steps, the FAQ, the privacy page and 
   )
   expect(hrefs(screen.getByRole('banner'))).toEqual({
     OpenWrapped: base,
-    'Get your data': `${base}#how`,
+    'Get your data': `${base}#export`,
     FAQ: `${base}faq/`,
     Privacy: `${base}privacy/`,
     'Fork me on GitHub': 'https://github.com/nickatnight/openwrapped',
@@ -212,5 +212,5 @@ test('on the home page Get your data is a pure fragment link, so it scrolls inst
     within(screen.getByRole('banner'))
       .getByRole('link', { name: 'Get your data' })
       .getAttribute('href'),
-  ).toBe('#how')
+  ).toBe('#export')
 })

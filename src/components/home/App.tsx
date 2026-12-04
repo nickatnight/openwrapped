@@ -1,23 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { ExportGuide, worksWith } from '@/components/guides/ExportGuide'
+import { worksWith } from '@/components/guides/ExportGuide'
 import { DocTitle } from '@/components/ui/DocTitle'
 import { vendors } from '@/lib/vendors'
-import { handleSources } from '@/lib/vendors/handles'
 import { year } from '@/lib/year'
 
 import { DropZone } from './DropZone'
 import { HandleForm } from './HandleForm'
+import { HowItWorks } from './HowItWorks'
 import type { Hold, StageProps } from './holds'
 import { Showcase } from './Showcase'
 import { Stage } from './Stage'
+import { exportNames, handleNames } from './sources'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
 
 const base = import.meta.env.BASE_URL
-const or = new Intl.ListFormat('en', { type: 'disjunction' })
-const exports = or.format(vendors.map((v) => v.name))
-const handles = or.format(handleSources.map((s) => s.name))
 
 export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps }) {
   const {
@@ -51,8 +49,8 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
       <section className="hero">
         <DocTitle lines={[`Your ${year},`, 'wrapped.']} />
         <p className="lede">
-          Turn your {exports} history, or a public {handles} profile, into a short video and cards
-          to share.
+          Turn your {exportNames} history, or a public {handleNames} profile, into a short video and
+          cards to share.
         </p>
         <div className="hero-sample">
           <button
@@ -80,7 +78,7 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
             </span>
           </p>
           <p className="file-hint">
-            Have a {exports} export? <a href="#export">Drop it in below</a>.
+            Have a {exportNames} export? <a href="#export">Drop it in below</a>.
           </p>
         </div>
       </section>
@@ -94,7 +92,7 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
         onSample={(name) => sample('showcase', name)}
         error={sampleFrom === 'showcase' ? sampleError : ''}
       />
-      <ExportGuide vendors={vendors} />
+      <HowItWorks holds={holds} />
       <section id="export" className="export">
         <h2>Have a data export?</h2>
         <DropZone busy={busy} onFiles={addFiles} />
@@ -120,43 +118,6 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
           </ul>
         </div>
       </section>
-      <Features />
     </main>
-  )
-}
-
-function Features() {
-  return (
-    <section className="features">
-      <h2 className="visually-hidden">What you get</h2>
-      <p className="statement">
-        Your files open in this tab and stay there. You get an{' '}
-        <span className="nowrap">
-          MP4
-          <span aria-hidden="true" className="slot slot-frame">
-            <img src={`${base}samples/hero.webp`} alt="" width={480} height={270} />
-          </span>
-        </span>{' '}
-        and every card as a{' '}
-        <span className="nowrap">
-          PNG
-          <span aria-hidden="true" className="slot slot-card">
-            <img
-              src={`${base}samples/netflix/end.webp`}
-              alt=""
-              width={432}
-              height={768}
-              loading="lazy"
-            />
-          </span>
-          .
-        </span>{' '}
-        The code is open.
-      </p>
-      <div className="features-more">
-        <p>Questions about files, handles or the video? The FAQ answers them.</p>
-        <a href={`${base}faq/`}>Read the FAQ</a>
-      </div>
-    </section>
   )
 }

@@ -743,7 +743,7 @@ main.home {
 .wrap {
   padding-block: var(--s4) var(--s5);
 }
-:is(.wrap, .how, .holds) h2 {
+.wrap h2 {
   font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
 }
 .wrap h2 {
@@ -799,11 +799,152 @@ main.home {
   }
 }
 
+/* Each home section below the hero is one flat field of a card colour. */
+.chapter {
+  --focus: var(--ink);
+  padding-block: clamp(5.5rem, 10vw, 9.5rem);
+}
+.chapter h2 {
+  margin: 0;
+  font-size: clamp(2.1rem, 1.2rem + 3.6vw, 3.9rem);
+  letter-spacing: -0.03em;
+}
+.pink {
+  background: var(--c1);
+}
+.butter {
+  background: var(--butter);
+}
+.mint {
+  background: var(--c4);
+}
+/* Cards in an ink frame, as they look on a phone. */
+.hold img,
+.pair img {
+  border: 8px solid var(--ink);
+  border-radius: 30px;
+  background: var(--ink);
+}
+.pink .holds-pick label {
+  background: var(--bg);
+}
+
+.how-it-works {
+  display: grid;
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: center;
+}
+.steps {
+  display: grid;
+  gap: 2.25rem;
+  margin: 3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* A disc in a card colour, with a mark for the step drawn on it. */
+.steps li {
+  --disc: 4rem;
+  display: grid;
+  grid-template-columns: var(--disc) minmax(0, 1fr);
+  grid-template-areas: 'badge title' 'badge text';
+  align-content: start;
+  column-gap: 1.25rem;
+}
+.steps li::before,
+.steps li::after {
+  content: '';
+  grid-area: badge;
+  align-self: start;
+  justify-self: center;
+}
+.steps li::before {
+  width: var(--disc);
+  height: var(--disc);
+  border-radius: 50%;
+  background: var(--c1);
+}
+.steps li::after {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: calc(var(--disc) / 2 - 0.6875rem);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.steps li:nth-child(2)::before {
+  background: var(--c2);
+}
+.steps li:nth-child(2)::after {
+  width: 1.25rem;
+  margin-left: 0.375rem;
+  border-radius: 0;
+  background: var(--c2-ink);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.steps li:nth-child(3)::before {
+  background: var(--ink);
+}
+.steps li:nth-child(3)::after {
+  border-radius: 0;
+  background: var(--butter);
+  clip-path: polygon(30% 0, 70% 0, 70% 45%, 100% 45%, 50% 100%, 0 45%, 30% 45%);
+}
+.steps h3 {
+  grid-area: title;
+  margin: 0;
+  font-size: clamp(1.35rem, 1rem + 1vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+.steps p {
+  grid-area: text;
+  max-width: 30em;
+  margin: 0.375rem 0 0;
+}
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.pair figure {
+  margin: 0;
+}
+.pair figure:nth-child(2) {
+  margin-top: 4.5rem;
+}
+.pair img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pair figcaption {
+  margin-top: 0.875rem;
+  font-weight: 600;
+}
+@media (min-width: 768px) {
+  .how-it-works {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 599px) {
+  .steps li {
+    --disc: 3rem;
+    column-gap: 0.875rem;
+  }
+  .pair figure:nth-child(2) {
+    margin-top: 2.5rem;
+  }
+  .hold img,
+  .pair img {
+    border-width: 6px;
+    border-radius: 24px;
+  }
+}
+
 .holds {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s4) var(--s5);
-  padding-block: var(--s6) 0;
 }
 .holds h2 {
   margin: 0;
@@ -868,7 +1009,6 @@ main.home {
   flex: 0 1 240px;
   min-width: 0;
   height: auto;
-  border-radius: var(--radius-m);
 }
 .hold img + img {
   margin-top: var(--s5);
@@ -900,9 +1040,6 @@ main.home {
   }
 }
 
-.features {
-  padding-block: var(--s6) 0;
-}
 .statement {
   max-width: 34em;
   margin: 0;
@@ -910,48 +1047,6 @@ main.home {
   font-weight: 500;
   line-height: 1.18;
   letter-spacing: -0.01em;
-}
-.slot {
-  display: inline-block;
-  margin-left: 0.25em;
-  overflow: hidden;
-  border-radius: 0.18em;
-  background: var(--surface);
-}
-.slot img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-/* A frame of the clip, 16:9, and a card, 9:16; both hang below the baseline like a tall letter. */
-.slot-frame {
-  width: 2.6em;
-  aspect-ratio: 16 / 9;
-  vertical-align: -0.35em;
-}
-.slot-card {
-  width: 1.15em;
-  aspect-ratio: 9 / 16;
-  vertical-align: -0.7em;
-}
-.statement .nowrap {
-  white-space: nowrap;
-}
-.features-more {
-  display: grid;
-  justify-items: start;
-  gap: var(--s1);
-  margin-top: var(--s6);
-}
-.features-more p {
-  max-width: 44ch;
-  margin: 0;
-}
-.features .features-more a {
-  font-weight: 700;
-  text-decoration: underline 2px currentColor;
-  text-underline-offset: 0.2em;
 }
 @media (max-width: 599px) {
   .statement {
@@ -973,67 +1068,6 @@ main.home {
 .callout-error {
   background: var(--error-bg);
   color: var(--error-ink);
-}
-
-.how {
-  padding-block: var(--s6) 0;
-}
-.how h2 {
-  margin: 0 0 var(--s2);
-}
-.how p {
-  margin: 0;
-}
-.how p a {
-  text-decoration: underline 2px;
-}
-.how p a:hover,
-.how p a:focus-visible {
-  text-decoration-thickness: 3px;
-}
-
-.stages {
-  display: grid;
-  gap: 3px;
-  margin: var(--s5) 0 0;
-  padding: 0;
-  overflow: hidden;
-  border-radius: var(--radius-s);
-  list-style: none;
-}
-.stages li {
-  --focus: var(--ink);
-  display: grid;
-  align-content: start;
-  gap: var(--s1);
-  padding: var(--s3);
-  background: var(--stage);
-  color: var(--ink);
-}
-.stages li:nth-child(1) {
-  --stage: var(--c1);
-}
-.stages li:nth-child(2) {
-  --stage: var(--c4);
-}
-.stages li:nth-child(3) {
-  --stage: var(--butter);
-}
-.stage-time {
-  font-family: var(--font-display);
-  font-size: var(--text-title);
-  font-weight: 700;
-  line-height: 1.1;
-}
-.stages li > div {
-  display: grid;
-  gap: var(--s1);
-  max-width: 34ch;
-}
-@media (min-width: 768px) {
-  .stages {
-    grid-template-columns: minmax(0, 3fr) minmax(9rem, 1fr) minmax(9rem, 1fr);
-  }
 }
 
 .doc {
@@ -1916,30 +1950,13 @@ a.wordmark:active {
     animation: rise 500ms var(--ease-out) 350ms backwards;
   }
   @supports (animation-timeline: view()) {
-    :is(.holds, .how) > :is(h2, .lede),
-    .holds-pick,
-    .hold :is(ol, .hold-cards),
-    .holds-play {
+    .chapter > :is(h2, div, form) > :is(h2, h3, p, fieldset, ol, figure, .hold-cards),
+    .chapter > h2,
+    .steps li {
       animation: rise-from-dim linear both;
       animation-timeline: view();
       animation-range: entry 0% entry min(100%, 160px);
     }
-    .stages li {
-      animation: fill linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry min(100%, 200px);
-    }
-    .stages li:nth-child(2) {
-      animation-range: entry 10% entry min(100%, 240px);
-    }
-    .stages li:nth-child(3) {
-      animation-range: entry 20% entry min(100%, 280px);
-    }
-  }
-}
-@keyframes fill {
-  from {
-    clip-path: inset(0 100% 0 0);
   }
 }
 
@@ -1988,11 +2005,9 @@ a.wordmark:active {
 @media print {
   .qa > *,
   .qa > div > *,
-  :is(.holds, .how) > :is(h2, .lede),
-  .holds-pick,
-  .hold :is(ol, .hold-cards),
-  .holds-play,
-  .stages li {
+  .chapter > :is(h2, div, form) > :is(h2, h3, p, fieldset, ol, figure, .hold-cards),
+  .chapter > h2,
+  .steps li {
     animation: none;
   }
 }
