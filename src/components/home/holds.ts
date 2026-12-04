@@ -30,6 +30,6 @@ export function stage(): StageProps {
   const titles = [...new Set(sampleSlides(name).map((s) => s.title))].slice(0, 4)
   return {
     cards: [...titles.map((t) => sample(name, `${slug(t)}.webp`)), sample(name, 'end.webp')],
-    label: `A sample ${name} wrap, playing its cards: ${titles.map((t) => cardText(name, t)).join('; ')}; and its last card, ${name} ${year}.`,
+    label: `A sample ${name} wrap, with these cards: ${titles.map((t) => cardText(name, t)).join('; ')}; and an end card, ${name} ${year}.`,
   }
 }

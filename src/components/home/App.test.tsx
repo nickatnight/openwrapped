@@ -332,9 +332,9 @@ test('the hero reads headline, See a sample wrap, the handle form and the privac
 
 test('the playing wrap beside the headline is one picture to screen readers, naming every card it shows', () => {
   render(<App holds={holds()} stage={stage()} />)
-  const wrap = screen.getByRole('img', { name: /^A sample Netflix wrap, playing its cards:/ })
+  const wrap = screen.getByRole('img', { name: /^A sample Netflix wrap, with these cards:/ })
   expect(wrap.getAttribute('aria-label')).toBe(
-    'A sample Netflix wrap, playing its cards: Hours watched, 188; Top shows, Harbor Lights; Late-night sessions, 23; Favorite device, Smart TV; and its last card, Netflix 2026.',
+    'A sample Netflix wrap, with these cards: Hours watched, 188; Top shows, Harbor Lights; Late-night sessions, 23; Favorite device, Smart TV; and an end card, Netflix 2026.',
   )
   const cards = [...wrap.querySelectorAll('img')]
   expect(cards.map((img) => img.getAttribute('src'))).toEqual([
