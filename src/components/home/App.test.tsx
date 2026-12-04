@@ -4,6 +4,7 @@ import axe from 'axe-core'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
+import { answer, leaves } from '@/components/privacy/leaves'
 import { PrivacyPage } from '@/components/privacy/PrivacyPage'
 import { Layout } from '@/layouts/Layout'
 import { vendors } from '@/lib/vendors'
@@ -255,26 +256,29 @@ test.each([
         .getAllByRole('columnheader')
         .map((th) => th.textContent),
     ).toEqual(['When you', 'What leaves your browser', 'Where it goes'])
+    const rows = leaves(id !== '')
     const home = within(table)
       .getAllByRole('row')
       .slice(1)
-      .map((tr) => [...tr.children].map((cell) => cell.textContent))
+      .map((tr) => [...tr.children].map((cell) => cell.textContent ?? ''))
+    expect(home.map(([action]) => action)).toEqual(rows.map((r) => r.action))
+    for (const [i, [, what = '', where = '']] of home.entries()) {
+      const row = rows[i]
+      assert(row)
+      expect(what).toContain(row.what.replace(/\.$/, ''))
+      if (row.more) expect(what).toContain(row.more)
+      if (row.to) expect(where.toLowerCase()).toBe(row.to.toLowerCase())
+      else expect(where).toBe('Nowhere')
+    }
     cleanup()
     render(<PrivacyPage />)
     const picker = screen.getByRole('group', { name: 'Pick what you do on the site' })
-    const privacy = [...picker.querySelectorAll('label')].map((label) => [
-      label.querySelector('.action')?.textContent,
-      label.querySelector('.answer')?.textContent,
-    ])
-    expect(home.map(([action]) => action)).toEqual(privacy.map(([action]) => action))
-    expect(
-      home.map(([, what = '', to = '']) => {
-        if (to === 'Nowhere') return what
-        const [, first = '', more = ''] = what.match(/^(.*?)\.(?: (.*))?$/) ?? []
-        return [`${first}, to ${to.replace(/^The /, 'the ')}.`, more].filter(Boolean).join(' ')
-      }),
-    ).toEqual(privacy.map(([, said]) => said))
-    expect(home.some(([, , to]) => to === 'Nowhere')).toBe(true)
+    expect([...picker.querySelectorAll('.action')].map((a) => a.textContent)).toEqual(
+      rows.map((r) => r.action),
+    )
+    expect([...picker.querySelectorAll('.answer')].map((a) => a.textContent)).toEqual(
+      rows.map(answer),
+    )
   },
 )
 
