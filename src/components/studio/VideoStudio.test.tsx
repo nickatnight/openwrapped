@@ -3,17 +3,17 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import axe from 'axe-core'
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
+import { playAudio } from '@/lib/video/audio'
+import { exportMp4 } from '@/lib/video/encode'
+import { composeSoundtrack, sampleRate } from '@/lib/video/music'
+import type { BeatReply, BeatRequest } from '@/lib/video/soundtrack.worker'
+import { buildScenes, totalDuration } from '@/lib/video/timeline'
 import type { Slide } from '@/types/domain'
 
-import { playAudio } from './audio'
-import { exportMp4 } from './encode'
-import { composeSoundtrack, sampleRate } from './music'
-import type { BeatReply, BeatRequest } from './soundtrack.worker'
-import { buildScenes, totalDuration } from './timeline'
 import { downloadName, VideoStudio } from './VideoStudio'
 
-vi.mock('./encode', () => ({ exportMp4: vi.fn() }))
-vi.mock('./audio', () => ({ playAudio: vi.fn() }))
+vi.mock('@/lib/video/encode', () => ({ exportMp4: vi.fn() }))
+vi.mock('@/lib/video/audio', () => ({ playAudio: vi.fn() }))
 
 test('a download is named for the vendor and year', () => {
   expect(downloadName('Netflix', 2026)).toBe('netflix-2026-wrapped')

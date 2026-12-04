@@ -1,11 +1,31 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!public/umami.js", "!pnpm-lock.yaml"] },
-  "formatter": { "indentStyle": "space", "lineWidth": 100 },
-  "javascript": { "formatter": { "semicolons": "asNeeded", "quoteStyle": "single" } },
-  "css": { "formatter": { "quoteStyle": "single" } },
-  "html": { "experimentalFullSupportEnabled": true },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": ["**", "!public/umami.js", "!pnpm-lock.yaml"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "semicolons": "asNeeded",
+      "quoteStyle": "single"
+    }
+  },
+  "css": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "html": {
+    "experimentalFullSupportEnabled": true
+  },
   "linter": {
     "rules": {
       "preset": "recommended",
@@ -18,14 +38,23 @@
       "correctness": {
         "noUnusedFunctionParameters": {
           "level": "error",
-          "options": { "ignoreRestSiblings": false }
+          "options": {
+            "ignoreRestSiblings": false
+          }
         },
         "noUnusedImports": "error",
-        "noUnusedVariables": { "level": "error", "options": { "ignoreRestSiblings": false } },
+        "noUnusedVariables": {
+          "level": "error",
+          "options": {
+            "ignoreRestSiblings": false
+          }
+        },
         "useExhaustiveDependencies": "error",
         "useHookAtTopLevel": "error"
       },
-      "nursery": { "noTripleSlashReference": "error" },
+      "nursery": {
+        "noTripleSlashReference": "error"
+      },
       "style": {
         "noCommonJs": "error",
         "noNamespace": "error",
@@ -95,7 +124,7 @@
                     "message": "Only src/ui may depend on the UI."
                   },
                   {
-                    "group": ["**/video", "**/video/**"],
+                    "group": ["**/video", "**/video/**", "**/studio", "**/studio/**"],
                     "message": "Domain, ingest and vendors must not depend on the video engine."
                   },
                   {
@@ -127,7 +156,7 @@
                     "message": "Only src/ui may depend on the UI."
                   },
                   {
-                    "group": ["**/video", "**/video/**"],
+                    "group": ["**/video", "**/video/**", "**/studio", "**/studio/**"],
                     "message": "Domain, ingest and vendors must not depend on the video engine."
                   }
                 ]
@@ -138,7 +167,7 @@
       }
     },
     {
-      "includes": ["src/video/**"],
+      "includes": ["src/lib/video/**"],
       "linter": {
         "rules": {
           "style": {
@@ -146,7 +175,46 @@
               "level": "error",
               "options": {
                 "patterns": [
-                  { "group": ["**/ui", "**/ui/**"], "message": "Only src/ui may depend on the UI." }
+                  {
+                    "group": ["react", "react/**", "react-dom", "react-dom/**"],
+                    "message": "The video engine stays framework-free; its React side is src/components/studio."
+                  },
+                  {
+                    "group": ["**/ui", "**/ui/**", "**/components", "**/components/**"],
+                    "message": "The video engine must not depend on the UI."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/studio/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["**/ui", "**/ui/**"],
+                    "message": "Only src/ui may depend on the UI."
+                  },
+                  {
+                    "group": [
+                      "../*",
+                      "../*/**",
+                      "!../../**",
+                      "**/components",
+                      "**/components/**",
+                      "!**/components/studio",
+                      "!**/components/studio/**"
+                    ],
+                    "message": "The studio loads lazily on its own; it imports nothing from other components."
+                  }
                 ]
               }
             }
@@ -168,7 +236,7 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["**/video", "**/video/**"],
+                    "group": ["**/video", "**/video/**", "**/studio", "**/studio/**"],
                     "message": "Pages and layouts render at build time; the studio loads with import() from src/ui."
                   }
                 ]
@@ -216,7 +284,7 @@
                     "message": "Only src/ui may depend on the UI."
                   },
                   {
-                    "group": ["**/video", "**/video/**"],
+                    "group": ["**/video", "**/video/**", "**/studio", "**/studio/**"],
                     "message": "Domain, ingest and vendors must not depend on the video engine."
                   },
                   {
@@ -234,8 +302,12 @@
       "includes": ["**/*.css"],
       "linter": {
         "rules": {
-          "complexity": { "noImportantStyles": "off" },
-          "style": { "noDescendingSpecificity": "off" }
+          "complexity": {
+            "noImportantStyles": "off"
+          },
+          "style": {
+            "noDescendingSpecificity": "off"
+          }
         }
       }
     }

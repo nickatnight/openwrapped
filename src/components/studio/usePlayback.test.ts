@@ -2,10 +2,11 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import type { Render } from './render'
+import type { Render } from '@/lib/video/render'
+
 import { usePlayback } from './usePlayback'
 
-vi.mock('./fonts', () => ({ loadFonts: () => Promise.resolve() }))
+vi.mock('@/lib/video/fonts', () => ({ loadFonts: () => Promise.resolve() }))
 
 afterEach(() => {
   vi.useRealTimers()

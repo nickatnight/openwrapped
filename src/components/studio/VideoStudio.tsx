@@ -1,11 +1,11 @@
 import { useId, useMemo, useRef, useState } from 'react'
 
+import { glyphsDrawn } from '@/lib/video/fonts'
+import { formats } from '@/lib/video/formats'
+import { createRenderer } from '@/lib/video/render'
+import { buildScenes, cardTimes, type Scene, totalDuration } from '@/lib/video/timeline'
 import type { Slide } from '@/types/domain'
 
-import { glyphsDrawn } from './fonts'
-import { formats } from './formats'
-import { createRenderer } from './render'
-import { buildScenes, cardTimes, type Scene, totalDuration } from './timeline'
 import { useExport } from './useExport'
 import { usePlayback } from './usePlayback'
 import { useSoundtrack } from './useSoundtrack'

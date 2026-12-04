@@ -7,7 +7,7 @@ import { netflixCsv } from '@/lib/vendors/fixtures'
 import App from './App'
 import { holds } from './holds'
 
-vi.mock('../video/VideoStudio', async () => {
+vi.mock('@/components/studio/VideoStudio', async () => {
   throw new TypeError('Failed to fetch dynamically imported module')
 })
 

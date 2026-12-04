@@ -23,11 +23,11 @@ const hero = 'Netflix'
 async function renderInPage({ wanted, guided, hero }) {
   const at = (path) => import(path)
   const { sampleSlides, slug } = await at('/src/lib/vendors/samples.ts')
-  const { buildScenes, cardTimes } = await at('/src/video/timeline.ts')
-  const { createRenderer } = await at('/src/video/render.ts')
-  const { glyphsDrawn, loadFonts } = await at('/src/video/fonts.ts')
+  const { buildScenes, cardTimes } = await at('/src/lib/video/timeline.ts')
+  const { createRenderer } = await at('/src/lib/video/render.ts')
+  const { glyphsDrawn, loadFonts } = await at('/src/lib/video/fonts.ts')
   // The browser can't resolve a bare 'mediabunny'; take the path the dev server gave the encoder.
-  const encoder = await (await fetch('/src/video/encode.ts')).text()
+  const encoder = await (await fetch('/src/lib/video/encode.ts')).text()
   const mb = await at(encoder.match(/from\s*["']([^"']*mediabunny[^"']*)["']/)[1])
   const year = 2026
   const story = { width: 1080, height: 1920 }

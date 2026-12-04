@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-import { playAudio } from './audio'
-import type { BeatReply, BeatRequest } from './soundtrack.worker'
+import { playAudio } from '@/lib/video/audio'
+import type { BeatReply, BeatRequest } from '@/lib/video/soundtrack.worker'
 
 type Audio = { name: string; buffer: AudioBuffer }
 
@@ -25,7 +25,7 @@ function useDefaultBeat(duration: number, wanted: boolean) {
 
   useEffect(() => {
     if (!wanted || buffer || failed || !canMakeBeat()) return
-    worker.current ??= new Worker(new URL('./soundtrack.worker.ts', import.meta.url), {
+    worker.current ??= new Worker(new URL('@/lib/video/soundtrack.worker.ts', import.meta.url), {
       type: 'module',
     })
     const w = worker.current

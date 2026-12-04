@@ -1,8 +1,8 @@
 import { lazy, Suspense, useId, useState } from 'react'
 
+import type { VideoStudio as Studio } from '@/components/studio/VideoStudio'
 import type { ProfileWrap, Slide } from '@/types/domain'
 
-import type { VideoStudio as Studio } from '../video/VideoStudio'
 import { SlideView } from './SlideView'
 import type { Wrap } from './useWraps'
 
@@ -14,14 +14,14 @@ const StudioUnavailable: typeof Studio = () => (
 
 // A failed prefetch shows nothing: the studio's own import reports the failure.
 const prefetchFonts = () =>
-  import('../video/fonts').then(
+  import('@/lib/video/fonts').then(
     (f) => f.warmFonts(),
     () => undefined,
   )
 
 const VideoStudio = lazy(() => {
   void prefetchFonts()
-  return import('../video/VideoStudio').then(
+  return import('@/components/studio/VideoStudio').then(
     (m) => ({ default: m.VideoStudio }),
     () => ({ default: StudioUnavailable }),
   )

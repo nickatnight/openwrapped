@@ -2,11 +2,10 @@ import { useState } from 'react'
 import { Zip, ZipPassThrough } from 'fflate'
 
 import { errorMessage } from '@/lib/errorMessage'
-
-import { type ExportOptions, exportMp4 } from './encode'
-import { loadFonts } from './fonts'
-import type { Format } from './formats'
-import type { Render } from './render'
+import { type ExportOptions, exportMp4 } from '@/lib/video/encode'
+import { loadFonts } from '@/lib/video/fonts'
+import type { Format } from '@/lib/video/formats'
+import type { Render } from '@/lib/video/render'
 
 export function useExport(setError: (message: string) => void, fontText: string) {
   const [progress, setProgress] = useState<number | null>(null)

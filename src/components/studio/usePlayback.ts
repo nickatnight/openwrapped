@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { loadFonts } from './fonts'
-import type { Render } from './render'
+import { loadFonts } from '@/lib/video/fonts'
+import type { Render } from '@/lib/video/render'
 
 type PlayAudio = ((from: number, duration: number) => AudioScheduledSourceNode) | null
 
