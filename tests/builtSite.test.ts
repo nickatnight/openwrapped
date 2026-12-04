@@ -440,6 +440,26 @@ const underline = (file: string, selector: string, hovered: boolean) => {
   return textDecorationLine === 'underline' && textDecorationColor !== 'rgba(0, 0, 0, 0)'
 }
 
+test.each(['file', 'github', 'gitlab', 'hackernews', 'umami'])(
+  'with counting on, picking %s on the Privacy page lights its servers in the connect-src list, and always the page counter',
+  (value) => {
+    const style = document.createElement('style')
+    style.textContent = builtCss()
+    document.head.replaceChildren(style)
+    document.body.replaceChildren(...parse(site.counted, 'privacy/index.html').body.childNodes)
+    const radio = document.querySelector<HTMLInputElement>(`.leaves input[value="${value}"]`)
+    assert(radio)
+    radio.checked = true
+    const lit = (row: string) => {
+      const li = document.querySelector(`.connect .${row}`)
+      assert(li, row)
+      return getComputedStyle(li).backgroundColor === 'rgb(111, 242, 176)'
+    }
+    expect(lit('umami')).toBe(true)
+    for (const row of ['github', 'gitlab', 'hackernews']) expect(lit(row), row).toBe(row === value)
+  },
+)
+
 test("the home page's links in running text are underlined at rest, as links", () => {
   for (const selector of ['.privacy a', '.file-hint a', '.guides p a', '.promise p a'])
     expect(underline('index.html', selector, false), selector).toBe(true)

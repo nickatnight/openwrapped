@@ -5,7 +5,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
 import { PrivacyPage } from '@/components/privacy/PrivacyPage'
-import { answer, cells, leaves } from '@/components/ui/leaves'
+import { answer, leaves } from '@/components/ui/leaves'
 import { Layout } from '@/layouts/Layout'
 import { vendors } from '@/lib/vendors'
 import {
@@ -264,7 +264,14 @@ test.each([
       .getAllByRole('row')
       .slice(1)
       .map((tr) => [...tr.children].map((cell) => cell.textContent ?? ''))
-    expect(home).toEqual(rows.map((r) => [r.action, ...cells(r)]))
+    // Checked against leaves() itself, not cells(), so a fact the table stops showing fails here.
+    expect(home.map(([action]) => action)).toEqual(rows.map((r) => r.action))
+    for (const [i, r] of rows.entries()) {
+      const [, what = '', where = ''] = home[i] ?? []
+      expect(what).toContain(r.what.replace(/\.$/, ''))
+      if (r.more) expect(what).toContain(r.more)
+      expect(where.toLowerCase()).toBe((r.to ?? 'Nowhere').toLowerCase())
+    }
     cleanup()
     render(<PrivacyPage />)
     const picker = screen.getByRole('group', { name: 'Pick what you do on the site' })
@@ -478,9 +485,13 @@ test('a file with no supported export says so', async () => {
   fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: { files: [new File(['hello'], 'notes.txt')] },
   })
-  const alert = (await screen.findByRole('alert')).textContent
-  expect(alert).toMatch(/^Didn't find a supported export in that file\./)
-  expect(alert).toMatch(/Open your service's guide in this section to see which file to drop\.$/)
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toMatch(/^Didn't find a supported export in that file\./)
+  expect(alert.textContent).toMatch(
+    /Open your service's guide in this section to see which file to drop\.$/,
+  )
+  // "In this section" holds only where the guides are.
+  expect(exportSection().contains(alert)).toBe(true)
 })
 
 test('a corrupt ZIP says the file could not be read', async () => {
@@ -491,7 +502,7 @@ test('a corrupt ZIP says the file could not be read', async () => {
   expect((await screen.findByRole('alert')).textContent).toMatch(/^Couldn't read that file: /)
 })
 
-// jsdom never loads media, so axe's media preload would wait out its timeout on the headline's clip.
+// jsdom never loads media, so axe's media preload would wait out its timeout on any clip a wrap's studio holds.
 const violations = async () =>
   (await axe.run(document.body, { preload: { assets: ['cssom'] } })).violations.map(
     (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
@@ -943,7 +954,8 @@ test('a lookup error is scrolled into view, since the form can sit at the fold',
   render(<App holds={holds()} stage={stage()} />)
   lookUp('octocat')
   const alert = await screen.findByRole('alert')
-  expect(scrolledTo).toContain(alert)
+  // The scroll runs in an effect after the alert renders; under load it can land a tick later.
+  await waitFor(() => expect(scrolledTo).toContain(alert))
 })
 
 test('a failed lookup after a good one keeps the earlier GitHub wrap and shows the error', async () => {
