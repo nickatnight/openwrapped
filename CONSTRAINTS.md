@@ -142,18 +142,18 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 ## Measured, not yet enforced
 
 Current numbers only; how they're measured is in [AGENTS.md](AGENTS.md#measuring-sizes), past values in git history.
-Last measured 2026-12-03: the index page JS, the CSS, the `samples` and `load` chunks, the page media and the test
-count in job 037; the VideoStudio chunk and the `github` / `gitlab` / `hackernews` chunks in job 040; the page JS row
-in job 036, the rest in job 026.
+Last measured 2026-12-03: the index page JS and the `github` and `samples` chunks in job 042; the CSS, the `load`
+chunk, the page media and the test count in job 037; the VideoStudio chunk and the `gitlab` / `hackernews` chunks in
+job 040; the page JS row in job 036, the rest in job 026.
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 87.331 kB chunks + 2.057 kB loader = 89.388 kB  | must not grow > 2 kB without a reason in the PR          |
+| Index page JS (with Umami ID)           | 87.328 kB chunks + 2.057 kB loader = 89.385 kB  | must not grow > 2 kB without a reason in the PR          |
 | Lazy `VideoStudio` chunk                | 68.325 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
-| Lazy `github` / `gitlab` / `hackernews` | 1.741 / 1.828 / 1.722 kB                        | —                                                        |
+| Lazy `github` / `gitlab` / `hackernews` | 1.739 / 1.828 / 1.722 kB                        | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.349 + 4.192 = 4.541 kB                        | —                                                        |
-| Lazy `samples` (See a sample wrap)      | 2.605 kB                                        | report in the PR when it changes                         |
+| Lazy `samples` (See a sample wrap)      | 2.602 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.8 / 1.2 / 0.8 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
 | CSS                                     | 7.155 kB                                        | report in the PR when it changes                         |
