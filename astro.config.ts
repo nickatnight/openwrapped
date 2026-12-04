@@ -5,8 +5,8 @@ import type { AstroIntegration } from 'astro'
 import { defineConfig } from 'astro/config'
 import { loadEnv } from 'vite'
 
-import { cspFor } from './src/csp'
-import { preloadStaticImports } from './src/modulePreload'
+import { cspFor } from './src/lib/csp'
+import { preloadStaticImports } from './src/lib/modulePreload'
 
 process.env.ASTRO_TELEMETRY_DISABLED ??= '1'
 process.env.ASTRO_DISABLE_UPDATE_CHECK ??= 'true'

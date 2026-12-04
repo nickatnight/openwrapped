@@ -1,6 +1,6 @@
 # Constraints
 
-Last reviewed: 2026-12-02. History: `git log -p CONSTRAINTS.md`. How the checks work: [CLAUDE.md](CLAUDE.md).
+Last reviewed: 2026-12-03. History: `git log -p CONSTRAINTS.md`. How the checks work: [AGENTS.md](AGENTS.md).
 
 Read this before writing code. Do not weaken it to make a change pass.
 
@@ -28,10 +28,10 @@ Read this before writing code. Do not weaken it to make a change pass.
     `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/ https://hn.algolia.com/api/v1/search_by_date https://gateway.umami.is/api/send`
   - Without a valid Umami ID, the same without the Umami path.
   - Paths are exact, with no trailing `/`. The one exception is the prefix `https://gitlab.com/api/v4/users/`
-    (see Amendments). `src/csp.test.ts` checks that it stays the only one.
+    (see Amendments). `src/lib/csp.test.ts` checks that it stays the only one.
 - `script-src` allows no host but `'self'`. `script-src` and `style-src` carry only `'self'` and the sha256 hashes of
   Astro's own inline code (see Amendments). No other inline `<script>`, `<style>` or `style` attribute ships.
-  `src/builtSite.test.ts` checks this on a real build.
+  `tests/builtSite.test.ts` checks this on a real build.
 - Privacy is the product.
 - No secrets in source.
 - This file does not get weakened to make a change pass.
@@ -67,8 +67,8 @@ Read this before writing code. Do not weaken it to make a change pass.
 
 - `pnpm test`: all pass. `pnpm build` (`tsc && astro build`): succeeds.
 - Every build environment targets Vite's default, `baseline-widely-available`, not Astro's `esnext`.
-  `src/builtSite.test.ts` checks one fallback.
-- Page JS caps, gzip as measured in [CLAUDE.md](CLAUDE.md#measuring-sizes), checked by `src/builtSite.test.ts`:
+  `tests/builtSite.test.ts` checks one fallback.
+- Page JS caps, gzip as measured in [AGENTS.md](AGENTS.md#measuring-sizes), checked by `tests/builtSite.test.ts`:
   - index page: at most 91.1 kB, Astro's inline island loader included;
   - FAQ, privacy and the five how-to guide pages (`/how-to/doordash/`, `/how-to/eventbrite/`, `/how-to/hacker-news/`,
     `/how-to/netflix/`, `/how-to/uber/`): under 2 kB each, and no React.
@@ -76,15 +76,15 @@ Read this before writing code. Do not weaken it to make a change pass.
 ### Accessibility
 
 - Zero axe violations, all rules on, via `axe-core` in `pnpm test`:
-  - `src/homeHydration.test.tsx`: the built index page's body as it ships, before hydration (also the no-JS state)
+  - `tests/homeHydration.test.tsx`: the built index page's body as it ships, before hydration (also the no-JS state)
     and after.
-  - `src/ui/App.test.tsx`: the index page before and after a drop (studio open, an error callout shown) and with a
-    handle error, rendered in the client inside `Layout`.
-  - `src/ui/FaqPage.test.tsx`: the FAQ page with page counting on and off.
-  - `src/ui/PrivacyPage.test.tsx`: the privacy page with counting on (box ticked and unticked) and off,
-    rendered as shipped: the static page, then the opt-out script (`src/optOut.ts`) run on it.
-  - `src/ui/HowToDoorDash.test.tsx`, `src/ui/HowToEventbrite.test.tsx`, `src/ui/HowToHackerNews.test.tsx`,
-    `src/ui/HowToNetflix.test.tsx`, `src/ui/HowToUber.test.tsx`: each how-to guide inside `Layout`.
+  - `src/components/home/App.test.tsx`: the index page before and after a drop (studio open, an error callout shown)
+    and with a handle error, rendered in the client inside `Layout`.
+  - `src/components/faq/FaqPage.test.tsx`: the FAQ page with page counting on and off.
+  - `src/components/privacy/PrivacyPage.test.tsx`: the privacy page with counting on (box ticked and unticked) and off,
+    rendered as shipped: the static page, then the opt-out script (`src/scripts/optOut.ts`) run on it.
+  - `HowToDoorDash.test.tsx`, `HowToEventbrite.test.tsx`, `HowToHackerNews.test.tsx`, `HowToNetflix.test.tsx` and
+    `HowToUber.test.tsx` in `src/components/guides/`: each how-to guide inside `Layout`.
 - On UI changes, check contrast in Chrome, by hand or script: every text pair AA in light and dark, on every page.
   In the same pass, check that no page scrolls sideways at 320, 340, 360, 375 and 390 px (WCAG 1.4.10 Reflow).
 
@@ -92,20 +92,25 @@ Read this before writing code. Do not weaken it to make a change pass.
 
 Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless noted.
 
-- `src/domain.ts`, `src/format.ts`, `src/errorMessage.ts`, `src/ingest/**` and `src/vendors/**` import nothing from `react`,
-  `src/ui/**` or `src/video/**`.
-- `src/domain.ts`, `src/format.ts`, `src/errorMessage.ts` and `src/ingest/**` also import nothing from `src/vendors/**`.
-  The vendor list is passed in.
-- `src/video/**` imports nothing from `src/ui/**`.
-- `src/ui/**` imports `src/video/**` only as types (tests excepted). Checked by `no-static-video-in-ui.grit`.
-- `src/analytics.ts` and `src/csp.ts` import nothing from `react`, `src/ui/**`, `src/video/**` or `src/vendors/**`.
-- `src/pages/**` and `src/layouts/**` may import `src/ui/**` but nothing from `src/video/**`.
-- The page scripts `src/count.ts`, `src/optOut.ts` and `src/pause.ts` import only `src/analytics.ts`.
-- The studio and the file reader (`src/ingest/load.ts` with fflate) load with `import()`, so they stay out of the
-  index page. `src/builtSite.test.ts` checks the studio. A failed reader chunk shows an error callout that asks for a
-  reload (`src/ui/ReaderLoadFailure.test.tsx`).
+- `src/types/**`, `src/lib/year.ts`, `src/lib/format.ts`, `src/lib/errorMessage.ts`, `src/lib/ingest/**` and
+  `src/lib/vendors/**` import nothing from `react`, `src/components/**`, `src/layouts/**` or `src/lib/video/**`.
+- `src/types/**`, `src/lib/year.ts`, `src/lib/format.ts`, `src/lib/errorMessage.ts` and `src/lib/ingest/**` also import
+  nothing from `src/lib/vendors/**`. The vendor list is passed in.
+- `src/lib/video/**` imports nothing from `react`, `src/components/**` or `src/layouts/**`.
+- `src/components/studio/**` imports nothing from other `src/components/**` or from `src/layouts/**`.
+- `src/components/**` and `src/layouts/**` import `src/lib/video/**` and `src/components/studio/**` only as types (tests
+  and the studio itself excepted). Checked by `no-static-video-in-ui.grit`.
+- `src/lib/analytics.ts` and `src/lib/csp.ts` import nothing from `react`, `src/components/**`, `src/layouts/**`,
+  `src/lib/video/**` or `src/lib/vendors/**`.
+- `src/pages/**` and `src/layouts/**` may import `src/components/**` but nothing from `src/lib/video/**` or
+  `src/components/studio/**`.
+- The page scripts `src/scripts/count.ts`, `src/scripts/optOut.ts` and `src/scripts/pause.ts` import only
+  `src/lib/analytics.ts`.
+- The studio and the file reader (`src/lib/ingest/load.ts` with fflate) load with `import()`, so they stay out of the
+  index page. `tests/builtSite.test.ts` checks the studio. A failed reader chunk shows an error callout that asks for a
+  reload (`src/components/home/ReaderLoadFailure.test.tsx`).
 - Only the home page uses a `client:*` directive: `<App client:load />`. FAQ, Privacy and the how-to guides load no
-  React. `src/builtSite.test.ts` checks both, and `src/homeHydration.test.tsx` fails on any React hydration error.
+  React. `tests/builtSite.test.ts` checks both, and `tests/homeHydration.test.tsx` fails on any React hydration error.
 
 ### Trust boundary
 
@@ -136,25 +141,29 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 
 ## Measured, not yet enforced
 
-Current numbers only; how they're measured is in [CLAUDE.md](CLAUDE.md#measuring-sizes), past values in git history.
-Last measured 2026-12-03: the index page JS, the CSS, the `samples` and `load` chunks, the page media and the test
-count in job 037; the VideoStudio chunk and the `github` / `gitlab` / `hackernews` chunks in job 040; the page JS row
-in job 036, the rest in job 026.
+Current numbers only; how they're measured is in [AGENTS.md](AGENTS.md#measuring-sizes), past values in git history.
+Last measured 2026-12-03, by job:
+
+- 042: the index page JS, and the `github` and `samples` chunks.
+- 040: the VideoStudio chunk, and the `gitlab` and `hackernews` chunks.
+- 037: the CSS, the `load` chunk, the page media and the test count.
+- 036: the FAQ / privacy / how-to page JS row.
+- 026: every other row.
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 87.331 kB chunks + 2.057 kB loader = 89.388 kB  | must not grow > 2 kB without a reason in the PR          |
+| Index page JS (with Umami ID)           | 87.328 kB chunks + 2.057 kB loader = 89.385 kB  | must not grow > 2 kB without a reason in the PR          |
 | Lazy `VideoStudio` chunk                | 68.325 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
-| Lazy `github` / `gitlab` / `hackernews` | 1.741 / 1.828 / 1.722 kB                        | —                                                        |
+| Lazy `github` / `gitlab` / `hackernews` | 1.739 / 1.828 / 1.722 kB                        | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.349 + 4.192 = 4.541 kB                        | —                                                        |
-| Lazy `samples` (See a sample wrap)      | 2.605 kB                                        | report in the PR when it changes                         |
+| Lazy `samples` (See a sample wrap)      | 2.602 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.8 / 1.2 / 0.8 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
 | CSS                                     | 7.155 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy page media                | 214.8 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
 | How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.8–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
-| Home hero loop (in the headline)        | 120.3 kB MP4 + 9.4 kB poster                    | 300 kB cap, `src/builtSite.test.ts`                      |
+| Home hero loop (in the headline)        | 120.3 kB MP4 + 9.4 kB poster                    | 300 kB cap, `tests/builtSite.test.ts`                    |
 | Home page media (loop, Netflix's cards) | 159.4 kB                                        | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
 | Test count                              | 850                                             | must not fall                                            |
@@ -164,7 +173,7 @@ in job 036, the rest in job 026.
 - Coverage: measured, not enforced. CI uploads `coverage/lcov.info` to Codecov; no threshold fails CI, and a failed
   upload doesn't either. Tests are still written per new pure function. `vitest.config.ts` leaves the route pages
   (`src/pages/**`) out of coverage. Only `astro build` renders them, and Vitest's v8 coverage doesn't instrument that
-  build. `src/builtSite.test.ts` and `src/meta.test.ts` check them on the real build instead.
+  build. `tests/builtSite.test.ts` and `tests/meta.test.ts` check them on the real build instead.
 - Performance budgets (Lighthouse): no Lighthouse run in CI yet. The JS and CSS sizes above are the proxy.
   Add a Lighthouse row when the site has a deploy to measure.
 

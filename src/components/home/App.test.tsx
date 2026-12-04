@@ -1,0 +1,1574 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import axe from 'axe-core'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
+
+import { Layout } from '@/layouts/Layout'
+import { vendors } from '@/lib/vendors'
+import {
+  gitlabOpened,
+  gitlabProjects,
+  gitlabPush,
+  gitlabUser,
+  hnComment,
+  hnPage,
+  hnStory,
+  netflixCsv,
+  netflixHouseholdCsv,
+  uberEats,
+  uberEatsCsv,
+  uberTrips,
+  uberTripsCsv,
+} from '@/lib/vendors/fixtures'
+import { handleSources } from '@/lib/vendors/handles'
+import { sampleNames } from '@/lib/vendors/samples'
+
+import App from './App'
+import { holds } from './holds'
+
+const fileDrag = { dataTransfer: { types: ['Files'] } }
+
+const getDropZone = () => screen.getByRole('group', { name: /drop export zips/i })
+
+const badUberTrips = uberTrips([
+  {
+    status: 'completed',
+    begintrip_timestamp_local: '2026-03-01 02:05:00',
+    original_fare_local: '20.00',
+    currency_code: '$',
+  },
+])
+
+let scrolledTo: Element[] = []
+beforeEach(() => {
+  scrolledTo = []
+  Element.prototype.scrollIntoView = function (this: Element) {
+    scrolledTo.push(this)
+  }
+  vi.stubGlobal('fetch', () => Promise.reject(new Error('unexpected network call')))
+})
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+test('dropping a Netflix export shows its wrap', async () => {
+  render(<App holds={holds()} />)
+  const zip = zipSync({
+    'netflix-report/CONTENT_INTERACTION/ViewingActivity.csv': strToU8(netflixCsv),
+  })
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File([zip], 'netflix.zip')] },
+  })
+
+  const heading = await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  const section = heading.closest('section')
+  assert(section)
+  const slides = within(section)
+    .getAllByRole('article')
+    .map((a) => [
+      within(a).getByRole('heading').textContent,
+      a.querySelector('.value')?.textContent,
+      a.querySelector('.detail')?.textContent,
+    ])
+  expect(slides).toEqual([
+    ['Hours watched', '2', '3 viewing sessions'],
+    ['Top shows', 'Stranger Things', '1. Stranger Things (2 sessions)\n2. The Bear (1 sessions)'],
+    ['Late-night sessions', '1', 'Started between midnight and 4am'],
+    ['Favorite device', 'Apple TV', undefined],
+  ])
+})
+
+test('a wrap shows its video studio with no click, and its stats only as text for screen readers', async () => {
+  render(<App holds={holds()} />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  const netflix = await sectionNamed('Netflix 2026')
+  const exportButton = await within(netflix).findByRole('button', { name: 'Export MP4' })
+  // The actions come first after the preview, so they also come first in tab order.
+  const size = within(netflix).getByRole('combobox', { name: 'Size' })
+  expect(exportButton.compareDocumentPosition(size) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  const preview = within(netflix).getByRole('img', { name: 'Netflix 2026 video preview' })
+  expect(within(netflix).queryByText('Make a video')).toBeNull()
+  expect(netflix.querySelector('details')).toBeNull()
+  const stats = within(netflix).getAllByRole('article')
+  expect(stats.map((a) => within(a).getByRole('heading', { level: 3 }).textContent)).toEqual([
+    'Hours watched',
+    'Top shows',
+    'Late-night sessions',
+    'Favorite device',
+  ])
+  for (const a of stats) expect(a.closest('.visually-hidden')).toBeTruthy()
+  const description = document.getElementById(String(preview.getAttribute('aria-describedby')))
+  for (const a of stats) expect(description?.contains(a)).toBe(true)
+})
+
+test('the page brings the results into view after a load', async () => {
+  render(<App holds={holds()} />)
+  expect(scrolledTo).toEqual([])
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  const heading = await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  await waitFor(() => expect(scrolledTo.some((el) => el.contains(heading))).toBe(true))
+})
+
+test('a malformed Uber currency shows an error on that wrap and keeps the page', async () => {
+  render(<App holds={holds()} />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: {
+      files: [
+        new File([badUberTrips], 'rider_lifetime_trips-0.csv'),
+        new File([netflixCsv], 'ViewingActivity.csv'),
+      ],
+    },
+  })
+
+  const uber = (await screen.findByRole('heading', { level: 2, name: 'Uber 2026' })).closest(
+    'section',
+  )
+  assert(uber)
+  expect(within(uber).getByRole('alert').textContent).toMatch(/^Couldn't read this export: .*\$/)
+  expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
+})
+
+test('the file picker accepts, and its hint names, ZIPs and every loose file type a source reads', () => {
+  render(<App holds={holds()} />)
+  const input = screen.getByLabelText<HTMLInputElement>(/drop export zips/i)
+  const hint = getDropZone().querySelector('.drop-hint')?.textContent ?? ''
+  expect(input.accept.split(',')).toContain('.zip')
+  expect(hint).toContain('ZIP')
+  for (const { name, filePattern } of vendors) {
+    const type = filePattern.source.match(/\\\.(\w+)\$$/)?.[1]
+    assert(type, `${name}'s file pattern names no file type`)
+    expect(input.accept.split(',')).toContain(`.${type}`)
+    expect(hint).toContain(type.toUpperCase())
+  }
+})
+
+test('dropping files onto the drop zone reads them like picking them', async () => {
+  render(<App holds={holds()} />)
+  const dropZone = getDropZone()
+  fireEvent.drop(dropZone, {
+    dataTransfer: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  expect(await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
+})
+
+test('the drop zone returns to idle after files are dropped on it', async () => {
+  render(<App holds={holds()} />)
+  const dropZone = getDropZone()
+  fireEvent.dragEnter(dropZone, fileDrag)
+  fireEvent.drop(dropZone, {
+    dataTransfer: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+  expect(within(dropZone).getByText(/drop export zips/i)).toBeTruthy()
+})
+
+test('a drag after a drop still resets when it leaves', async () => {
+  render(<App holds={holds()} />)
+  const dropZone = getDropZone()
+  fireEvent.dragEnter(dropZone, fileDrag)
+  fireEvent.drop(dropZone, {
+    dataTransfer: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  fireEvent.dragEnter(dropZone, fileDrag)
+  fireEvent.dragLeave(dropZone, fileDrag)
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
+test('while files are read, Choose files stays in place, keeps focus and opens nothing', async () => {
+  const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})
+  render(<App holds={holds()} />)
+  const dropZone = getDropZone()
+  const button = within(dropZone).getByRole('button', { name: 'Choose files' })
+  button.focus()
+  fireEvent.drop(dropZone, {
+    dataTransfer: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  // One synchronous check of the reading render: the read is quick, so it may be over by the next await.
+  await waitFor(() => {
+    expect(within(dropZone).getByText('Reading your files…')).toBeTruthy()
+    expect(button.getAttribute('aria-disabled')).toBe('true')
+    expect(document.activeElement).toBe(button)
+    fireEvent.click(button)
+    expect(click).not.toHaveBeenCalled()
+  })
+  await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  expect(button.hasAttribute('aria-disabled')).toBe(false)
+})
+
+const guides = [
+  ['Netflix', 'how-to/netflix/'],
+  ['Uber', 'how-to/uber/'],
+  ['DoorDash', 'how-to/doordash/'],
+  ['Eventbrite', 'how-to/eventbrite/'],
+  ['Hacker News', 'how-to/hacker-news/'],
+]
+
+test('each works-with service with a guide links to it, and the other handle sources stay plain text', () => {
+  render(<App holds={holds()} />)
+  const worksWith = screen.getByText('Works with').parentElement
+  assert(worksWith)
+  expect(within(worksWith).getAllByRole('link')).toHaveLength(guides.length)
+  for (const [name, path] of guides)
+    expect(
+      within(worksWith)
+        .getByRole('link', { name: `${name} guide` })
+        .getAttribute('href'),
+    ).toBe(`${import.meta.env.BASE_URL}${path}`)
+  for (const { name } of handleSources.filter((s) => !s.guide))
+    expect(within(worksWith).getByText(name).closest('a'), name).toBeNull()
+})
+
+test('the drop zone says it is reading while files load', async () => {
+  render(<App holds={holds()} />)
+  const dropZone = getDropZone()
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  expect(within(dropZone).getByText(/reading/i)).toBeTruthy()
+  await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  expect(within(dropZone).queryByText(/reading/i)).toBeNull()
+})
+
+test('the sample wrap playing in the headline is not mistaken for a real wrap', () => {
+  render(<App holds={holds()} />)
+  expect(screen.getByRole('heading', { level: 1 }).querySelector('video')).not.toBeNull()
+  expect(screen.queryAllByRole('heading', { level: 2, name: /2026/ })).toEqual([])
+  expect(screen.queryAllByRole('article')).toEqual([])
+})
+
+test('the handle form carries the label the FAQ and the Hacker News guide point to', () => {
+  render(<App holds={holds()} />)
+  expect(screen.getByRole('group', { name: 'Or use your handle on' })).toBeTruthy()
+})
+
+test('the hero reads headline, drop zone, then the handle form', () => {
+  render(<App holds={holds()} />)
+  const order = [
+    screen.getByRole('heading', { level: 1 }),
+    getDropZone(),
+    screen.getByRole('textbox'),
+  ]
+  order.reduce((before, el) => {
+    expect(before.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    return el
+  })
+})
+
+test('screen readers read the headline as one sentence and skip the clip inside it', () => {
+  render(<App holds={holds()} />)
+  const heading = screen.getByRole('heading', { level: 1, name: 'Your 2026, wrapped.' })
+  expect(heading.querySelector('video')?.closest('[aria-hidden="true"]')).not.toBeNull()
+})
+
+test("the drop zone's Choose files button opens the file picker", () => {
+  const click = vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(() => {})
+  render(<App holds={holds()} />)
+  fireEvent.click(within(getDropZone()).getByRole('button', { name: 'Choose files' }))
+  expect(click.mock.contexts).toEqual([
+    screen.getByLabelText(/drop export zips/i, { selector: 'input' }),
+  ])
+})
+
+test('the header link leads to export steps for every supported service', () => {
+  render(
+    <Layout page="home">
+      <App holds={holds()} />
+    </Layout>,
+  )
+  const href = screen.getByRole('link', { name: /get your data/i }).getAttribute('href')
+  assert(href)
+  const guide = document.querySelector<HTMLElement>(href)
+  assert(guide)
+  const steps = within(guide).getAllByRole('list')
+  expect(steps).toHaveLength(1)
+  expect(steps[0]?.children).toHaveLength(3)
+  const firstStep = steps[0]?.children[0] as HTMLElement
+  expect(within(firstStep).getAllByRole('link')).toHaveLength(guides.length)
+  for (const [name, path] of guides)
+    expect(within(firstStep).getByRole('link', { name }).getAttribute('href')).toBe(
+      `${import.meta.env.BASE_URL}${path}`,
+    )
+  const noExport = within(firstStep).getByText(/need an export/)
+  expect(noExport.textContent).toBe(
+    "GitHub, GitLab, and Hacker News don't need an export. Type your handle at the top of the page.",
+  )
+  for (const { name } of handleSources) expect(noExport.textContent).toContain(name)
+  expect(guide.textContent).toMatch(/lets you download the file when it's ready/)
+  expect(guide.textContent).not.toMatch(/email/i)
+})
+
+test('the stages bar says the export takes days, then dropping and the wrap take seconds', () => {
+  render(<App holds={holds()} />)
+  const section = screen.getByRole('heading', {
+    level: 2,
+    name: 'Days, then seconds',
+  }).parentElement
+  assert(section)
+  const stages = [...within(section).getByRole('list').children]
+  expect(stages.map((li) => li.firstElementChild?.textContent)).toEqual([
+    'Days',
+    'Seconds',
+    'Seconds',
+  ])
+  expect(stages.map((li) => li.textContent?.match(/(First|Then),? \w+/)?.[0])).toEqual([
+    'First, request',
+    'Then drop',
+    'Then watch',
+  ])
+})
+
+test('what you get is one statement, one claim a sentence, with its pictures hidden from screen readers and kept with their nouns', () => {
+  render(<App holds={holds()} />)
+  const section = screen.getByRole('heading', { level: 2, name: 'What you get' }).parentElement
+  assert(section)
+  const [statement] = section.getElementsByTagName('p')
+  expect(statement?.textContent).toBe(
+    'Your files open in this tab and stay there. You get an MP4 and every card as a PNG. The code is open.',
+  )
+  const pictures = [...(statement?.getElementsByTagName('img') ?? [])]
+  expect(pictures.map((img) => img.closest('[aria-hidden="true"]') !== null)).toEqual([true, true])
+  // Each picture breaks with its noun (and the PNG with its full stop), never onto a line of its own.
+  expect(pictures.map((img) => img.closest('.nowrap')?.textContent)).toEqual(['MP4', 'PNG.'])
+  expect(within(section).getByRole('link', { name: 'Read the FAQ' }).getAttribute('href')).toBe(
+    `${import.meta.env.BASE_URL}faq/`,
+  )
+})
+
+test('the drop zone stays ready while the drag moves over its own text', () => {
+  render(<App holds={holds()} />)
+  const dropZone = getDropZone()
+  fireEvent.dragEnter(dropZone, fileDrag)
+  const title = within(dropZone).getByText(/let go/i)
+  fireEvent.dragEnter(title, fileDrag)
+  fireEvent.dragLeave(dropZone, fileDrag)
+  expect(within(dropZone).queryByText(/let go/i)).toBeTruthy()
+  fireEvent.dragLeave(title, fileDrag)
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
+test('a drag that starts on the choose-files button and leaves without dropping resets the zone', () => {
+  render(<App holds={holds()} />)
+  const dropZone = getDropZone()
+  const button = within(dropZone).getByRole('button', { name: 'Choose files' })
+  fireEvent.dragEnter(button, fileDrag)
+  fireEvent.dragEnter(dropZone, fileDrag)
+  fireEvent.dragLeave(button, fileDrag)
+  fireEvent.dragLeave(dropZone, fileDrag)
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
+test('dragging text over the drop zone does not offer to read it', () => {
+  render(<App holds={holds()} />)
+  const dropZone = getDropZone()
+  fireEvent.dragEnter(dropZone, { dataTransfer: { types: ['text/plain'] } })
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
+test('a leave without a matching enter does not stick a later file drag', () => {
+  render(<App holds={holds()} />)
+  const dropZone = getDropZone()
+  fireEvent.dragLeave(dropZone, fileDrag)
+  fireEvent.dragEnter(dropZone, fileDrag)
+  fireEvent.dragLeave(dropZone, fileDrag)
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+})
+
+test('dragging files over the drop zone shows it is ready to take them', () => {
+  render(<App holds={holds()} />)
+  const dropZone = getDropZone()
+  fireEvent.dragEnter(dropZone, fileDrag)
+  expect(within(dropZone).getByText(/let go/i)).toBeTruthy()
+  fireEvent.dragLeave(dropZone, fileDrag)
+  expect(within(dropZone).queryByText(/let go/i)).toBeNull()
+  expect(screen.getByLabelText(/drop export zips/i, { selector: 'input' })).toBeTruthy()
+})
+
+test('a file with no supported export says so', async () => {
+  render(<App holds={holds()} />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File(['hello'], 'notes.txt')] },
+  })
+  const alert = (await screen.findByRole('alert')).textContent
+  expect(alert).toMatch(/^Didn't find a supported export in that file\./)
+  expect(alert).toMatch(/under Works with for its step-by-step guide/)
+  expect(alert).not.toMatch(/below/)
+})
+
+test('a corrupt ZIP says the file could not be read', async () => {
+  render(<App holds={holds()} />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File(['not a zip'], 'export.zip')] },
+  })
+  expect((await screen.findByRole('alert')).textContent).toMatch(/^Couldn't read that file: /)
+})
+
+// jsdom never loads media, so axe's media preload would wait out its timeout on the headline's clip.
+const violations = async () =>
+  (await axe.run(document.body, { preload: { assets: ['cssom'] } })).violations.map(
+    (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+  )
+
+test('the page has no axe violations before and after a drop', async () => {
+  render(
+    <Layout page="home">
+      <App holds={holds()} />
+    </Layout>,
+  )
+  expect(await violations()).toEqual([])
+
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: {
+      files: [
+        new File([badUberTrips], 'rider_lifetime_trips-0.csv'),
+        new File([netflixCsv], 'ViewingActivity.csv'),
+      ],
+    },
+  })
+  const netflix = (await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })).closest(
+    'section',
+  )
+  assert(netflix)
+  await within(netflix).findByRole('combobox', { name: 'Size' })
+  expect(screen.getByRole('alert')).toBeTruthy()
+  expect(await violations()).toEqual([])
+})
+
+test('dropping the two loose Uber CSVs shows rides and Eats in one Uber wrap', async () => {
+  render(<App holds={holds()} />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: {
+      files: [
+        new File([uberTripsCsv], 'rider_lifetime_trips-0.csv'),
+        new File([uberEatsCsv], 'eats_order_details-0.csv'),
+      ],
+    },
+  })
+
+  const uber = (await screen.findByRole('heading', { level: 2, name: 'Uber 2026' })).closest(
+    'section',
+  )
+  assert(uber)
+  const slides = within(uber)
+    .getAllByRole('article')
+    .map((a) => [
+      within(a).getByRole('heading').textContent,
+      a.querySelector('.value')?.textContent,
+    ])
+  expect(slides).toEqual([
+    ['Rides taken', '3'],
+    ['Miles traveled', '10'],
+    ['Top cities', 'San Francisco'],
+    ['Late-night rides', '1'],
+    ['Uber Eats orders', '2'],
+  ])
+  expect(screen.getAllByRole('heading', { level: 2, name: /2026/ })).toHaveLength(1)
+  expect(await violations()).toEqual([])
+})
+
+test('rides and Eats can each have a busiest day, and both show', async () => {
+  const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
+  render(<App holds={holds()} />)
+  const ride = {
+    status: 'completed',
+    begintrip_timestamp_local: '2026-06-01 12:00:00',
+    original_fare_local: '10.00',
+    currency_code: 'USD',
+  }
+  const order = (id: string) => ({
+    Request_Time_Local: '2026-06-02 19:00:00',
+    Order_Status: 'completed',
+    Order_Price: '20.00',
+    Currency: 'USD',
+    Order_UUID: id,
+  })
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: {
+      files: [
+        new File([uberTrips([ride, ride, ride])], 'rider_lifetime_trips-0.csv'),
+        new File([uberEats(['a', 'b', 'c'].map(order))], 'eats_order_details-0.csv'),
+      ],
+    },
+  })
+  await screen.findByRole('heading', { level: 2, name: 'Uber 2026' })
+  const logged = errors.mock.calls.flat().join(' ')
+  errors.mockRestore()
+  expect(screen.getAllByRole('heading', { name: 'Busiest day' })).toHaveLength(2)
+  expect(logged).not.toMatch(/same key/)
+})
+
+test('the video studio offers a size but no template to pick', async () => {
+  render(<App holds={holds()} />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+  expect(await screen.findByRole('combobox', { name: 'Size' })).toBeTruthy()
+  expect(screen.queryByRole('combobox', { name: /template/i })).toBeNull()
+})
+
+test('export waits for the fonts that cover its text before it starts', async () => {
+  const { release: fontsLoaded, asked } = holdFonts()
+  try {
+    render(<App holds={holds()} />)
+    fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+      target: { files: [new File([accentedCsv], 'ViewingActivity.csv')] },
+    })
+    await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+    const exportButton = await screen.findByRole('button', { name: 'Export MP4' })
+    const before = asked.length
+    fireEvent.click(exportButton)
+    asksForDrawnText(asked.slice(before))
+    expect(screen.getByRole('button', { name: 'Download cards' })).toHaveProperty('disabled', true)
+    // jsdom has no VideoEncoder, so a started export fails at once with a readable error.
+    await new Promise((r) => setTimeout(r, 20))
+    expect(screen.queryByRole('alert')).toBeNull()
+    fontsLoaded()
+    expect((await screen.findByRole('alert')).textContent).toMatch(/can't make video files/)
+  } finally {
+    Reflect.deleteProperty(document, 'fonts')
+  }
+})
+
+test('Download cards pauses the preview, keeps the studio controls disabled until it ends, and reports a failure', async () => {
+  let fontsLoaded = () => {}
+  const pending = new Promise<void>((resolve) => (fontsLoaded = resolve))
+  Object.defineProperty(document, 'fonts', { value: { load: () => pending }, configurable: true })
+  try {
+    render(<App holds={holds()} />)
+    fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+      target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+    })
+    await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })
+    const download = await screen.findByRole('button', { name: 'Download cards' })
+    const play = screen.getByRole('button', { name: 'Play' })
+    fireEvent.click(play)
+    expect(play.textContent).toBe('Pause')
+    const controls = [
+      download,
+      screen.getByRole('button', { name: 'Export MP4' }),
+      play,
+      screen.getByRole('combobox', { name: 'Size' }),
+      screen.getByLabelText('Choose audio'),
+    ]
+    fireEvent.click(download)
+    expect(controls.map((c) => c.hasAttribute('disabled'))).toEqual(controls.map(() => true))
+    expect(download.textContent).toBe('Making cards…')
+    // The preview stops, since its Pause button is disabled until the cards are done.
+    expect(play.textContent).toBe('Play')
+    fontsLoaded()
+    // jsdom can't draw, so the download ends in an error, and the controls come back.
+    expect((await screen.findByRole('alert')).textContent).toMatch(/^Saving the cards failed: /)
+    expect(controls.map((c) => c.hasAttribute('disabled'))).toEqual(controls.map(() => false))
+    expect(download.textContent).toBe('Download cards')
+  } finally {
+    Reflect.deleteProperty(document, 'fonts')
+  }
+})
+
+/** The opacity from which text counts as drawn for a viewer. */
+const visibleAlpha = 0.85
+
+/** jsdom has no 2D canvas: stand in contexts that record the text drawn on each canvas. */
+function stubCanvas() {
+  const drawn = new Map<HTMLCanvasElement, string[]>()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+    this: HTMLCanvasElement,
+  ) {
+    const texts = drawn.get(this) ?? []
+    drawn.set(this, texts)
+    let alpha = 1
+    const stub: Record<string, unknown> = {
+      fillText: (text: string) => alpha >= visibleAlpha && texts.push(text),
+      measureText: (text: string) => ({ width: text.length * 10 }),
+    }
+    return new Proxy(stub, {
+      get: (t, k: string) => t[k] ?? (() => {}),
+      set: (_, k: string, v: unknown) => {
+        if (k === 'globalAlpha') alpha = Number(v)
+        return true
+      },
+    }) as never
+  })
+  return drawn
+}
+
+function holdFonts() {
+  let release = () => {}
+  const pending = new Promise<void>((resolve) => (release = resolve))
+  const asked: string[] = []
+  const load = (_font: string, text = '') => {
+    asked.push(text)
+    return pending
+  }
+  Object.defineProperty(document, 'fonts', { value: { load }, configurable: true })
+  return { release, asked }
+}
+
+const accentedCsv = `${netflixCsv}Sam,2026-03-04 20:00:00,00:30:00,,Łódź Nights: Season 1: One,,iPhone,00:30:00,00:30:00,US (United States)\n`
+const asksForDrawnText = (asked: string[]) => {
+  expect(asked.length).toBeGreaterThanOrEqual(3)
+  for (const text of asked) expect(text).toContain('Ł')
+}
+
+test('the preview waits for the fonts that cover its text before it draws', async () => {
+  const drawn = stubCanvas()
+  const { release, asked } = holdFonts()
+  try {
+    render(<App holds={holds()} />)
+    fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+      target: { files: [new File([accentedCsv], 'ViewingActivity.csv')] },
+    })
+    await screen.findByRole('combobox', { name: 'Size' })
+    await new Promise((r) => setTimeout(r, 20))
+    expect(drawn.size).toBe(0)
+    const notWarmUp = asked.filter((text) => text.trim())
+    asksForDrawnText(notWarmUp)
+    release()
+    await waitFor(() =>
+      expect([...drawn.values()][0]).toEqual(expect.arrayContaining(['Your 2026', 'Netflix'])),
+    )
+  } finally {
+    vi.restoreAllMocks()
+    Reflect.deleteProperty(document, 'fonts')
+  }
+})
+
+test('Download cards waits for the fonts, then saves every scene as a settled PNG at the chosen size in one zip', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  const drawn = stubCanvas()
+  // Each stand-in PNG's bytes are an id that leads back to what was drawn for it.
+  const drawnFor = new Map<string, { size: number[]; texts: string[] }>()
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
+    this: HTMLCanvasElement,
+    done,
+  ) {
+    const id = `card ${drawnFor.size}`
+    drawnFor.set(id, { size: [this.width, this.height], texts: drawn.get(this)?.splice(0) ?? [] })
+    done(new Blob([id], { type: 'image/png' }))
+  })
+  const saved: { name: string; blob: Blob }[] = []
+  const blobs: Blob[] = []
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    const blob = blobs.at(-1)
+    if (blob) saved.push({ name: this.download, blob })
+  })
+  URL.createObjectURL = (blob: Blob) => {
+    blobs.push(blob)
+    return 'blob:cards'
+  }
+  URL.revokeObjectURL = () => {}
+  const { release, asked } = holdFonts()
+  try {
+    render(<App holds={holds()} />)
+    fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+      target: { files: [new File([accentedCsv], 'ViewingActivity.csv')] },
+    })
+    const netflix = await sectionNamed('Netflix 2026')
+    fireEvent.change(await screen.findByRole('combobox', { name: 'Size' }), {
+      target: { value: '16:9 (YouTube)' },
+    })
+    const before = asked.length
+    fireEvent.click(screen.getByRole('button', { name: 'Download cards' }))
+    asksForDrawnText(asked.slice(before))
+    await new Promise((r) => setTimeout(r, 20))
+    expect(saved).toEqual([])
+    release()
+    await waitFor(() =>
+      expect(saved.map((s) => s.name)).toEqual(['netflix-2026-wrapped-cards.zip']),
+    )
+    expect(screen.queryByRole('button', { name: 'Save image' })).toBeNull()
+
+    const zip = saved[0]?.blob
+    assert(zip)
+    const entries = Object.entries(unzipSync(new Uint8Array(await zip.arrayBuffer())))
+    expect(entries.map(([name]) => name)).toEqual([
+      '01-intro.png',
+      '02-hours-watched.png',
+      '03-top-shows.png',
+      '04-late-night-sessions.png',
+      '05-favorite-device.png',
+      '06-share.png',
+    ])
+    const cards = entries.map(([, bytes]) => {
+      const png = drawnFor.get(strFromU8(bytes))
+      assert(png)
+      return png
+    })
+    for (const card of cards) expect(card.size).toEqual([1920, 1080])
+    const stats = within(netflix)
+      .getAllByRole('article')
+      .map((a) => [
+        String(within(a).getByRole('heading').textContent).toUpperCase(),
+        String(a.querySelector('.value')?.textContent),
+      ])
+    expect(cards.map((c) => c.texts)).toEqual([
+      expect.arrayContaining(['Your 2026', 'Netflix']),
+      ...stats.map((texts) => expect.arrayContaining(texts)),
+      expect.arrayContaining(['Netflix 2026', 'openwrapped.com']),
+    ])
+  } finally {
+    vi.runOnlyPendingTimers()
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+    Reflect.deleteProperty(document, 'fonts')
+    Reflect.deleteProperty(URL, 'createObjectURL')
+    Reflect.deleteProperty(URL, 'revokeObjectURL')
+  }
+})
+
+const githubUser = {
+  total_count: 1,
+  incomplete_results: false,
+  items: [{ login: 'octocat', id: 583231, type: 'User' }],
+}
+const githubCommits = (n: number, repo = 'octocat/Hello-World') => ({
+  total_count: n,
+  incomplete_results: false,
+  items: Array.from({ length: n }, (_, i) => ({
+    commit: { author: { date: `2026-04-0${i + 1}T12:00:00.000-07:00` } },
+    repository: { full_name: repo },
+  })),
+})
+const githubCount = (n: number) => ({ total_count: n, incomplete_results: false, items: [] })
+
+function stubGithub({
+  userStatus = 200,
+  searchStatus = 200,
+  offline = false,
+  hang = false,
+  commits = 3,
+  pulls = 4,
+  issues = 1,
+  repo = 'octocat/Hello-World',
+} = {}) {
+  const urls: string[] = []
+  const fetch = vi.fn(async (url: string) => {
+    urls.push(url)
+    if (offline) throw new TypeError('Failed to fetch')
+    if (hang) return new Promise<Response>(() => {})
+    if (url.includes('/search/users'))
+      return new Response(JSON.stringify(userStatus === 200 ? githubUser : {}), {
+        status: userStatus,
+      })
+    if (searchStatus !== 200) return new Response('{}', { status: searchStatus })
+    if (url.includes('search/commits'))
+      return new Response(JSON.stringify(githubCommits(commits, repo)))
+    return new Response(JSON.stringify(githubCount(url.includes('type:pr') ? pulls : issues)))
+  })
+  vi.stubGlobal('fetch', fetch)
+  return { fetch, urls }
+}
+
+const lookUp = (handle: string, field = 'GitHub handle') => {
+  fireEvent.change(screen.getByLabelText(field), {
+    target: { value: handle },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Look up' }))
+}
+
+const sectionNamed = async (name: string) => {
+  const section = (await screen.findByRole('heading', { level: 2, name })).closest('section')
+  assert(section)
+  return section
+}
+
+test('looking up a GitHub handle shows a GitHub wrap', async () => {
+  stubGithub()
+  render(<App holds={holds()} />)
+  lookUp('@octocat')
+  const github = await sectionNamed('GitHub 2026')
+  expect(
+    within(github)
+      .getAllByRole('heading', { level: 3 })
+      .map((h) => h.textContent),
+  ).toEqual(['Commits', 'Pull requests', 'Top repos', 'Late-night commits', 'Longest streak'])
+  expect(await within(github).findByRole('button', { name: 'Export MP4' })).toBeTruthy()
+})
+
+test('an invalid handle says why under the field and asks GitHub nothing', () => {
+  const { fetch } = stubGithub()
+  render(<App holds={holds()} />)
+  lookUp('octo--cat')
+  const field = screen.getByLabelText('GitHub handle')
+  expect(field.getAttribute('aria-invalid')).toBe('true')
+  const message = field.getAttribute('aria-describedby')
+  assert(message)
+  expect(document.getElementById(message)?.textContent).toMatch(
+    /letters, digits and hyphens. It can't start or end with a hyphen, or have two hyphens in a row/,
+  )
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('the lookup button says it is looking while GitHub answers', async () => {
+  stubGithub()
+  render(<App holds={holds()} />)
+  lookUp('octocat')
+  expect(screen.getByRole('button', { name: 'Looking…' })).toBeTruthy()
+  await sectionNamed('GitHub 2026')
+  expect(screen.getByRole('button', { name: 'Look up' })).toBeTruthy()
+})
+
+test('a lookup in progress is announced, and the announcement ends with it', async () => {
+  stubGithub()
+  render(<App holds={holds()} />)
+  const status = screen.getByRole('status')
+  expect(status.textContent).toBe('')
+  lookUp('octocat')
+  expect(status.textContent).toBe('Looking up your GitHub activity…')
+  expect(status.closest('form')?.getAttribute('aria-busy')).toBe('true')
+  await sectionNamed('GitHub 2026')
+  expect(status.textContent).toBe('')
+})
+
+test('a lookup error shows in the form, under the field it is about', async () => {
+  stubGithub({ userStatus: 422 })
+  render(<App holds={holds()} />)
+  lookUp('octocat')
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toBe('No GitHub user named octocat. Check the spelling.')
+  expect(alert.closest('form')).toBeTruthy()
+  const described = screen.getByLabelText('GitHub handle').getAttribute('aria-describedby')
+  assert(described)
+  expect(document.getElementById(described)?.textContent).toBe(
+    'No GitHub user named octocat. Check the spelling.',
+  )
+})
+
+test('a lookup error is scrolled into view, since the form can sit at the fold', async () => {
+  stubGithub({ userStatus: 422 })
+  render(<App holds={holds()} />)
+  lookUp('octocat')
+  const alert = await screen.findByRole('alert')
+  expect(scrolledTo).toContain(alert)
+})
+
+test('a failed lookup after a good one keeps the earlier GitHub wrap and shows the error', async () => {
+  stubGithub()
+  render(<App holds={holds()} />)
+  lookUp('octocat')
+  await screen.findByText('octocat/Hello-World')
+  stubGithub({ userStatus: 422 })
+  lookUp('nobody-here')
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'No GitHub user named nobody-here. Check the spelling.',
+  )
+  expect(screen.getByText('octocat/Hello-World')).toBeTruthy()
+})
+
+test('typing after a lookup error hides it until the next submit', async () => {
+  stubGithub({ userStatus: 422 })
+  render(<App holds={holds()} />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  fireEvent.change(screen.getByLabelText('GitHub handle'), {
+    target: { value: 'octocat2' },
+  })
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('typing while a lookup runs still shows the error it ends with', async () => {
+  let answer = (_: Response) => {}
+  const fetch = vi.fn(() => new Promise<Response>((r) => (answer = r)))
+  vi.stubGlobal('fetch', fetch)
+  render(<App holds={holds()} />)
+  lookUp('octocat')
+  fireEvent.change(screen.getByLabelText('GitHub handle'), {
+    target: { value: 'octocat2' },
+  })
+  await waitFor(() => expect(fetch).toHaveBeenCalled())
+  answer(new Response('{}', { status: 422 }))
+  expect((await screen.findByRole('alert')).textContent).toBe(
+    'No GitHub user named octocat. Check the spelling.',
+  )
+})
+
+test('a file error shows directly below the drop zone', async () => {
+  render(<App holds={holds()} />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File(['hello'], 'notes.txt')] },
+  })
+  const alert = await screen.findByRole('alert')
+  expect(getDropZone().nextElementSibling).toBe(alert)
+  expect(alert.closest('form')).toBeNull()
+})
+
+test('an empty submit asks for a handle instead of quoting the rules', () => {
+  render(<App holds={holds()} />)
+  lookUp('  ')
+  expect(screen.getByRole('alert').textContent).toBe('Type your GitHub handle.')
+})
+
+test('typing after a refused handle clears the error until the next submit', () => {
+  render(<App holds={holds()} />)
+  lookUp('-bad')
+  const field = screen.getByLabelText('GitHub handle')
+  fireEvent.change(field, { target: { value: '-bad-' } })
+  expect(field.getAttribute('aria-invalid')).toBeNull()
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test.each([
+  ['an unknown user', { userStatus: 422 }, 'No GitHub user named octocat. Check the spelling.'],
+  [
+    'a rate limit',
+    { searchStatus: 403 },
+    'GitHub limits lookups without a sign-in, and the limit is used up. Try again in a minute.',
+  ],
+  [
+    'a network failure',
+    { offline: true },
+    "Couldn't reach GitHub. Check your connection and try again.",
+  ],
+])('%s is reported as an alert and the dropped-file wraps stay', async (_, failure, message) => {
+  render(<App holds={holds()} />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  await sectionNamed('Netflix 2026')
+  stubGithub(failure)
+  lookUp('octocat')
+  expect((await screen.findByRole('alert')).textContent).toBe(message)
+  expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
+})
+
+test('a lookup that works clears the alert an earlier one left', async () => {
+  stubGithub({ userStatus: 422 })
+  render(<App holds={holds()} />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  stubGithub()
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('submitting again while a lookup runs starts no second lookup', async () => {
+  const { urls } = stubGithub({ hang: true })
+  render(<App holds={holds()} />)
+  lookUp('octocat')
+  const busy = screen.getByRole('button', { name: 'Looking…' })
+  fireEvent.click(busy)
+  const form = busy.closest('form')
+  assert(form)
+  fireEvent.submit(form)
+  await new Promise((r) => setTimeout(r, 20))
+  expect(urls.filter((u) => u.includes('/search/users'))).toHaveLength(1)
+})
+
+test('a handle with no public activity in the year shows an empty GitHub wrap and no video', async () => {
+  stubGithub({ commits: 0, pulls: 0, issues: 0 })
+  render(<App holds={holds()} />)
+  lookUp('octocat')
+  const github = await sectionNamed('GitHub 2026')
+  expect(within(github).getByText('No activity found for 2026.')).toBeTruthy()
+  await new Promise((r) => setTimeout(r, 20))
+  expect(within(github).queryByLabelText(/video preview/)).toBeNull()
+  expect(within(github).queryByText(/video studio/)).toBeNull()
+})
+
+test('a file dropped after a lookup keeps the GitHub wrap', async () => {
+  stubGithub()
+  render(<App holds={holds()} />)
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  await sectionNamed('Netflix 2026')
+  expect(screen.getByRole('heading', { level: 2, name: 'GitHub 2026' })).toBeTruthy()
+})
+
+test('a second lookup replaces the first GitHub wrap', async () => {
+  stubGithub({ repo: 'octocat/first' })
+  render(<App holds={holds()} />)
+  lookUp('octocat')
+  await screen.findByText('octocat/first')
+  stubGithub({ repo: 'octocat/second' })
+  lookUp('octocat')
+  await screen.findByText('octocat/second')
+  expect(screen.queryByText('octocat/first')).toBeNull()
+  expect(screen.getAllByRole('heading', { level: 2, name: 'GitHub 2026' })).toHaveLength(1)
+})
+
+test('a lookup sends the handle only to GitHub and leaves the page address and title alone', async () => {
+  const { urls } = stubGithub()
+  render(<App holds={holds()} />)
+  const address = location.href
+  const title = document.title
+  const stored = [localStorage.length, sessionStorage.length]
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  expect([localStorage.length, sessionStorage.length]).toEqual(stored)
+  expect(urls.every((u) => u.startsWith('https://api.github.com/'))).toBe(true)
+  expect(location.href).toBe(address)
+  expect(document.title).toBe(title)
+})
+
+test('the services next to the drop zone include GitHub, GitLab and Hacker News, those with a guide first', () => {
+  render(<App holds={holds()} />)
+  const chips = screen.getByText('Works with').nextElementSibling
+  assert(chips)
+  expect([...chips.children].map((li) => li.textContent)).toEqual([
+    ...vendors.map((v) => v.name),
+    'Hacker News',
+    'GitHub',
+    'GitLab',
+  ])
+})
+
+test('the page has no axe violations with a handle error and after a lookup', async () => {
+  stubGithub()
+  render(
+    <Layout page="home">
+      <App holds={holds()} />
+    </Layout>,
+  )
+  lookUp('-')
+  expect(await violations()).toEqual([])
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  expect(await violations()).toEqual([])
+})
+
+test("the sentence under the headline says what the page does, and ends with the clip's pause control", () => {
+  render(<App holds={holds()} />)
+  const lede = screen.getByRole('heading', { level: 1 }).nextElementSibling
+  assert(lede instanceof HTMLElement)
+  const pause = within(lede).getByRole('button', { name: 'Pause the clip' })
+  expect(lede.textContent?.replace(pause.textContent ?? '', '').trim()).toMatch(
+    /^Drop an export or type a handle, and this tab makes your video and cards\. Files are never uploaded\.$/,
+  )
+  expect(lede.lastElementChild).toBe(pause)
+})
+
+test("right after the handle form, the page says a lookup sends only the handle and the year, plus GitLab's account number", () => {
+  render(<App holds={holds()} />)
+  expect(screen.getByRole('textbox').closest('form')?.nextElementSibling?.textContent).toBe(
+    "A lookup sends only your handle and the year (for GitLab, also the account number GitLab gives your handle), and only to the site you pick. For Hacker News, that's HN Search, which Algolia runs.",
+  )
+})
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+
+function stubGitlab({ users = gitlabUser as unknown, status = 200, hang = false } = {}) {
+  const urls: string[] = []
+  const fetch = vi.fn(async (url: string) => {
+    urls.push(url)
+    if (hang) return new Promise<Response>(() => {})
+    const { pathname, searchParams } = new URL(url)
+    if (status !== 200) return json({ message: 'x' }, status)
+    if (pathname === '/api/v4/users') return json(users)
+    if (pathname.endsWith('/contributed_projects')) return json(gitlabProjects)
+    if (searchParams.get('action') === 'pushed')
+      return json([
+        gitlabPush('2026-04-01T09:00:00.000Z', 278964, 2),
+        gitlabPush('2026-04-02T09:00:00.000Z', 2009901, 1),
+      ])
+    return json([gitlabOpened('MergeRequest', '2026-04-03T09:00:00.000Z')])
+  })
+  vi.stubGlobal('fetch', fetch)
+  return { fetch, urls }
+}
+
+const handleSourcesGroup = () => screen.getByRole('group', { name: 'Or use your handle on' })
+const pickGitlab = () =>
+  fireEvent.click(within(handleSourcesGroup()).getByRole('radio', { name: 'GitLab' }))
+
+test('the handle form offers GitHub, GitLab and Hacker News as radios in one group, GitHub first and picked', () => {
+  render(<App holds={holds()} />)
+  const group = screen.getByRole('group', { name: 'Or use your handle on' })
+  const radios = within(group).getAllByRole('radio')
+  expect(radios.map((r) => [r.getAttribute('value'), (r as HTMLInputElement).checked])).toEqual([
+    ['GitHub', true],
+    ['GitLab', false],
+    ['Hacker News', false],
+  ])
+  // Arrow keys move between native radios only when they share a name.
+  expect(new Set(radios.map((r) => r.getAttribute('name')))).toEqual(new Set(['source']))
+  expect(within(group).getByLabelText('GitHub handle').getAttribute('placeholder')).toBe('octocat')
+  expect(within(group).getByRole('button', { name: 'Look up' })).toBeTruthy()
+})
+
+test('picking GitLab names the field for a GitLab username and changes its placeholder', () => {
+  render(<App holds={holds()} />)
+  pickGitlab()
+  expect(
+    within(handleSourcesGroup()).getByRole<HTMLInputElement>('radio', { name: 'GitLab' }).checked,
+  ).toBe(true)
+  expect(screen.getByLabelText('GitLab username').getAttribute('placeholder')).toBe('tanuki')
+  expect(screen.queryByLabelText('GitHub handle')).toBeNull()
+})
+
+test('looking up a GitLab username shows a GitLab wrap and asks only gitlab.com', async () => {
+  const { urls } = stubGitlab()
+  render(<App holds={holds()} />)
+  pickGitlab()
+  lookUp('@stanhu', 'GitLab username')
+  const gitlab = await sectionNamed('GitLab 2026')
+  expect(
+    within(gitlab)
+      .getAllByRole('heading', { level: 3 })
+      .map((h) => h.textContent),
+  ).toEqual([
+    'Commits pushed',
+    'Merge requests',
+    'Top projects',
+    'Busiest month',
+    'Late-night pushes',
+  ])
+  expect(urls.every((u) => u.startsWith('https://gitlab.com/api/v4/users'))).toBe(true)
+})
+
+test('a GitHub lookup then a GitLab lookup shows both wraps', async () => {
+  stubGithub()
+  render(<App holds={holds()} />)
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  stubGitlab()
+  pickGitlab()
+  lookUp('stanhu', 'GitLab username')
+  await sectionNamed('GitLab 2026')
+  expect(screen.getByRole('heading', { level: 2, name: 'GitHub 2026' })).toBeTruthy()
+})
+
+test('a repeat GitHub lookup after a GitLab one keeps each wrap in the place it first took', async () => {
+  stubGithub({ repo: 'octocat/first' })
+  render(<App holds={holds()} />)
+  lookUp('octocat')
+  await screen.findByText('octocat/first')
+  stubGitlab()
+  pickGitlab()
+  lookUp('stanhu', 'GitLab username')
+  await sectionNamed('GitLab 2026')
+  stubGithub({ repo: 'octocat/second' })
+  fireEvent.click(within(handleSourcesGroup()).getByRole('radio', { name: 'GitHub' }))
+  lookUp('octocat')
+  await screen.findByText('octocat/second')
+  expect(
+    screen
+      .getAllByRole('heading', { level: 2, name: /^Git(Hub|Lab) 2026$/ })
+      .map((h) => h.textContent),
+  ).toEqual(['GitHub 2026', 'GitLab 2026'])
+})
+
+test('a refused GitLab username says why in GitLab terms and asks nothing', () => {
+  const { fetch } = stubGitlab()
+  render(<App holds={holds()} />)
+  pickGitlab()
+  lookUp('name.git', 'GitLab username')
+  const field = screen.getByLabelText('GitLab username')
+  expect(field.getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByRole('alert').textContent).toBe(
+    "A GitLab username has up to 255 letters, digits, underscores, hyphens and dots. It can't start with a hyphen, or end with a dot, .git or .atom.",
+  )
+  lookUp('  ', 'GitLab username')
+  expect(screen.getByRole('alert').textContent).toBe('Type your GitLab username.')
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('a GitLab username GitHub would refuse is looked up on GitLab', async () => {
+  const { urls } = stubGitlab({ users: [{ id: 64248, username: 'jane.doe_' }] })
+  render(<App holds={holds()} />)
+  pickGitlab()
+  lookUp('jane.doe_', 'GitLab username')
+  await sectionNamed('GitLab 2026')
+  expect(urls[0]).toBe('https://gitlab.com/api/v4/users?username=jane.doe_')
+})
+
+test('switching source clears the shown error and keeps what was typed', async () => {
+  stubGithub({ userStatus: 422 })
+  render(<App holds={holds()} />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  pickGitlab()
+  expect(screen.queryByRole('alert')).toBeNull()
+  const field = screen.getByLabelText<HTMLInputElement>('GitLab username')
+  expect(field.value).toBe('octocat')
+  expect(field.getAttribute('aria-invalid')).toBeNull()
+})
+
+test('a GitLab lookup in progress is announced by name, and the source stays put until it ends', async () => {
+  stubGitlab({ hang: true })
+  render(<App holds={holds()} />)
+  pickGitlab()
+  lookUp('stanhu', 'GitLab username')
+  expect(screen.getByRole('status').textContent).toBe('Looking up your GitLab activity…')
+  const github = within(handleSourcesGroup()).getByRole<HTMLInputElement>('radio', {
+    name: 'GitHub',
+  })
+  expect(github.getAttribute('aria-disabled')).toBe('true')
+  fireEvent.click(github)
+  expect(github.checked).toBe(false)
+  expect(screen.getByLabelText('GitLab username')).toBeTruthy()
+})
+
+test.each([
+  ['an unknown user', { users: [] }, 'No GitLab user named stanhu. Check the spelling.'],
+  [
+    'a rate limit',
+    { status: 429 },
+    'GitLab limits lookups without a sign-in, and the limit is used up. Try again later.',
+  ],
+])('a GitLab lookup with %s shows the error in the form', async (_, failure, message) => {
+  stubGitlab(failure)
+  render(<App holds={holds()} />)
+  pickGitlab()
+  lookUp('stanhu', 'GitLab username')
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toBe(message)
+  expect(alert.closest('form')).toBeTruthy()
+})
+
+test('the page has no axe violations with GitLab picked, a GitLab error, and both wraps', async () => {
+  render(
+    <Layout page="home">
+      <App holds={holds()} />
+    </Layout>,
+  )
+  pickGitlab()
+  expect(await violations()).toEqual([])
+  stubGitlab({ users: [] })
+  lookUp('stanhu', 'GitLab username')
+  await screen.findByRole('alert')
+  expect(await violations()).toEqual([])
+  stubGitlab()
+  lookUp('stanhu', 'GitLab username')
+  await sectionNamed('GitLab 2026')
+  stubGithub()
+  fireEvent.click(within(handleSourcesGroup()).getByRole('radio', { name: 'GitHub' }))
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  expect(await violations()).toEqual([])
+})
+
+const day = (iso: string) => Date.parse(iso) / 1000
+
+function stubHackerNews({ status = 200, everPosted = 10723, quiet = false, hang = false } = {}) {
+  const urls: string[] = []
+  const fetch = vi.fn(async (url: string) => {
+    urls.push(url)
+    if (hang) return new Promise<Response>(() => {})
+    if (status !== 200) return json({ message: 'x' }, status)
+    const tags = new URL(url).searchParams.get('tags') ?? ''
+    if (tags.startsWith('author_')) return json(hnPage([], everPosted))
+    if (quiet) return json(hnPage([]))
+    return json(
+      tags.startsWith('story,')
+        ? hnPage([hnStory(day('2026-04-03T09:00:00Z'), 120, 'Show HN: A wrap for your year')])
+        : hnPage([hnComment(day('2026-04-02T02:00:00Z')), hnComment(day('2026-04-01T09:00:00Z'))]),
+    )
+  })
+  vi.stubGlobal('fetch', fetch)
+  return { fetch, urls }
+}
+
+const pickHackerNews = () =>
+  fireEvent.click(within(handleSourcesGroup()).getByRole('radio', { name: 'Hacker News' }))
+
+test('picking Hacker News names the field for a Hacker News username and changes its placeholder', () => {
+  render(<App holds={holds()} />)
+  pickHackerNews()
+  expect(
+    within(handleSourcesGroup()).getByRole<HTMLInputElement>('radio', { name: 'Hacker News' })
+      .checked,
+  ).toBe(true)
+  expect(screen.getByLabelText('Hacker News username').getAttribute('placeholder')).toBe('dang')
+})
+
+test('looking up a Hacker News username shows its wrap and asks only HN Search', async () => {
+  const { urls } = stubHackerNews()
+  render(<App holds={holds()} />)
+  pickHackerNews()
+  lookUp('@tptacek', 'Hacker News username')
+  const wrap = await sectionNamed('Hacker News 2026')
+  expect(
+    within(wrap)
+      .getAllByRole('heading', { level: 3 })
+      .map((h) => h.textContent),
+  ).toEqual([
+    'Stories',
+    'Points on your top story',
+    'Comments',
+    'Busiest month',
+    'Late-night posts',
+    'Longest streak',
+  ])
+  expect(urls).toHaveLength(2)
+  expect(urls.every((u) => u.startsWith('https://hn.algolia.com/api/v1/search_by_date?'))).toBe(
+    true,
+  )
+})
+
+test('a refused Hacker News username says why in Hacker News terms and asks nothing', () => {
+  const { fetch } = stubHackerNews()
+  render(<App holds={holds()} />)
+  pickHackerNews()
+  lookUp('p.g', 'Hacker News username')
+  expect(screen.getByLabelText('Hacker News username').getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByRole('alert').textContent).toBe(
+    'A Hacker News username is 2 to 15 letters, digits, hyphens and underscores.',
+  )
+  lookUp('  ', 'Hacker News username')
+  expect(screen.getByRole('alert').textContent).toBe('Type your Hacker News username.')
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('a Hacker News lookup in progress is announced by name', () => {
+  stubHackerNews({ hang: true })
+  render(<App holds={holds()} />)
+  pickHackerNews()
+  lookUp('tptacek', 'Hacker News username')
+  expect(screen.getByRole('status').textContent).toBe('Looking up your Hacker News activity…')
+})
+
+test.each([
+  [
+    'an unknown user',
+    { quiet: true, everPosted: 0 },
+    'No Hacker News user named tptacek. Usernames are case-sensitive, so check the capitals.',
+  ],
+  ['a quiet year', { quiet: true }, 'No Hacker News stories or comments by tptacek in 2026.'],
+  [
+    'a rate limit',
+    { status: 429 },
+    'Hacker News Search limits lookups, and the limit is used up. Try again later.',
+  ],
+])('a Hacker News lookup with %s shows the error in the form', async (_, failure, message) => {
+  stubHackerNews(failure)
+  render(<App holds={holds()} />)
+  pickHackerNews()
+  lookUp('tptacek', 'Hacker News username')
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toBe(message)
+  expect(alert.closest('form')).toBeTruthy()
+})
+
+test('the page has no axe violations with Hacker News picked, its error, and its wrap', async () => {
+  render(
+    <Layout page="home">
+      <App holds={holds()} />
+    </Layout>,
+  )
+  pickHackerNews()
+  expect(await violations()).toEqual([])
+  stubHackerNews({ quiet: true, everPosted: 0 })
+  lookUp('tptacek', 'Hacker News username')
+  await screen.findByRole('alert')
+  expect(await violations()).toEqual([])
+  stubHackerNews()
+  lookUp('tptacek', 'Hacker News username')
+  await sectionNamed('Hacker News 2026')
+  expect(await violations()).toEqual([])
+})
+
+const dropHousehold = () =>
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File([netflixHouseholdCsv], 'ViewingActivity.csv')] },
+  })
+const statTitles = (section: HTMLElement) =>
+  within(section)
+    .getAllByRole('article')
+    .map((a) => within(a).getByRole('heading', { level: 3 }).textContent)
+
+test('a shared Netflix account gets a profile picker that swaps the wrap and its video', async () => {
+  render(<App holds={holds()} />)
+  dropHousehold()
+  const netflix = await sectionNamed('Netflix 2026')
+  const picker = within(netflix).getByRole('group', { name: 'Profile' })
+  const options = within(picker).getAllByRole('radio')
+  expect(options.map((o) => o.closest('label')?.textContent)).toEqual([
+    'Everyone',
+    'Zed',
+    'Sam',
+    'Unknown profile',
+  ])
+  expect(within(picker).getByRole('radio', { name: 'Everyone' })).toHaveProperty('checked', true)
+  expect(statTitles(netflix)).toContain('Who watched most')
+  await within(netflix).findByRole('img', { name: 'Netflix 2026 video preview' })
+
+  fireEvent.click(within(picker).getByRole('radio', { name: 'Sam' }))
+  const preview = await within(netflix).findByRole('img', {
+    name: 'Netflix\u00a0· Sam 2026 video preview',
+  })
+  expect(statTitles(netflix)).toEqual([
+    'Hours watched',
+    'Top shows',
+    'Late-night sessions',
+    'Favorite device',
+  ])
+  expect(netflix.querySelector('.value')?.textContent).toBe('2')
+  const description = document.getElementById(String(preview.getAttribute('aria-describedby')))
+  expect(description?.querySelector('.value')?.textContent).toBe('2')
+
+  fireEvent.click(within(picker).getByRole('radio', { name: 'Everyone' }))
+  await within(netflix).findByRole('img', { name: 'Netflix 2026 video preview' })
+  expect(statTitles(netflix)).toContain("Everyone's favorite")
+  expect(netflix.querySelector('.value')?.textContent).toBe('7')
+})
+
+test('a Netflix file with one profile shows no profile picker', async () => {
+  render(<App holds={holds()} />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  const netflix = await sectionNamed('Netflix 2026')
+  expect(within(netflix).queryByRole('group', { name: 'Profile' })).toBeNull()
+})
+
+test('dropping a new file sets the profile picker back to Everyone', async () => {
+  render(<App holds={holds()} />)
+  dropHousehold()
+  const netflix = await sectionNamed('Netflix 2026')
+  fireEvent.click(within(netflix).getByRole('radio', { name: 'Zed' }))
+  await within(netflix).findByRole('img', { name: 'Netflix\u00a0· Zed 2026 video preview' })
+  dropHousehold()
+  await within(netflix).findByRole('img', { name: 'Netflix 2026 video preview' })
+  expect(within(netflix).getByRole('radio', { name: 'Everyone' })).toHaveProperty('checked', true)
+})
+
+test('the page has no axe violations with the profile picker, before and after picking', async () => {
+  render(
+    <Layout page="home">
+      <App holds={holds()} />
+    </Layout>,
+  )
+  dropHousehold()
+  const netflix = await sectionNamed('Netflix 2026')
+  await within(netflix).findByRole('combobox', { name: 'Size' })
+  expect(await violations()).toEqual([])
+  fireEvent.click(within(netflix).getByRole('radio', { name: 'Unknown profile' }))
+  await within(netflix).findByRole('img', {
+    name: 'Netflix\u00a0· Unknown profile 2026 video preview',
+  })
+  expect(await violations()).toEqual([])
+})
+
+test("Download cards with a profile picked saves that profile's cards under its name", async () => {
+  const drawn = stubCanvas()
+  const drawnFor = new Map<string, string[]>()
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
+    this: HTMLCanvasElement,
+    done,
+  ) {
+    const id = `card ${drawnFor.size}`
+    drawnFor.set(id, drawn.get(this)?.splice(0) ?? [])
+    done(new Blob([id], { type: 'image/png' }))
+  })
+  const saved: { name: string; blob: Blob }[] = []
+  const blobs: Blob[] = []
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    const blob = blobs.at(-1)
+    if (blob) saved.push({ name: this.download, blob })
+  })
+  URL.createObjectURL = (blob: Blob) => {
+    blobs.push(blob)
+    return 'blob:cards'
+  }
+  URL.revokeObjectURL = () => {}
+  try {
+    render(<App holds={holds()} />)
+    dropHousehold()
+    const netflix = await sectionNamed('Netflix 2026')
+    fireEvent.click(within(netflix).getByRole('radio', { name: 'Sam' }))
+    await within(netflix).findByRole('img', { name: 'Netflix · Sam 2026 video preview' })
+    fireEvent.click(within(netflix).getByRole('button', { name: 'Download cards' }))
+    await waitFor(() =>
+      expect(saved.map((s) => s.name)).toEqual(['netflix-sam-2026-wrapped-cards.zip']),
+    )
+
+    const zip = saved[0]?.blob
+    assert(zip)
+    const entries = Object.entries(unzipSync(new Uint8Array(await zip.arrayBuffer())))
+    expect(entries.map(([name]) => name)).toEqual([
+      '01-intro.png',
+      '02-hours-watched.png',
+      '03-top-shows.png',
+      '04-late-night-sessions.png',
+      '05-favorite-device.png',
+      '06-share.png',
+    ])
+    const texts = entries.map(([, bytes]) => drawnFor.get(strFromU8(bytes))?.join(' ') ?? '')
+    expect(texts[0]).toContain('Netflix · Sam')
+    expect(texts.at(-1)).toContain('Netflix · Sam 2026')
+  } finally {
+    vi.restoreAllMocks()
+    Reflect.deleteProperty(URL, 'createObjectURL')
+    Reflect.deleteProperty(URL, 'revokeObjectURL')
+  }
+})
+
+test('a profile name that looks like HTML shows as plain text', async () => {
+  render(<App holds={holds()} />)
+  const csv = `${netflixCsv}<b>x</b>,2026-03-05 20:00:00,00:30:00,,Dark: Season 1: Secrets,,iPhone,00:30:00,00:30:00,US (United States)\n`
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File([csv], 'ViewingActivity.csv')] },
+  })
+  const picker = within(await sectionNamed('Netflix 2026')).getByRole('group', { name: 'Profile' })
+  expect(within(picker).getByRole('radio', { name: '<b>x</b>' })).toBeTruthy()
+  expect(picker.querySelector('b')).toBeNull()
+})
+
+test('See a sample wrap plays the picked service from bundled data, with no file and no network call', async () => {
+  const fetch = vi.fn(() => Promise.reject(new Error('unexpected network call')))
+  vi.stubGlobal('fetch', fetch)
+  render(<App holds={holds()} />)
+  const services = screen.getByRole('group', { name: 'Pick a service' })
+  expect(
+    within(services)
+      .getAllByRole<HTMLInputElement>('radio')
+      .map((r) => r.value)
+      .sort(),
+  ).toEqual([...sampleNames].sort())
+  fireEvent.click(within(services).getByRole('radio', { name: 'Hacker News' }))
+  fireEvent.click(screen.getByRole('button', { name: 'See a sample wrap' }))
+  const section = await sectionNamed('Sample Hacker News 2026')
+  expect(await within(section).findByRole('button', { name: 'Export MP4' })).toBeTruthy()
+  expect(within(section).getAllByRole('article')[0]?.textContent).toMatch(/Stories.*42/)
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('a second sample replaces the first, and a sample sits beside your own wrap of the same service', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.reject(new Error('unexpected network call'))),
+  )
+  // React reports two sections with one key here, and may then drop or merge them.
+  const errors = vi.spyOn(console, 'error')
+  render(<App holds={holds()} />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  await sectionNamed('Netflix 2026')
+  const services = screen.getByRole('group', { name: 'Pick a service' })
+  const samples = () =>
+    screen
+      .getAllByRole('heading', { level: 2 })
+      .map((h) => h.textContent ?? '')
+      .filter((name) => name.startsWith('Sample '))
+
+  fireEvent.click(within(services).getByRole('radio', { name: 'Netflix' }))
+  fireEvent.click(screen.getByRole('button', { name: 'See a sample wrap' }))
+  await sectionNamed('Sample Netflix 2026')
+  expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
+
+  fireEvent.click(within(services).getByRole('radio', { name: 'Uber' }))
+  fireEvent.click(screen.getByRole('button', { name: 'See a sample wrap' }))
+  await sectionNamed('Sample Uber 2026')
+  expect(screen.queryByRole('heading', { level: 2, name: 'Sample Netflix 2026' })).toBeNull()
+  expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
+  expect(samples()).toEqual(['Sample Uber 2026'])
+  expect(errors).not.toHaveBeenCalled()
+})
