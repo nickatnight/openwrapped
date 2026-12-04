@@ -1,15 +1,18 @@
 import { useState } from 'react'
 
 import type { Hold } from './holds'
+import { SampleLabels } from './SteadyWidthLabels'
 
 export function Showcase({
   holds,
   onSample,
   error,
+  busy = false,
 }: {
   holds: Hold[]
   onSample: (name: string) => void
   error: string
+  busy?: boolean
 }) {
   const [picked, setPicked] = useState(holds[0]?.name)
   const hold = holds.find((h) => h.name === picked)
@@ -66,8 +69,8 @@ export function Showcase({
             pushed or posted at least three times in one day. It gets a Longest streak slide if you
             did it on three days in a row. Want to see a wrap first? You don't need a file.
           </p>
-          <button type="submit" className="button primary">
-            See a sample wrap
+          <button type="submit" className="button primary" aria-busy={busy || undefined}>
+            <SampleLabels busy={busy} />
           </button>
           {error && (
             <p role="alert" className="callout callout-error">

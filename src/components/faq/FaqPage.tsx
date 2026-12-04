@@ -60,8 +60,8 @@ const faq = (analyticsOn: boolean): Answer[] => [
       <p>
         It's a web page that turns your {and} data exports into a video about your {year}. It can
         also use your public GitHub, GitLab or Hacker News activity. You can save the video and post
-        it, and download its cards as PNG images. Drop your files on the page, or type your handle,
-        and the video appears right below.
+        it, and download its cards as PNG images. Type your handle at the top of the home page, or
+        drop your export in its Have a data export? section, and the page scrolls to your video.
       </p>
     ),
   },

@@ -1736,3 +1736,28 @@ test('a lookup with no activity in the year sends no lookup event', async () => 
   await new Promise((r) => setTimeout(r, 20))
   expect(sent).not.toHaveBeenCalled()
 })
+
+test.each([
+  ['the hero', () => screen.getByRole('heading', { level: 1 })],
+  ['the showcase', () => screen.getByRole('heading', { level: 2, name: "What's in a wrap" })],
+  [
+    'What leaves this tab',
+    () => screen.getByRole('heading', { level: 2, name: 'What leaves this tab' }),
+  ],
+])(
+  'a sample from %s shows it is opening, on that button only, and keeps it enabled',
+  async (_, heading) => {
+    render(<App holds={holds()} stage={stage()} />)
+    const section = heading().closest('section')
+    assert(section)
+    fireEvent.click(within(section).getByRole('button', { name: 'See a sample wrap' }))
+    const opening = screen.getByRole('button', { name: 'Opening sample…' })
+    expect(section.contains(opening)).toBe(true)
+    expect(opening.getAttribute('aria-busy')).toBe('true')
+    expect(opening.hasAttribute('disabled')).toBe(false)
+    expect(document.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
+    await screen.findByRole('heading', { level: 2, name: 'Sample Netflix 2026' })
+    expect(screen.queryByRole('button', { name: 'Opening sample…' })).toBeNull()
+    expect(document.querySelectorAll('[aria-busy="true"]')).toHaveLength(0)
+  },
+)

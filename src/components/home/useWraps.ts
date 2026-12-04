@@ -24,6 +24,7 @@ export function useWraps(vendors: Vendor[], year: number) {
   const [lookingUp, setLookingUp] = useState(false)
   const [sample, setSample] = useState<Wrap>()
   const [sampleError, setSampleError] = useState('')
+  const [sampleLoading, setSampleLoading] = useState(false)
 
   async function addFiles(files: File[]) {
     setBusy(true)
@@ -70,7 +71,9 @@ export function useWraps(vendors: Vendor[], year: number) {
 
   async function addSample(name: string) {
     setSampleError('')
+    setSampleLoading(true)
     const samples = await import('@/lib/vendors/samples').catch(() => undefined)
+    setSampleLoading(false)
     const found = samples?.sampleNames.find((n) => n === name)
     if (!samples || !found) {
       setSampleError("The sample couldn't load. Reload the page to try again.")
@@ -90,6 +93,7 @@ export function useWraps(vendors: Vendor[], year: number) {
     fileError,
     lookupError,
     sampleError,
+    sampleLoading,
     busy,
     lookingUp,
     addFiles,

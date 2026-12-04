@@ -79,6 +79,12 @@ export function VideoStudio({
         aria-describedby={textAlternativeId}
       />
       <div className="controls">
+        {inAppBrowser(navigator.userAgent) && (
+          <p className="callout in-app">
+            Saving may not work inside this app. Open {location.host} in Safari or Chrome to save
+            your video.
+          </p>
+        )}
         <div className="actions">
           <button type="button" className="button secondary" onClick={toggle} disabled={busy}>
             {playing ? 'Pause' : 'Play'}
@@ -95,12 +101,6 @@ export function VideoStudio({
             {exporting ? 'Exporting…' : 'Export MP4'}
           </button>
         </div>
-        {inAppBrowser(navigator.userAgent) && (
-          <p className="callout">
-            Saving may not work inside this app. Open {location.host} in Safari or Chrome to save
-            your video.
-          </p>
-        )}
         {exporting && <progress value={progress} aria-label="Export progress" />}
         {error && (
           <p role="alert" className="callout callout-error">

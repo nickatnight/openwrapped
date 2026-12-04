@@ -12,6 +12,7 @@ import type { Hold, StageProps } from './holds'
 import { LeavesChapter } from './LeavesChapter'
 import { Showcase } from './Showcase'
 import { Stage } from './Stage'
+import { SampleLabels } from './SteadyWidthLabels'
 import { exportNames, handleNames } from './sources'
 import { useWraps } from './useWraps'
 import { WrapSection } from './WrapSection'
@@ -22,6 +23,7 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
     fileError,
     lookupError,
     sampleError,
+    sampleLoading,
     busy,
     lookingUp,
     addFiles,
@@ -34,6 +36,8 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
     void addSample(name)
   }
   const sampleErrorAt = (from: typeof sampleFrom) => (sampleFrom === from ? sampleError : '')
+  // Shown as aria-busy, not disabled, so the tapped button keeps focus while the sample loads.
+  const opening = (from: typeof sampleFrom) => sampleLoading && sampleFrom === from
   const results = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!wraps.length) return
@@ -55,9 +59,10 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
           <button
             type="button"
             className="button primary big"
+            aria-busy={opening('hero') || undefined}
             onClick={() => sample('hero', 'Netflix')}
           >
-            See a sample wrap
+            <SampleLabels busy={opening('hero')} />
           </button>
           <p>No file, no sign-up.</p>
           {sampleErrorAt('hero') && (
@@ -89,6 +94,7 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
         holds={holds}
         onSample={(name) => sample('showcase', name)}
         error={sampleErrorAt('showcase')}
+        busy={opening('showcase')}
       />
       <HowItWorks holds={holds} />
       <ExportChapter>
@@ -100,8 +106,13 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
         )}
       </ExportChapter>
       <LeavesChapter>
-        <button type="button" className="button big" onClick={() => sample('leaves', 'Netflix')}>
-          See a sample wrap
+        <button
+          type="button"
+          className="button big"
+          aria-busy={opening('leaves') || undefined}
+          onClick={() => sample('leaves', 'Netflix')}
+        >
+          <SampleLabels busy={opening('leaves')} />
         </button>
         {sampleErrorAt('leaves') && (
           <p role="alert" className="callout callout-error">
