@@ -660,13 +660,15 @@ test.each([
   )
 })
 
-test('a read that hits the page cap with nothing from the year says how far it got', async () => {
+test('a read that hits the page cap with nothing from the year says how far it got, and that no wrap is possible', async () => {
   const pages = Array.from({ length: 25 }, (_, i) => [
     bskyPost(new Date(Date.UTC(2027, 11, 20 - i)).toISOString()),
   ])
   const { get, calls } = pagedFeed(...pages)
   await expect(fetchBluesky(handle('bsky.app'), 2026, get)).rejects.toThrow(
-    "bsky.app's latest 2,000 feed items don't reach back to 2026.",
+    new Error(
+      "bsky.app's latest 2,000 feed items don't reach back to 2026. An account this busy can't be wrapped for 2026.",
+    ),
   )
   expect(calls).toHaveLength(20)
 })

@@ -275,7 +275,7 @@ export async function fetchBluesky(
   }
   if (!posts.length && hitPageCap)
     throw new Error(
-      `${handle}'s latest ${grouped(maxPages * perPage)} feed items don't reach back to ${year}.`,
+      `${handle}'s latest ${grouped(maxPages * perPage)} feed items don't reach back to ${year}. An account this busy can't be wrapped for ${year}.`,
     )
   if (!posts.length) throw new Error(`No Bluesky posts or replies by ${handle} in ${year}.`)
   return blueskySlides({ posts, hitPageCap })
