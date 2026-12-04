@@ -63,6 +63,6 @@ node scripts/samples.mjs    # in another
 node scripts/og.mjs         # after samples.mjs; needs no dev server
 ```
 
-`scripts/samples.mjs` rewrites every service's files, and its H.264 clips differ byte for byte on every run. Restore
-with `git checkout` any other service's file you didn't mean to change. Look at `public/og.png` to check the sentence
-still fits. See Assets in [CLAUDE.md](CLAUDE.md) for details on these files.
+`scripts/samples.mjs` rewrites every service's files, and its H.264 clips differ byte for byte on every run.
+Use `git checkout` to restore any other service's file you didn't mean to change. Look at `public/og.png` to check the
+share image's sentence still fits. See Assets in [CLAUDE.md](CLAUDE.md) for details on these files.
