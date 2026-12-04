@@ -50,7 +50,7 @@ try {
     `file://${join(dir, 'og.html')}`,
   ])
   if (run.status !== 0) throw new Error(`Chrome exited ${run.status}: ${run.stderr}`)
-  // A full-colour PNG is about 184 kB; 256 colours look the same and keep it under the 150 kB src/meta.test.ts allows.
+  // A full-colour PNG is about 184 kB; 256 colours look the same and keep it under the 150 kB tests/meta.test.ts allows.
   const { size } = await sharp(shot)
     .png({ palette: true, colors: 256, effort: 10, compressionLevel: 9, dither: 0.6 })
     .toFile(join(root, 'public/og.png'))
