@@ -1726,10 +1726,11 @@ main.home > * {
     background-color 240ms var(--ease-out),
     color 240ms var(--ease-out);
 }
+/* With counting on, every action reaches the page counter, so its row lights for each. */
 .qa:has(.leaves [value='github']:checked) .connect .github,
 .qa:has(.leaves [value='gitlab']:checked) .connect .gitlab,
 .qa:has(.leaves [value='hackernews']:checked) .connect .hackernews,
-.qa:has(.leaves [value='umami']:checked) .connect .umami {
+.qa:has(.leaves :checked) .connect .umami {
   background: var(--c4);
   color: var(--ink);
 }

@@ -1,4 +1,4 @@
-import { answer, leaves } from './leaves'
+import { answer, leaves } from '@/components/ui/leaves'
 
 export function WhatLeaves({ counting }: { counting: boolean }) {
   return (

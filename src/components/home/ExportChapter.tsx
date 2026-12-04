@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react'
 
+import { GuideLinks } from '@/components/guides/GuideLinks'
 import { vendors } from '@/lib/vendors'
 import { handleSources } from '@/lib/vendors/handles'
 
 const base = import.meta.env.BASE_URL
-const handles = new Intl.ListFormat('en', { type: 'conjunction' }).format(
-  handleSources.map((s) => s.name),
-)
 
 export function ExportChapter({ children }: { children: ReactNode }) {
   return (
@@ -24,20 +22,14 @@ export function ExportChapter({ children }: { children: ReactNode }) {
             <li key={v.name}>
               <a href={`${base}${v.guide}`}>
                 <b>{v.name}</b>
-                <span>{v.wait}</span>
+                <span className="visually-hidden">:</span> <span>{v.delivery}</span>
               </a>
             </li>
           ))}
         </ul>
         <p>
-          {handles} need no export: type your handle at the top of the page.{' '}
-          {handleSources
-            .filter((s) => s.guide)
-            .map((s) => (
-              <a key={s.name} href={`${base}${s.guide}`}>
-                {s.name} guide
-              </a>
-            ))}
+          <GuideLinks sources={handleSources} /> need no export. Type your handle at the top of the
+          page.
         </p>
       </div>
     </section>

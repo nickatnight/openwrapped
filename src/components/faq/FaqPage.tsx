@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react'
 
-import { GuideLinks } from '@/components/guides/ExportGuide'
+import { GuideLinks } from '@/components/guides/GuideLinks'
 import {
   Clip,
   cardText,
@@ -231,10 +231,11 @@ const faq = (analyticsOn: boolean): Answer[] => [
         counts like any page, so opening one records its path, such as <code>/how-to/uber/</code>{' '}
         for the Uber guide. It counts page views from one browser as one visitor for about a month,
         using a hash of your IP address and browser. It sets no cookies and doesn't store your IP
-        address. It also counts four actions by name alone: opening a sample, making a wrap from a
-        handle or from a file, and saving one. It never gets your files, what's in them or their
-        names. The <a href={`${base}privacy/`}>privacy page</a> has the details and a box to opt
-        out.
+        address. It also counts four actions: opening a sample, making a wrap from a handle, making
+        one from a file, and saving one. Each count carries the action's name, such as "save", and
+        the same details as a page view, and nothing about your service, handle or file. It never
+        gets your files, what's in them or their names. The{' '}
+        <a href={`${base}privacy/`}>privacy page</a> has the details and a box to opt out.
       </p>
     ) : (
       <p>

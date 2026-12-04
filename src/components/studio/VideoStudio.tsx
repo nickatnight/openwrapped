@@ -97,7 +97,7 @@ export function VideoStudio({
         </div>
         {inAppBrowser(navigator.userAgent) && (
           <p className="callout">
-            Saving may not work inside this app. Open openwrapped.com in Safari or Chrome to save
+            Saving may not work inside this app. Open {location.host} in Safari or Chrome to save
             your video.
           </p>
         )}

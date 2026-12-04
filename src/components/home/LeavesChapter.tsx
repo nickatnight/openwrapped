@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react'
 
-import { leaves } from '@/components/privacy/leaves'
+import { cells, leaves } from '@/components/ui/leaves'
 import { analyticsOn } from '@/lib/analytics'
 
 const base = import.meta.env.BASE_URL
-const where = (to: string | undefined) =>
-  to === undefined ? 'Nowhere' : to.replace(/^the /, 'The ')
 
 export function LeavesChapter({ children }: { children: ReactNode }) {
   return (
@@ -30,11 +28,12 @@ export function LeavesChapter({ children }: { children: ReactNode }) {
           </tr>
         </thead>
         <tbody>
-          {leaves(analyticsOn()).map(({ value, action, what, to, more }) => (
-            <tr key={value}>
-              <th scope="row">{action}</th>
-              <td>{[to ? `${what}.` : what, more].filter(Boolean).join(' ')}</td>
-              <td>{where(to)}</td>
+          {leaves(analyticsOn()).map((leave) => (
+            <tr key={leave.value}>
+              <th scope="row">{leave.action}</th>
+              {cells(leave).map((text) => (
+                <td key={text}>{text}</td>
+              ))}
             </tr>
           ))}
         </tbody>

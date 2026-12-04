@@ -27,7 +27,7 @@ export function Stage({ cards, label }: StageProps) {
         ))}
       </div>
       <figcaption>
-        <span>Playing: a sample Netflix wrap</span>
+        <span>A sample Netflix wrap</span>
         <PauseLoops what="wrap" />
       </figcaption>
     </figure>

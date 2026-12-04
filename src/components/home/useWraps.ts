@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react'
 
 import { track } from '@/lib/analytics'
 import { errorMessage } from '@/lib/errorMessage'
-import type { Loaded } from '@/lib/ingest/load'
 import type { Lookup } from '@/lib/vendors/handles'
 import type { ProfileWrap, Slide, Vendor } from '@/types/domain'
 
@@ -17,7 +16,7 @@ export type Wrap = {
 export const unsupportedFile = "Didn't find a supported export in that file."
 
 export function useWraps(vendors: Vendor[], year: number) {
-  const [loaded, setLoaded] = useState<Loaded[]>([])
+  const [fileWraps, setFileWraps] = useState<Wrap[]>([])
   const [handleWraps, setHandleWraps] = useState(() => new Map<string, Wrap>())
   const [fileError, setFileError] = useState('')
   const [lookupError, setLookupError] = useState('')
@@ -36,12 +35,19 @@ export function useWraps(vendors: Vendor[], year: number) {
         return
       }
       const found = await reader.load(files, vendors)
-      if (found.length) track('drop')
-      else
+      if (!found.length)
         setFileError(
           `${unsupportedFile} Your service's guide, beside the drop zone, says which file to drop.`,
         )
-      setLoaded(found)
+      const made = found.map(({ vendor, files }): Wrap => {
+        try {
+          return { name: vendor.name, ...vendor.wrap(files, year) }
+        } catch (e) {
+          return { name: vendor.name, slides: [], error: errorMessage(e) }
+        }
+      })
+      setFileWraps(made)
+      if (made.some((w) => !w.error && w.slides.length)) track('drop')
     } catch (e) {
       setFileError(`Couldn't read that file: ${errorMessage(e)}`)
     } finally {
@@ -55,7 +61,7 @@ export function useWraps(vendors: Vendor[], year: number) {
     try {
       const slides = await lookup(year, fetch)
       setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides }))
-      track('lookup')
+      if (slides.length) track('lookup')
     } catch (e) {
       setLookupError(errorMessage(e))
     }
@@ -74,17 +80,6 @@ export function useWraps(vendors: Vendor[], year: number) {
     track('sample')
   }
 
-  const fileWraps = useMemo(
-    () =>
-      loaded.map(({ vendor, files }): Wrap => {
-        try {
-          return { name: vendor.name, ...vendor.wrap(files, year) }
-        } catch (e) {
-          return { name: vendor.name, slides: [], error: errorMessage(e) }
-        }
-      }),
-    [loaded, year],
-  )
   const wraps = useMemo(
     () => [...fileWraps, ...handleWraps.values(), ...(sample ? [sample] : [])],
     [fileWraps, handleWraps, sample],

@@ -6,32 +6,47 @@ export type Leave = {
   more?: string
 }
 
+const counted = (name: string) =>
+  `The page counter also gets the action's name, "${name}", with the same details as a page view, and nothing else about it.`
+
 export function leaves(counting: boolean): Leave[] {
   const ip = 'which also sees your IP address'
+  const lookup = counting ? { more: counted('lookup') } : {}
   return [
     {
       value: 'file',
       action: 'Drop a file',
-      what: 'Nothing.',
-      more: 'Your browser reads it and makes the video and cards on your device.',
+      ...(counting
+        ? {
+            what: `If it makes a wrap, the action's name, "drop", with the same details as a page view`,
+            to: 'the page counter',
+            more: 'Nothing from the file leaves your browser, which reads it and makes the video and cards on your device.',
+          }
+        : {
+            what: 'Nothing.',
+            more: 'Your browser reads it and makes the video and cards on your device.',
+          }),
     },
     {
       value: 'github',
       action: 'Look up a GitHub handle',
       what: 'The handle and the year',
       to: `api.github.com, ${ip}`,
+      ...lookup,
     },
     {
       value: 'gitlab',
       action: 'Look up a GitLab username',
       what: 'The username, its account number and the year',
       to: `gitlab.com, ${ip}`,
+      ...lookup,
     },
     {
       value: 'hackernews',
       action: 'Look up a Hacker News username',
       what: "The username and the year's start and end",
       to: `hn.algolia.com, ${ip}`,
+      ...lookup,
     },
     {
       value: 'umami',
@@ -40,7 +55,7 @@ export function leaves(counting: boolean): Leave[] {
         ? {
             what: 'Which page you opened, the page you came from, your browser, system, device, screen size, language and IP address',
             to: 'the page counter',
-            more: 'The counter turns the IP address into a rough location. When you open a sample, make a wrap from a handle or a file, or save one, it also counts that action by its name alone.',
+            more: 'The counter turns the IP address into a rough location. When you open a sample, make a wrap from a handle or a file, or save a wrap, the counter also gets that action\'s name, such as "save", with the same details. It gets nothing about your service, handle or file.',
           }
         : { what: 'Nothing.', more: 'No page on this site is counted.' }),
     },
@@ -49,3 +64,9 @@ export function leaves(counting: boolean): Leave[] {
 
 export const answer = ({ what, to, more }: Leave) =>
   [to ? `${what}, to ${to}.` : what, more].filter(Boolean).join(' ')
+
+/** The home table's two cells: what leaves (with any more), and where it goes. */
+export const cells = ({ what, to, more }: Leave) => [
+  [to ? `${what}.` : what, more].filter(Boolean).join(' '),
+  to === undefined ? 'Nowhere' : to.replace(/^the /, 'The '),
+]

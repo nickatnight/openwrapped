@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 
-import { worksWith } from '@/components/guides/ExportGuide'
+import { worksWith } from '@/components/guides/GuideLinks'
 import { cardText, EndFrame } from '@/components/guides/HowTo'
 import { vendors } from '@/lib/vendors'
 import { handleSources } from '@/lib/vendors/handles'

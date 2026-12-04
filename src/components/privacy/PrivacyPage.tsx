@@ -79,10 +79,10 @@ const counted: (Part | Part[])[] = [
       <>
         <p>
           OpenWrapped counts page views with Umami Cloud, run by the makers of the open-source
-          Umami. It sets no cookies. It counts page views, and four actions by name: opening a
-          sample, making a wrap from a handle, making one from a file, and saving one. Nothing about
-          the action goes with its name: no service, handle, file or result. For each page you open,
-          Umami receives:
+          Umami. It sets no cookies. It counts page views, and four actions: opening a sample,
+          making a wrap from a handle, making one from a file, and saving one. Each action sends its
+          name, such as "save", and nothing about your service, handle, file or result. For each
+          page you open, and each action it counts, Umami receives:
         </p>
         <ul>
           <li>

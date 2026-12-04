@@ -354,7 +354,7 @@ test('inside an app’s own browser, the studio says saving may not work and whe
     render(studio())
     expect(
       screen.getByText(
-        'Saving may not work inside this app. Open openwrapped.com in Safari or Chrome to save your video.',
+        `Saving may not work inside this app. Open ${location.host} in Safari or Chrome to save your video.`,
       ),
     ).toBeTruthy()
     cleanup()

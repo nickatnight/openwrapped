@@ -35,6 +35,9 @@ test('the built home page hydrates its pre-rendered app without a mismatch or ax
   })
   const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', TEST_UMAMI_ID)
+  onTestFinished(() => {
+    vi.unstubAllEnvs()
+  })
 
   await act(async () =>
     hydrate(island)(App, { holds: holds(), stage: stage() }, {}, { client: 'load' }),

@@ -4,8 +4,8 @@ import axe from 'axe-core'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
 
-import { answer, leaves } from '@/components/privacy/leaves'
 import { PrivacyPage } from '@/components/privacy/PrivacyPage'
+import { answer, cells, leaves } from '@/components/ui/leaves'
 import { Layout } from '@/layouts/Layout'
 import { vendors } from '@/lib/vendors'
 import {
@@ -51,6 +51,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', () => Promise.reject(new Error('unexpected network call')))
 })
 afterEach(() => {
+  vi.unstubAllEnvs()
   cleanup()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -221,25 +222,27 @@ test('beside the drop zone, each export service links its guide and says how lon
   expect(links.map((a) => a.getAttribute('href'))).toEqual(
     vendors.map((v) => `${import.meta.env.BASE_URL}${v.guide}`),
   )
-  expect(links.map((a) => a.textContent)).toEqual([
-    'NetflixUp to 30 days',
-    "UberDownload Your Data, in Uber's Privacy Center",
-    "DoorDashEmailed when it's ready",
-    "EventbriteA ZIP, emailed when it's ready",
+  // A screen reader hears the service, a pause, then how its export arrives, as its guide says.
+  for (const name of [
+    'Netflix: Arrives in up to 30 days',
+    "Uber: Download it from Uber's Privacy Center",
+    "DoorDash: Emailed when it's ready",
+    "Eventbrite: Emailed as a ZIP when it's ready",
   ])
+    expect(within(list).getByRole('link', { name })).toBeTruthy()
 })
 
 test('the export section says the handle sources need no export, and links the one with a guide', () => {
   render(<App holds={holds()} stage={stage()} />)
   const section = exportSection()
   expect(section.textContent).toContain(
-    'GitHub, GitLab, and Hacker News need no export: type your handle at the top of the page.',
+    'GitHub, GitLab, and Hacker News need no export. Type your handle at the top of the page.',
   )
   const guided = handleSources.filter((s) => s.guide)
   expect(guided.map((s) => s.name)).toEqual(['Hacker News'])
-  expect(
-    within(section).getByRole('link', { name: 'Hacker News guide' }).getAttribute('href'),
-  ).toBe(`${import.meta.env.BASE_URL}how-to/hacker-news/`)
+  expect(within(section).getByRole('link', { name: 'Hacker News' }).getAttribute('href')).toBe(
+    `${import.meta.env.BASE_URL}how-to/hacker-news/`,
+  )
 })
 
 test.each([
@@ -261,15 +264,7 @@ test.each([
       .getAllByRole('row')
       .slice(1)
       .map((tr) => [...tr.children].map((cell) => cell.textContent ?? ''))
-    expect(home.map(([action]) => action)).toEqual(rows.map((r) => r.action))
-    for (const [i, [, what = '', where = '']] of home.entries()) {
-      const row = rows[i]
-      assert(row)
-      expect(what).toContain(row.what.replace(/\.$/, ''))
-      if (row.more) expect(what).toContain(row.more)
-      if (row.to) expect(where.toLowerCase()).toBe(row.to.toLowerCase())
-      else expect(where).toBe('Nowhere')
-    }
+    expect(home).toEqual(rows.map((r) => [r.action, ...cells(r)]))
     cleanup()
     render(<PrivacyPage />)
     const picker = screen.getByRole('group', { name: 'Pick what you do on the site' })
@@ -626,6 +621,8 @@ test('Download cards pauses the preview, keeps the studio controls disabled unti
   let fontsLoaded = () => {}
   const pending = new Promise<void>((resolve) => (fontsLoaded = resolve))
   Object.defineProperty(document, 'fonts', { value: { load: () => pending }, configurable: true })
+  const sent = vi.fn()
+  vi.stubGlobal('umami', { track: sent })
   try {
     render(<App holds={holds()} stage={stage()} />)
     fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
@@ -653,6 +650,8 @@ test('Download cards pauses the preview, keeps the studio controls disabled unti
     expect((await screen.findByRole('alert')).textContent).toMatch(/^Saving the cards failed: /)
     expect(controls.map((c) => c.hasAttribute('disabled'))).toEqual(controls.map(() => false))
     expect(download.textContent).toBe('Download cards')
+    // A failed save is not counted.
+    expect(sent.mock.calls).toEqual([['drop']])
   } finally {
     Reflect.deleteProperty(document, 'fonts')
   }
@@ -752,6 +751,8 @@ test('Download cards waits for the fonts, then saves every scene as a settled PN
     return 'blob:cards'
   }
   URL.revokeObjectURL = () => {}
+  const sent = vi.fn()
+  vi.stubGlobal('umami', { track: sent })
   const { release, asked } = holdFonts()
   try {
     render(<App holds={holds()} stage={stage()} />)
@@ -772,6 +773,7 @@ test('Download cards waits for the fonts, then saves every scene as a settled PN
       expect(saved.map((s) => s.name)).toEqual(['netflix-2026-wrapped-cards.zip']),
     )
     expect(screen.queryByRole('button', { name: 'Save image' })).toBeNull()
+    expect(sent.mock.calls).toEqual([['drop'], ['save']])
 
     const zip = saved[0]?.blob
     assert(zip)
@@ -1126,11 +1128,11 @@ test('the sentence under the headline says what you get, and from which sources'
   )
 })
 
-test("right after the handle form, the page says files stay in the tab, and a lookup sends only the handle and the year, plus GitLab's account number", () => {
+test('right after the handle form, a short privacy line that claims nothing the events break, linking the full table', () => {
   render(<App holds={holds()} stage={stage()} />)
   const line = screen.getByRole('textbox').closest('form')?.nextElementSibling?.textContent
   expect(line).toBe(
-    "It all runs in this tab. Your files never leave your browser. A lookup sends only your handle and the year (for GitLab, also the account number GitLab gives it), and only to the site you pick. For Hacker News, that's HN Search, run by Algolia. See what leaves this tab.",
+    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle to the site you pick. See what leaves this tab.',
   )
   const link = screen.getByRole('link', { name: 'See what leaves this tab' })
   const target = document.querySelector(link.getAttribute('href') ?? '')
@@ -1693,5 +1695,44 @@ test('a failed lookup and an unsupported file send no event', async () => {
     target: { files: [new File(['hello'], 'notes.txt')] },
   })
   await screen.findByText(/^Didn't find a supported export/)
+  expect(sent).not.toHaveBeenCalled()
+})
+
+const oldNetflix = netflixCsv
+  .split('\n')
+  .filter((line, i) => i === 0 || line.includes(',2025-'))
+  .join('\n')
+
+test.each([
+  [
+    'a malformed export',
+    () => [new File([badUberTrips], 'rider_lifetime_trips-0.csv')],
+    'Uber 2026',
+  ],
+  [
+    'an export with nothing in the year',
+    () => [new File([oldNetflix], 'ViewingActivity.csv')],
+    'Netflix 2026',
+  ],
+])('%s sends no drop event', async (_, files, heading) => {
+  const sent = vi.fn()
+  vi.stubGlobal('umami', { track: sent })
+  render(<App holds={holds()} stage={stage()} />)
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: files() },
+  })
+  await sectionNamed(heading)
+  await new Promise((r) => setTimeout(r, 20))
+  expect(sent).not.toHaveBeenCalled()
+})
+
+test('a lookup with no activity in the year sends no lookup event', async () => {
+  const sent = vi.fn()
+  vi.stubGlobal('umami', { track: sent })
+  stubGithub({ commits: 0, pulls: 0, issues: 0 })
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  await new Promise((r) => setTimeout(r, 20))
   expect(sent).not.toHaveBeenCalled()
 })

@@ -1,4 +1,4 @@
-import { worksWith } from '@/components/guides/ExportGuide'
+import { worksWith } from '@/components/guides/GuideLinks'
 import { cardText, endAlt, sample } from '@/components/guides/HowTo'
 import { sampleNames, sampleSlides, slug } from '@/lib/vendors/samples'
 import { year } from '@/lib/year'
