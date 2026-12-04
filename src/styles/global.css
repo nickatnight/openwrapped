@@ -1495,6 +1495,10 @@ main.home > * {
   .qa.columns > div:has(> ol + p) {
     grid-template-rows: auto auto 1fr;
   }
+  /* Six answers run as three columns of two, not six narrow ones. */
+  .qa.columns > div:has(> h3:nth-of-type(4)) {
+    grid-template-rows: auto auto auto 1fr;
+  }
   .qa.columns h3 {
     margin: 0;
   }

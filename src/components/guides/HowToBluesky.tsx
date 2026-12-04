@@ -4,7 +4,7 @@ import { EndFrame, ExportProof, GuideHero, Section, WrapButton } from './HowTo'
 
 const base = import.meta.env.BASE_URL
 
-const you = 'did:plc:aaaaaaaaaaaaaaaaaaaaaaaa'
+const you = 'did:plc:7ka3x'
 const handle = 'name.example.com'
 
 export function HowToBluesky() {
