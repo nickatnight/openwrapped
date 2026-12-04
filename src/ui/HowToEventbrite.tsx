@@ -19,7 +19,7 @@ export function HowToEventbrite() {
           <li>
             Go to <a href={privacyCenter}>privacy.eventbrite.com</a>.
           </li>
-          <li>Choose Take control of your data, then Download data.</li>
+          <li>Choose "Take control of your data", then "Download data".</li>
           <li>Confirm the request.</li>
         </ol>
         <p>Eventbrite emails you a ZIP of your data when it's ready.</p>
@@ -79,8 +79,8 @@ export function HowToEventbrite() {
       >
         <p>
           From each order in {file} it reads the event's name, venue, organizer and start time, and
-          the order's total. The file has no ticket count, so two orders for the same event at the
-          same start time count as one event.
+          the order's total. If you placed two orders for the same event at the same start time,
+          they count as one event.
         </p>
         <ul>
           <li>Events you had tickets for, and how many of them were free.</li>
@@ -114,14 +114,15 @@ export function HowToEventbrite() {
         </p>
         <h3>"{unsupportedFile}"</h3>
         <p>
-          The page found no {file} in what you dropped. That happens if you dropped a different file
-          from the export, such as <code>Event attendance.json</code> on its own, or renamed it.
-          Drop the ZIP, or {file} under the name Eventbrite gave it.
+          The page found no {file} in what you dropped. That happens if you renamed {file} before
+          dropping it, or dropped a different file from the export, such as{' '}
+          <code>Event attendance.json</code> on its own. Drop the ZIP, or {file} with its name
+          unchanged.
         </p>
         <h3>"No activity found for {year}."</h3>
         <p>
-          The file has no orders for events that start in {year}. A ticket bought in {year} for a
-          show the year after counts in that later year.
+          The file has no orders for events that start in {year}. A ticket bought in {year} for an
+          event in {year + 1} counts toward {year + 1}.
         </p>
       </Section>
 

@@ -16,8 +16,8 @@ Netflix or DoorDash. Others look up a handle, like GitHub or Hacker News.
 3. Add its name to the page description in `src/pages/index.astro`. The layout, `src/layouts/Base.astro`, uses that
    description for both the meta description and `og:description`.
 4. Add it to the source list in the README.
-5. If it reads a loose file of a new type (Eventbrite added `.json`), add the extension to `accept` in
-   `src/ui/DropZone.tsx` and name it in the hint below the button. A test in `src/ui/App.test.tsx` fails until both
+5. If its file can be dropped outside a ZIP and has an extension the file picker doesn't accept yet (Eventbrite
+   added `.json`), add the extension to `accept` in `src/ui/DropZone.tsx` and name it in the hint below the button. A test in `src/ui/App.test.tsx` fails until both
    match every source's `filePattern`.
 
 ### 2. Test it
@@ -47,8 +47,8 @@ parser. The home page's See a sample wrap button and the guide's pictures both u
 
 A few lists name each source by hand, so add the new one to each:
 
-- `wanted` in `scripts/samples.mjs`: the cards to render (four for a source with a guide). For a source with a guide,
-  also `guided` there, which renders its end frame and the clip its guide plays.
+- `wanted` in `scripts/samples.mjs`: the cards to render (four for a source with a guide). A source with a guide also
+  goes in `guided` there, which renders its end frame and the clip its guide plays.
 - `guided` in `src/ui/FaqPage.tsx`, for a source with a guide: its end frame joins the FAQ's services answer.
 - The first-card table in `src/ui/Showcase.test.tsx`: the card the home page's "What your wrap holds" shows first.
 - The verbs in the Busiest day sentence in `src/ui/Showcase.tsx` and its test, if none of them fits what the new
@@ -63,6 +63,6 @@ node scripts/samples.mjs    # in another
 node scripts/og.mjs         # after samples.mjs; needs no dev server
 ```
 
-`scripts/samples.mjs` rewrites every service's files, and H.264 output differs byte for byte between runs, so check
-out again any file of another service you didn't mean to change. Look at `public/og.png` to check the sentence still
+`scripts/samples.mjs` rewrites every service's files, and its H.264 clips differ byte for byte on every run. Restore
+with `git checkout` any other service's file you didn't mean to change. Look at `public/og.png` to check the sentence still
 fits. See Assets in [CLAUDE.md](CLAUDE.md) for details on these files.
