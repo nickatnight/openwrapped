@@ -97,7 +97,7 @@ test('the footer promises no tracking only when nothing is counted', () => {
     </Layout>,
   )
   const counted = screen.getByRole('contentinfo').textContent
-  expect(counted).toMatch(/No accounts, no cookies, page counts only\./)
+  expect(counted).toMatch(/No accounts, no cookies, only page and action counts\./)
   expect(counted).not.toMatch(/personal data/)
   expect(counted).not.toMatch(/no (analytics|tracking)/i)
 

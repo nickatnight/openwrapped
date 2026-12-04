@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 
+import { track } from '@/lib/analytics'
 import { errorMessage } from '@/lib/errorMessage'
 import type { Loaded } from '@/lib/ingest/load'
 import type { Lookup } from '@/lib/vendors/handles'
@@ -35,7 +36,8 @@ export function useWraps(vendors: Vendor[], year: number) {
         return
       }
       const found = await reader.load(files, vendors)
-      if (!found.length)
+      if (found.length) track('drop')
+      else
         setFileError(
           `${unsupportedFile} Your service's guide, beside the drop zone, says which file to drop.`,
         )
@@ -53,6 +55,7 @@ export function useWraps(vendors: Vendor[], year: number) {
     try {
       const slides = await lookup(year, fetch)
       setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides }))
+      track('lookup')
     } catch (e) {
       setLookupError(errorMessage(e))
     }
@@ -68,6 +71,7 @@ export function useWraps(vendors: Vendor[], year: number) {
       return
     }
     setSample({ name: found, slides: samples.sampleSlides(found), sample: true })
+    track('sample')
   }
 
   const fileWraps = useMemo(

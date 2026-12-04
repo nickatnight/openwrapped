@@ -79,8 +79,10 @@ const counted: (Part | Part[])[] = [
       <>
         <p>
           OpenWrapped counts page views with Umami Cloud, run by the makers of the open-source
-          Umami. It sets no cookies and counts page views only. For each page you open, Umami
-          receives:
+          Umami. It sets no cookies. It counts page views, and four actions by name: opening a
+          sample, making a wrap from a handle, making one from a file, and saving one. Nothing about
+          the action goes with its name: no service, handle, file or result. For each page you open,
+          Umami receives:
         </p>
         <ul>
           <li>
@@ -250,7 +252,7 @@ export function PrivacyPage() {
         <DocTitle lines={['Privacy']} />
         <p className="lede">
           {counting
-            ? 'Your files never leave your browser. The site counts page views, with no cookies.'
+            ? 'Your files never leave your browser. The site counts page views and four actions, with no cookies.'
             : 'Your files never leave your browser, and nothing on this site tracks you.'}
         </p>
         <div className="doc-hero-actions">

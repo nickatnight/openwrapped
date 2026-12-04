@@ -272,10 +272,9 @@ test.each([
     expect(
       home.map(([, what = '', to = '']) => {
         if (to === 'Nowhere') return what
-        const [first = '', ...more] = what.split('. ')
-        return [`${first.replace(/\.$/, '')}, to ${to.replace(/^The /, 'the ')}.`, ...more].join(
-          ' ',
-        )
+        // "What." or "What. More." here; "What, to where." or "What, to where. More." on Privacy.
+        const [, first = '', more = ''] = what.match(/^(.*?)\.(?: (.*))?$/) ?? []
+        return [`${first}, to ${to.replace(/^The /, 'the ')}.`, more].filter(Boolean).join(' ')
       }),
     ).toEqual(privacy.map(([, said]) => said))
     expect(home.some(([, , to]) => to === 'Nowhere')).toBe(true)
@@ -1659,4 +1658,36 @@ test('a second sample replaces the first, and a sample sits beside your own wrap
   expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
   expect(samples()).toEqual(['Sample Uber 2026'])
   expect(errors).not.toHaveBeenCalled()
+})
+
+test('a sample, a lookup and a drop each send one event, by name alone', async () => {
+  const sent = vi.fn()
+  vi.stubGlobal('umami', { track: sent })
+  stubGithub()
+  render(<App holds={holds()} stage={stage()} />)
+  const hero = screen.getByRole('heading', { level: 1 }).closest('section')
+  assert(hero)
+  fireEvent.click(within(hero).getByRole('button', { name: 'See a sample wrap' }))
+  await sectionNamed('Sample Netflix 2026')
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+  })
+  await sectionNamed('Netflix 2026')
+  expect(sent.mock.calls).toEqual([['sample'], ['lookup'], ['drop']])
+})
+
+test('a failed lookup and an unsupported file send no event', async () => {
+  const sent = vi.fn()
+  vi.stubGlobal('umami', { track: sent })
+  stubGithub({ userStatus: 404 })
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('nobody')
+  await screen.findByRole('alert')
+  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+    target: { files: [new File(['hello'], 'notes.txt')] },
+  })
+  await screen.findByText(/^Didn't find a supported export/)
+  expect(sent).not.toHaveBeenCalled()
 })

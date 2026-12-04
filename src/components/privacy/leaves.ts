@@ -42,7 +42,7 @@ export function leaves(counting: boolean): Leave[] {
           action: 'Open a page',
           what: 'Which page you opened, the page you came from, your browser, system, device, screen size, language and IP address',
           to: 'the page counter',
-          more: 'The counter turns the IP address into a rough location.',
+          more: 'The counter turns the IP address into a rough location. When you open a sample, make a wrap from a handle or a file, or save one, it also counts that action by its name alone.',
         }
       : {
           value: 'umami',

@@ -51,7 +51,7 @@ export function Layout({ page, children }: { page: Page; children: ReactNode }) 
           <p>
             Your files are read in this browser tab and never leave your device.{' '}
             {analyticsOn()
-              ? 'No accounts, no cookies, page counts only.'
+              ? 'No accounts, no cookies, only page and action counts.'
               : 'No accounts, no cookies, no tracking.'}
           </p>
           <p>

@@ -1,5 +1,6 @@
 import { useId, useMemo, useRef, useState } from 'react'
 
+import { inAppBrowser } from '@/lib/inAppBrowser'
 import { glyphsDrawn } from '@/lib/video/fonts'
 import { formats } from '@/lib/video/formats'
 import { createRenderer } from '@/lib/video/render'
@@ -94,6 +95,12 @@ export function VideoStudio({
             {exporting ? 'Exporting…' : 'Export MP4'}
           </button>
         </div>
+        {inAppBrowser(navigator.userAgent) && (
+          <p className="callout">
+            Saving may not work inside this app. Open openwrapped.com in Safari or Chrome to save
+            your video.
+          </p>
+        )}
         {exporting && <progress value={progress} aria-label="Export progress" />}
         {error && (
           <p role="alert" className="callout callout-error">

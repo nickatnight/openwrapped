@@ -60,7 +60,12 @@ const gzipKb = (scripts: Map<string, string>) =>
   [...scripts.values()].reduce((sum, code) => sum + gzipSync(code).length, 0) / 1000
 
 describe.each([
-  { build: 'with an Umami ID', dir: site.counted, id: TEST_UMAMI_ID, promise: 'page counts only' },
+  {
+    build: 'with an Umami ID',
+    dir: site.counted,
+    id: TEST_UMAMI_ID,
+    promise: 'only page and action counts',
+  },
   { build: 'without an Umami ID', dir: site.uncounted, id: '', promise: 'no tracking' },
 ])('the site built $build', ({ dir, id, promise }) => {
   test.each(pages)('%s ships its header and footer as HTML, true to the build', (file) => {

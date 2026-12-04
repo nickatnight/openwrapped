@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Zip, ZipPassThrough } from 'fflate'
 
+import { track } from '@/lib/analytics'
 import { errorMessage } from '@/lib/errorMessage'
 import { type ExportOptions, exportMp4 } from '@/lib/video/encode'
 import { loadFonts } from '@/lib/video/fonts'
@@ -77,4 +78,5 @@ function downloadBlob(blob: Blob, filename: string) {
   a.download = filename
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  track('save')
 }

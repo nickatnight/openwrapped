@@ -340,7 +340,7 @@ test.each([
   [
     'on',
     '00000000-0000-4000-8000-000000000000',
-    /^Which page you opened, the page you came from, your browser, system, device, screen size, language and IP address, to the page counter\. The counter turns the IP address into a rough location\.$/,
+    /^Which page you opened, the page you came from, your browser, system, device, screen size, language and IP address, to the page counter\. The counter turns the IP address into a rough location\. When you open a sample, make a wrap from a handle or a file, or save one, it also counts that action by its name alone\.$/,
   ],
   ['off', '', /^Nothing\. No page on this site is counted\.$/],
 ])('with counting %s, What leaves this tab says what each action sends', (_, id, opening) => {

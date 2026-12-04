@@ -10,8 +10,9 @@ Read this before writing code. Do not weaken it to make a change pass.
 - No unimplemented stubs: `throw new Error('Not implemented')`, or an empty `catch {}` that swallows an error the user should see.
 - No skipped (`.skip`, `.todo`) or deleted tests without a reason in the commit message.
 - No network calls from app code except these four:
-  - Umami Cloud page views, only when a valid `VITE_UMAMI_WEBSITE_ID` is set at build and the visitor has not opted out
-    or set Do Not Track or Global Privacy Control.
+  - Umami Cloud page views, and four named events (`sample`, `lookup`, `drop`, `save`) with no properties, only when
+    a valid `VITE_UMAMI_WEBSITE_ID` is set at build and the visitor has not opted out or set Do Not Track or Global
+    Privacy Control.
   - GitHub's public REST API (`https://api.github.com`), only after the user submits a GitHub handle, sending only the
     handle and the year.
   - GitLab's public REST API (`https://gitlab.com/api/v4/users`), only after the user submits a GitLab username, sending
@@ -138,6 +139,8 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
   `https://gitlab.com/api/v4/users/`, because GitLab puts the user id mid-path. With no credentials sent, the write
   endpoints under the prefix can't act for anyone.
 - Job 027, approved 2026-12-02: `connect-src` adds `https://hn.algolia.com/api/v1/search_by_date`, exact.
+- Job 043, approved 2026-12-03: besides page views, Umami Cloud gets four named events (`sample`, `lookup`, `drop`,
+  `save`) with no properties, under the same conditions as page views. The "never sent to analytics" list is unchanged.
 
 ## Measured, not yet enforced
 
