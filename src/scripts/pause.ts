@@ -3,7 +3,6 @@ export function wirePause(page: Document) {
     const button = target instanceof Element ? target.closest('[data-pauses-loops]') : null
     if (!button) return
     const loops = [...page.querySelectorAll<HTMLVideoElement>('video[loop]')]
-    // Cards that cycle in CSS; data-paused holds their animation (global.css).
     const cycles = [...page.querySelectorAll('[data-cycles]')]
     const [pauseLabel, playLabel] = button.querySelectorAll<HTMLElement>('span')
     const show = (playing: boolean) => {

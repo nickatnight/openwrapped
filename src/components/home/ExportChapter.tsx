@@ -7,7 +7,6 @@ const base = import.meta.env.BASE_URL
 const handles = new Intl.ListFormat('en', { type: 'conjunction' }).format(
   handleSources.map((s) => s.name),
 )
-// The wait each guide gives for its export.
 const waits: Record<string, string> = {
   Netflix: 'Up to 30 days',
   Uber: "Download Your Data, in Uber's Privacy Center",

@@ -1,7 +1,6 @@
 import type { Hold } from './holds'
 import { exportNames, handleNames } from './sources'
 
-// The last card of each of these samples, from the showcase's build-time data.
 const ends = [
   ['Uber', 'The last card sums up your year.'],
   ['Hacker News', 'Each card saves as a PNG to post.'],

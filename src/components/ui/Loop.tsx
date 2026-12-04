@@ -9,7 +9,6 @@ export function Loop({ src, poster }: { src: string; poster: string }) {
   )
 }
 
-// One control pauses everything that moves on the page: looping clips and cycling cards (WCAG 2.2.2).
 export function PauseLoops({ what = 'clip' }: { what?: 'clip' | 'wrap' }) {
   return (
     <button type="button" className="pause" data-pauses-loops>

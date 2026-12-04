@@ -7,7 +7,6 @@ const base = import.meta.env.BASE_URL
 const where = (to: string | undefined) =>
   to === undefined ? 'Nowhere' : to.replace(/^the /, 'The ')
 
-// The Privacy page's What leaves this tab, as a table; children is the sample button and its error.
 export function LeavesChapter({ children }: { children: ReactNode }) {
   return (
     <section id="leaves" className="chapter lavender promise">

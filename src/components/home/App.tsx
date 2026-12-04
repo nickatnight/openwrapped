@@ -28,7 +28,6 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
     addHandle,
     addSample,
   } = useWraps(vendors, year)
-  // Which See a sample wrap was pressed, so a failure shows beside that button.
   const [sampleFrom, setSampleFrom] = useState<'hero' | 'showcase' | 'leaves'>()
   const sample = (from: typeof sampleFrom, name: string) => {
     setSampleFrom(from)

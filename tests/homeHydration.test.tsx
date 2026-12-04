@@ -34,7 +34,6 @@ test('the built home page hydrates its pre-rendered app without a mismatch or ax
     delete (Element.prototype as Partial<Element>).scrollIntoView
   })
   const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
-  // The page was built counting, and the client bundle inlines the same ID, so What leaves this tab renders alike.
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', TEST_UMAMI_ID)
 
   await act(async () =>

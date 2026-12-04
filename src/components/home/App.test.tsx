@@ -220,7 +220,6 @@ test('beside the drop zone, each export service links its guide and says how lon
   expect(links.map((a) => a.getAttribute('href'))).toEqual(
     vendors.map((v) => `${import.meta.env.BASE_URL}${v.guide}`),
   )
-  // Each wait is the one its guide gives.
   expect(links.map((a) => a.textContent)).toEqual([
     'NetflixUp to 30 days',
     "UberDownload Your Data, in Uber's Privacy Center",
@@ -268,11 +267,9 @@ test.each([
       label.querySelector('.answer')?.textContent,
     ])
     expect(home.map(([action]) => action)).toEqual(privacy.map(([action]) => action))
-    // The answer on the Privacy page is the table row's what, sent to its where.
     expect(
       home.map(([, what = '', to = '']) => {
         if (to === 'Nowhere') return what
-        // "What." or "What. More." here; "What, to where." or "What, to where. More." on Privacy.
         const [, first = '', more = ''] = what.match(/^(.*?)\.(?: (.*))?$/) ?? []
         return [`${first}, to ${to.replace(/^The /, 'the ')}.`, more].filter(Boolean).join(' ')
       }),

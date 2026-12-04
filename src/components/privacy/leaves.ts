@@ -1,14 +1,11 @@
 export type Leave = {
   value: 'file' | 'github' | 'gitlab' | 'hackernews' | 'umami'
   action: string
-  /** What leaves the browser. */
   what: string
-  /** Where it goes; none when nothing leaves. */
   to?: string
   more?: string
 }
 
-// One list for the Privacy page's picker and the home page's table, so the two can't disagree.
 export function leaves(counting: boolean): Leave[] {
   const ip = 'which also sees your IP address'
   return [
@@ -53,6 +50,5 @@ export function leaves(counting: boolean): Leave[] {
   ]
 }
 
-/** The Privacy page's one-sentence answer: what leaves, to where, then any more. */
 export const answer = ({ what, to, more }: Leave) =>
   [to ? `${what}, to ${to}.` : what, more].filter(Boolean).join(' ')

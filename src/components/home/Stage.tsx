@@ -4,7 +4,6 @@ import type { StageProps } from './holds'
 
 const base = import.meta.env.BASE_URL
 
-// Two cards of other services fan out behind the phone on wide screens.
 const fan = ['uber/miles-traveled.webp', 'doordash/end.webp']
 
 export function Stage({ cards, label }: StageProps) {

@@ -14,7 +14,6 @@ const at = (path) => `file://${join(root, path)}`
 const card = (path, left, top, turn) =>
   `<img class="card" src="${at(`public/samples/${path}.webp`)}" style="left:${left}px;top:${top}px;transform:rotate(${turn}deg)">`
 
-// The first screen of the home page: the headline, and the Netflix sample in a phone with cards fanned behind it.
 // The words stay inside the central 630x630 square, so square link previews keep them whole.
 const html = `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Fredoka;src:url(${at('node_modules/@fontsource-variable/fredoka/files/fredoka-latin-wght-normal.woff2')});font-weight:300 700}

@@ -24,7 +24,6 @@ export function holds(): Hold[] {
 
 export type StageProps = { cards: string[]; label: string }
 
-// The hero's playing wrap: the Netflix sample's cards in order (the files scripts/samples.mjs makes), and one text alternative for them all.
 export function stage(): StageProps {
   const name = 'Netflix'
   const titles = ['Hours watched', 'Top shows', 'Late-night sessions', 'Favorite device']

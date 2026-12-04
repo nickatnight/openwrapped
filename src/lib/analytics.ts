@@ -57,7 +57,6 @@ declare global {
   }
 }
 
-/** The four events CONSTRAINTS.md allows, each sent by name alone: no data goes with it. */
 export function track(name: 'sample' | 'lookup' | 'drop' | 'save') {
   if (optedOut() || privacySignal()) return
   window.umami?.track(name)
