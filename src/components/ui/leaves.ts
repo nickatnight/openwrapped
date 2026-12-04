@@ -6,21 +6,22 @@ export type Leave = {
   more?: string
 }
 
-const counted = (name: string) =>
-  `The page counter also gets the action's name, "${name}", with the same details as a page view, and nothing else about it.`
-
 export function leaves(counting: boolean): Leave[] {
   const ip = 'which also sees your IP address'
-  const lookup = counting ? { more: counted('lookup') } : {}
+  const lookup = counting
+    ? {
+        more: `The page counter also gets the action's name, "lookup", with the same details as a page view, but not the name you typed.`,
+      }
+    : {}
   return [
     {
       value: 'file',
       action: 'Drop a file',
       ...(counting
         ? {
-            what: `If it makes a wrap, the action's name, "drop", with the same details as a page view`,
+            what: `The action's name, "drop", with the same details as a page view`,
             to: 'the page counter',
-            more: 'Nothing from the file leaves your browser, which reads it and makes the video and cards on your device.',
+            more: 'The counter gets it only if the file makes a wrap. Nothing from the file leaves your browser. Your browser reads the file and makes the video and cards on your device.',
           }
         : {
             what: 'Nothing.',

@@ -61,7 +61,8 @@ const faq = (analyticsOn: boolean): Answer[] => [
         It's a web page that turns your {and} data exports into a video about your {year}. It can
         also use your public GitHub, GitLab or Hacker News activity. You can save the video and post
         it, and download its cards as PNG images. Type your handle at the top of the home page, or
-        drop your export in its Have a data export? section, and the page scrolls to your video.
+        drop your export under "Have a data export?" further down. The page then scrolls to your
+        video.
       </p>
     ),
   },
@@ -233,8 +234,8 @@ const faq = (analyticsOn: boolean): Answer[] => [
         using a hash of your IP address and browser. It sets no cookies and doesn't store your IP
         address. It also counts four actions: opening a sample, making a wrap from a handle, making
         one from a file, and saving one. Each count carries the action's name, such as "save", and
-        the same details as a page view, and nothing about your service, handle or file. It never
-        gets your files, what's in them or their names. The{' '}
+        the same details as a page view. It carries nothing about your service, handle or file. It
+        never gets your files, what's in them or their names. The{' '}
         <a href={`${base}privacy/`}>privacy page</a> has the details and a box to opt out.
       </p>
     ) : (

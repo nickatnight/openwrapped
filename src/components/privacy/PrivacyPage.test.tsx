@@ -338,14 +338,14 @@ test('Your files shows the video and three cards made in a tab from sample expor
 })
 
 const lookupCounted =
-  ' The page counter also gets the action\'s name, "lookup", with the same details as a page view, and nothing else about it.'
+  ' The page counter also gets the action\'s name, "lookup", with the same details as a page view, but not the name you typed.'
 
 test.each([
   [
     'on',
     '00000000-0000-4000-8000-000000000000',
     [
-      'If it makes a wrap, the action\'s name, "drop", with the same details as a page view, to the page counter. Nothing from the file leaves your browser, which reads it and makes the video and cards on your device.',
+      'The action\'s name, "drop", with the same details as a page view, to the page counter. The counter gets it only if the file makes a wrap. Nothing from the file leaves your browser. Your browser reads the file and makes the video and cards on your device.',
       `The handle and the year, to api.github.com, which also sees your IP address.${lookupCounted}`,
       `The username, its account number and the year, to gitlab.com, which also sees your IP address.${lookupCounted}`,
       `The username and the year's start and end, to hn.algolia.com, which also sees your IP address.${lookupCounted}`,

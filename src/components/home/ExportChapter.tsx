@@ -11,7 +11,7 @@ export function ExportChapter({ children }: { children: ReactNode }) {
     <section id="export" className="chapter mint export-chapter">
       <div>
         <h2>Have a data export?</h2>
-        <p>Drop the ZIP or CSV your service sent you. Your browser reads it on your device.</p>
+        <p>Drop the export your service gave you. Your browser reads it on your device.</p>
         {children}
       </div>
       <div className="guides">

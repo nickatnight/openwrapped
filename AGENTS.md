@@ -136,7 +136,7 @@ import directions below (see Architecture).
 - `scripts/samples.mjs` sets each guide clip's bitrate from a byte budget, `guideClipBytes`, because
   `tests/builtSite.test.ts` fails a clip of 100 kB or more. The budget counts the whole file as video, so if a clip goes
   over, lower the budget, not the test.
-- The home hero's phone plays no clip: it cycles the Netflix sample's card images in CSS, and `pause.ts` pauses them.
+- The home hero's phone plays no clip. It cycles the Netflix sample's card images in CSS, and `pause.ts` pauses them.
   The samples are images and video, so they download no font.
 - `public/og.png`, the share image, is the home page's first screen: the headline beside a phone with Netflix's first
   card, among three sample cards. `node scripts/og.mjs`
