@@ -24,7 +24,7 @@ From a username, with no export:
 - [Hacker News](https://openwrapped.com/how-to/hacker-news/): stories, their points, and comments. Usernames are case-sensitive.
 - [Bluesky](https://openwrapped.com/how-to/bluesky/): public posts and replies, their likes and reposts, and hashtags. Type the full handle, like `name.bsky.social` or your own domain.
 
-You can paste a profile link, like `github.com/torvalds`, in place of the handle. A lookup that works puts the handle in the page address, as in `openwrapped.com/?github=octocat`. Opening that address runs the lookup again, and Copy link, beside Export MP4, copies it.
+You can paste a profile link, like `github.com/torvalds`, in place of the handle. A lookup that works puts the handle in the page address, as in `openwrapped.com/?github=octocat`. Opening that address runs the lookup again. The Copy link button, beside Export MP4, copies it.
 
 No export yet? On the home page, press See a sample wrap, or pick a service under "What's in a wrap" first. It plays a wrap made from sample data that ships with the site.
 
@@ -39,7 +39,7 @@ Your browser reads your files and never uploads them. A lookup sends only the fo
 
 That service also sees your IP address, as with any site that uses its API. The built site's Content Security Policy lets pages load only the site's own files. It lets them connect only to these API paths: GitHub's user, commit and issue search, GitLab's `/api/v4/users` and every path under it, Hacker News Search's `/api/v1/search_by_date`, and Bluesky's `/xrpc/app.bsky.feed.getAuthorFeed`. When the build sets an Umami website ID, it also allows Umami Cloud's page counter. That counter gets page views and the names of four actions (`sample`, `lookup`, `drop`, `save`), each with the same details as a page view. It never gets a handle or anything from a file. The counter skips visitors who send Do Not Track or Global Privacy Control, or who opt out. The full policy is at [openwrapped.com/privacy/](https://openwrapped.com/privacy/).
 
-Opening or reloading a page whose address holds a handle sends that address to the host that serves openwrapped.com, which also sees your IP address. Every page sends only its origin as the referrer, so other requests never carry that address.
+Opening or reloading an address that holds a handle sends that address to the host that serves openwrapped.com. That host also sees your IP address. Every page sends only `https://openwrapped.com` as the referrer, so no other request carries that address.
 
 ## Develop
 

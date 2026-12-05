@@ -57,9 +57,9 @@ import directions below (see Architecture).
     requests omit credentials and the page holds no token.
   - The Umami path is the one endpoint the tracker posts to. The tracker is vendored (`public/umami.js`), so
     `script-src` needs no host, and its `data-domains` limits counting to openwrapped.com.
-- Beside the CSP, `src/layouts/Base.astro` sets `<meta name="referrer" content="strict-origin">` before anything the
-  page loads. A lookup puts the handle in the address, so no request may carry the full address in its Referer.
-  `tests/builtSite.test.ts` checks every built page.
+- As well as the CSP, `src/layouts/Base.astro` sets `<meta name="referrer" content="strict-origin">` before anything
+  the page loads. A lookup puts the handle in the address, and this keeps the full address out of every request's
+  Referer. `tests/builtSite.test.ts` checks that every built page has it.
 
 ## Lint and format
 
@@ -119,19 +119,20 @@ import directions below (see Architecture).
 
 ## Lookups
 
-- A GitHub lookup makes at most five search calls (the user, two commit pages, pull requests, issues), against
-  GitHub's limit of ten a minute without a sign-in. The tab caches each handle and year, so a repeat makes none. After
-  a rate limit, `src/components/home/useWraps.ts` counts down and runs the lookup again, at most twice in a row.
+- A GitHub lookup makes at most five search calls: the user, two commit pages, pull requests and issues. GitHub
+  allows ten a minute without a sign-in. The tab caches each handle and year, so looking one up again makes no calls.
+  After a rate limit, `src/components/home/useWraps.ts` shows a countdown, then runs the lookup again, at most twice in
+  a row.
 - A lookup that works writes `?<source>=<handle>` to the address with `history.replaceState`, using each source's
   `queryParam` in `src/lib/vendors/handles.ts`. On load, `src/components/home/HandleForm.tsx` reads the first key it
-  finds and runs that lookup. Job 044 chose the query over a hash at Gate 1: a hash never leaves the browser, but
-  in-page links replace it. The cost is that opening a link sends the handle to the host, which the `leaves` table and
-  Privacy say.
-- The progress line under the form counts every answer the lookup's `fetch` gets, so all four sources show it with no
-  change to their chunks.
-- `.handle-message-slot::before` in `src/styles/global.css` holds a copy of the longest progress line (Hacker News, a
-  two-digit page count), hidden, to keep the slot one height. Change it with the wording in `HandleForm.tsx`. No test
-  ties them.
+  finds and runs that lookup. At Gate 1, job 044 put the handle in the query, not the hash. A hash never leaves the
+  browser, but the page's in-page links replace it, which would drop the handle. The cost is that opening a shared
+  link sends the handle to the host. The `leaves` table and the Privacy page both say so.
+- The progress line under the form counts every response the lookup's `fetch` receives. Counting there, not in each
+  source's parser, gives all four sources the line without changing their chunks.
+- `.handle-message-slot::before` in `src/styles/global.css` holds a hidden copy of the longest progress line (Hacker
+  News with a two-digit page count). It reserves that line's height, so the slot keeps one height as the text changes.
+  When you change the wording in `HandleForm.tsx`, change this copy too. No test checks that they match.
 
 ## Measuring sizes
 
@@ -141,9 +142,9 @@ import directions below (see Architecture).
 - Measure the JS cap on the build with an Umami ID (the one `tests/builtSite.test.ts` checks). The build without one is
   about 0.012 kB smaller.
 - Vite's build report reads slightly higher than this method; Astro prints no gzip sizes.
-- A change to a lazy chunk renames it, and the new hash in the `import()` strings that name it moves the index (and
-  `samples`) by about 0.001 kB under gzip. In island code, a module-level `const` stays a variable after minifying
-  (about 0.004 kB). One declared inside the function that uses it is inlined.
+- Changing a lazy chunk changes the hash in its file name. The `import()` strings that load it change with it, so the
+  index page's JS, and `samples`, move by about 0.001 kB gzipped. In island code, the minifier keeps a module-level
+  `const` as a variable, which costs about 0.004 kB. It inlines a `const` declared inside the function that uses it.
 - Page media is the bytes on disk (already compressed) of every distinct `/samples/` file a page's `src` and `poster`
   attributes name, summed. Lazy images count though they load only near the viewport. A clip counts though it never
   loads under reduced motion; otherwise `autoplay` fetches all of it at page load, wherever it sits, so a clip goes
