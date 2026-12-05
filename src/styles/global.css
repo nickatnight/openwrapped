@@ -2020,20 +2020,52 @@ main.home > * {
     max-height: min(50vh, 560px);
   }
 }
-/* As tall as the studio it stands in for, so the studio swaps in without moving the page: the canvas, and on
-   narrow screens the controls (about 20rem) under it. */
+/* Stands in for the studio with the same two flex boxes, so it wraps where the studio wraps and swaps in without
+   moving the page: a 9:16 frame where the canvas goes, which shows the label, and the controls' column. The label's
+   own text stays in the page at no size, for screen readers, and the frame's copy is hidden from them. */
 .studio-loading {
-  min-height: calc(min(70vh, 560px) + 2 * var(--s3));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--s3) 0;
+  width: fit-content;
+  max-width: 100%;
   margin: var(--s2) 0 0;
+  padding: var(--s3);
+  border-radius: var(--radius-l);
+  font-size: 0;
 }
-@media (max-width: 689px) {
-  .studio-loading {
-    min-height: calc(min(70vh, 560px) + 3 * var(--s3) + 20rem);
+.studio-loading::before {
+  content: 'Loading the video studio…' / '';
+  display: grid;
+  place-items: center;
+  height: min(70vh, 560px);
+  aspect-ratio: 9 / 16;
+  max-width: 100%;
+  padding: var(--s2);
+  border-radius: var(--radius-m);
+  background: var(--raised);
+  font-size: var(--text-small);
+  text-align: center;
+}
+.studio-loading::after {
+  content: '';
+  flex: 1 1 15rem;
+  min-width: 0;
+  width: 420px;
+  max-width: 420px;
+  min-height: 20.75rem;
+  margin-left: var(--s3);
+}
+/* Browsers without alternative text for content show the label, and screen readers may read it twice. */
+@supports not (content: '' / '') {
+  .studio-loading::before {
+    content: 'Loading the video studio…';
   }
 }
 @media (max-width: 599px) {
-  .studio-loading {
-    min-height: calc(min(50vh, 560px) + 3 * var(--s3) + 20rem);
+  .studio-loading::before {
+    height: min(50vh, 560px);
   }
 }
 
