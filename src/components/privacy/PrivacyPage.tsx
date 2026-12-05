@@ -11,7 +11,7 @@ import { optOutIds, optOutStatus } from '@/scripts/optOut'
 import { ConnectSrc } from './ConnectSrc'
 import { WhatLeaves } from './WhatLeaves'
 
-function Kept({ name, address }: { name: string; address: string }) {
+function WhereTheHandleGoes({ name, address }: { name: string; address: string }) {
   return (
     <p>
       OpenWrapped doesn't store or count the {name}. When a lookup works, the page puts the {name}{' '}
@@ -211,7 +211,7 @@ export function PrivacyPage() {
             </a>
             .
           </p>
-          <Kept name="handle" address="github=octocat" />
+          <WhereTheHandleGoes name="handle" address="github=octocat" />
         </>
       ),
     },
@@ -227,7 +227,7 @@ export function PrivacyPage() {
             the request came from OpenWrapped, as with any site that uses its API. Read{' '}
             <a href="https://about.gitlab.com/privacy/">GitLab's privacy statement</a>.
           </p>
-          <Kept name="username" address="gitlab=tanuki" />
+          <WhereTheHandleGoes name="username" address="gitlab=tanuki" />
         </>
       ),
     },
@@ -244,7 +244,7 @@ export function PrivacyPage() {
             site that uses its API. Read{' '}
             <a href="https://www.algolia.com/policies/privacy">Algolia's privacy policy</a>.
           </p>
-          <Kept name="username" address="hackernews=dang" />
+          <WhereTheHandleGoes name="username" address="hackernews=dang" />
         </>
       ),
     },
@@ -262,7 +262,7 @@ export function PrivacyPage() {
             with any site that uses its API. Read{' '}
             <a href="https://bsky.social/about/support/privacy-policy">Bluesky's privacy policy</a>.
           </p>
-          <Kept name="handle" address="bluesky=name.bsky.social" />
+          <WhereTheHandleGoes name="handle" address="bluesky=name.bsky.social" />
         </>
       ),
     },
