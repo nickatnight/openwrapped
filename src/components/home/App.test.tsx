@@ -9,6 +9,7 @@ import { answer, leaves } from '@/components/ui/leaves'
 import { Layout } from '@/layouts/Layout'
 import { vendors } from '@/lib/vendors'
 import {
+  badUberTrips,
   bskyNotFound,
   bskyOptOut,
   bskyPage,
@@ -38,15 +39,6 @@ import { holds, stage } from './holds'
 const fileDrag = { dataTransfer: { types: ['Files'] } }
 
 const getDropZone = () => screen.getByRole('group', { name: /drop export zips/i })
-
-const badUberTrips = uberTrips([
-  {
-    status: 'completed',
-    begintrip_timestamp_local: '2026-03-01 02:05:00',
-    original_fare_local: '20.00',
-    currency_code: '$',
-  },
-])
 
 let scrolledTo: Element[] = []
 beforeEach(() => {

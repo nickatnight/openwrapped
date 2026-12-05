@@ -35,6 +35,15 @@ const uberTripsHeader =
 
 export const uberTrips = (rows: Record<string, string>[]) => csvOf(uberTripsHeader, rows)
 
+export const badUberTrips = uberTrips([
+  {
+    status: 'completed',
+    begintrip_timestamp_local: '2026-03-01 02:05:00',
+    original_fare_local: '20.00',
+    currency_code: '$',
+  },
+])
+
 export const uberTripsCsv = uberTrips([
   {
     city_name: 'San Francisco',

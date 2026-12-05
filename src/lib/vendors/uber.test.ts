@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import type { Slide } from '@/types/domain'
 
-import { headline, uberEats, uberEatsCsv, uberTrips, uberTripsCsv } from './fixtures'
+import { badUberTrips, headline, uberEats, uberEatsCsv, uberTrips, uberTripsCsv } from './fixtures'
 import { uber } from './uber'
 
 const detail = (s: Slide[], t: string) => {
@@ -54,15 +54,7 @@ test('uber returns no slides for a year without rides', () => {
 })
 
 test('uber rejects a malformed currency code inside wrap', () => {
-  const bad = uberTrips([
-    {
-      status: 'completed',
-      begintrip_timestamp_local: '2026-03-01 02:05:00',
-      original_fare_local: '20.00',
-      currency_code: '$',
-    },
-  ])
-  expect(() => uber.wrap({ 'rider_lifetime_trips-0.csv': bad }, 2026).slides).toThrow(/\$/)
+  expect(() => uber.wrap({ 'rider_lifetime_trips-0.csv': badUberTrips }, 2026).slides).toThrow(/\$/)
 })
 
 test('uber keeps a city name that contains a comma', () => {
