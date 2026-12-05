@@ -130,7 +130,6 @@ describe.each([
       expect(link.getAttribute('href')).toMatch(/^\/(?!\/)/)
   })
 
-  // A lookup puts the handle in the address, so a same-site link or image must not carry it in the Referer.
   test.each(pages)('%s sends only its origin as the referrer, before it loads anything', (file) => {
     const head = [...parse(dir, file).head.children]
     const meta = head.findIndex((el) => el.matches('meta[name="referrer"]'))

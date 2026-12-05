@@ -1266,10 +1266,8 @@ test('submitting again during the countdown looks up at once, and the countdown 
   lookUp('octocat')
   await screen.findByRole('alert')
   const { urls } = stubGithub()
-  // A submit with no edit, so the submit itself has to end the countdown.
   fireEvent.click(screen.getByRole('button', { name: 'Look up' }))
   await sectionNamed('GitHub 2026')
-  // Emptied, so a stale rerun would ask GitHub again instead of reading the cache.
   forgetGithubLookups()
   await act(() => vi.advanceTimersByTimeAsync(6000))
   expect(urls.filter((u) => u.includes('/search/users'))).toHaveLength(1)
@@ -1714,7 +1712,6 @@ test('a GitLab lookup in progress is announced by name, and the source stays put
   fireEvent.click(github)
   expect(github.checked).toBe(false)
   expect(screen.getByLabelText('GitLab username')).toBeTruthy()
-  // Ends with the lookup parked in this test's stub, not sending into a later test's.
   await waitFor(() => expect(urls.length).toBeGreaterThan(0))
 })
 

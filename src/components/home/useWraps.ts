@@ -69,7 +69,6 @@ export function useWraps(vendors: Vendor[], year: number) {
     setPages(0)
     setLookingUp(true)
     setLookupError('')
-    // Bound as the lookup starts, so all of one lookup's requests go through the same fetch.
     const send = fetch
     const get = async (url: string, init: RequestInit) => {
       const res = await send(url, init)
@@ -87,7 +86,6 @@ export function useWraps(vendors: Vendor[], year: number) {
       setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides, shareUrl: location.href }))
       if (slides.length) track('lookup')
     } catch (e) {
-      // Two tries by itself in a row at most, so a block that isn't a rate limit can't poll GitHub all day.
       const again = e instanceof RetryLater && retries < 2
       setLookupError(
         errorMessage(e) + (e instanceof RetryLater && !again ? ' Try again later.' : ''),
@@ -97,7 +95,6 @@ export function useWraps(vendors: Vendor[], year: number) {
     setLookingUp(false)
     if (!wait) return
     setRetryFrom(wait)
-    // Counts down, then runs the same lookup again, unless something newer took the ticket.
     for (; wait > 0; wait--) {
       if (retryTicket.current !== ticket) return
       setRetryIn(wait)

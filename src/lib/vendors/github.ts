@@ -94,7 +94,6 @@ function secondsToWait(headers: Headers) {
   const read = (name: string) => Number(headers.get(name) || NaN)
   const after = read('retry-after')
   if (Number.isFinite(after)) return after
-  // A reset already past means this clock runs ahead of GitHub's, so it would retry every second until then.
   const reset = read('x-ratelimit-reset') - Date.now() / 1000
   return reset > 0 ? reset : 60
 }
@@ -218,7 +217,6 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
 
 const looked = new Map<string, Slide[]>()
 
-/** Starts a fresh tab's cache, for tests. */
 export const forgetGithubLookups = () => looked.clear()
 
 export async function lookUpGithub(handle: GithubHandle, year: number, get: Get) {

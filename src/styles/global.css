@@ -701,8 +701,6 @@ main.home > * {
   cursor: progress;
   animation: pulse 1s ease-in-out infinite alternate;
 }
-/* One height whether idle, busy or counting down, so a lookup's lines never move the page. The longest (Hacker
-   News, a two-digit page count) is 28.3rem wide, so a form under 31rem holds two lines. */
 .handle-message-slot {
   min-height: calc(1.5 * var(--text-small));
   margin-top: calc(-1 * var(--s1));
@@ -2020,9 +2018,6 @@ main.home > * {
     max-height: min(50vh, 560px);
   }
 }
-/* Stands in for the studio with the same two flex boxes, so it wraps where the studio wraps and swaps in without
-   moving the page: a 9:16 frame where the canvas goes, which shows the label, and the controls' column. The label's
-   own text stays in the page at no size, for screen readers, and the frame's copy is hidden from them. */
 .studio-loading {
   display: flex;
   flex-wrap: wrap;
@@ -2057,7 +2052,6 @@ main.home > * {
   min-height: 20.75rem;
   margin-left: var(--s3);
 }
-/* Browsers without alternative text for content show the label, and screen readers may read it twice. */
 @supports not (content: '' / '') {
   .studio-loading::before {
     content: 'Loading the video studio…';

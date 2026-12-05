@@ -11,7 +11,6 @@ import { optOutIds, optOutStatus } from '@/scripts/optOut'
 import { ConnectSrc } from './ConnectSrc'
 import { WhatLeaves } from './WhatLeaves'
 
-// A lookup puts the handle in the address, so this says where the address goes from there.
 function Kept({ name, address }: { name: string; address: string }) {
   return (
     <p>

@@ -120,7 +120,6 @@ test('a year with no commits, pull requests or issues gives no slides', () => {
   expect(githubSlides(activity({ commits: 0, sample: [], pulls: 0, issues: 0 }))).toEqual([])
 })
 
-// Owners that only start with the login (octo-fan, octo2) are strangers too.
 const strangers = activity({
   commits: 7,
   sample: [
@@ -317,7 +316,6 @@ test('a short first page asks for no more, whatever the total says', async () =>
   expect(calls.filter((c) => c.url.includes('search/commits'))).toHaveLength(1)
 })
 
-// Failing, not keeping the first page, so the wrap the retry caches covers every page.
 test('a rate limit on a later commit page fails the lookup with a time to retry', async () => {
   const full = { total: 1234, items: fullPage() }
   const { get } = github([full, { status: 403 }])
