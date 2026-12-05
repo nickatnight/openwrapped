@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { track } from '@/lib/analytics'
 import { errorMessage } from '@/lib/errorMessage'
-import { type Lookup, retrySeconds } from '@/lib/vendors/handles'
+import { type HandleSource, type Lookup, retrySeconds } from '@/lib/vendors/handles'
 import type { ProfileWrap, Slide, Vendor } from '@/types/domain'
 
 export type Wrap = {
@@ -61,7 +61,8 @@ export function useWraps(vendors: Vendor[], year: number) {
     }
   }
 
-  async function addHandle(name: string, lookup: Lookup) {
+  async function addHandle(source: HandleSource, lookup: Lookup) {
+    const { name } = source
     const run = ++runs.current
     setRetryIn(undefined)
     setPages(0)
@@ -74,24 +75,30 @@ export function useWraps(vendors: Vendor[], year: number) {
       return res
     }
     try {
-      const slides = await lookup(year, get)
+      const slides = await lookup.run(year, get)
       setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides }))
+      // replaceState, so Back still leaves the page and only the latest lookup is in the address.
+      const link = new URL(
+        `?${new URLSearchParams({ [source.key]: lookup.handle })}`,
+        location.href,
+      )
+      history.replaceState(history.state, '', link)
       if (slides.length) track('lookup')
     } catch (e) {
       setLookupError(errorMessage(e))
       const seconds = retrySeconds(e)
-      if (seconds) void retry(run, seconds, name, lookup)
+      if (seconds) void retry(run, seconds, source, lookup)
     }
     setLookingUp(false)
   }
 
-  async function retry(run: number, seconds: number, name: string, lookup: Lookup) {
+  async function retry(run: number, seconds: number, source: HandleSource, lookup: Lookup) {
     for (let left = seconds; left > 0; left--) {
       if (runs.current !== run) return
       setRetryIn(left)
       await new Promise((r) => setTimeout(r, 1000))
     }
-    if (runs.current === run) void addHandle(name, lookup)
+    if (runs.current === run) void addHandle(source, lookup)
   }
 
   function cancelRetry() {

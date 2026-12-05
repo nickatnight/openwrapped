@@ -1,5 +1,5 @@
 export type Leave = {
-  value: 'file' | 'github' | 'gitlab' | 'hackernews' | 'bluesky' | 'umami'
+  value: 'file' | 'github' | 'gitlab' | 'hackernews' | 'bluesky' | 'link' | 'umami'
   action: string
   what: string
   to?: string
@@ -55,6 +55,13 @@ export function leaves(counting: boolean): Leave[] {
       what: 'The handle, and where in its feed to read next',
       to: `public.api.bsky.app, ${ip}`,
       ...lookup,
+    },
+    {
+      value: 'link',
+      action: 'Open a shared wrap link',
+      what: 'The handle in the link, as part of the page address',
+      to: `the host that serves openwrapped.com, ${ip}`,
+      more: `Then the lookup runs and sends what its row above says.${counting ? ' The page counter gets the page view without the handle.' : ''}`,
     },
     {
       value: 'umami',

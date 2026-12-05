@@ -54,6 +54,7 @@ beforeEach(() => {
     scrolledTo.push(this)
   }
   vi.stubGlobal('fetch', () => Promise.reject(new Error('unexpected network call')))
+  history.replaceState(null, '', '/')
 })
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -1223,18 +1224,73 @@ test('a repeat lookup of the same GitHub handle asks GitHub nothing', async () =
   expect(fetch).not.toHaveBeenCalled()
 })
 
-test('a lookup sends the handle only to GitHub and leaves the page address and title alone', async () => {
+test('a lookup sends the handle only to GitHub, stores nothing and leaves the title alone', async () => {
   const { urls } = stubGithub()
   render(<App holds={holds()} stage={stage()} />)
-  const address = location.href
   const title = document.title
   const stored = [localStorage.length, sessionStorage.length]
+  const entries = history.length
   lookUp('octocat')
   await sectionNamed('GitHub 2026')
   expect([localStorage.length, sessionStorage.length]).toEqual(stored)
   expect(urls.every((u) => u.startsWith('https://api.github.com/'))).toBe(true)
-  expect(location.href).toBe(address)
   expect(document.title).toBe(title)
+  expect(history.length).toBe(entries)
+})
+
+test('a lookup that works puts its source and handle in the address, and a failed one leaves it', async () => {
+  stubGithub()
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('https://github.com/octocat')
+  await sectionNamed('GitHub 2026')
+  expect(location.pathname + location.search).toBe('/?github=octocat')
+  stubGithub({ userStatus: 422 })
+  lookUp('nobody-here')
+  await screen.findByRole('alert')
+  expect(location.search).toBe('?github=octocat')
+})
+
+test('the address keeps only the latest lookup', async () => {
+  stubGithub()
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  stubGitlab()
+  pickGitlab()
+  lookUp('stanhu', 'GitLab username')
+  await sectionNamed('GitLab 2026')
+  expect(location.search).toBe('?gitlab=stanhu')
+})
+
+test.each([
+  ['GitHub', '/?github=octocat', 'GitHub handle', 'octocat', 'GitHub 2026'],
+  ['GitLab', '/?gitlab=stanhu', 'GitLab username', 'stanhu', 'GitLab 2026'],
+])(
+  'opening a %s link picks that source, fills the field and looks it up',
+  async (source, address, field, handle, heading) => {
+    history.replaceState(null, '', address)
+    if (source === 'GitHub') stubGithub()
+    else stubGitlab()
+    render(<App holds={holds()} stage={stage()} />)
+    await sectionNamed(heading)
+    expect(
+      within(handleSourcesGroup()).getByRole<HTMLInputElement>('radio', { name: source }).checked,
+    ).toBe(true)
+    expect(screen.getByLabelText<HTMLInputElement>(field).value).toBe(handle)
+  },
+)
+
+test('opening a link with a handle that breaks the rules fills the field, shows the rules and asks nothing', async () => {
+  history.replaceState(null, '', '/?hackernews=no%20way')
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  render(<App holds={holds()} stage={stage()} />)
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toBe(
+    'A Hacker News username is 2 to 15 letters, digits, hyphens and underscores.',
+  )
+  expect(screen.getByLabelText<HTMLInputElement>('Hacker News username').value).toBe('no way')
+  expect(fetch).not.toHaveBeenCalled()
 })
 
 test('the page has no axe violations with a handle error and after a lookup', async () => {

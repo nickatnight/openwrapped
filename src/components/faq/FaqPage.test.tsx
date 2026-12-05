@@ -290,7 +290,7 @@ test('the uploads answer lets you pick what you do and see what leaves the tab, 
   render(<FaqPage />)
   const proof = answerTo('Are my files uploaded anywhere?').nextElementSibling as HTMLElement
   const picker = within(proof).getByRole('group', { name: 'Pick what you do on the site' })
-  expect(within(picker).getAllByRole('radio')).toHaveLength(6)
+  expect(within(picker).getAllByRole('radio')).toHaveLength(7)
   const lookups = [...picker.querySelectorAll('.answer')].slice(1, 5)
   for (const answer of lookups)
     expect(answer.textContent).toMatch(/, which also sees your IP address\.$/)

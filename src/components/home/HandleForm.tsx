@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 
-import { handleSources, type Lookup } from '@/lib/vendors/handles'
+import { type HandleSource, handleSources, type Lookup } from '@/lib/vendors/handles'
 
 import { SteadyWidthLabels } from './SteadyWidthLabels'
 
@@ -18,7 +18,7 @@ export function HandleForm({
   retryIn?: number
   /** Answers the running lookup has read so far. */
   pages: number
-  onLookup: (source: string, lookup: Lookup) => void
+  onLookup: (source: HandleSource, lookup: Lookup) => void
   /** A new source or handle was picked, so a lookup waiting to run again should not. */
   onChange: () => void
 }) {
@@ -31,6 +31,26 @@ export function HandleForm({
   useEffect(() => {
     if (message) messageLine.current?.scrollIntoView({ block: 'nearest' })
   }, [message])
+  const field = useRef<HTMLInputElement>(null)
+
+  function lookUp(s: HandleSource, raw: string) {
+    const lookup = s.parse(raw)
+    if (!lookup) return setShown(raw.trim() ? 'malformed' : 'empty')
+    setShown('lookup')
+    onLookup(s, lookup)
+  }
+
+  // A shared link, such as /?github=octocat, runs its lookup once the page is live. The build renders no address.
+  const openLink = useEffectEvent(() => {
+    const query = new URLSearchParams(location.search)
+    const linked = handleSources.find((s) => query.has(s.key))
+    if (!linked) return
+    const raw = query.get(linked.key) ?? ''
+    setSource(linked)
+    if (field.current) field.current.value = raw
+    lookUp(linked, raw)
+  })
+  useEffect(() => openLink(), [])
   return (
     <form
       className="handle"
@@ -38,11 +58,7 @@ export function HandleForm({
       onSubmit={(e) => {
         e.preventDefault()
         if (busy) return
-        const raw = String(new FormData(e.currentTarget).get('handle') ?? '')
-        const lookup = source.parse(raw)
-        if (!lookup) return setShown(raw.trim() ? 'malformed' : 'empty')
-        setShown('lookup')
-        onLookup(source.name, lookup)
+        lookUp(source, String(new FormData(e.currentTarget).get('handle') ?? ''))
       }}
     >
       <fieldset>
@@ -74,6 +90,7 @@ export function HandleForm({
             {source.label}
           </label>
           <input
+            ref={field}
             id={`${id}-input`}
             name="handle"
             placeholder={source.placeholder}

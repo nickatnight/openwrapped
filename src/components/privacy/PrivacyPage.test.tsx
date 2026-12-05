@@ -375,6 +375,7 @@ test.each([
       `The username, its account number and the year, to gitlab.com, which also sees your IP address.${lookupCounted}`,
       `The username and the year's start and end, to hn.algolia.com, which also sees your IP address.${lookupCounted}`,
       `The handle, and where in its feed to read next, to public.api.bsky.app, which also sees your IP address.${lookupCounted}`,
+      'The handle in the link, as part of the page address, to the host that serves openwrapped.com, which also sees your IP address. Then the lookup runs and sends what its row above says. The page counter gets the page view without the handle.',
       'Which page you opened, the page you came from, your browser, system, device, screen size, language and IP address, to the page counter. The counter turns the IP address into a rough location. When you open a sample, make a wrap from a handle or a file, or save a wrap, the counter also gets that action\'s name, such as "save", with the same details. It gets nothing about your service, handle or file.',
     ],
   ],
@@ -387,6 +388,7 @@ test.each([
       'The username, its account number and the year, to gitlab.com, which also sees your IP address.',
       "The username and the year's start and end, to hn.algolia.com, which also sees your IP address.",
       'The handle, and where in its feed to read next, to public.api.bsky.app, which also sees your IP address.',
+      'The handle in the link, as part of the page address, to the host that serves openwrapped.com, which also sees your IP address. Then the lookup runs and sends what its row above says.',
       'Nothing. No page on this site is counted.',
     ],
   ],
@@ -395,7 +397,7 @@ test.each([
   page()
   const picker = screen.getByRole('group', { name: 'Pick what you do on the site' })
   const radios = within(picker).getAllByRole<HTMLInputElement>('radio')
-  expect(radios.map((r) => r.checked)).toEqual([true, false, false, false, false, false])
+  expect(radios.map((r) => r.checked)).toEqual([true, false, false, false, false, false, false])
   // global.css lights the connect-src rows by these values.
   expect(radios.map((r) => r.value)).toEqual([
     'file',
@@ -403,6 +405,7 @@ test.each([
     'gitlab',
     'hackernews',
     'bluesky',
+    'link',
     'umami',
   ])
   expect([...picker.querySelectorAll('.answer')].map((a) => a.textContent)).toEqual(said)
