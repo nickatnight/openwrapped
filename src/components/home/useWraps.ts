@@ -16,8 +16,6 @@ export type Wrap = {
 
 export const unsupportedFile = "Didn't find a supported export in that file."
 
-const maxAutoRetries = 2
-
 export function useWraps(vendors: Vendor[], year: number) {
   const [fileWraps, setFileWraps] = useState<Wrap[]>([])
   const [handleWraps, setHandleWraps] = useState(() => new Map<string, Wrap>())
@@ -65,6 +63,7 @@ export function useWraps(vendors: Vendor[], year: number) {
   }
 
   async function addHandle(source: HandleSource, lookup: Lookup, retries = 0) {
+    const maxAutoRetries = 2
     const { name } = source
     const ticket = ++retryTicket.current
     setRetryIn(undefined)
