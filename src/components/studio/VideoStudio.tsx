@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { inAppBrowser } from '@/lib/inAppBrowser'
 import { glyphsDrawn } from '@/lib/video/fonts'
@@ -32,12 +32,14 @@ export function VideoStudio({
   year,
   slides,
   textAlternativeId,
+  shareUrl,
 }: {
   vendor: string
   year: number
   slides: Slide[]
   /** The element that holds the video's stats as text, since the canvas has none. */
   textAlternativeId: string
+  shareUrl?: string
 }) {
   const scenes = useMemo(() => buildScenes(vendor, year, slides), [vendor, year, slides])
   const duration = totalDuration(scenes)
@@ -54,6 +56,22 @@ export function VideoStudio({
   })
   const { progress, saving, start, saveCards } = useExport(setError, fontText)
   const name = downloadName(vendor, year)
+  const [copy, setCopy] = useState<'copied' | 'failed'>()
+  useEffect(() => {
+    if (copy !== 'copied') return
+    const id = setTimeout(() => setCopy(undefined), 2000)
+    return () => clearTimeout(id)
+  }, [copy])
+
+  async function onCopyLink(url: string) {
+    setCopy(undefined)
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopy('copied')
+    } catch {
+      setCopy('failed')
+    }
+  }
 
   function onSaveCards() {
     pause()
@@ -100,7 +118,36 @@ export function VideoStudio({
           >
             {exporting ? 'Exporting…' : 'Export MP4'}
           </button>
+          {shareUrl && (
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => void onCopyLink(shareUrl)}
+            >
+              <span className="steady">
+                <span aria-hidden={copy === 'copied' || undefined}>Copy link</span>
+                <span aria-hidden={copy !== 'copied' || undefined}>Link copied</span>
+              </span>
+            </button>
+          )}
         </div>
+        {shareUrl && (
+          <p role="status" className="visually-hidden">
+            {copy === 'copied' ? 'Link copied' : ''}
+          </p>
+        )}
+        {copy === 'failed' && (
+          <p role="alert" className="callout callout-error">
+            Couldn't copy the link. Copy it from here:
+            <input
+              readOnly
+              className="share-link"
+              value={shareUrl}
+              aria-label="Link to this wrap"
+              onFocus={(e) => e.currentTarget.select()}
+            />
+          </p>
+        )}
         {exporting && <progress value={progress} aria-label="Export progress" />}
         {error && (
           <p role="alert" className="callout callout-error">

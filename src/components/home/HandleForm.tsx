@@ -1,17 +1,27 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 
-import { handleSources, type Lookup } from '@/lib/vendors/handles'
+import { type HandleSource, handleSources, type Lookup } from '@/lib/vendors/handles'
 
 import { SteadyWidthLabels } from './SteadyWidthLabels'
+
+const seconds = (n: number) => `${n} second${n === 1 ? '' : 's'}`
 
 export function HandleForm({
   busy,
   lookupError,
+  retryIn,
+  retryFrom,
+  pages,
   onLookup,
+  onEdit,
 }: {
   busy: boolean
   lookupError: string
-  onLookup: (source: string, lookup: Lookup) => void
+  retryIn?: number
+  retryFrom: number
+  pages: number
+  onLookup: (source: HandleSource, lookup: Lookup) => void
+  onEdit: () => void
 }) {
   const [source, setSource] = useState(handleSources[0])
   const [shown, setShown] = useState<'empty' | 'malformed' | 'lookup'>()
@@ -22,6 +32,25 @@ export function HandleForm({
   useEffect(() => {
     if (message) messageLine.current?.scrollIntoView({ block: 'nearest' })
   }, [message])
+  const field = useRef<HTMLInputElement>(null)
+
+  function lookUp(s: HandleSource, raw: string) {
+    const lookup = s.parse(raw)
+    if (!lookup) return setShown(raw.trim() ? 'malformed' : 'empty')
+    setShown('lookup')
+    onLookup(s, lookup)
+  }
+
+  const openLink = useEffectEvent(() => {
+    const query = new URLSearchParams(location.search)
+    const linked = handleSources.find((s) => query.get(s.queryParam)?.trim())
+    if (!linked) return
+    const raw = query.get(linked.queryParam) ?? ''
+    setSource(linked)
+    if (field.current) field.current.value = raw
+    lookUp(linked, raw)
+  })
+  useEffect(() => openLink(), [])
   return (
     <form
       className="handle"
@@ -29,11 +58,7 @@ export function HandleForm({
       onSubmit={(e) => {
         e.preventDefault()
         if (busy) return
-        const raw = String(new FormData(e.currentTarget).get('handle') ?? '')
-        const lookup = source.parse(raw)
-        if (!lookup) return setShown(raw.trim() ? 'malformed' : 'empty')
-        setShown('lookup')
-        onLookup(source.name, lookup)
+        lookUp(source, String(new FormData(e.currentTarget).get('handle') ?? ''))
       }}
     >
       <fieldset>
@@ -53,6 +78,7 @@ export function HandleForm({
                   if (busy) return
                   setSource(s)
                   setShown(undefined)
+                  onEdit()
                 }}
               />
               {s.name}
@@ -64,6 +90,7 @@ export function HandleForm({
             {source.label}
           </label>
           <input
+            ref={field}
             id={`${id}-input`}
             name="handle"
             placeholder={source.placeholder}
@@ -73,7 +100,9 @@ export function HandleForm({
             aria-invalid={(shown && shown !== 'lookup') || undefined}
             aria-describedby={message ? `${id}-error` : undefined}
             onChange={() => {
-              if (!busy) setShown(undefined)
+              if (busy) return
+              setShown(undefined)
+              onEdit()
             }}
           />
           {/* aria-disabled, not disabled, so the button keeps focus while the lookup runs. */}
@@ -88,14 +117,25 @@ export function HandleForm({
       </fieldset>
       <div className="handle-message-slot">
         {message && (
-          <p id={`${id}-error`} ref={messageLine} role="alert" className="handle-error">
-            {message}
+          <p id={`${id}-error`} ref={messageLine} className="handle-error">
+            {/* The alert holds the wait as it starts, so screen readers hear it once and not every second after. */}
+            <span role="alert">
+              {message}
+              {retryIn !== undefined && (
+                <span className="visually-hidden">{` Trying again by itself in ${seconds(retryFrom)}.`}</span>
+              )}
+            </span>
+            {retryIn !== undefined && (
+              <span aria-hidden="true">{` Trying again in ${seconds(retryIn)}.`}</span>
+            )}
           </p>
         )}
+        <p className="handle-progress">
+          {/* The count sits outside the live region, so screen readers hear the start and not each page. */}
+          <span role="status">{busy ? `Looking up this ${source.name} user.` : ''}</span>
+          {busy && pages > 0 && ` ${pages} page${pages === 1 ? '' : 's'} of results read so far.`}
+        </p>
       </div>
-      <p role="status" className="visually-hidden">
-        {busy ? `Looking up your ${source.name} activity…` : ''}
-      </p>
     </form>
   )
 }

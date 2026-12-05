@@ -11,6 +11,18 @@ import { optOutIds, optOutStatus } from '@/scripts/optOut'
 import { ConnectSrc } from './ConnectSrc'
 import { WhatLeaves } from './WhatLeaves'
 
+function WhereTheHandleGoes({ name, address }: { name: string; address: string }) {
+  return (
+    <p>
+      OpenWrapped doesn't store or count the {name}. When a lookup works, the page puts the {name}{' '}
+      in its address, as in openwrapped.com/?{address}. Your browser's history keeps that address
+      like any other. Opening that address again, or a link like it that someone shared, runs the
+      lookup with no typing. It also sends the whole address, {name} included, to the host that
+      serves openwrapped.com. Your browser may also remember what you type in forms, as on any site.
+    </p>
+  )
+}
+
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
 
 function OptOut() {
@@ -199,10 +211,7 @@ export function PrivacyPage() {
             </a>
             .
           </p>
-          <p>
-            OpenWrapped doesn't store or count the handle. Your browser may remember what you type
-            in forms, as on any site.
-          </p>
+          <WhereTheHandleGoes name="handle" address="github=octocat" />
         </>
       ),
     },
@@ -218,10 +227,7 @@ export function PrivacyPage() {
             the request came from OpenWrapped, as with any site that uses its API. Read{' '}
             <a href="https://about.gitlab.com/privacy/">GitLab's privacy statement</a>.
           </p>
-          <p>
-            OpenWrapped doesn't store or count the username. Your browser may remember what you type
-            in forms, as on any site.
-          </p>
+          <WhereTheHandleGoes name="username" address="gitlab=tanuki" />
         </>
       ),
     },
@@ -238,10 +244,7 @@ export function PrivacyPage() {
             site that uses its API. Read{' '}
             <a href="https://www.algolia.com/policies/privacy">Algolia's privacy policy</a>.
           </p>
-          <p>
-            OpenWrapped doesn't store or count the username. Your browser may remember what you type
-            in forms, as on any site.
-          </p>
+          <WhereTheHandleGoes name="username" address="hackernews=dang" />
         </>
       ),
     },
@@ -259,10 +262,7 @@ export function PrivacyPage() {
             with any site that uses its API. Read{' '}
             <a href="https://bsky.social/about/support/privacy-policy">Bluesky's privacy policy</a>.
           </p>
-          <p>
-            OpenWrapped doesn't store or count the handle. Your browser may remember what you type
-            in forms, as on any site.
-          </p>
+          <WhereTheHandleGoes name="handle" address="bluesky=name.bsky.social" />
         </>
       ),
     },

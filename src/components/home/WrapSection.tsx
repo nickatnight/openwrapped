@@ -79,12 +79,13 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
       )}
       <CanvasTextAlternative id={statsId} slides={slides} />
       {wrap.slides.length > 0 && (
-        <Suspense fallback={<p className="callout">Loading the video studio…</p>}>
+        <Suspense fallback={<p className="callout studio-loading">Loading the video studio…</p>}>
           <VideoStudio
             vendor={profile ? `${wrap.name}${nbsp}· ${profile.name}` : wrap.name}
             year={year}
             slides={slides}
             textAlternativeId={statsId}
+            shareUrl={wrap.shareUrl}
           />
         </Suspense>
       )}

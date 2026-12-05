@@ -27,8 +27,12 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
     sampleLoading,
     busy,
     lookingUp,
+    retryIn,
+    retryFrom,
+    pages,
     addFiles,
     addHandle,
+    cancelRetry,
     addSample,
   } = useWraps(vendors, year)
   const [sampleFrom, setSampleFrom] = useState<'hero' | 'showcase' | 'leaves'>()
@@ -81,7 +85,15 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
         </div>
         <Stage {...stage} />
         <div className="hero-actions">
-          <HandleForm busy={lookingUp} lookupError={lookupError} onLookup={addHandle} />
+          <HandleForm
+            busy={lookingUp}
+            lookupError={lookupError}
+            retryIn={retryIn}
+            retryFrom={retryFrom}
+            pages={pages}
+            onLookup={addHandle}
+            onEdit={cancelRetry}
+          />
           <p className="privacy">
             <span>
               <b>It all runs in this tab.</b> Your files never leave your browser. A lookup sends

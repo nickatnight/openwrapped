@@ -13,32 +13,48 @@ const hackerNewsPattern = /^[a-z\d_-]{2,15}$/i
 // atproto handle syntax: dot-separated segments of 1 to 63 letters, digits and inner hyphens; the last starts with a letter.
 const blueskyPattern = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z](?:[a-z\d-]{0,61}[a-z\d])?$/
 
-const typed = (raw: string) => raw.trim().replace(/^@/, '')
+const githubLink = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#]+)\/?(?:[?#].*)?$/i
+const gitlabLink = /^(?:https?:\/\/)?(?:www\.)?gitlab\.com\/([^/?#]+)\/?(?:[?#].*)?$/i
+const hackerNewsLink = /^(?:https?:\/\/)?(?:www\.)?news\.ycombinator\.com\/user\?id=([^&#]+)$/i
+const blueskyLink = /^(?:https?:\/\/)?(?:www\.)?bsky\.app\/profile\/([^/?#]+)\/?$/i
+
+const typed = (raw: string, link: RegExp) => {
+  const text = raw.trim()
+  return (link.exec(text)?.[1] ?? text).replace(/^@/, '').replace(/\/$/, '')
+}
 
 export function parseGithubHandle(raw: string): GithubHandle | undefined {
-  const handle = typed(raw)
+  const handle = typed(raw, githubLink)
   return handle.length <= 39 && githubPattern.test(handle) ? (handle as GithubHandle) : undefined
 }
 
 export function parseGitlabHandle(raw: string): GitlabHandle | undefined {
-  const handle = typed(raw)
+  const handle = typed(raw, gitlabLink)
   return handle.length <= 255 && gitlabPattern.test(handle) && !gitlabSuffix.test(handle)
     ? (handle as GitlabHandle)
     : undefined
 }
 
 export function parseHackerNewsHandle(raw: string): HackerNewsHandle | undefined {
-  const handle = typed(raw)
+  const handle = typed(raw, hackerNewsLink)
   return hackerNewsPattern.test(handle) ? (handle as HackerNewsHandle) : undefined
 }
 
 export function parseBlueskyHandle(raw: string): BlueskyHandle | undefined {
-  const handle = typed(raw).toLowerCase()
+  const handle = typed(raw, blueskyLink).toLowerCase()
   return handle.length <= 253 && blueskyPattern.test(handle) ? (handle as BlueskyHandle) : undefined
 }
 
+export class RetryLater extends Error {
+  readonly seconds: number
+  constructor(message: string, seconds: number) {
+    super(message)
+    this.seconds = seconds
+  }
+}
+
 type Get = (url: string, init: RequestInit) => Promise<Response>
-export type Lookup = (year: number, get: Get) => Promise<Slide[]>
+export type Lookup = { handle: string; run: (year: number, get: Get) => Promise<Slide[]> }
 
 const loaded = <T>(module: Promise<T>) =>
   module.catch(() => {
@@ -46,6 +62,7 @@ const loaded = <T>(module: Promise<T>) =>
   })
 
 export type HandleSource = {
+  queryParam: 'github' | 'gitlab' | 'hackernews' | 'bluesky'
   name: string
   label: string
   placeholder: string
@@ -56,6 +73,7 @@ export type HandleSource = {
 
 export const handleSources: [HandleSource, ...HandleSource[]] = [
   {
+    queryParam: 'github',
     name: 'GitHub',
     label: 'GitHub handle',
     placeholder: 'octocat',
@@ -65,10 +83,15 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
       const handle = parseGithubHandle(raw)
       return handle === undefined
         ? undefined
-        : async (year, get) => (await loaded(import('./github'))).fetchGithub(handle, year, get)
+        : {
+            handle,
+            run: async (year, get) =>
+              (await loaded(import('./github'))).lookUpGithub(handle, year, get),
+          }
     },
   },
   {
+    queryParam: 'gitlab',
     name: 'GitLab',
     label: 'GitLab username',
     placeholder: 'tanuki',
@@ -78,10 +101,15 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
       const handle = parseGitlabHandle(raw)
       return handle === undefined
         ? undefined
-        : async (year, get) => (await loaded(import('./gitlab'))).fetchGitlab(handle, year, get)
+        : {
+            handle,
+            run: async (year, get) =>
+              (await loaded(import('./gitlab'))).fetchGitlab(handle, year, get),
+          }
     },
   },
   {
+    queryParam: 'hackernews',
     name: 'Hacker News',
     label: 'Hacker News username',
     placeholder: 'dang',
@@ -91,11 +119,15 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
       const handle = parseHackerNewsHandle(raw)
       return handle === undefined
         ? undefined
-        : async (year, get) =>
-            (await loaded(import('./hackernews'))).fetchHackerNews(handle, year, get)
+        : {
+            handle,
+            run: async (year, get) =>
+              (await loaded(import('./hackernews'))).fetchHackerNews(handle, year, get),
+          }
     },
   },
   {
+    queryParam: 'bluesky',
     name: 'Bluesky',
     label: 'Bluesky handle',
     placeholder: 'name.bsky.social',
@@ -106,7 +138,11 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
       const handle = parseBlueskyHandle(raw)
       return handle === undefined
         ? undefined
-        : async (year, get) => (await loaded(import('./bluesky'))).fetchBluesky(handle, year, get)
+        : {
+            handle,
+            run: async (year, get) =>
+              (await loaded(import('./bluesky'))).fetchBluesky(handle, year, get),
+          }
     },
   },
 ]

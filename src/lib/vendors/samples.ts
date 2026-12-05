@@ -225,7 +225,14 @@ function githubSample() {
       repo: repos[i] ?? '',
     }),
   )
-  return githubSlides({ commits: sample.length, sample, pulls: 38, issues: 17 })
+  return githubSlides({
+    login: 'sam',
+    commits: sample.length,
+    sample,
+    pulledTo: ['harbor/ferry-times', 'lumen/lumen'],
+    pulls: 38,
+    issues: 17,
+  })
 }
 
 function gitlabSample() {

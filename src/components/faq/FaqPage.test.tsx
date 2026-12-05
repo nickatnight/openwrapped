@@ -173,8 +173,13 @@ test('the GitHub answer says only public activity counts and why commits can dif
   expect(answer).toMatch(/only public activity/i)
   expect(answer).toMatch(/contribution graph/)
   expect(answer).toMatch(/every fork or mirror/)
-  expect(answer).toMatch(/one or two lookups a minute/)
-  expect(answer).toMatch(/latest 500/)
+  expect(answer).toMatch(/two lookups a minute/)
+  expect(answer).toMatch(/tries again by itself, up to twice/)
+  expect(answer).toMatch(/latest 200/)
+  expect(answer).toMatch(
+    /only if it's in a repo you own, or in one you opened a pull request to in \d{4}\./,
+  )
+  expect(answer).toMatch(/its wrap shows without asking GitHub/)
 })
 
 test('the GitLab answer says only public gitlab.com activity counts, and that pushes count every commit they carry', () => {
@@ -288,7 +293,7 @@ test('the uploads answer lets you pick what you do and see what leaves the tab, 
   render(<FaqPage />)
   const proof = answerTo('Are my files uploaded anywhere?').nextElementSibling as HTMLElement
   const picker = within(proof).getByRole('group', { name: 'Pick what you do on the site' })
-  expect(within(picker).getAllByRole('radio')).toHaveLength(6)
+  expect(within(picker).getAllByRole('radio')).toHaveLength(7)
   const lookups = [...picker.querySelectorAll('.answer')].slice(1, 5)
   for (const answer of lookups)
     expect(answer.textContent).toMatch(/, which also sees your IP address\.$/)

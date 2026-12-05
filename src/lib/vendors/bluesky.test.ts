@@ -52,7 +52,7 @@ test.each([
   'xyz.bsky.social&cursor=x',
   'xÿz.bsky.social',
   'did:plc:z72i7hdynmk6r22z27h6tvur',
-  'https://bsky.app/profile/name.example.org',
+  'https://bsky.app/profile/name.example.org/post/3k',
 ])('%j is not a Bluesky handle', (raw) => {
   expect(parseHandle(raw)).toBeUndefined()
 })

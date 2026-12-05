@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import axe from 'axe-core'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
@@ -28,6 +28,7 @@ import {
   uberTrips,
   uberTripsCsv,
 } from '@/lib/vendors/fixtures'
+import { forgetGithubLookups } from '@/lib/vendors/github'
 import { handleSources } from '@/lib/vendors/handles'
 import { sampleNames } from '@/lib/vendors/samples'
 
@@ -54,12 +55,15 @@ beforeEach(() => {
     scrolledTo.push(this)
   }
   vi.stubGlobal('fetch', () => Promise.reject(new Error('unexpected network call')))
+  history.replaceState(null, '', '/')
 })
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllEnvs()
   cleanup()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
+  forgetGithubLookups()
 })
 
 test('dropping a Netflix export shows its wrap', async () => {
@@ -377,6 +381,16 @@ test('See a sample wrap in the hero opens the Netflix sample in one tap, with no
   const section = await sectionNamed('Sample Netflix 2026')
   expect(await within(section).findByRole('button', { name: 'Export MP4' })).toBeTruthy()
   expect(fetch).not.toHaveBeenCalled()
+})
+
+test('a sample wrap offers no Copy link, since its address holds no handle', async () => {
+  render(<App holds={holds()} stage={stage()} />)
+  const hero = screen.getByRole('heading', { level: 1 }).closest('section')
+  assert(hero)
+  fireEvent.click(within(hero).getByRole('button', { name: 'See a sample wrap' }))
+  const section = await sectionNamed('Sample Netflix 2026')
+  await within(section).findByRole('button', { name: 'Export MP4' })
+  expect(within(section).queryByRole('button', { name: 'Copy link' })).toBeNull()
 })
 
 test("the drop zone's Choose files button opens the file picker", () => {
@@ -834,11 +848,11 @@ test('Download cards waits for the fonts, then saves every scene as a settled PN
   }
 })
 
-const githubUser = {
+const githubUser = (login: string) => ({
   total_count: 1,
   incomplete_results: false,
-  items: [{ login: 'octocat', id: 583231, type: 'User' }],
-}
+  items: [{ login, id: 583231, type: 'User' }],
+})
 const githubCommits = (n: number, repo = 'octocat/Hello-World') => ({
   total_count: n,
   incomplete_results: false,
@@ -858,6 +872,8 @@ function stubGithub({
   pulls = 4,
   issues = 1,
   repo = 'octocat/Hello-World',
+  retryAfter = '',
+  login = 'octocat',
 } = {}) {
   const urls: string[] = []
   const fetch = vi.fn(async (url: string) => {
@@ -865,10 +881,14 @@ function stubGithub({
     if (offline) throw new TypeError('Failed to fetch')
     if (hang) return new Promise<Response>(() => {})
     if (url.includes('/search/users'))
-      return new Response(JSON.stringify(userStatus === 200 ? githubUser : {}), {
+      return new Response(JSON.stringify(userStatus === 200 ? githubUser(login) : {}), {
         status: userStatus,
       })
-    if (searchStatus !== 200) return new Response('{}', { status: searchStatus })
+    if (searchStatus !== 200)
+      return new Response('{}', {
+        status: searchStatus,
+        headers: retryAfter ? { 'retry-after': retryAfter } : {},
+      })
     if (url.includes('search/commits'))
       return new Response(JSON.stringify(githubCommits(commits, repo)))
     return new Response(JSON.stringify(githubCount(url.includes('type:pr') ? pulls : issues)))
@@ -938,10 +958,118 @@ test('a lookup in progress is announced, and the announcement ends with it', asy
   const status = screen.getByRole('status')
   expect(status.textContent).toBe('')
   lookUp('octocat')
-  expect(status.textContent).toBe('Looking up your GitHub activity…')
+  expect(status.textContent).toBe('Looking up this GitHub user.')
   expect(status.closest('form')?.getAttribute('aria-busy')).toBe('true')
   await sectionNamed('GitHub 2026')
   expect(status.textContent).toBe('')
+})
+
+test('a lookup shows how many pages it has read while it runs, and screen readers hear only its start', async () => {
+  const { fetch: answer } = stubGithub()
+  const held: (() => void)[] = []
+  vi.stubGlobal(
+    'fetch',
+    (url: string) => new Promise((resolve) => held.push(() => resolve(answer(url)))),
+  )
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  const status = screen.getByRole('status')
+  const line = status.parentElement
+  expect(line?.textContent).toBe('Looking up this GitHub user.')
+  const answerOne = async () => {
+    await waitFor(() => expect(held.length).toBeGreaterThan(0))
+    await act(async () => held.shift()?.())
+  }
+  await answerOne()
+  await waitFor(() =>
+    expect(line?.textContent).toBe('Looking up this GitHub user. 1 page of results read so far.'),
+  )
+  await answerOne()
+  await waitFor(() =>
+    expect(line?.textContent).toBe('Looking up this GitHub user. 2 pages of results read so far.'),
+  )
+  expect(status.textContent).toBe('Looking up this GitHub user.')
+  await act(async () => {
+    for (const release of held.splice(0)) release()
+  })
+  await sectionNamed('GitHub 2026')
+  expect(line?.textContent).toBe('')
+})
+
+test('a GitLab lookup shows its page count rising while it runs, then clears it', async () => {
+  const { fetch: answer } = stubGitlab()
+  const held: (() => void)[] = []
+  vi.stubGlobal(
+    'fetch',
+    (url: string) => new Promise((resolve) => held.push(() => resolve(answer(url)))),
+  )
+  render(<App holds={holds()} stage={stage()} />)
+  pickGitlab()
+  lookUp('stanhu', 'GitLab username')
+  const line = screen.getByRole('status').parentElement
+  const answerOne = async () => {
+    await waitFor(() => expect(held.length).toBeGreaterThan(0))
+    await act(async () => held.shift()?.())
+  }
+  for (const read of ['1 page', '2 pages', '3 pages']) {
+    await answerOne()
+    await waitFor(() =>
+      expect(line?.textContent).toBe(
+        `Looking up this GitLab user. ${read} of results read so far.`,
+      ),
+    )
+  }
+  await act(async () => {
+    for (const release of held.splice(0)) release()
+  })
+  await sectionNamed('GitLab 2026')
+  expect(line?.textContent).toBe('')
+})
+
+test("each lookup counts its pages from zero, not from the last lookup's total", async () => {
+  stubGithub()
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  const { fetch: answer } = stubGithub({ login: 'octocat2' })
+  const held: (() => void)[] = []
+  vi.stubGlobal(
+    'fetch',
+    (url: string) => new Promise((resolve) => held.push(() => resolve(answer(url)))),
+  )
+  const line = screen.getAllByRole('status')[0]?.parentElement
+  lookUp('octocat2')
+  expect(line?.textContent).toBe('Looking up this GitHub user.')
+  await waitFor(() => expect(held.length).toBeGreaterThan(0))
+  await act(async () => held.shift()?.())
+  await waitFor(() =>
+    expect(line?.textContent).toBe('Looking up this GitHub user. 1 page of results read so far.'),
+  )
+  await act(async () => {
+    for (const release of held.splice(0)) release()
+  })
+})
+
+test("each wrap's Copy link copies its own lookup's address, not the latest one", async () => {
+  const writeText = vi.fn(() => Promise.resolve())
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  try {
+    stubGithub()
+    render(<App holds={holds()} stage={stage()} />)
+    lookUp('octocat')
+    const github = await sectionNamed('GitHub 2026')
+    stubGitlab()
+    pickGitlab()
+    lookUp('stanhu', 'GitLab username')
+    await sectionNamed('GitLab 2026')
+    expect(location.search).toBe('?gitlab=stanhu')
+    fireEvent.click(await within(github).findByRole('button', { name: 'Copy link' }))
+    await waitFor(() =>
+      expect(writeText).toHaveBeenCalledWith(`${location.origin}/?github=octocat`),
+    )
+  } finally {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
+  }
 })
 
 test('a lookup error shows in the form, under the field it is about', async () => {
@@ -964,7 +1092,7 @@ test('a lookup error is scrolled into view, since the form can sit at the fold',
   lookUp('octocat')
   const alert = await screen.findByRole('alert')
   // The scroll runs in an effect after the alert renders; under load it can land a tick later.
-  await waitFor(() => expect(scrolledTo).toContain(alert))
+  await waitFor(() => expect(scrolledTo.some((line) => line.contains(alert))).toBe(true))
 })
 
 test('a failed lookup after a good one keeps the earlier GitHub wrap and shows the error', async () => {
@@ -1037,7 +1165,7 @@ test.each([
   [
     'a rate limit',
     { searchStatus: 403 },
-    'GitHub limits lookups without a sign-in, and the limit is used up. Try again in a minute.',
+    "GitHub's lookup limit is used up. Trying again by itself in 60 seconds.",
   ],
   [
     'a network failure',
@@ -1054,6 +1182,126 @@ test.each([
   lookUp('octocat')
   expect((await screen.findByRole('alert')).textContent).toBe(message)
   expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
+})
+
+test('a rate-limited lookup counts down under the field, then runs again by itself', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  stubGithub({ searchStatus: 403, retryAfter: '3' })
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  const alert = await screen.findByRole('alert')
+  const said = "GitHub's lookup limit is used up. Trying again by itself in 3 seconds."
+  const shown = () => alert.parentElement?.querySelector('[aria-hidden="true"]')?.textContent
+  expect(alert.textContent).toBe(said)
+  expect(shown()).toBe(' Trying again in 3 seconds.')
+  await act(() => vi.advanceTimersByTimeAsync(1000))
+  expect(shown()).toBe(' Trying again in 2 seconds.')
+  await act(() => vi.advanceTimersByTimeAsync(1000))
+  expect(shown()).toBe(' Trying again in 1 second.')
+  expect(alert.textContent).toBe(said)
+  const { urls } = stubGithub()
+  await act(() => vi.advanceTimersByTimeAsync(1000))
+  await sectionNamed('GitHub 2026')
+  expect(urls.filter((u) => u.includes('/search/users'))).toHaveLength(1)
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+test('after two tries by itself in a row, a rate-limited lookup stops and asks to try later', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  const { fetch } = stubGithub({ searchStatus: 403, retryAfter: '1' })
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  await act(() => vi.advanceTimersByTimeAsync(1000))
+  await act(() => vi.advanceTimersByTimeAsync(1000))
+  await waitFor(() =>
+    expect(screen.getByRole('alert').textContent).toBe(
+      "GitHub's lookup limit is used up. Try again later.",
+    ),
+  )
+  const tries = fetch.mock.calls.length
+  await act(() => vi.advanceTimersByTimeAsync(5000))
+  expect(fetch).toHaveBeenCalledTimes(tries)
+  expect(fetch.mock.calls.filter(([url]) => url.includes('/search/users'))).toHaveLength(3)
+  expect(screen.queryByText(/Trying again/)).toBeNull()
+})
+
+test.each([
+  ['typing another handle', () => lookUpField('GitHub handle', 'someone')],
+  [
+    'picking another source',
+    () => fireEvent.click(within(handleSourcesGroup()).getByRole('radio', { name: 'GitLab' })),
+  ],
+])('%s stops the countdown, and nothing runs again', async (_, change) => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  stubGithub({ searchStatus: 403, retryAfter: '2' })
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  change()
+  const { fetch } = stubGithub()
+  await act(() => vi.advanceTimersByTimeAsync(3000))
+  expect(fetch).not.toHaveBeenCalled()
+  expect(screen.queryByText(/Trying again/)).toBeNull()
+})
+
+test('leaving the page during the countdown stops it, and nothing runs again', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  stubGithub({ searchStatus: 403, retryAfter: '2' })
+  const errors = vi.spyOn(console, 'error')
+  const { unmount } = render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  unmount()
+  const { fetch } = stubGithub()
+  await act(() => vi.advanceTimersByTimeAsync(3000))
+  expect(fetch).not.toHaveBeenCalled()
+  expect(errors).not.toHaveBeenCalled()
+})
+
+const emptyCacheSoAnyRerunAsksGithub = forgetGithubLookups
+
+test('submitting the same handle again during the countdown looks up at once, and the countdown ends', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  stubGithub({ searchStatus: 403, retryAfter: '5' })
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  const { urls } = stubGithub()
+  fireEvent.click(screen.getByRole('button', { name: 'Look up' }))
+  await sectionNamed('GitHub 2026')
+  emptyCacheSoAnyRerunAsksGithub()
+  await act(() => vi.advanceTimersByTimeAsync(6000))
+  expect(urls.filter((u) => u.includes('/search/users'))).toHaveLength(1)
+})
+
+const lookUpField = (field: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(field), { target: { value } })
+
+test("a countdown stopped by a new lookup never shows under that lookup's own error", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  stubGithub({ searchStatus: 403, retryAfter: '3' })
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  stubGithub({ userStatus: 422 })
+  lookUp('nobody-here')
+  await waitFor(() => expect(screen.getByRole('alert').textContent).not.toMatch(/limit/))
+  await act(() => vi.advanceTimersByTimeAsync(1000))
+  expect(screen.queryByText(/Trying again/)).toBeNull()
+  expect(screen.getByRole('alert').textContent).not.toMatch(/Trying again/)
+})
+
+test('typing in the last second of a countdown still stops the rerun', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  stubGithub({ searchStatus: 403, retryAfter: '1' })
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  lookUpField('GitHub handle', 'someone')
+  const { fetch } = stubGithub()
+  await act(() => vi.advanceTimersByTimeAsync(2000))
+  expect(fetch).not.toHaveBeenCalled()
 })
 
 test('a lookup that works clears the alert an earlier one left', async () => {
@@ -1108,25 +1356,151 @@ test('a second lookup replaces the first GitHub wrap', async () => {
   render(<App holds={holds()} stage={stage()} />)
   lookUp('octocat')
   await screen.findByText('octocat/first')
-  stubGithub({ repo: 'octocat/second' })
-  lookUp('octocat')
-  await screen.findByText('octocat/second')
+  stubGithub({ login: 'octocat2', repo: 'octocat2/second' })
+  lookUp('octocat2')
+  await screen.findByText('octocat2/second')
   expect(screen.queryByText('octocat/first')).toBeNull()
   expect(screen.getAllByRole('heading', { level: 2, name: 'GitHub 2026' })).toHaveLength(1)
 })
 
-test('a lookup sends the handle only to GitHub and leaves the page address and title alone', async () => {
+test("a handle's wrap offers Copy link with its own address, and a file's wrap does not", async () => {
+  const writeText = vi.fn(() => Promise.resolve())
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  try {
+    stubGithub()
+    render(<App holds={holds()} stage={stage()} />)
+    fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+      target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+    })
+    const netflix = await sectionNamed('Netflix 2026')
+    await within(netflix).findByRole('button', { name: 'Export MP4' })
+    expect(within(netflix).queryByRole('button', { name: 'Copy link' })).toBeNull()
+    lookUp('octocat')
+    const github = await sectionNamed('GitHub 2026')
+    fireEvent.click(await within(github).findByRole('button', { name: 'Copy link' }))
+    await waitFor(() =>
+      expect(writeText).toHaveBeenCalledWith(`${location.origin}/?github=octocat`),
+    )
+  } finally {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
+  }
+})
+
+test('a repeat lookup of the same GitHub handle asks GitHub nothing', async () => {
+  stubGithub()
+  render(<App holds={holds()} stage={stage()} />)
+  const status = screen.getByRole('status')
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  const { fetch } = stubGithub()
+  lookUp('OctoCat')
+  await waitFor(() => expect(location.search).toBe('?github=OctoCat'))
+  expect(status.textContent).toBe('')
+  expect(screen.getByText('octocat/Hello-World')).toBeTruthy()
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('a lookup sends the handle only to GitHub, stores nothing and leaves the title alone', async () => {
   const { urls } = stubGithub()
   render(<App holds={holds()} stage={stage()} />)
-  const address = location.href
   const title = document.title
   const stored = [localStorage.length, sessionStorage.length]
+  const entries = history.length
   lookUp('octocat')
   await sectionNamed('GitHub 2026')
   expect([localStorage.length, sessionStorage.length]).toEqual(stored)
   expect(urls.every((u) => u.startsWith('https://api.github.com/'))).toBe(true)
-  expect(location.href).toBe(address)
   expect(document.title).toBe(title)
+  expect(history.length).toBe(entries)
+})
+
+test('a lookup that works puts its source and handle in the address, and a failed one leaves it', async () => {
+  stubGithub()
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('https://github.com/octocat')
+  await sectionNamed('GitHub 2026')
+  expect(location.pathname + location.search).toBe('/?github=octocat')
+  stubGithub({ userStatus: 422 })
+  lookUp('nobody-here')
+  await screen.findByRole('alert')
+  expect(location.search).toBe('?github=octocat')
+})
+
+test('the address keeps only the latest lookup', async () => {
+  stubGithub()
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  stubGitlab()
+  pickGitlab()
+  lookUp('stanhu', 'GitLab username')
+  await sectionNamed('GitLab 2026')
+  expect(location.search).toBe('?gitlab=stanhu')
+})
+
+test.each([
+  ['GitHub', '/?github=octocat', 'GitHub handle', 'octocat', 'GitHub 2026', () => stubGithub()],
+  ['GitLab', '/?gitlab=stanhu', 'GitLab username', 'stanhu', 'GitLab 2026', () => stubGitlab()],
+  [
+    'Hacker News',
+    '/?hackernews=tptacek',
+    'Hacker News username',
+    'tptacek',
+    'Hacker News 2026',
+    () => stubHackerNews(),
+  ],
+  [
+    'Bluesky',
+    '/?bluesky=bsky.app',
+    'Bluesky handle',
+    'bsky.app',
+    'Bluesky 2026',
+    () => stubBluesky(),
+  ],
+])(
+  'opening a %s link picks that source, fills the field and looks it up',
+  async (source, address, field, handle, heading, stub) => {
+    history.replaceState(null, '', address)
+    stub()
+    render(<App holds={holds()} stage={stage()} />)
+    await sectionNamed(heading)
+    expect(
+      within(handleSourcesGroup()).getByRole<HTMLInputElement>('radio', { name: source }).checked,
+    ).toBe(true)
+    expect(screen.getByLabelText<HTMLInputElement>(field).value).toBe(handle)
+  },
+)
+
+test('opening a link that holds a pasted profile link looks up its handle and tidies the address', async () => {
+  history.replaceState(null, '', `/?github=${encodeURIComponent('https://github.com/octocat')}`)
+  const { urls } = stubGithub()
+  render(<App holds={holds()} stage={stage()} />)
+  await sectionNamed('GitHub 2026')
+  expect(urls[0]).toContain('/search/users?q=user:octocat&')
+  expect(location.search).toBe('?github=octocat')
+})
+
+test('opening a link with an empty handle shows no error and asks nothing', () => {
+  history.replaceState(null, '', '/?github=')
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  render(<App holds={holds()} stage={stage()} />)
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(screen.getByLabelText('GitHub handle').getAttribute('aria-invalid')).toBeNull()
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('opening a link with a handle that breaks the rules fills the field, shows the rules and asks nothing', async () => {
+  history.replaceState(null, '', '/?hackernews=no%20way')
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  render(<App holds={holds()} stage={stage()} />)
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toBe(
+    'A Hacker News username is 2 to 15 letters, digits, hyphens and underscores.',
+  )
+  expect(screen.getByLabelText<HTMLInputElement>('Hacker News username').value).toBe('no way')
+  expect(fetch).not.toHaveBeenCalled()
 })
 
 test('the page has no axe violations with a handle error and after a lookup', async () => {
@@ -1280,10 +1654,10 @@ test('a repeat GitHub lookup after a GitLab one keeps each wrap in the place it 
   pickGitlab()
   lookUp('stanhu', 'GitLab username')
   await sectionNamed('GitLab 2026')
-  stubGithub({ repo: 'octocat/second' })
+  stubGithub({ login: 'octocat2', repo: 'octocat2/second' })
   fireEvent.click(within(handleSourcesGroup()).getByRole('radio', { name: 'GitHub' }))
-  lookUp('octocat')
-  await screen.findByText('octocat/second')
+  lookUp('octocat2')
+  await screen.findByText('octocat2/second')
   expect(
     screen
       .getAllByRole('heading', { level: 2, name: /^Git(Hub|Lab) 2026$/ })
@@ -1327,12 +1701,12 @@ test('switching source clears the shown error and keeps what was typed', async (
   expect(field.getAttribute('aria-invalid')).toBeNull()
 })
 
-test('a GitLab lookup in progress is announced by name, and the source stays put until it ends', async () => {
+test('a GitLab lookup in progress is announced by name, and the source stays put until it ends', () => {
   stubGitlab({ hang: true })
   render(<App holds={holds()} stage={stage()} />)
   pickGitlab()
   lookUp('stanhu', 'GitLab username')
-  expect(screen.getByRole('status').textContent).toBe('Looking up your GitLab activity…')
+  expect(screen.getByRole('status').textContent).toBe('Looking up this GitLab user.')
   const github = within(handleSourcesGroup()).getByRole<HTMLInputElement>('radio', {
     name: 'GitHub',
   })
@@ -1458,7 +1832,7 @@ test('a Hacker News lookup in progress is announced by name', () => {
   render(<App holds={holds()} stage={stage()} />)
   pickHackerNews()
   lookUp('tptacek', 'Hacker News username')
-  expect(screen.getByRole('status').textContent).toBe('Looking up your Hacker News activity…')
+  expect(screen.getByRole('status').textContent).toBe('Looking up this Hacker News user.')
 })
 
 test.each([
@@ -1578,7 +1952,7 @@ test('a Bluesky lookup in progress is announced by name', () => {
   render(<App holds={holds()} stage={stage()} />)
   pickBluesky()
   lookUp('bsky.app', 'Bluesky handle')
-  expect(screen.getByRole('status').textContent).toBe('Looking up your Bluesky activity…')
+  expect(screen.getByRole('status').textContent).toBe('Looking up this Bluesky user.')
 })
 
 test.each([

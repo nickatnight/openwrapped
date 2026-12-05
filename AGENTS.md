@@ -57,6 +57,9 @@ import directions below (see Architecture).
     requests omit credentials and the page holds no token.
   - The Umami path is the one endpoint the tracker posts to. The tracker is vendored (`public/umami.js`), so
     `script-src` needs no host, and its `data-domains` limits counting to openwrapped.com.
+- As well as the CSP, `src/layouts/Base.astro` sets `<meta name="referrer" content="strict-origin">` before anything
+  the page loads. A lookup puts the handle in the address, and this keeps the full address out of every request's
+  Referer. `tests/builtSite.test.ts` checks that every built page has it.
 
 ## Lint and format
 
@@ -114,6 +117,23 @@ import directions below (see Architecture).
   and `stage()` in `src/components/home/holds.ts` make them at build time and `src/pages/index.astro` passes them to the
   island as props.
 
+## Lookups
+
+- A GitHub lookup makes at most five search calls: the user, two commit pages, pull requests and issues. GitHub
+  allows ten a minute without a sign-in. The tab caches each handle and year, so looking one up again makes no calls.
+  After a rate limit, `src/components/home/useWraps.ts` shows a countdown, then runs the lookup again, at most twice in
+  a row.
+- A lookup that works writes `?<source>=<handle>` to the address with `history.replaceState`, using each source's
+  `queryParam` in `src/lib/vendors/handles.ts`. On load, `src/components/home/HandleForm.tsx` reads the first key it
+  finds and runs that lookup. At Gate 1, job 044 put the handle in the query, not the hash. A hash never leaves the
+  browser, but the page's in-page links replace it, which would drop the handle. The cost is that opening a shared
+  link sends the handle to the host. The `leaves` table and the Privacy page both say so.
+- The progress line under the form counts every response the lookup's `fetch` receives. Counting there, not in each
+  source's parser, gives all four sources the line without changing their chunks.
+- `.handle-message-slot::before` in `src/styles/global.css` holds a hidden copy of the longest progress line (Hacker
+  News with a two-digit page count). It reserves that line's height, so the slot keeps one height as the text changes.
+  When you change the wording in `HandleForm.tsx`, change this copy too. No test checks that they match.
+
 ## Measuring sizes
 
 - Sizes are gzip at zlib's default level, one file at a time, summed over each page's module scripts, its islands'
@@ -122,6 +142,9 @@ import directions below (see Architecture).
 - Measure the JS cap on the build with an Umami ID (the one `tests/builtSite.test.ts` checks). The build without one is
   about 0.012 kB smaller.
 - Vite's build report reads slightly higher than this method; Astro prints no gzip sizes.
+- Changing a lazy chunk changes the hash in its file name. The `import()` strings that load it change with it, so the
+  index page's JS, and `samples`, move by about 0.001 kB gzipped. In island code, the minifier keeps a module-level
+  `const` as a variable, which costs about 0.004 kB. It inlines a `const` declared inside the function that uses it.
 - Page media is the bytes on disk (already compressed) of every distinct `/samples/` file a page's `src` and `poster`
   attributes name, summed. Lazy images count though they load only near the viewport. A clip counts though it never
   loads under reduced motion; otherwise `autoplay` fetches all of it at page load, wherever it sits, so a clip goes

@@ -1,6 +1,6 @@
 # Constraints
 
-Last reviewed: 2026-12-03. History: `git log -p CONSTRAINTS.md`. How the checks work: [AGENTS.md](AGENTS.md).
+Last reviewed: 2026-12-04. History: `git log -p CONSTRAINTS.md`. How the checks work: [AGENTS.md](AGENTS.md).
 
 Read this before writing code. Do not weaken it to make a change pass.
 
@@ -13,15 +13,18 @@ Read this before writing code. Do not weaken it to make a change pass.
   - Umami Cloud page views, and four named events (`sample`, `lookup`, `drop`, `save`) with no properties, only when
     a valid `VITE_UMAMI_WEBSITE_ID` is set at build and the visitor has not opted out or set Do Not Track or Global
     Privacy Control.
-  - GitHub's public REST API (`https://api.github.com`), only after the user submits a GitHub handle, sending only the
-    handle and the year.
-  - GitLab's public REST API (`https://gitlab.com/api/v4/users`), only after the user submits a GitLab username, sending
-    only the username (or the numeric user id GitLab returns for it) and the year, with no credentials.
+  - GitHub's public REST API (`https://api.github.com`), only after the user submits a GitHub handle or opens a page
+    whose address holds one, sending only the handle and the year. After a rate limit it runs again by itself, at most
+    twice in a row.
+  - GitLab's public REST API (`https://gitlab.com/api/v4/users`), only after the user submits a GitLab username or
+    opens a page whose address holds one, sending only the username (or the numeric user id GitLab returns for it) and
+    the year, with no credentials.
   - Hacker News Search, run by Algolia (`https://hn.algolia.com/api/v1/search_by_date`), only after the user submits a
-    Hacker News username, sending only the username and the year's bounds, with no credentials.
-  - Bluesky's public AppView (`https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`), only after the user
-    submits a Bluesky handle, sending only the handle, the fixed filter and page size, and the cursor Bluesky returned,
+    Hacker News username or opens a page whose address holds one, sending only the username and the year's bounds,
     with no credentials.
+  - Bluesky's public AppView (`https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`), only after the user
+    submits a Bluesky handle or opens a page whose address holds one, sending only the handle, the fixed filter and
+    page size, and the cursor Bluesky returned, with no credentials.
 - Never sent to GitHub, GitLab, Hacker News Search, Bluesky or analytics:
   - Dropped files, parsed data and other vendors' results never go to GitHub, GitLab, Hacker News Search or Bluesky.
   - File contents, file names, parsed data, vendor names, the GitHub handle, the GitLab username, the Hacker News
@@ -74,7 +77,7 @@ Read this before writing code. Do not weaken it to make a change pass.
 - Every build environment targets Vite's default, `baseline-widely-available`, not Astro's `esnext`.
   `tests/builtSite.test.ts` checks one fallback.
 - Page JS caps, gzip as measured in [AGENTS.md](AGENTS.md#measuring-sizes), checked by `tests/builtSite.test.ts`:
-  - index page: at most 91.1 kB, Astro's inline island loader included;
+  - index page: at most 92.0 kB, Astro's inline island loader included;
   - FAQ, privacy and the six how-to guide pages (`/how-to/bluesky/`, `/how-to/doordash/`, `/how-to/eventbrite/`,
     `/how-to/hacker-news/`, `/how-to/netflix/`, `/how-to/uber/`): under 2 kB each, and no React.
 
@@ -146,36 +149,42 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 - Job 029, approved 2026-12-02: `connect-src` adds `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`, exact.
 - Job 043, approved 2026-12-03: besides page views, Umami Cloud gets four named events (`sample`, `lookup`, `drop`,
   `save`) with no properties, under the same conditions as page views. The "never sent to analytics" list is unchanged.
+- Job 044, approved 2026-12-04:
+  - The index page JS cap rises from 91.1 kB to 92.0 kB. Pasted profile links, the shareable link, the rate-limit
+    countdown and the lookup progress line all run in the home page's island.
+  - A lookup also runs when a page opens with a handle in its address (`?github=`, `?gitlab=`, `?hackernews=`,
+    `?bluesky=`), and a rate-limited GitHub lookup runs again by itself, at most twice in a row. What each lookup sends
+    is unchanged.
 
 ## Measured, not yet enforced
 
 Current numbers only; how they're measured is in [AGENTS.md](AGENTS.md#measuring-sizes), past values in git history.
 Last measured 2026-12-04, by job:
 
-- 029: the index page JS, the `bluesky` and `samples` chunks, the CSS, the FAQ and how-to page media and the test count.
-- 043: the VideoStudio chunk, the FAQ / privacy / how-to page JS and the home page media.
-- 042: the `github` chunk.
+- 044: the index page JS, the VideoStudio, `github` and `samples` chunks, the CSS and the test count.
+- 029: the `bluesky` chunk and the FAQ and how-to page media.
+- 043: the FAQ / privacy / how-to page JS and the home page media.
 - 040: the `gitlab` and `hackernews` chunks.
 - 037: the `load` chunk and the privacy page media.
 - 026: every other row.
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 88.983 kB chunks + 2.057 kB loader = 91.040 kB  | must not grow > 2 kB without a reason in the PR          |
-| Lazy `VideoStudio` chunk                | 68.515 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
+| Index page JS (with Umami ID)           | 89.939 kB chunks + 2.057 kB loader = 91.996 kB  | must not grow > 2 kB without a reason in the PR          |
+| Lazy `VideoStudio` chunk                | 68.781 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
-| Lazy `github` / `gitlab` / `hackernews` | 1.739 / 1.828 / 1.722 kB                        | —                                                        |
+| Lazy `github` / `gitlab` / `hackernews` | 2.034 / 1.828 / 1.722 kB                        | —                                                        |
 | Lazy `bluesky`                          | 2.293 kB                                        | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.349 + 4.192 = 4.541 kB                        | —                                                        |
-| Lazy `samples` (See a sample wrap)      | 2.831 kB                                        | report in the PR when it changes                         |
+| Lazy `samples` (See a sample wrap)      | 2.849 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.9 / 1.4 / 0.9 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
-| CSS                                     | 8.676 kB                                        | report in the PR when it changes                         |
+| CSS                                     | 8.920 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy page media                | 238.9 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
 | How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.7–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
 | Home page media (cards, no clip)        | 131.5 kB                                        | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
-| Test count                              | 1056                                            | must not fall                                            |
+| Test count                              | 1162                                            | must not fall                                            |
 
 ## Not enforced (and why)
 

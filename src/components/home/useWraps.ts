@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { track } from '@/lib/analytics'
 import { errorMessage } from '@/lib/errorMessage'
-import type { Lookup } from '@/lib/vendors/handles'
+import { type HandleSource, type Lookup, RetryLater } from '@/lib/vendors/handles'
 import type { ProfileWrap, Slide, Vendor } from '@/types/domain'
 
 export type Wrap = {
@@ -11,6 +11,7 @@ export type Wrap = {
   error?: string
   profiles?: ProfileWrap[]
   sample?: boolean
+  shareUrl?: string
 }
 
 export const unsupportedFile = "Didn't find a supported export in that file."
@@ -25,6 +26,11 @@ export function useWraps(vendors: Vendor[], year: number) {
   const [sample, setSample] = useState<Wrap>()
   const [sampleError, setSampleError] = useState('')
   const [sampleLoading, setSampleLoading] = useState(false)
+  const [retryIn, setRetryIn] = useState<number>()
+  const [retryFrom, setRetryFrom] = useState(0)
+  const [pages, setPages] = useState(0)
+  const retryTicket = useRef(0)
+  useEffect(() => () => void retryTicket.current++, [])
 
   async function addFiles(files: File[]) {
     setBusy(true)
@@ -56,17 +62,51 @@ export function useWraps(vendors: Vendor[], year: number) {
     }
   }
 
-  async function addHandle(name: string, lookup: Lookup) {
+  async function addHandle(source: HandleSource, lookup: Lookup, retries = 0) {
+    const maxAutoRetries = 2
+    const { name } = source
+    const ticket = ++retryTicket.current
+    setRetryIn(undefined)
+    setPages(0)
     setLookingUp(true)
     setLookupError('')
+    const fetchForThisLookup = fetch
+    const get = async (url: string, init: RequestInit) => {
+      const res = await fetchForThisLookup(url, init)
+      setPages((n) => n + 1)
+      return res
+    }
+    let wait = 0
     try {
-      const slides = await lookup(year, fetch)
-      setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides }))
+      const slides = await lookup.run(year, get)
+      history.replaceState(
+        history.state,
+        '',
+        `?${new URLSearchParams({ [source.queryParam]: lookup.handle })}`,
+      )
+      setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides, shareUrl: location.href }))
       if (slides.length) track('lookup')
     } catch (e) {
-      setLookupError(errorMessage(e))
+      const again = e instanceof RetryLater && retries < maxAutoRetries
+      setLookupError(
+        errorMessage(e) + (e instanceof RetryLater && !again ? ' Try again later.' : ''),
+      )
+      if (again) wait = e.seconds
     }
     setLookingUp(false)
+    if (!wait) return
+    setRetryFrom(wait)
+    for (; wait > 0; wait--) {
+      if (retryTicket.current !== ticket) return
+      setRetryIn(wait)
+      await new Promise((r) => setTimeout(r, 1000))
+    }
+    if (retryTicket.current === ticket) void addHandle(source, lookup, retries + 1)
+  }
+
+  function cancelRetry() {
+    retryTicket.current++
+    setRetryIn(undefined)
   }
 
   async function addSample(name: string) {
@@ -96,8 +136,12 @@ export function useWraps(vendors: Vendor[], year: number) {
     sampleLoading,
     busy,
     lookingUp,
+    retryIn,
+    retryFrom,
+    pages,
     addFiles,
     addHandle,
+    cancelRetry,
     addSample,
   }
 }
