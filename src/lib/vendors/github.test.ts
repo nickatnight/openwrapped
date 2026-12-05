@@ -147,7 +147,7 @@ test("commits in a repo the user neither owns nor opened a pull request to are s
 
 test("with someone else's commits in a sample that misses some, the headline counts the user's and says or more", () => {
   const slides = githubSlides({ ...strangers, commits: 1234 })
-  expect(summary(slides).slice(0, 3)).toEqual([
+  expect(summary(slides)).toEqual([
     ['Commits', 3, 'or more, across at least 3 repos'],
     ['Pull requests', 7, 'and 2 issues opened'],
     [
@@ -158,6 +158,8 @@ test("with someone else's commits in a sample that misses some, the headline cou
         'GITHUB/docs 1 of your latest 3 commits',
       ],
     ],
+    ['Late-night commits', 0, 'Made between midnight and 4am, in your latest 3 commits'],
+    ['Longest streak', '3 days', 'of commits in a row, in your latest 3 commits'],
   ])
 })
 
