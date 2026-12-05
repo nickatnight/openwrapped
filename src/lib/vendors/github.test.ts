@@ -292,14 +292,13 @@ test('a short first page asks for no more, whatever the total says', async () =>
   expect(calls.filter((c) => c.url.includes('search/commits'))).toHaveLength(1)
 })
 
-test('a rate limit on a later commit page keeps the pages that arrived and says the rest is sampled', async () => {
+// Failing, not keeping the first page, so the wrap the retry caches covers every page.
+test('a rate limit on a later commit page fails the lookup with a time to retry', async () => {
   const full = { total: 1234, items: fullPage() }
   const { get } = github([full, { status: 403 }])
-  const slides = await fetchGithub(handle('octocat'), 2026, get)
-  expect(slides[0]).toMatchObject({ title: 'Commits', value: 1234 })
-  expect(slides.find((s) => s.title === 'Late-night commits')).toMatchObject({
-    detail: 'Made between midnight and 4am, in your latest 100 commits',
-  })
+  const failure = fetchGithub(handle('octocat'), 2026, get)
+  await expect(failure).rejects.toBeInstanceOf(RetryLater)
+  await expect(failure).rejects.toThrow("GitHub's lookup limit is used up.")
 })
 
 test('any other failure on a later commit page still fails the lookup', async () => {

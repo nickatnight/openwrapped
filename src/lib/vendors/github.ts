@@ -192,16 +192,10 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
     const first = await searchCommits(1)
     const pages =
       first.commits.length < perPage ? 1 : Math.min(maxPages, Math.ceil(first.total / perPage))
-    const later = await Promise.allSettled(
+    const later = await Promise.all(
       Array.from({ length: pages - 1 }, (_, i) => searchCommits(i + 2)),
     )
-    const sample = [...first.commits]
-    for (const page of later) {
-      if (page.status === 'rejected' && page.reason instanceof RateLimited) break
-      if (page.status === 'rejected') throw page.reason
-      sample.push(...page.value.commits)
-    }
-    return { total: first.total, sample }
+    return { total: first.total, sample: [first, ...later].flatMap((page) => page.commits) }
   }
   const searchIssues = (type: 'pr' | 'issue', perPage: number) =>
     json(`/search/issues?q=${author}+type:${type}+created:${range}&per_page=${perPage}`)
