@@ -417,8 +417,13 @@ test.each([
     render(sharedStudio())
     fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
     expect((await screen.findByRole('alert')).textContent).toBe(
-      `Couldn't copy the link. Select it here and copy it: ${shareUrl}`,
+      "Couldn't copy the link. Copy it from here:",
     )
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Link to this wrap' })
+    expect(field.value).toBe(shareUrl)
+    expect(field.readOnly).toBe(true)
+    fireEvent.focus(field)
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, shareUrl.length])
     expect(screen.queryByText('Link copied', { selector: '[role="status"]' })).toBeNull()
   } finally {
     clipboard(undefined)

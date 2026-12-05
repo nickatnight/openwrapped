@@ -140,7 +140,15 @@ export function VideoStudio({
         {/* The wrap's own link, since the address bar may hold a later lookup's. */}
         {copy === 'failed' && (
           <p role="alert" className="callout callout-error">
-            Couldn't copy the link. Select it here and copy it: {shareUrl}
+            Couldn't copy the link. Copy it from here:
+            {/* A field, since a long-press on a phone selects one word of running text, not the whole link. */}
+            <input
+              readOnly
+              className="share-link"
+              value={shareUrl}
+              aria-label="Link to this wrap"
+              onFocus={(e) => e.currentTarget.select()}
+            />
           </p>
         )}
         {exporting && <progress value={progress} aria-label="Export progress" />}
