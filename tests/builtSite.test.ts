@@ -130,12 +130,15 @@ describe.each([
       expect(link.getAttribute('href')).toMatch(/^\/(?!\/)/)
   })
 
-  test.each(pages)('%s sends only its origin as the referrer, before it loads anything', (file) => {
-    const head = [...parse(dir, file).head.children]
-    const meta = head.findIndex((el) => el.matches('meta[name="referrer"]'))
-    expect(head[meta]?.getAttribute('content')).toBe('strict-origin')
-    expect(head.slice(0, meta).filter((el) => el.matches('script, link'))).toEqual([])
-  })
+  test.each(pages)(
+    '%s sends only its origin as the referrer before it loads anything, so the handle a lookup puts in the address never leaves in a Referer',
+    (file) => {
+      const head = [...parse(dir, file).head.children]
+      const meta = head.findIndex((el) => el.matches('meta[name="referrer"]'))
+      expect(head[meta]?.getAttribute('content')).toBe('strict-origin')
+      expect(head.slice(0, meta).filter((el) => el.matches('script, link'))).toEqual([])
+    },
+  )
 
   test.each(pages)(
     '%s preloads every chunk its scripts import, so none waits on another',
