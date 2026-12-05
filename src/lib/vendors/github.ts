@@ -219,6 +219,9 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
 
 const looked = new Map<string, Slide[]>()
 
+/** Starts a fresh tab's cache, for tests. */
+export const forgetGithubLookups = () => looked.clear()
+
 export async function lookUpGithub(handle: GithubHandle, year: number, get: Get) {
   const key = `${handle.toLowerCase()} ${year}`
   const slides = looked.get(key) ?? (await fetchGithub(handle, year, get))

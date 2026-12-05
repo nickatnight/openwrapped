@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { track } from '@/lib/analytics'
 import { errorMessage } from '@/lib/errorMessage'
-import { type HandleSource, type Lookup, retrySeconds } from '@/lib/vendors/handles'
+import { type HandleSource, type Lookup, RetryLater } from '@/lib/vendors/handles'
 import type { ProfileWrap, Slide, Vendor } from '@/types/domain'
 
 export type Wrap = {
@@ -84,8 +84,7 @@ export function useWraps(vendors: Vendor[], year: number) {
       if (slides.length) track('lookup')
     } catch (e) {
       setLookupError(errorMessage(e))
-      const seconds = retrySeconds(e)
-      if (seconds) void retry(run, seconds, source, lookup)
+      if (e instanceof RetryLater) void retry(run, e.seconds, source, lookup)
     }
     setLookingUp(false)
   }

@@ -28,6 +28,7 @@ import {
   uberTrips,
   uberTripsCsv,
 } from '@/lib/vendors/fixtures'
+import { forgetGithubLookups } from '@/lib/vendors/github'
 import { handleSources } from '@/lib/vendors/handles'
 import { sampleNames } from '@/lib/vendors/samples'
 
@@ -61,7 +62,7 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
-  vi.resetModules()
+  forgetGithubLookups()
 })
 
 test('dropping a Netflix export shows its wrap', async () => {

@@ -53,9 +53,6 @@ export class RetryLater extends Error {
   }
 }
 
-export const retrySeconds = (e: unknown) =>
-  e instanceof Error && 'seconds' in e && typeof e.seconds === 'number' ? e.seconds : undefined
-
 type Get = (url: string, init: RequestInit) => Promise<Response>
 export type Lookup = { handle: string; run: (year: number, get: Get) => Promise<Slide[]> }
 
