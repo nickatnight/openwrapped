@@ -16,6 +16,8 @@ export type Wrap = {
 
 export const unsupportedFile = "Didn't find a supported export in that file."
 
+const maxAutoRetries = 2
+
 export function useWraps(vendors: Vendor[], year: number) {
   const [fileWraps, setFileWraps] = useState<Wrap[]>([])
   const [handleWraps, setHandleWraps] = useState(() => new Map<string, Wrap>())
@@ -86,7 +88,7 @@ export function useWraps(vendors: Vendor[], year: number) {
       setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides, shareUrl: location.href }))
       if (slides.length) track('lookup')
     } catch (e) {
-      const again = e instanceof RetryLater && retries < 2
+      const again = e instanceof RetryLater && retries < maxAutoRetries
       setLookupError(
         errorMessage(e) + (e instanceof RetryLater && !again ? ' Try again later.' : ''),
       )
