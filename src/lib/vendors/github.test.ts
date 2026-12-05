@@ -126,7 +126,7 @@ const strangers = activity({
   sample: [
     { wallClock: clock('2026-03-02T10:00:00'), repo: 'octo/site' },
     { wallClock: clock('2026-03-03T10:00:00'), repo: 'Octo/cli' },
-    { wallClock: clock('2026-03-04T10:00:00'), repo: 'github/docs' },
+    { wallClock: clock('2026-03-04T10:00:00'), repo: 'GITHUB/docs' },
     { wallClock: clock('2026-03-05T01:00:00'), repo: 'stranger/tutorial' },
     { wallClock: clock('2026-03-06T01:00:00'), repo: 'stranger/tutorial' },
     { wallClock: clock('2026-03-07T01:00:00'), repo: 'octo-fan/tutorial' },
@@ -139,7 +139,7 @@ test("commits in a repo the user neither owns nor opened a pull request to are s
   expect(summary(githubSlides(strangers))).toEqual([
     ['Commits', 3, 'across 3 repos'],
     ['Pull requests', 7, 'and 2 issues opened'],
-    ['Top repos', ['octo/site 1 commits', 'Octo/cli 1 commits', 'github/docs 1 commits']],
+    ['Top repos', ['octo/site 1 commits', 'Octo/cli 1 commits', 'GITHUB/docs 1 commits']],
     ['Late-night commits', 0, 'Made between midnight and 4am'],
     ['Longest streak', '3 days', 'of commits in a row'],
   ])
@@ -155,7 +155,7 @@ test("with someone else's commits in a sample that misses some, the headline cou
       [
         'octo/site 1 of your latest 3 commits',
         'Octo/cli 1 of your latest 3 commits',
-        'github/docs 1 of your latest 3 commits',
+        'GITHUB/docs 1 of your latest 3 commits',
       ],
     ],
   ])
