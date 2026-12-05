@@ -28,8 +28,8 @@ export function useWraps(vendors: Vendor[], year: number) {
   const [sampleLoading, setSampleLoading] = useState(false)
   const [retryIn, setRetryIn] = useState<number>()
   const [pages, setPages] = useState(0)
-  const runs = useRef(0)
-  useEffect(() => () => void runs.current++, [])
+  const retryTicket = useRef(0)
+  useEffect(() => () => void retryTicket.current++, [])
 
   async function addFiles(files: File[]) {
     setBusy(true)
@@ -63,7 +63,7 @@ export function useWraps(vendors: Vendor[], year: number) {
 
   async function addHandle(source: HandleSource, lookup: Lookup) {
     const { name } = source
-    const run = ++runs.current
+    const ticket = ++retryTicket.current
     setRetryIn(undefined)
     setPages(0)
     setLookingUp(true)
@@ -84,22 +84,22 @@ export function useWraps(vendors: Vendor[], year: number) {
       if (slides.length) track('lookup')
     } catch (e) {
       setLookupError(errorMessage(e))
-      if (e instanceof RetryLater) void retry(run, e.seconds, source, lookup)
+      if (e instanceof RetryLater) void retry(ticket, e.seconds, source, lookup)
     }
     setLookingUp(false)
   }
 
-  async function retry(run: number, seconds: number, source: HandleSource, lookup: Lookup) {
+  async function retry(ticket: number, seconds: number, source: HandleSource, lookup: Lookup) {
     for (let left = seconds; left > 0; left--) {
-      if (runs.current !== run) return
+      if (retryTicket.current !== ticket) return
       setRetryIn(left)
       await new Promise((r) => setTimeout(r, 1000))
     }
-    if (runs.current === run) void addHandle(source, lookup)
+    if (retryTicket.current === ticket) void addHandle(source, lookup)
   }
 
   function cancelRetry() {
-    runs.current++
+    retryTicket.current++
     setRetryIn(undefined)
   }
 
