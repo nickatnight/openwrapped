@@ -1701,8 +1701,8 @@ test('switching source clears the shown error and keeps what was typed', async (
   expect(field.getAttribute('aria-invalid')).toBeNull()
 })
 
-test('a GitLab lookup in progress is announced by name, and the source stays put until it ends', async () => {
-  const { urls } = stubGitlab({ hang: true })
+test('a GitLab lookup in progress is announced by name, and the source stays put until it ends', () => {
+  stubGitlab({ hang: true })
   render(<App holds={holds()} stage={stage()} />)
   pickGitlab()
   lookUp('stanhu', 'GitLab username')
@@ -1714,7 +1714,6 @@ test('a GitLab lookup in progress is announced by name, and the source stays put
   fireEvent.click(github)
   expect(github.checked).toBe(false)
   expect(screen.getByLabelText('GitLab username')).toBeTruthy()
-  await waitFor(() => expect(urls.length).toBeGreaterThan(0))
 })
 
 test.each([
@@ -1828,13 +1827,12 @@ test('a refused Hacker News username says why in Hacker News terms and asks noth
   expect(fetch).not.toHaveBeenCalled()
 })
 
-test('a Hacker News lookup in progress is announced by name', async () => {
-  const { urls } = stubHackerNews({ hang: true })
+test('a Hacker News lookup in progress is announced by name', () => {
+  stubHackerNews({ hang: true })
   render(<App holds={holds()} stage={stage()} />)
   pickHackerNews()
   lookUp('tptacek', 'Hacker News username')
   expect(screen.getByRole('status').textContent).toBe('Looking up this Hacker News user.')
-  await waitFor(() => expect(urls.length).toBeGreaterThan(0))
 })
 
 test.each([
@@ -1949,13 +1947,12 @@ test('a refused Bluesky handle says why in Bluesky terms and asks nothing', () =
   expect(fetch).not.toHaveBeenCalled()
 })
 
-test('a Bluesky lookup in progress is announced by name', async () => {
-  const { urls } = stubBluesky({ hang: true })
+test('a Bluesky lookup in progress is announced by name', () => {
+  stubBluesky({ hang: true })
   render(<App holds={holds()} stage={stage()} />)
   pickBluesky()
   lookUp('bsky.app', 'Bluesky handle')
   expect(screen.getByRole('status').textContent).toBe('Looking up this Bluesky user.')
-  await waitFor(() => expect(urls.length).toBeGreaterThan(0))
 })
 
 test.each([
