@@ -129,10 +129,14 @@ function repoOf(item: unknown) {
   return repo
 }
 
-function commitPage(body: unknown) {
+function itemsOf(body: unknown) {
   const items = isRecord(body) && Array.isArray(body.items) ? body.items : undefined
   if (!items) throw unreadable()
-  return { total: totalCount(body), commits: items.map(commitOf) }
+  return items
+}
+
+function commitPage(body: unknown) {
+  return { total: totalCount(body), commits: itemsOf(body).map(commitOf) }
 }
 
 type Get = (url: string, init: RequestInit) => Promise<Response>
@@ -203,9 +207,7 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
   // shortcut: the repos come from the year's latest 100 pull requests. Read more pages if prolific users miss repos.
   async function pullRequests() {
     const body = await searchIssues('pr', 100)
-    const items = isRecord(body) && Array.isArray(body.items) ? body.items : undefined
-    if (!items) throw unreadable()
-    return { pulls: totalCount(body), pulledTo: items.map(repoOf) }
+    return { pulls: totalCount(body), pulledTo: itemsOf(body).map(repoOf) }
   }
 
   const [{ total, sample }, { pulls, pulledTo }, issues] = await Promise.all([
