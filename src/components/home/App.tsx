@@ -28,6 +28,7 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
     busy,
     lookingUp,
     retryIn,
+    retryFrom,
     pages,
     addFiles,
     addHandle,
@@ -88,6 +89,7 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
             busy={lookingUp}
             lookupError={lookupError}
             retryIn={retryIn}
+            retryFrom={retryFrom}
             pages={pages}
             onLookup={addHandle}
             onEdit={cancelRetry}

@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { inAppBrowser } from '@/lib/inAppBrowser'
 import { glyphsDrawn } from '@/lib/video/fonts'
@@ -56,15 +56,21 @@ export function VideoStudio({
   })
   const { progress, saving, start, saveCards } = useExport(setError, fontText)
   const name = downloadName(vendor, year)
-  const [copiedUrl, setCopiedUrl] = useState<string>()
+  const [copy, setCopy] = useState<'copied' | 'failed'>()
+  // The label goes back to Copy link, so the next click is announced again.
+  useEffect(() => {
+    if (copy !== 'copied') return
+    const id = setTimeout(() => setCopy(undefined), 2000)
+    return () => clearTimeout(id)
+  }, [copy])
 
   async function onCopyLink(url: string) {
-    setError('')
+    setCopy(undefined)
     try {
       await navigator.clipboard.writeText(url)
-      setCopiedUrl(url)
+      setCopy('copied')
     } catch {
-      setError("Couldn't copy the link. Copy it from the address bar instead.")
+      setCopy('failed')
     }
   }
 
@@ -120,15 +126,21 @@ export function VideoStudio({
               onClick={() => void onCopyLink(shareUrl)}
             >
               <span className="steady">
-                <span aria-hidden={copiedUrl === shareUrl || undefined}>Copy link</span>
-                <span aria-hidden={copiedUrl !== shareUrl || undefined}>Link copied</span>
+                <span aria-hidden={copy === 'copied' || undefined}>Copy link</span>
+                <span aria-hidden={copy !== 'copied' || undefined}>Link copied</span>
               </span>
             </button>
           )}
         </div>
         {shareUrl && (
           <p role="status" className="visually-hidden">
-            {copiedUrl === shareUrl ? 'Link copied' : ''}
+            {copy === 'copied' ? 'Link copied' : ''}
+          </p>
+        )}
+        {/* The wrap's own link, since the address bar may hold a later lookup's. */}
+        {copy === 'failed' && (
+          <p role="alert" className="callout callout-error">
+            Couldn't copy the link. Select it here and copy it: {shareUrl}
           </p>
         )}
         {exporting && <progress value={progress} aria-label="Export progress" />}

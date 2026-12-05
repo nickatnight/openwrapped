@@ -4,10 +4,13 @@ import { type HandleSource, handleSources, type Lookup } from '@/lib/vendors/han
 
 import { SteadyWidthLabels } from './SteadyWidthLabels'
 
+const seconds = (n: number) => `${n} second${n === 1 ? '' : 's'}`
+
 export function HandleForm({
   busy,
   lookupError,
   retryIn,
+  retryFrom,
   pages,
   onLookup,
   onEdit,
@@ -15,6 +18,7 @@ export function HandleForm({
   busy: boolean
   lookupError: string
   retryIn?: number
+  retryFrom: number
   pages: number
   onLookup: (source: HandleSource, lookup: Lookup) => void
   onEdit: () => void
@@ -39,7 +43,7 @@ export function HandleForm({
 
   const openLink = useEffectEvent(() => {
     const query = new URLSearchParams(location.search)
-    const linked = handleSources.find((s) => query.has(s.queryParam))
+    const linked = handleSources.find((s) => query.get(s.queryParam)?.trim())
     if (!linked) return
     const raw = query.get(linked.queryParam) ?? ''
     setSource(linked)
@@ -114,10 +118,16 @@ export function HandleForm({
       <div className="handle-message-slot">
         {message && (
           <p id={`${id}-error`} ref={messageLine} className="handle-error">
-            {/* Only the message is live, so screen readers hear it once and not every second after. */}
-            <span role="alert">{message}</span>
-            {retryIn !== undefined &&
-              ` Trying again in ${retryIn} second${retryIn === 1 ? '' : 's'}.`}
+            {/* The alert holds the wait as it starts, so screen readers hear it once and not every second after. */}
+            <span role="alert">
+              {message}
+              {retryIn !== undefined && (
+                <span className="visually-hidden">{` Trying again by itself in ${seconds(retryFrom)}.`}</span>
+              )}
+            </span>
+            {retryIn !== undefined && (
+              <span aria-hidden="true">{` Trying again in ${seconds(retryIn)}.`}</span>
+            )}
           </p>
         )}
         <p className="handle-progress">

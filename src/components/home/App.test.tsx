@@ -1079,7 +1079,11 @@ test('typing after a refused handle clears the error until the next submit', () 
 
 test.each([
   ['an unknown user', { userStatus: 422 }, 'No GitHub user named octocat. Check the spelling.'],
-  ['a rate limit', { searchStatus: 403 }, "GitHub's lookup limit is used up."],
+  [
+    'a rate limit',
+    { searchStatus: 403 },
+    "GitHub's lookup limit is used up. Trying again by itself in 60 seconds.",
+  ],
   [
     'a network failure',
     { offline: true },
@@ -1103,13 +1107,15 @@ test('a rate-limited lookup counts down under the field, then runs again by itse
   render(<App holds={holds()} stage={stage()} />)
   lookUp('octocat')
   const alert = await screen.findByRole('alert')
-  const line = alert.parentElement
-  expect(line?.textContent).toBe("GitHub's lookup limit is used up. Trying again in 3 seconds.")
+  const said = "GitHub's lookup limit is used up. Trying again by itself in 3 seconds."
+  const shown = () => alert.parentElement?.querySelector('[aria-hidden="true"]')?.textContent
+  expect(alert.textContent).toBe(said)
+  expect(shown()).toBe(' Trying again in 3 seconds.')
   await act(() => vi.advanceTimersByTimeAsync(1000))
-  expect(line?.textContent).toBe("GitHub's lookup limit is used up. Trying again in 2 seconds.")
+  expect(shown()).toBe(' Trying again in 2 seconds.')
   await act(() => vi.advanceTimersByTimeAsync(1000))
-  expect(line?.textContent).toBe("GitHub's lookup limit is used up. Trying again in 1 second.")
-  expect(alert.textContent).toBe("GitHub's lookup limit is used up.")
+  expect(shown()).toBe(' Trying again in 1 second.')
+  expect(alert.textContent).toBe(said)
   const { urls } = stubGithub()
   await act(() => vi.advanceTimersByTimeAsync(1000))
   await sectionNamed('GitHub 2026')
@@ -1325,6 +1331,16 @@ test.each([
     expect(screen.getByLabelText<HTMLInputElement>(field).value).toBe(handle)
   },
 )
+
+test('opening a link with an empty handle shows no error and asks nothing', () => {
+  history.replaceState(null, '', '/?github=')
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  render(<App holds={holds()} stage={stage()} />)
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(screen.getByLabelText('GitHub handle').getAttribute('aria-invalid')).toBeNull()
+  expect(fetch).not.toHaveBeenCalled()
+})
 
 test('opening a link with a handle that breaks the rules fills the field, shows the rules and asks nothing', async () => {
   history.replaceState(null, '', '/?hackernews=no%20way')

@@ -411,16 +411,39 @@ test("Copy link sits beside Export MP4, copies the wrap's link and says it did",
 test.each([
   ['refuses', { writeText: () => Promise.reject(new DOMException('denied', 'NotAllowedError')) }],
   ['is missing, as on a page without https', undefined],
-])('a clipboard that %s says to copy the address instead', async (_, value) => {
+])('a clipboard that %s shows the link to copy by hand', async (_, value) => {
   clipboard(value)
   try {
     render(sharedStudio())
     fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
     expect((await screen.findByRole('alert')).textContent).toBe(
-      "Couldn't copy the link. Copy it from the address bar instead.",
+      `Couldn't copy the link. Select it here and copy it: ${shareUrl}`,
     )
     expect(screen.queryByText('Link copied', { selector: '[role="status"]' })).toBeNull()
   } finally {
     clipboard(undefined)
+  }
+})
+
+test('Link copied goes back to Copy link after two seconds, and a second copy says so again', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  const writeText = vi.fn(() => Promise.resolve())
+  clipboard({ writeText })
+  try {
+    render(sharedStudio())
+    const copy = screen.getByRole('button', { name: 'Copy link' })
+    const announced = () => screen.queryByText('Link copied', { selector: '[role="status"]' })
+    fireEvent.click(copy)
+    await waitFor(() => expect(announced()).toBeTruthy())
+    expect(screen.getByRole('button', { name: 'Link copied' })).toBe(copy)
+    await act(() => vi.advanceTimersByTimeAsync(2000))
+    expect(announced()).toBeNull()
+    expect(screen.getByRole('button', { name: 'Copy link' })).toBe(copy)
+    fireEvent.click(copy)
+    await waitFor(() => expect(announced()).toBeTruthy())
+    expect(writeText).toHaveBeenCalledTimes(2)
+  } finally {
+    clipboard(undefined)
+    vi.useRealTimers()
   }
 })

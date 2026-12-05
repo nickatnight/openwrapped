@@ -27,6 +27,7 @@ export function useWraps(vendors: Vendor[], year: number) {
   const [sampleError, setSampleError] = useState('')
   const [sampleLoading, setSampleLoading] = useState(false)
   const [retryIn, setRetryIn] = useState<number>()
+  const [retryFrom, setRetryFrom] = useState(0)
   const [pages, setPages] = useState(0)
   const retryTicket = useRef(0)
   useEffect(() => () => void retryTicket.current++, [])
@@ -75,12 +76,12 @@ export function useWraps(vendors: Vendor[], year: number) {
     }
     try {
       const slides = await lookup.run(year, get)
-      const shareUrl = new URL(
+      history.replaceState(
+        history.state,
+        '',
         `?${new URLSearchParams({ [source.queryParam]: lookup.handle })}`,
-        location.href,
       )
-      history.replaceState(history.state, '', shareUrl)
-      setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides, shareUrl: shareUrl.href }))
+      setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides, shareUrl: location.href }))
       if (slides.length) track('lookup')
     } catch (e) {
       // Two tries by itself in a row at most, so a block that isn't a rate limit can't poll GitHub all day.
@@ -88,7 +89,10 @@ export function useWraps(vendors: Vendor[], year: number) {
       setLookupError(
         errorMessage(e) + (e instanceof RetryLater && !again ? ' Try again later.' : ''),
       )
-      if (again) void retry(ticket, e.seconds, source, lookup, retries + 1)
+      if (again) {
+        setRetryFrom(e.seconds)
+        void retry(ticket, e.seconds, source, lookup, retries + 1)
+      }
     }
     setLookingUp(false)
   }
@@ -141,6 +145,7 @@ export function useWraps(vendors: Vendor[], year: number) {
     busy,
     lookingUp,
     retryIn,
+    retryFrom,
     pages,
     addFiles,
     addHandle,

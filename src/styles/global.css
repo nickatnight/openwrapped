@@ -710,6 +710,11 @@ main.home > * {
   margin: 0;
   line-height: 1.5;
   font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+/* Two lines while a lookup runs, so the page count wrapping the line later moves nothing. */
+.handle[aria-busy='true'] .handle-message-slot {
+  min-height: calc(2 * 1.5 * var(--text-small));
 }
 .handle-error {
   color: var(--error-ink);
