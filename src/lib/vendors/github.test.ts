@@ -3,8 +3,8 @@ import { assert, expect, test, vi } from 'vitest'
 import { cspFor } from '@/lib/csp'
 import type { Slide } from '@/types/domain'
 
-import { type Activity, fetchGithub, githubSlides } from './github'
-import { parseGithubHandle as parseHandle } from './handles'
+import { type Activity, fetchGithub, githubSlides, lookUpGithub } from './github'
+import { parseGithubHandle as parseHandle, RetryLater } from './handles'
 
 test('a plain handle is accepted as typed', () => {
   expect(parseHandle('octocat')).toBe('octocat')
@@ -175,7 +175,7 @@ const commitPage = (total: number, items: unknown[]) => ({
 })
 const issueCount = (total: number) => ({ total_count: total, incomplete_results: false, items: [] })
 
-type Reply = { status: number; body?: unknown; raw?: string } | 'offline'
+type Reply = { status: number; body?: unknown; raw?: string; headers?: HeadersInit } | 'offline'
 
 function stubFetch(answer: (url: string) => Reply) {
   const calls: { url: string; accept: string | null; cache?: RequestCache }[] = []
@@ -183,7 +183,10 @@ function stubFetch(answer: (url: string) => Reply) {
     calls.push({ url, accept: new Headers(init.headers).get('Accept'), cache: init.cache })
     const reply = answer(url)
     if (reply === 'offline') throw new TypeError('Failed to fetch')
-    return new Response(reply.raw ?? JSON.stringify(reply.body ?? {}), { status: reply.status })
+    return new Response(reply.raw ?? JSON.stringify(reply.body ?? {}), {
+      status: reply.status,
+      headers: reply.headers,
+    })
   }
   return { get, calls }
 }
@@ -382,9 +385,55 @@ test.each([403, 429])('a %i from GitHub says the signed-out limit was hit', asyn
       ? { status: 200, body: user }
       : { status, body: { message: 'API rate limit exceeded' } },
   )
-  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
-    'GitHub limits lookups without a sign-in, and the limit is used up. Try again in a minute.',
-  )
+  const lookup = fetchGithub(handle('octocat'), 2026, get)
+  await expect(lookup).rejects.toThrow("GitHub's lookup limit is used up.")
+  await expect(lookup).rejects.toBeInstanceOf(RetryLater)
+})
+
+const inSeconds = (s: number) => String(Math.floor(Date.now() / 1000) + s)
+
+test.each([
+  ['a retry-after of 42 seconds', 42, { 'retry-after': '42' }],
+  ['a reset 30 seconds from now', 30, () => ({ 'x-ratelimit-reset': inSeconds(30) })],
+  [
+    'both, where retry-after wins',
+    5,
+    () => ({ 'retry-after': '5', 'x-ratelimit-reset': inSeconds(90) }),
+  ],
+  ['no header', 60, {}],
+  ['an unreadable header', 60, { 'retry-after': 'soon' }],
+  ['a wait of an hour', 120, { 'retry-after': '3600' }],
+  ['a reset already past', 1, { 'x-ratelimit-reset': '1' }],
+])('a rate limit with %s says to retry in %i seconds', async (_, seconds, headers) => {
+  const { get } = stubFetch(() => ({
+    status: 403,
+    headers: typeof headers === 'function' ? headers() : headers,
+  }))
+  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toMatchObject({ seconds })
+})
+
+test('a second lookup of a handle and year, in any letter case, asks GitHub nothing', async () => {
+  const first = github([{ total: 1, items: [commitItem('2031-03-02T10:00:00Z')] }])
+  const slides = await lookUpGithub(handle('octocat'), 2031, first.get)
+  expect(first.calls).toHaveLength(4)
+  const again = github([])
+  expect(await lookUpGithub(handle('OctoCat'), 2031, again.get)).toEqual(slides)
+  expect(again.calls).toEqual([])
+})
+
+test('another year of the same handle is a new lookup', async () => {
+  await lookUpGithub(handle('octocat'), 2033, github([{ total: 0, items: [] }]).get)
+  const other = github([{ total: 0, items: [] }])
+  await lookUpGithub(handle('octocat'), 2034, other.get)
+  expect(other.calls).toHaveLength(4)
+})
+
+test('a failed lookup is not kept, so the next one asks GitHub again', async () => {
+  const { get } = stubFetch(() => ({ status: 403 }))
+  await expect(lookUpGithub(handle('octocat'), 2032, get)).rejects.toThrow()
+  const again = github([{ total: 0, items: [] }])
+  await lookUpGithub(handle('octocat'), 2032, again.get)
+  expect(again.calls).toHaveLength(4)
 })
 
 test('a rate limit on the user request spends no search requests', async () => {
@@ -393,7 +442,7 @@ test('a rate limit on the user request spends no search requests', async () => {
     body: { message: 'API rate limit exceeded' },
   }))
   await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
-    'GitHub limits lookups without a sign-in, and the limit is used up. Try again in a minute.',
+    "GitHub's lookup limit is used up.",
   )
   expect(calls.map((c) => c.url)).toEqual([
     'https://api.github.com/search/users?q=user:octocat&per_page=1',

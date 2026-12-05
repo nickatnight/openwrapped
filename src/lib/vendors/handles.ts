@@ -46,6 +46,19 @@ export function parseBlueskyHandle(raw: string): BlueskyHandle | undefined {
   return handle.length <= 253 && blueskyPattern.test(handle) ? (handle as BlueskyHandle) : undefined
 }
 
+/** A lookup that hit the source's rate limit, and how many seconds until it can run again. */
+export class RetryLater extends Error {
+  readonly seconds: number
+  constructor(message: string, seconds: number) {
+    super(message)
+    this.seconds = seconds
+  }
+}
+
+/** The seconds a RetryLater asks to wait. Read by shape, since a lazy chunk can carry its own copy of the class. */
+export const retrySeconds = (e: unknown) =>
+  e instanceof Error && 'seconds' in e && typeof e.seconds === 'number' ? e.seconds : undefined
+
 type Get = (url: string, init: RequestInit) => Promise<Response>
 export type Lookup = (year: number, get: Get) => Promise<Slide[]>
 
@@ -74,7 +87,7 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
       const handle = parseGithubHandle(raw)
       return handle === undefined
         ? undefined
-        : async (year, get) => (await loaded(import('./github'))).fetchGithub(handle, year, get)
+        : async (year, get) => (await loaded(import('./github'))).lookUpGithub(handle, year, get)
     },
   },
   {

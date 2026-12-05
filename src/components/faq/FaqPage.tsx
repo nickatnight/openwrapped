@@ -122,8 +122,9 @@ const faq = (analyticsOn: boolean): Answer[] => [
         </p>
         <p>
           GitHub allows 10 searches a minute for visitors who aren't signed in. A lookup uses 4 or 5
-          of them, so you get two lookups a minute. If you hit the limit, wait a minute and try
-          again.
+          of them, so you get two lookups a minute. If you hit the limit, the page counts down to
+          when GitHub allows more and tries again by itself. A handle you already looked up in this
+          tab shows again without asking GitHub.
         </p>
       </>
     ),

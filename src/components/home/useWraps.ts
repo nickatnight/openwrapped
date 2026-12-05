@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { track } from '@/lib/analytics'
 import { errorMessage } from '@/lib/errorMessage'
-import type { Lookup } from '@/lib/vendors/handles'
+import { type Lookup, retrySeconds } from '@/lib/vendors/handles'
 import type { ProfileWrap, Slide, Vendor } from '@/types/domain'
 
 export type Wrap = {
@@ -25,6 +25,10 @@ export function useWraps(vendors: Vendor[], year: number) {
   const [sample, setSample] = useState<Wrap>()
   const [sampleError, setSampleError] = useState('')
   const [sampleLoading, setSampleLoading] = useState(false)
+  const [retryIn, setRetryIn] = useState<number>()
+  // Bumped by every new lookup, cancel and unmount, so a countdown left behind stops.
+  const runs = useRef(0)
+  useEffect(() => () => void runs.current++, [])
 
   async function addFiles(files: File[]) {
     setBusy(true)
@@ -57,6 +61,8 @@ export function useWraps(vendors: Vendor[], year: number) {
   }
 
   async function addHandle(name: string, lookup: Lookup) {
+    const run = ++runs.current
+    setRetryIn(undefined)
     setLookingUp(true)
     setLookupError('')
     try {
@@ -65,8 +71,24 @@ export function useWraps(vendors: Vendor[], year: number) {
       if (slides.length) track('lookup')
     } catch (e) {
       setLookupError(errorMessage(e))
+      const seconds = retrySeconds(e)
+      if (seconds) void retry(run, seconds, name, lookup)
     }
     setLookingUp(false)
+  }
+
+  async function retry(run: number, seconds: number, name: string, lookup: Lookup) {
+    for (let left = seconds; left > 0; left--) {
+      if (runs.current !== run) return
+      setRetryIn(left)
+      await new Promise((r) => setTimeout(r, 1000))
+    }
+    if (runs.current === run) void addHandle(name, lookup)
+  }
+
+  function cancelRetry() {
+    runs.current++
+    setRetryIn(undefined)
   }
 
   async function addSample(name: string) {
@@ -96,8 +118,10 @@ export function useWraps(vendors: Vendor[], year: number) {
     sampleLoading,
     busy,
     lookingUp,
+    retryIn,
     addFiles,
     addHandle,
+    cancelRetry,
     addSample,
   }
 }

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import axe from 'axe-core'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { afterEach, assert, beforeEach, expect, test, vi } from 'vitest'
@@ -60,6 +60,8 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
+  // Each test is a fresh tab: the GitHub lookup keeps its answers for the life of the tab.
+  vi.resetModules()
 })
 
 test('dropping a Netflix export shows its wrap', async () => {
@@ -834,11 +836,11 @@ test('Download cards waits for the fonts, then saves every scene as a settled PN
   }
 })
 
-const githubUser = {
+const githubUser = (login: string) => ({
   total_count: 1,
   incomplete_results: false,
-  items: [{ login: 'octocat', id: 583231, type: 'User' }],
-}
+  items: [{ login, id: 583231, type: 'User' }],
+})
 const githubCommits = (n: number, repo = 'octocat/Hello-World') => ({
   total_count: n,
   incomplete_results: false,
@@ -858,6 +860,8 @@ function stubGithub({
   pulls = 4,
   issues = 1,
   repo = 'octocat/Hello-World',
+  retryAfter = '',
+  login = 'octocat',
 } = {}) {
   const urls: string[] = []
   const fetch = vi.fn(async (url: string) => {
@@ -865,10 +869,14 @@ function stubGithub({
     if (offline) throw new TypeError('Failed to fetch')
     if (hang) return new Promise<Response>(() => {})
     if (url.includes('/search/users'))
-      return new Response(JSON.stringify(userStatus === 200 ? githubUser : {}), {
+      return new Response(JSON.stringify(userStatus === 200 ? githubUser(login) : {}), {
         status: userStatus,
       })
-    if (searchStatus !== 200) return new Response('{}', { status: searchStatus })
+    if (searchStatus !== 200)
+      return new Response('{}', {
+        status: searchStatus,
+        headers: retryAfter ? { 'retry-after': retryAfter } : {},
+      })
     if (url.includes('search/commits'))
       return new Response(JSON.stringify(githubCommits(commits, repo)))
     return new Response(JSON.stringify(githubCount(url.includes('type:pr') ? pulls : issues)))
@@ -964,7 +972,7 @@ test('a lookup error is scrolled into view, since the form can sit at the fold',
   lookUp('octocat')
   const alert = await screen.findByRole('alert')
   // The scroll runs in an effect after the alert renders; under load it can land a tick later.
-  await waitFor(() => expect(scrolledTo).toContain(alert))
+  await waitFor(() => expect(scrolledTo.some((line) => line.contains(alert))).toBe(true))
 })
 
 test('a failed lookup after a good one keeps the earlier GitHub wrap and shows the error', async () => {
@@ -1034,11 +1042,7 @@ test('typing after a refused handle clears the error until the next submit', () 
 
 test.each([
   ['an unknown user', { userStatus: 422 }, 'No GitHub user named octocat. Check the spelling.'],
-  [
-    'a rate limit',
-    { searchStatus: 403 },
-    'GitHub limits lookups without a sign-in, and the limit is used up. Try again in a minute.',
-  ],
+  ['a rate limit', { searchStatus: 403 }, "GitHub's lookup limit is used up."],
   [
     'a network failure',
     { offline: true },
@@ -1055,6 +1059,65 @@ test.each([
   expect((await screen.findByRole('alert')).textContent).toBe(message)
   expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
 })
+
+test('a rate-limited lookup counts down under the field, then runs again by itself', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  stubGithub({ searchStatus: 403, retryAfter: '3' })
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  const alert = await screen.findByRole('alert')
+  const line = alert.parentElement
+  expect(line?.textContent).toBe("GitHub's lookup limit is used up. Trying again in 3 seconds.")
+  await act(() => vi.advanceTimersByTimeAsync(1000))
+  expect(line?.textContent).toBe("GitHub's lookup limit is used up. Trying again in 2 seconds.")
+  await act(() => vi.advanceTimersByTimeAsync(1000))
+  expect(line?.textContent).toBe("GitHub's lookup limit is used up. Trying again in 1 second.")
+  // Screen readers hear the alert once; the ticking seconds sit outside it.
+  expect(alert.textContent).toBe("GitHub's lookup limit is used up.")
+  const { urls } = stubGithub()
+  await act(() => vi.advanceTimersByTimeAsync(1000))
+  await sectionNamed('GitHub 2026')
+  expect(urls.filter((u) => u.includes('/search/users'))).toHaveLength(1)
+  expect(screen.queryByRole('alert')).toBeNull()
+  vi.useRealTimers()
+})
+
+test.each([
+  ['typing another handle', () => lookUpField('GitHub handle', 'someone')],
+  [
+    'picking another source',
+    () => fireEvent.click(within(handleSourcesGroup()).getByRole('radio', { name: 'GitLab' })),
+  ],
+])('%s stops the countdown, and nothing runs again', async (_, change) => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  stubGithub({ searchStatus: 403, retryAfter: '2' })
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  change()
+  const { fetch } = stubGithub()
+  await act(() => vi.advanceTimersByTimeAsync(3000))
+  expect(fetch).not.toHaveBeenCalled()
+  expect(screen.queryByText(/Trying again/)).toBeNull()
+  vi.useRealTimers()
+})
+
+test('submitting again during the countdown looks up at once, and the countdown ends', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  stubGithub({ searchStatus: 403, retryAfter: '5' })
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  const { urls } = stubGithub()
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  await act(() => vi.advanceTimersByTimeAsync(6000))
+  expect(urls.filter((u) => u.includes('/search/users'))).toHaveLength(1)
+  vi.useRealTimers()
+})
+
+const lookUpField = (field: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(field), { target: { value } })
 
 test('a lookup that works clears the alert an earlier one left', async () => {
   stubGithub({ userStatus: 422 })
@@ -1108,11 +1171,23 @@ test('a second lookup replaces the first GitHub wrap', async () => {
   render(<App holds={holds()} stage={stage()} />)
   lookUp('octocat')
   await screen.findByText('octocat/first')
-  stubGithub({ repo: 'octocat/second' })
-  lookUp('octocat')
-  await screen.findByText('octocat/second')
+  stubGithub({ login: 'octocat2', repo: 'octocat2/second' })
+  lookUp('octocat2')
+  await screen.findByText('octocat2/second')
   expect(screen.queryByText('octocat/first')).toBeNull()
   expect(screen.getAllByRole('heading', { level: 2, name: 'GitHub 2026' })).toHaveLength(1)
+})
+
+test('a repeat lookup of the same GitHub handle asks GitHub nothing', async () => {
+  stubGithub()
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  const { fetch } = stubGithub()
+  lookUp('OctoCat')
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Look up' })).toBeTruthy())
+  expect(screen.getByText('octocat/Hello-World')).toBeTruthy()
+  expect(fetch).not.toHaveBeenCalled()
 })
 
 test('a lookup sends the handle only to GitHub and leaves the page address and title alone', async () => {
@@ -1280,10 +1355,10 @@ test('a repeat GitHub lookup after a GitLab one keeps each wrap in the place it 
   pickGitlab()
   lookUp('stanhu', 'GitLab username')
   await sectionNamed('GitLab 2026')
-  stubGithub({ repo: 'octocat/second' })
+  stubGithub({ login: 'octocat2', repo: 'octocat2/second' })
   fireEvent.click(within(handleSourcesGroup()).getByRole('radio', { name: 'GitHub' }))
-  lookUp('octocat')
-  await screen.findByText('octocat/second')
+  lookUp('octocat2')
+  await screen.findByText('octocat2/second')
   expect(
     screen
       .getAllByRole('heading', { level: 2, name: /^Git(Hub|Lab) 2026$/ })

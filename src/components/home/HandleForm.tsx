@@ -7,11 +7,17 @@ import { SteadyWidthLabels } from './SteadyWidthLabels'
 export function HandleForm({
   busy,
   lookupError,
+  retryIn,
   onLookup,
+  onChange,
 }: {
   busy: boolean
   lookupError: string
+  /** Seconds until a rate-limited lookup runs again by itself. */
+  retryIn?: number
   onLookup: (source: string, lookup: Lookup) => void
+  /** A new source or handle was picked, so a lookup waiting to run again should not. */
+  onChange: () => void
 }) {
   const [source, setSource] = useState(handleSources[0])
   const [shown, setShown] = useState<'empty' | 'malformed' | 'lookup'>()
@@ -53,6 +59,7 @@ export function HandleForm({
                   if (busy) return
                   setSource(s)
                   setShown(undefined)
+                  onChange()
                 }}
               />
               {s.name}
@@ -73,7 +80,9 @@ export function HandleForm({
             aria-invalid={(shown && shown !== 'lookup') || undefined}
             aria-describedby={message ? `${id}-error` : undefined}
             onChange={() => {
-              if (!busy) setShown(undefined)
+              if (busy) return
+              setShown(undefined)
+              onChange()
             }}
           />
           {/* aria-disabled, not disabled, so the button keeps focus while the lookup runs. */}
@@ -88,8 +97,11 @@ export function HandleForm({
       </fieldset>
       <div className="handle-message-slot">
         {message && (
-          <p id={`${id}-error`} ref={messageLine} role="alert" className="handle-error">
-            {message}
+          <p id={`${id}-error`} ref={messageLine} className="handle-error">
+            {/* Only the message is live, so screen readers hear it once and not every second after. */}
+            <span role="alert">{message}</span>
+            {retryIn !== undefined &&
+              ` Trying again in ${retryIn} second${retryIn === 1 ? '' : 's'}.`}
           </p>
         )}
       </div>

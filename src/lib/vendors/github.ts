@@ -1,7 +1,7 @@
 import { funFacts, lateNight, ranking } from '@/lib/ingest/stats'
 import type { Slide, StatSlide } from '@/types/domain'
 
-import { type GithubHandle, parseGithubHandle } from './handles'
+import { type GithubHandle, parseGithubHandle, RetryLater } from './handles'
 
 export type Activity = {
   login: string
@@ -90,11 +90,14 @@ const perPage = 100
 const maxPages = 2
 
 const unreadable = () => new Error("GitHub sent an answer this page can't read. Try again later.")
-class RateLimited extends Error {
-  constructor() {
-    super(
-      'GitHub limits lookups without a sign-in, and the limit is used up. Try again in a minute.',
-    )
+class RateLimited extends RetryLater {
+  constructor(headers: Headers) {
+    // GitHub sends retry-after for its secondary limit, and the reset time for the hourly one.
+    const read = (name: string) => Number(headers.get(name) || NaN)
+    const after = read('retry-after')
+    const reset = read('x-ratelimit-reset') - Date.now() / 1000
+    const wait = Number.isFinite(after) ? after : Number.isFinite(reset) ? reset : 60
+    super("GitHub's lookup limit is used up.", Math.min(120, Math.max(1, Math.ceil(wait))))
   }
 }
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
@@ -145,7 +148,7 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
       throw new Error("Couldn't reach GitHub. Check your connection and try again.")
     }
     if (missing && (res.status === 404 || res.status === 422)) throw missing
-    if (res.status === 403 || res.status === 429) throw new RateLimited()
+    if (res.status === 403 || res.status === 429) throw new RateLimited(res.headers)
     if (!res.ok) throw new Error(`GitHub answered with error ${res.status}. Try again later.`)
     try {
       return await res.json()
@@ -213,4 +216,14 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
     opened('issue', 1).then(totalCount),
   ])
   return githubSlides({ login, commits: total, sample, pulledTo, pulls, issues })
+}
+
+const looked = new Map<string, Slide[]>()
+
+/** Like fetchGithub, but a repeat of a handle and year in this tab spends none of GitHub's 10 searches a minute. */
+export async function lookUpGithub(handle: GithubHandle, year: number, get: Get) {
+  const key = `${handle.toLowerCase()} ${year}`
+  const slides = looked.get(key) ?? (await fetchGithub(handle, year, get))
+  looked.set(key, slides)
+  return slides
 }
