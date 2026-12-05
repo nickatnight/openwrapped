@@ -11,7 +11,7 @@ export type Wrap = {
   error?: string
   profiles?: ProfileWrap[]
   sample?: boolean
-  link?: string
+  shareUrl?: string
 }
 
 export const unsupportedFile = "Didn't find a supported export in that file."
@@ -75,12 +75,12 @@ export function useWraps(vendors: Vendor[], year: number) {
     }
     try {
       const slides = await lookup.run(year, get)
-      const link = new URL(
+      const shareUrl = new URL(
         `?${new URLSearchParams({ [source.key]: lookup.handle })}`,
         location.href,
       )
-      history.replaceState(history.state, '', link)
-      setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides, link: link.href }))
+      history.replaceState(history.state, '', shareUrl)
+      setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides, shareUrl: shareUrl.href }))
       if (slides.length) track('lookup')
     } catch (e) {
       setLookupError(errorMessage(e))

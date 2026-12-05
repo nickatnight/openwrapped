@@ -369,8 +369,8 @@ test('inside an app’s own browser, the studio says saving may not work and whe
   }
 })
 
-const link = 'https://openwrapped.com/?github=octocat'
-const linkedStudio = () => (
+const shareUrl = 'https://openwrapped.com/?github=octocat'
+const sharedStudio = () => (
   <main>
     <p id="stats">Commits: 3</p>
     <VideoStudio
@@ -378,7 +378,7 @@ const linkedStudio = () => (
       year={2026}
       slides={slides}
       textAlternativeId="stats"
-      link={link}
+      shareUrl={shareUrl}
     />
   </main>
 )
@@ -394,14 +394,14 @@ test("Copy link sits beside Export MP4, copies the wrap's link and says it did",
   const writeText = vi.fn(() => Promise.resolve())
   clipboard({ writeText })
   try {
-    render(linkedStudio())
+    render(sharedStudio())
     const copy = screen.getByRole('button', { name: 'Copy link' })
     expect(copy.parentElement).toBe(
       screen.getByRole('button', { name: 'Export MP4' }).parentElement,
     )
     fireEvent.click(copy)
     expect(await screen.findByText('Link copied', { selector: '[role="status"]' })).toBeTruthy()
-    expect(writeText).toHaveBeenCalledWith(link)
+    expect(writeText).toHaveBeenCalledWith(shareUrl)
     expect(await violations()).toEqual([])
   } finally {
     clipboard(undefined)
@@ -414,7 +414,7 @@ test.each([
 ])('a clipboard that %s says to copy the address instead', async (_, value) => {
   clipboard(value)
   try {
-    render(linkedStudio())
+    render(sharedStudio())
     fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
     expect((await screen.findByRole('alert')).textContent).toBe(
       "Couldn't copy the link. Copy it from the address bar instead.",

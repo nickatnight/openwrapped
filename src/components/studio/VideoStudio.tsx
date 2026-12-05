@@ -32,14 +32,14 @@ export function VideoStudio({
   year,
   slides,
   textAlternativeId,
-  link,
+  shareUrl,
 }: {
   vendor: string
   year: number
   slides: Slide[]
   /** The element that holds the video's stats as text, since the canvas has none. */
   textAlternativeId: string
-  link?: string
+  shareUrl?: string
 }) {
   const scenes = useMemo(() => buildScenes(vendor, year, slides), [vendor, year, slides])
   const duration = totalDuration(scenes)
@@ -56,13 +56,13 @@ export function VideoStudio({
   })
   const { progress, saving, start, saveCards } = useExport(setError, fontText)
   const name = downloadName(vendor, year)
-  const [copiedLink, setCopiedLink] = useState<string>()
+  const [copiedUrl, setCopiedUrl] = useState<string>()
 
-  async function onCopyLink(link: string) {
+  async function onCopyLink(url: string) {
     setError('')
     try {
-      await navigator.clipboard.writeText(link)
-      setCopiedLink(link)
+      await navigator.clipboard.writeText(url)
+      setCopiedUrl(url)
     } catch {
       setError("Couldn't copy the link. Copy it from the address bar instead.")
     }
@@ -113,22 +113,22 @@ export function VideoStudio({
           >
             {exporting ? 'Exporting…' : 'Export MP4'}
           </button>
-          {link && (
+          {shareUrl && (
             <button
               type="button"
               className="button secondary"
-              onClick={() => void onCopyLink(link)}
+              onClick={() => void onCopyLink(shareUrl)}
             >
               <span className="steady">
-                <span aria-hidden={copiedLink === link || undefined}>Copy link</span>
-                <span aria-hidden={copiedLink !== link || undefined}>Link copied</span>
+                <span aria-hidden={copiedUrl === shareUrl || undefined}>Copy link</span>
+                <span aria-hidden={copiedUrl !== shareUrl || undefined}>Link copied</span>
               </span>
             </button>
           )}
         </div>
-        {link && (
+        {shareUrl && (
           <p role="status" className="visually-hidden">
-            {copiedLink === link ? 'Link copied' : ''}
+            {copiedUrl === shareUrl ? 'Link copied' : ''}
           </p>
         )}
         {exporting && <progress value={progress} aria-label="Export progress" />}
