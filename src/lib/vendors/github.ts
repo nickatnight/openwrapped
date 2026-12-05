@@ -7,7 +7,6 @@ export type Activity = {
   login: string
   commits: number
   sample: { wallClock: Date; repo: string }[]
-  /** Repos the user opened pull requests to in the year. */
   pulledTo: string[]
   pulls: number
   issues: number
@@ -220,7 +219,6 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
 
 const looked = new Map<string, Slide[]>()
 
-/** Like fetchGithub, but a repeat of a handle and year in this tab spends none of GitHub's 10 searches a minute. */
 export async function lookUpGithub(handle: GithubHandle, year: number, get: Get) {
   const key = `${handle.toLowerCase()} ${year}`
   const slides = looked.get(key) ?? (await fetchGithub(handle, year, get))

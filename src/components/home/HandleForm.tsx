@@ -14,12 +14,9 @@ export function HandleForm({
 }: {
   busy: boolean
   lookupError: string
-  /** Seconds until a rate-limited lookup runs again by itself. */
   retryIn?: number
-  /** Answers the running lookup has read so far. */
   pages: number
   onLookup: (source: HandleSource, lookup: Lookup) => void
-  /** A new source or handle was picked, so a lookup waiting to run again should not. */
   onChange: () => void
 }) {
   const [source, setSource] = useState(handleSources[0])
@@ -40,7 +37,6 @@ export function HandleForm({
     onLookup(s, lookup)
   }
 
-  // A shared link, such as /?github=octocat, runs its lookup once the page is live. The build renders no address.
   const openLink = useEffectEvent(() => {
     const query = new URLSearchParams(location.search)
     const linked = handleSources.find((s) => query.has(s.key))

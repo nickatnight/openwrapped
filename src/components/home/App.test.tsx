@@ -61,7 +61,6 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
-  // Each test is a fresh tab: the GitHub lookup keeps its answers for the life of the tab.
   vi.resetModules()
 })
 
@@ -965,7 +964,6 @@ test('a lookup shows how many pages it has read while it runs, and screen reader
   const status = screen.getByRole('status')
   const line = status.parentElement
   expect(line?.textContent).toBe('Looking up your GitHub activity.')
-  // The GitHub code loads first, so wait for each request before answering it.
   const answerOne = async () => {
     await waitFor(() => expect(held.length).toBeGreaterThan(0))
     await act(async () => held.shift()?.())
@@ -1106,7 +1104,6 @@ test('a rate-limited lookup counts down under the field, then runs again by itse
   expect(line?.textContent).toBe("GitHub's lookup limit is used up. Trying again in 2 seconds.")
   await act(() => vi.advanceTimersByTimeAsync(1000))
   expect(line?.textContent).toBe("GitHub's lookup limit is used up. Trying again in 1 second.")
-  // Screen readers hear the alert once; the ticking seconds sit outside it.
   expect(alert.textContent).toBe("GitHub's lookup limit is used up.")
   const { urls } = stubGithub()
   await act(() => vi.advanceTimersByTimeAsync(1000))

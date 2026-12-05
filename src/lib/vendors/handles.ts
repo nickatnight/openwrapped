@@ -13,7 +13,6 @@ const hackerNewsPattern = /^[a-z\d_-]{2,15}$/i
 // atproto handle syntax: dot-separated segments of 1 to 63 letters, digits and inner hyphens; the last starts with a letter.
 const blueskyPattern = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z](?:[a-z\d-]{0,61}[a-z\d])?$/
 
-// A pasted profile link counts as its handle. A link to another site, or a deeper path, is left to fail the pattern.
 const githubLink = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#]+)\/?(?:[?#].*)?$/i
 const gitlabLink = /^(?:https?:\/\/)?(?:www\.)?gitlab\.com\/([^/?#]+)\/?(?:[?#].*)?$/i
 const hackerNewsLink = /^(?:https?:\/\/)?(?:www\.)?news\.ycombinator\.com\/user\?id=([^&#]+)$/i
@@ -46,7 +45,6 @@ export function parseBlueskyHandle(raw: string): BlueskyHandle | undefined {
   return handle.length <= 253 && blueskyPattern.test(handle) ? (handle as BlueskyHandle) : undefined
 }
 
-/** A lookup that hit the source's rate limit, and how many seconds until it can run again. */
 export class RetryLater extends Error {
   readonly seconds: number
   constructor(message: string, seconds: number) {
@@ -55,12 +53,10 @@ export class RetryLater extends Error {
   }
 }
 
-/** The seconds a RetryLater asks to wait. Read by shape, since a lazy chunk can carry its own copy of the class. */
 export const retrySeconds = (e: unknown) =>
   e instanceof Error && 'seconds' in e && typeof e.seconds === 'number' ? e.seconds : undefined
 
 type Get = (url: string, init: RequestInit) => Promise<Response>
-/** A handle that passed its source's rules, and how to look it up. */
 export type Lookup = { handle: string; run: (year: number, get: Get) => Promise<Slide[]> }
 
 const loaded = <T>(module: Promise<T>) =>
@@ -69,7 +65,6 @@ const loaded = <T>(module: Promise<T>) =>
   })
 
 export type HandleSource = {
-  /** The name of the handle in a shared link's query, as in ?github=octocat. */
   key: 'github' | 'gitlab' | 'hackernews' | 'bluesky'
   name: string
   label: string
