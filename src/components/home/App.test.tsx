@@ -958,7 +958,7 @@ test('a lookup in progress is announced, and the announcement ends with it', asy
   const status = screen.getByRole('status')
   expect(status.textContent).toBe('')
   lookUp('octocat')
-  expect(status.textContent).toBe('Looking up your GitHub activity.')
+  expect(status.textContent).toBe('Looking up this GitHub user.')
   expect(status.closest('form')?.getAttribute('aria-busy')).toBe('true')
   await sectionNamed('GitHub 2026')
   expect(status.textContent).toBe('')
@@ -975,24 +975,20 @@ test('a lookup shows how many pages it has read while it runs, and screen reader
   lookUp('octocat')
   const status = screen.getByRole('status')
   const line = status.parentElement
-  expect(line?.textContent).toBe('Looking up your GitHub activity.')
+  expect(line?.textContent).toBe('Looking up this GitHub user.')
   const answerOne = async () => {
     await waitFor(() => expect(held.length).toBeGreaterThan(0))
     await act(async () => held.shift()?.())
   }
   await answerOne()
   await waitFor(() =>
-    expect(line?.textContent).toBe(
-      'Looking up your GitHub activity. 1 page of results read so far.',
-    ),
+    expect(line?.textContent).toBe('Looking up this GitHub user. 1 page of results read so far.'),
   )
   await answerOne()
   await waitFor(() =>
-    expect(line?.textContent).toBe(
-      'Looking up your GitHub activity. 2 pages of results read so far.',
-    ),
+    expect(line?.textContent).toBe('Looking up this GitHub user. 2 pages of results read so far.'),
   )
-  expect(status.textContent).toBe('Looking up your GitHub activity.')
+  expect(status.textContent).toBe('Looking up this GitHub user.')
   await act(async () => {
     for (const release of held.splice(0)) release()
   })
@@ -1019,7 +1015,7 @@ test('a GitLab lookup shows its page count rising while it runs, then clears it'
     await answerOne()
     await waitFor(() =>
       expect(line?.textContent).toBe(
-        `Looking up your GitLab activity. ${read} of results read so far.`,
+        `Looking up this GitLab user. ${read} of results read so far.`,
       ),
     )
   }
@@ -1044,13 +1040,11 @@ test("each lookup counts its pages from zero, not from the last lookup's total",
   )
   const line = screen.getAllByRole('status')[0]?.parentElement
   lookUp('octocat2')
-  expect(line?.textContent).toBe('Looking up your GitHub activity.')
+  expect(line?.textContent).toBe('Looking up this GitHub user.')
   await waitFor(() => expect(held.length).toBeGreaterThan(0))
   await act(async () => held.shift()?.())
   await waitFor(() =>
-    expect(line?.textContent).toBe(
-      'Looking up your GitHub activity. 1 page of results read so far.',
-    ),
+    expect(line?.textContent).toBe('Looking up this GitHub user. 1 page of results read so far.'),
   )
   vi.stubGlobal('fetch', answer)
   await act(async () => {
@@ -1688,7 +1682,7 @@ test('a GitLab lookup in progress is announced by name, and the source stays put
   render(<App holds={holds()} stage={stage()} />)
   pickGitlab()
   lookUp('stanhu', 'GitLab username')
-  expect(screen.getByRole('status').textContent).toBe('Looking up your GitLab activity.')
+  expect(screen.getByRole('status').textContent).toBe('Looking up this GitLab user.')
   const github = within(handleSourcesGroup()).getByRole<HTMLInputElement>('radio', {
     name: 'GitHub',
   })
@@ -1816,7 +1810,7 @@ test('a Hacker News lookup in progress is announced by name', async () => {
   render(<App holds={holds()} stage={stage()} />)
   pickHackerNews()
   lookUp('tptacek', 'Hacker News username')
-  expect(screen.getByRole('status').textContent).toBe('Looking up your Hacker News activity.')
+  expect(screen.getByRole('status').textContent).toBe('Looking up this Hacker News user.')
   await waitFor(() => expect(urls.length).toBeGreaterThan(0))
 })
 
@@ -1937,7 +1931,7 @@ test('a Bluesky lookup in progress is announced by name', async () => {
   render(<App holds={holds()} stage={stage()} />)
   pickBluesky()
   lookUp('bsky.app', 'Bluesky handle')
-  expect(screen.getByRole('status').textContent).toBe('Looking up your Bluesky activity.')
+  expect(screen.getByRole('status').textContent).toBe('Looking up this Bluesky user.')
   await waitFor(() => expect(urls.length).toBeGreaterThan(0))
 })
 

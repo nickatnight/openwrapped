@@ -702,7 +702,7 @@ main.home > * {
   animation: pulse 1s ease-in-out infinite alternate;
 }
 /* One height whether idle, busy or counting down, so a lookup's lines never move the page. The longest (Hacker
-   News, a two-digit page count) is 30rem wide, so a narrower form holds two lines. */
+   News, a two-digit page count) is 28.3rem wide, so a form under 31rem holds two lines. */
 .handle-message-slot {
   min-height: calc(1.5 * var(--text-small));
   margin-top: calc(-1 * var(--s1));
