@@ -1,6 +1,6 @@
 # Constraints
 
-Last reviewed: 2026-12-03. History: `git log -p CONSTRAINTS.md`. How the checks work: [AGENTS.md](AGENTS.md).
+Last reviewed: 2026-12-04. History: `git log -p CONSTRAINTS.md`. How the checks work: [AGENTS.md](AGENTS.md).
 
 Read this before writing code. Do not weaken it to make a change pass.
 
@@ -176,7 +176,7 @@ Last measured 2026-12-04, by job:
 | Lazy `github` / `gitlab` / `hackernews` | 2.034 / 1.828 / 1.722 kB                        | —                                                        |
 | Lazy `bluesky`                          | 2.293 kB                                        | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.349 + 4.192 = 4.541 kB                        | —                                                        |
-| Lazy `samples` (See a sample wrap)      | 2.851 kB                                        | report in the PR when it changes                         |
+| Lazy `samples` (See a sample wrap)      | 2.849 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.9 / 1.4 / 0.9 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
 | CSS                                     | 8.920 kB                                        | report in the PR when it changes                         |
