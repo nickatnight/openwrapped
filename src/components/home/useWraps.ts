@@ -70,9 +70,9 @@ export function useWraps(vendors: Vendor[], year: number) {
     setPages(0)
     setLookingUp(true)
     setLookupError('')
-    const send = fetch
+    const fetchForThisLookup = fetch
     const get = async (url: string, init: RequestInit) => {
-      const res = await send(url, init)
+      const res = await fetchForThisLookup(url, init)
       setPages((n) => n + 1)
       return res
     }
