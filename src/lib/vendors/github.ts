@@ -91,11 +91,12 @@ const maxPages = 2
 const unreadable = () => new Error("GitHub sent an answer this page can't read. Try again later.")
 // GitHub sends retry-after for its secondary limit, and the reset time for the hourly one.
 function secondsToWait(headers: Headers) {
+  const unknownWaitSeconds = 60
   const read = (name: string) => Number(headers.get(name) || NaN)
   const after = read('retry-after')
   if (Number.isFinite(after)) return after
   const reset = read('x-ratelimit-reset') - Date.now() / 1000
-  return reset > 0 ? reset : 60
+  return reset > 0 ? reset : unknownWaitSeconds
 }
 class RateLimited extends RetryLater {
   constructor(headers: Headers) {
