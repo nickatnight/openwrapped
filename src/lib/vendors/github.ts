@@ -23,13 +23,13 @@ export function githubSlides({
   issues,
 }: Activity): Slide[] {
   // GitHub credits a commit to the account that owns its author email, so strangers who commit with an email copied from a tutorial show up in that account's search.
-  // shortcut: commits pushed straight to an org repo with no pull request from the user this year are dropped too, match on more than owner and PRs if users miss them.
+  // shortcut: the filter also drops commits pushed straight to an org repo the user opened no pull request to this year. Match on more than owner and PRs if users miss them.
   const prRepos = new Set(pulledTo.map((r) => r.toLowerCase()))
   const isMine = (repo: string) =>
     repo.toLowerCase().startsWith(`${login.toLowerCase()}/`) || prRepos.has(repo.toLowerCase())
   const mine = sample.filter((c) => isMine(c.repo))
   const dates = mine.map((c) => c.wallClock)
-  // shortcut: each search page is a request against a limit of 10 a minute, so repos and timing come from the latest 200 commits, add pages or a token if heavy users want exact figures.
+  // shortcut: each search page is a request against a limit of 10 a minute, so repos and timing come from the latest 200 commits. Add pages or a token if heavy users want exact figures.
   const partial = sample.length < commits
   const dropped = mine.length < sample.length
   const total = dropped ? mine.length : commits
@@ -200,7 +200,7 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
   const searchIssues = (type: 'pr' | 'issue', perPage: number) =>
     json(`/search/issues?q=${author}+type:${type}+created:${range}&per_page=${perPage}`)
 
-  // shortcut: the repos come from the year's latest 100 pull requests, read more pages if prolific users miss repos.
+  // shortcut: the repos come from the year's latest 100 pull requests. Read more pages if prolific users miss repos.
   async function pullRequests() {
     const body = await searchIssues('pr', 100)
     const items = isRecord(body) && Array.isArray(body.items) ? body.items : undefined

@@ -14,8 +14,8 @@ Read this before writing code. Do not weaken it to make a change pass.
     a valid `VITE_UMAMI_WEBSITE_ID` is set at build and the visitor has not opted out or set Do Not Track or Global
     Privacy Control.
   - GitHub's public REST API (`https://api.github.com`), only after the user submits a GitHub handle or opens a page
-    whose address holds one, and again by itself at most twice in a row after a rate limit, sending only the handle and
-    the year.
+    whose address holds one, sending only the handle and the year. After a rate limit it runs again by itself, at most
+    twice in a row.
   - GitLab's public REST API (`https://gitlab.com/api/v4/users`), only after the user submits a GitLab username or
     opens a page whose address holds one, sending only the username (or the numeric user id GitLab returns for it) and
     the year, with no credentials.

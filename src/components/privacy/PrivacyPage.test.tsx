@@ -233,7 +233,7 @@ test.each([
     const section = screen.getByRole('heading', { level: 2, name: `${name} lookups` })
       .nextElementSibling?.textContent
     expect(section).toContain(
-      `OpenWrapped doesn't store or count the ${what}. A lookup that works puts it in the page address, as in ${address}, so your browser's history keeps it like any address. Opening or reloading that address, or a link with one in it, runs the lookup with no typing and sends the address to the host that serves openwrapped.com.`,
+      `OpenWrapped doesn't store or count the ${what}. When a lookup works, the page puts the ${what} in its address, as in openwrapped.com/${address}. Your browser's history keeps that address like any other. Opening that address again, or a link like it that someone shared, runs the lookup with no typing. It also sends the whole address, ${what} included, to the host that serves openwrapped.com.`,
     )
   },
 )
@@ -393,7 +393,7 @@ test.each([
       `The username, its account number and the year, to gitlab.com, which also sees your IP address.${lookupCounted}`,
       `The username and the year's start and end, to hn.algolia.com, which also sees your IP address.${lookupCounted}`,
       `The handle, and where in its feed to read next, to public.api.bsky.app, which also sees your IP address.${lookupCounted}`,
-      'The page address with the handle in it, to the host that serves openwrapped.com, which also sees your IP address. A lookup that works puts its handle in the page address. The page then looks up the handle, which sends the same as typing it in yourself. The page counter counts the visit but never gets the handle.',
+      'The page address with the handle in it, to the host that serves openwrapped.com, which also sees your IP address. A lookup that works puts its handle in the page address. Opening that address looks the handle up again and sends the same as a lookup you type. The page counter counts the visit but never gets the handle.',
       'Which page you opened, the page you came from, your browser, system, device, screen size, language and IP address, to the page counter. The counter turns the IP address into a rough location. When you open a sample, make a wrap from a handle or a file, or save a wrap, the counter also gets that action\'s name, such as "save", with the same details. It gets nothing about your service, handle or file.',
     ],
   ],
@@ -406,7 +406,7 @@ test.each([
       'The username, its account number and the year, to gitlab.com, which also sees your IP address.',
       "The username and the year's start and end, to hn.algolia.com, which also sees your IP address.",
       'The handle, and where in its feed to read next, to public.api.bsky.app, which also sees your IP address.',
-      'The page address with the handle in it, to the host that serves openwrapped.com, which also sees your IP address. A lookup that works puts its handle in the page address. The page then looks up the handle, which sends the same as typing it in yourself.',
+      'The page address with the handle in it, to the host that serves openwrapped.com, which also sees your IP address. A lookup that works puts its handle in the page address. Opening that address looks the handle up again and sends the same as a lookup you type.',
       'Nothing. No page on this site is counted.',
     ],
   ],

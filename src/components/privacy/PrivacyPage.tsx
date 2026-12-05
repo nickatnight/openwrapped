@@ -15,11 +15,11 @@ import { WhatLeaves } from './WhatLeaves'
 function Kept({ name, address }: { name: string; address: string }) {
   return (
     <p>
-      OpenWrapped doesn't store or count the {name}. A lookup that works puts it in the page
-      address, as in ?{address}, so your browser's history keeps it like any address. Opening or
-      reloading that address, or a link with one in it, runs the lookup with no typing and sends the
-      address to the host that serves openwrapped.com. Your browser may also remember what you type
-      in forms, as on any site.
+      OpenWrapped doesn't store or count the {name}. When a lookup works, the page puts the {name}{' '}
+      in its address, as in openwrapped.com/?{address}. Your browser's history keeps that address
+      like any other. Opening that address again, or a link like it that someone shared, runs the
+      lookup with no typing. It also sends the whole address, {name} included, to the host that
+      serves openwrapped.com. Your browser may also remember what you type in forms, as on any site.
     </p>
   )
 }
