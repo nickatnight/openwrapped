@@ -1997,16 +1997,26 @@ main.home > * {
   font-size: var(--text-small);
 }
 
-.video {
+.video,
+.studio-loading {
+  --canvas-height: min(70vh, 560px);
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   width: fit-content;
   max-width: 100%;
-  gap: var(--s3);
-  margin-top: var(--s2);
+  margin: var(--s2) 0 0;
   padding: var(--s3);
   border-radius: var(--radius-l);
+}
+@media (max-width: 599px) {
+  .video,
+  .studio-loading {
+    --canvas-height: min(50vh, 560px);
+  }
+}
+.video {
+  gap: var(--s3);
   background: var(--surface);
   animation: rise 350ms var(--ease-out) both;
 }
@@ -2014,33 +2024,23 @@ main.home > * {
   flex: 0 1 auto;
   display: block;
   max-width: 100%;
-  max-height: min(70vh, 560px);
+  max-height: var(--canvas-height);
   width: auto;
   height: auto;
   border-radius: var(--radius-m);
 }
-@media (max-width: 599px) {
-  .video canvas {
-    max-height: min(50vh, 560px);
-  }
-}
+/* shortcut: the label's own text sits at font-size 0 for screen readers while ::before draws it, and where content has
+   no alternative text (the @supports block) a screen reader may read it twice. Make it real markup when the index page
+   JS has room under its cap. */
 .studio-loading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
   gap: var(--s3) 0;
-  width: fit-content;
-  max-width: 100%;
-  margin: var(--s2) 0 0;
-  padding: var(--s3);
-  border-radius: var(--radius-l);
   font-size: 0;
 }
 .studio-loading::before {
   content: 'Loading the video studio…' / '';
   display: grid;
   place-items: center;
-  height: min(70vh, 560px);
+  height: var(--canvas-height);
   aspect-ratio: 9 / 16;
   max-width: 100%;
   padding: var(--s2);
@@ -2049,35 +2049,28 @@ main.home > * {
   font-size: var(--text-small);
   text-align: center;
 }
-.studio-loading::after {
-  content: '';
-  flex: 1 1 15rem;
-  min-width: 0;
-  width: 420px;
-  max-width: 420px;
-  min-height: 20.75rem;
-  margin-left: var(--s3);
-}
 @supports not (content: '' / '') {
   .studio-loading::before {
     content: 'Loading the video studio…';
   }
 }
-@media (max-width: 599px) {
-  .studio-loading::before {
-    height: min(50vh, 560px);
-  }
-}
-
-.controls {
+/* A fixed width, so the panel doesn't resize when a busy label is shorter. */
+.controls,
+.studio-loading::after {
   flex: 1 1 15rem;
   min-width: 0;
+  width: 420px;
+  max-width: 420px;
+}
+.studio-loading::after {
+  content: '';
+  min-height: 20.75rem;
+  margin-left: var(--s3);
+}
+.controls {
   display: grid;
   gap: var(--s2);
   align-content: start;
-  /* A fixed width, so the panel doesn't resize when a busy label is shorter. */
-  width: 420px;
-  max-width: 420px;
 }
 .field {
   display: grid;
