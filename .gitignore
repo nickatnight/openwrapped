@@ -2,5 +2,6 @@ node_modules
 dist
 /PLAN.md
 /docs/
+/SHOW_HN.md
 coverage
 .astro
