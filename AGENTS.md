@@ -53,6 +53,8 @@ import directions below (see Architecture).
   - GitLab's write endpoints under `https://gitlab.com/api/v4/users/` need a signed-in token or session; requests omit
     credentials and the page holds no token.
   - The Hacker News Search path is a read-only search endpoint that needs no key.
+  - The Bluesky path is a read-only XRPC query (GET only) on Bluesky's public AppView, which takes no sign-in;
+    requests omit credentials and the page holds no token.
   - The Umami path is the one endpoint the tracker posts to. The tracker is vendored (`public/umami.js`), so
     `script-src` needs no host, and its `data-domains` limits counting to openwrapped.com.
 
@@ -99,18 +101,18 @@ import directions below (see Architecture).
 
 - `VideoStudio` (renderer, encoder, mediabunny) loads behind `React.lazy`, with a small `fonts` chunk beside it, only
   after a drop or a lookup.
-- `github`, `gitlab` and `hackernews` load behind `import()` in `src/lib/vendors/handles.ts`, each on the first lookup
-  for its source.
+- `github`, `gitlab`, `hackernews` and `bluesky` load behind `import()` in `src/lib/vendors/handles.ts`, each on the
+  first lookup for its source.
 - `load` (the file reader) and the `browser` chunk it imports (fflate) load behind `import()` in
   `src/components/home/useWraps.ts` on the first drop. `VideoStudio` imports the same `browser` chunk, so a lookup with
   no drop fetches it with the studio.
 - `samples` (`src/lib/vendors/samples.ts`, the bundled sample wraps) loads behind `import()` in
-  `src/components/home/useWraps.ts` the first time someone clicks See a sample wrap. It imports the `github`, `gitlab`
-  and `hackernews` chunks statically, so the first sample of any service fetches all three. `tests/builtSite.test.ts`
-  checks it stays out of the index page. The home page's showcase ("What's in a wrap") needs the slide titles and
-  card names before that, and the hero's phone needs the Netflix cards and their text, so `holds()` and `stage()` in
-  `src/components/home/holds.ts` make them at build time and `src/pages/index.astro` passes them to the island as
-  props.
+  `src/components/home/useWraps.ts` the first time someone clicks See a sample wrap. It imports the `github`, `gitlab`,
+  `hackernews` and `bluesky` chunks statically, so the first sample of any service fetches all four.
+  `tests/builtSite.test.ts` checks it stays out of the index page. The home page's showcase ("What's in a wrap") needs
+  the slide titles and card names before that, and the hero's phone needs the Netflix cards and their text, so `holds()`
+  and `stage()` in `src/components/home/holds.ts` make them at build time and `src/pages/index.astro` passes them to the
+  island as props.
 
 ## Measuring sizes
 

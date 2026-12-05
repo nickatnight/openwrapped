@@ -34,6 +34,7 @@ test('the FAQ has one title and a heading for each question', () => {
     'How does the GitHub wrap work?',
     'How does the GitLab wrap work?',
     'How does the Hacker News wrap work?',
+    'How does the Bluesky wrap work?',
     'Are my files uploaded anywhere?',
     'Which browsers can make the video?',
     'Why only 2026?',
@@ -47,7 +48,7 @@ test('the services answer names every supported service in a sentence and links 
   const answer = answerTo('Which services work?')
   const base = import.meta.env.BASE_URL
   expect(answer.textContent).toBe(
-    'These, for now: Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, and Hacker News.',
+    'These, for now: Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, Hacker News, and Bluesky.',
   )
   expect(
     within(answer)
@@ -59,10 +60,11 @@ test('the services answer names every supported service in a sentence and links 
     ['DoorDash', `${base}how-to/doordash/`],
     ['Eventbrite', `${base}how-to/eventbrite/`],
     ['Hacker News', `${base}how-to/hacker-news/`],
+    ['Bluesky', `${base}how-to/bluesky/`],
   ])
 })
 
-test('the services answer shows the last card of each guided sample, Eventbrite included, and names them', () => {
+test('the services answer shows the last card of each guided sample, Eventbrite and Bluesky included, and names them', () => {
   render(<FaqPage />)
   const figure = answerTo('Which services work?').nextElementSibling as HTMLElement
   const base = import.meta.env.BASE_URL
@@ -71,12 +73,12 @@ test('the services answer shows the last card of each guided sample, Eventbrite 
       .getAllByRole('img')
       .map((img) => img.getAttribute('src')),
   ).toEqual(
-    ['netflix', 'uber', 'doordash', 'eventbrite', 'hacker-news'].map(
+    ['netflix', 'uber', 'doordash', 'eventbrite', 'hacker-news', 'bluesky'].map(
       (dir) => `${base}samples/${dir}/end.webp`,
     ),
   )
   expect(figure.querySelector('figcaption')?.textContent).toBe(
-    'The last cards of sample Netflix, Uber, DoorDash, Eventbrite and Hacker News wraps.',
+    'The last cards of sample Netflix, Uber, DoorDash, Eventbrite, Hacker News and Bluesky wraps.',
   )
 })
 
@@ -93,6 +95,7 @@ test('the FAQ points to each guide and to the privacy page, and says every handl
     ['DoorDash', `${base}how-to/doordash/`],
     ['Eventbrite', `${base}how-to/eventbrite/`],
     ['Hacker News', `${base}how-to/hacker-news/`],
+    ['Bluesky', `${base}how-to/bluesky/`],
   ])
   expect(answerTo('How do I get my data?').textContent).not.toMatch(/don't need to unzip/)
   expect(answerTo('How do I get my data?').textContent).toMatch(
@@ -100,7 +103,7 @@ test('the FAQ points to each guide and to the privacy page, and says every handl
   )
   expect(answerTo('How do I get my data?').textContent).not.toMatch(/email/i)
   expect(answerTo('How do I get my data?').textContent).toMatch(
-    /GitHub, GitLab, and Hacker News don't need an export\. Type your handle instead\./,
+    /GitHub, GitLab, Hacker News, and Bluesky don't need an export\. Type your handle instead\./,
   )
   for (const { name } of handleSources)
     expect(answerTo('How do I get my data?').textContent).toContain(name)
@@ -203,10 +206,27 @@ test('the Hacker News answer says who runs HN Search, that case matters, what is
   ).toEqual([['Hacker News guide', `${import.meta.env.BASE_URL}how-to/hacker-news/`]])
 })
 
-test('the intro names Hacker News beside GitHub and GitLab', () => {
+test('the Bluesky answer says who runs the AppView, what is read and left out, the opt-out, and links the guide', () => {
+  render(<FaqPage />)
+  const answer = answerTo('How does the Bluesky wrap work?')
+  expect(answer.textContent).toMatch(/Bluesky Social PBC runs it at public\.api\.bsky\.app/)
+  expect(answer.textContent).toMatch(/full handle/)
+  expect(answer.textContent).toMatch(/public posts and replies/)
+  expect(answer.textContent).toMatch(/leaves out your reposts of other people's posts/)
+  expect(answer.textContent).toMatch(/as of today/)
+  expect(answer.textContent).toMatch(/people who aren't signed in/)
+  expect(answer.textContent).toMatch(/stops after 20 requests/)
+  expect(
+    within(answer)
+      .getAllByRole('link')
+      .map((a) => [a.textContent, a.getAttribute('href')]),
+  ).toEqual([['Bluesky guide', `${import.meta.env.BASE_URL}how-to/bluesky/`]])
+})
+
+test('the intro names Hacker News and Bluesky beside GitHub and GitLab', () => {
   render(<FaqPage />)
   expect(answerTo('What is OpenWrapped?').textContent).toMatch(
-    /your public GitHub, GitLab or Hacker News activity/,
+    /your public GitHub, GitLab, Hacker News or Bluesky activity/,
   )
 })
 
@@ -215,25 +235,27 @@ test('the uploads answer says a GitHub lookup sends the handle, and the policy a
   render(<FaqPage />)
   const counted = answerTo('Are my files uploaded anywhere?').textContent
   expect(counted).toMatch(
-    /A lookup sends the handle you type to the one service you picked: GitHub, GitLab or Hacker News Search, which Algolia runs\./,
+    /A lookup sends the handle you type to the one service you picked: GitHub, GitLab, Bluesky or Hacker News Search, which Algolia runs\./,
   )
   expect(counted).toMatch(/sees your IP address and that the request came from OpenWrapped/)
   expect(counted).toMatch(
-    /only exceptions are the GitHub, GitLab and Hacker News Search APIs and Umami's page counter\./,
+    /only exceptions are the GitHub, GitLab, Bluesky and Hacker News Search APIs and Umami's page counter\./,
   )
 
   cleanup()
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   render(<FaqPage />)
   const uncounted = answerTo('Are my files uploaded anywhere?').textContent
-  expect(uncounted).toMatch(/only exceptions are the GitHub, GitLab and Hacker News Search APIs\./)
+  expect(uncounted).toMatch(
+    /only exceptions are the GitHub, GitLab, Bluesky and Hacker News Search APIs\./,
+  )
   expect(uncounted).not.toMatch(/umami/i)
 })
 
 test('the who-makes-it answer names Spotify and every source as not affiliated, and the Wrapped trademark', () => {
   render(<FaqPage />)
   expect(answerTo('Is it free, and who makes it?').textContent).toContain(
-    "It's an independent project, not affiliated with Spotify, Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, or Hacker News. Wrapped® is a registered trademark of Spotify AB.",
+    "It's an independent project, not affiliated with Spotify, Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, Hacker News, or Bluesky. Wrapped® is a registered trademark of Spotify AB.",
   )
 })
 
@@ -243,6 +265,7 @@ test.each([
   ['How does the GitHub wrap work?', 'img'],
   ['How does the GitLab wrap work?', 'img'],
   ['How does the Hacker News wrap work?', 'img'],
+  ['How does the Bluesky wrap work?', 'img'],
   ['Are my files uploaded anywhere?', 'li'],
 ])('the answer to "%s" has the picture that answers it beside it', (question, part) => {
   render(<FaqPage />)
@@ -265,8 +288,8 @@ test('the uploads answer lets you pick what you do and see what leaves the tab, 
   render(<FaqPage />)
   const proof = answerTo('Are my files uploaded anywhere?').nextElementSibling as HTMLElement
   const picker = within(proof).getByRole('group', { name: 'Pick what you do on the site' })
-  expect(within(picker).getAllByRole('radio')).toHaveLength(5)
-  const lookups = [...picker.querySelectorAll('.answer')].slice(1, 4)
+  expect(within(picker).getAllByRole('radio')).toHaveLength(6)
+  const lookups = [...picker.querySelectorAll('.answer')].slice(1, 5)
   for (const answer of lookups)
     expect(answer.textContent).toMatch(/, which also sees your IP address\.$/)
   expect(within(proof).getByText(/the only outside servers it may connect to/)).toBeTruthy()

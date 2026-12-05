@@ -22,6 +22,7 @@ From a username, with no export:
 - GitHub: public commits, pull requests and issues.
 - GitLab (gitlab.com only): public pushes, merge requests and issues.
 - [Hacker News](https://openwrapped.com/how-to/hacker-news/): stories, their points, and comments. Usernames are case-sensitive.
+- [Bluesky](https://openwrapped.com/how-to/bluesky/): public posts and replies, their likes and reposts, and hashtags. Type the full handle, like `name.bsky.social` or your own domain.
 
 No export yet? On the home page, press See a sample wrap, or pick a service under "What's in a wrap" first. It plays a wrap made from sample data that ships with the site.
 
@@ -32,8 +33,9 @@ Your browser reads your files and never uploads them. A lookup sends only the fo
 - GitHub: the handle and the year.
 - GitLab: the username, the account number GitLab returns for it, and the year, with no cookies ([GitLab's privacy statement](https://about.gitlab.com/privacy/)).
 - Hacker News Search (`hn.algolia.com`), which Algolia runs: the username and the start and end of the year, with no cookies ([Algolia's privacy policy](https://www.algolia.com/policies/privacy)).
+- Bluesky's public AppView (`public.api.bsky.app`), which Bluesky Social PBC runs: the handle, the kind of feed, the page size, and the page marker Bluesky sent back, with no cookies ([Bluesky's privacy policy](https://bsky.social/about/support/privacy-policy)).
 
-That service also sees your IP address, as with any site that uses its API. The built site's Content Security Policy lets pages load only the site's own files. It lets them connect only to these API paths: GitHub's user, commit and issue search, GitLab's `/api/v4/users` and every path under it, and Hacker News Search's `/api/v1/search_by_date`. When the build sets an Umami website ID, it also allows Umami Cloud's page counter. That counter gets page views and the names of four actions (`sample`, `lookup`, `drop`, `save`), each with the same details as a page view. It never gets a handle or anything from a file. The counter skips visitors who send Do Not Track or Global Privacy Control, or who opt out. The full policy is at [openwrapped.com/privacy/](https://openwrapped.com/privacy/).
+That service also sees your IP address, as with any site that uses its API. The built site's Content Security Policy lets pages load only the site's own files. It lets them connect only to these API paths: GitHub's user, commit and issue search, GitLab's `/api/v4/users` and every path under it, Hacker News Search's `/api/v1/search_by_date`, and Bluesky's `/xrpc/app.bsky.feed.getAuthorFeed`. When the build sets an Umami website ID, it also allows Umami Cloud's page counter. That counter gets page views and the names of four actions (`sample`, `lookup`, `drop`, `save`), each with the same details as a page view. It never gets a handle or anything from a file. The counter skips visitors who send Do Not Track or Global Privacy Control, or who opt out. The full policy is at [openwrapped.com/privacy/](https://openwrapped.com/privacy/).
 
 ## Develop
 

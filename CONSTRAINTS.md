@@ -9,7 +9,7 @@ Read this before writing code. Do not weaken it to make a change pass.
 - No new suppression comments: `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error`, `biome-ignore`.
 - No unimplemented stubs: `throw new Error('Not implemented')`, or an empty `catch {}` that swallows an error the user should see.
 - No skipped (`.skip`, `.todo`) or deleted tests without a reason in the commit message.
-- No network calls from app code except these four:
+- No network calls from app code except these five:
   - Umami Cloud page views, and four named events (`sample`, `lookup`, `drop`, `save`) with no properties, only when
     a valid `VITE_UMAMI_WEBSITE_ID` is set at build and the visitor has not opted out or set Do Not Track or Global
     Privacy Control.
@@ -19,14 +19,18 @@ Read this before writing code. Do not weaken it to make a change pass.
     only the username (or the numeric user id GitLab returns for it) and the year, with no credentials.
   - Hacker News Search, run by Algolia (`https://hn.algolia.com/api/v1/search_by_date`), only after the user submits a
     Hacker News username, sending only the username and the year's bounds, with no credentials.
-- Never sent to GitHub, GitLab, Hacker News Search or analytics:
-  - Dropped files, parsed data and other vendors' results never go to GitHub, GitLab or Hacker News Search.
-  - File contents, file names, parsed data, vendor names, the GitHub handle, the GitLab username and the Hacker News
-    username never go to analytics.
-- Every request to gitlab.com and hn.algolia.com sends no credentials (`credentials: 'omit'`), and the page holds no token.
+  - Bluesky's public AppView (`https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`), only after the user
+    submits a Bluesky handle, sending only the handle, the fixed filter and page size, and the cursor Bluesky returned,
+    with no credentials.
+- Never sent to GitHub, GitLab, Hacker News Search, Bluesky or analytics:
+  - Dropped files, parsed data and other vendors' results never go to GitHub, GitLab, Hacker News Search or Bluesky.
+  - File contents, file names, parsed data, vendor names, the GitHub handle, the GitLab username, the Hacker News
+    username and the Bluesky handle never go to analytics.
+- Every request to gitlab.com, hn.algolia.com and public.api.bsky.app sends no credentials (`credentials: 'omit'`), and
+  the page holds no token.
 - Beyond `'self'`, the build CSP's `connect-src` allows exactly these, and nothing else:
   - With a valid Umami ID:
-    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/ https://hn.algolia.com/api/v1/search_by_date https://gateway.umami.is/api/send`
+    `connect-src https://api.github.com/search/users https://api.github.com/search/commits https://api.github.com/search/issues https://gitlab.com/api/v4/users https://gitlab.com/api/v4/users/ https://hn.algolia.com/api/v1/search_by_date https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed https://gateway.umami.is/api/send`
   - Without a valid Umami ID, the same without the Umami path.
   - Paths are exact, with no trailing `/`. The one exception is the prefix `https://gitlab.com/api/v4/users/`
     (see Amendments). `src/lib/csp.test.ts` checks that it stays the only one.
@@ -71,8 +75,8 @@ Read this before writing code. Do not weaken it to make a change pass.
   `tests/builtSite.test.ts` checks one fallback.
 - Page JS caps, gzip as measured in [AGENTS.md](AGENTS.md#measuring-sizes), checked by `tests/builtSite.test.ts`:
   - index page: at most 91.1 kB, Astro's inline island loader included;
-  - FAQ, privacy and the five how-to guide pages (`/how-to/doordash/`, `/how-to/eventbrite/`, `/how-to/hacker-news/`,
-    `/how-to/netflix/`, `/how-to/uber/`): under 2 kB each, and no React.
+  - FAQ, privacy and the six how-to guide pages (`/how-to/bluesky/`, `/how-to/doordash/`, `/how-to/eventbrite/`,
+    `/how-to/hacker-news/`, `/how-to/netflix/`, `/how-to/uber/`): under 2 kB each, and no React.
 
 ### Accessibility
 
@@ -84,8 +88,8 @@ Read this before writing code. Do not weaken it to make a change pass.
   - `src/components/faq/FaqPage.test.tsx`: the FAQ page with page counting on and off.
   - `src/components/privacy/PrivacyPage.test.tsx`: the privacy page with counting on (box ticked and unticked) and off,
     rendered as shipped: the static page, then the opt-out script (`src/scripts/optOut.ts`) run on it.
-  - `HowToDoorDash.test.tsx`, `HowToEventbrite.test.tsx`, `HowToHackerNews.test.tsx`, `HowToNetflix.test.tsx` and
-    `HowToUber.test.tsx` in `src/components/guides/`: each how-to guide inside `Layout`.
+  - `HowToBluesky.test.tsx`, `HowToDoorDash.test.tsx`, `HowToEventbrite.test.tsx`, `HowToHackerNews.test.tsx`,
+    `HowToNetflix.test.tsx` and `HowToUber.test.tsx` in `src/components/guides/`: each how-to guide inside `Layout`.
 - On UI changes, check contrast in Chrome, by hand or script: every text pair AA, on every page (the site is light only).
   In the same pass, check that no page scrolls sideways at 320, 340, 360, 375 and 390 px (WCAG 1.4.10 Reflow).
 
@@ -139,37 +143,39 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
   `https://gitlab.com/api/v4/users/`, because GitLab puts the user id mid-path. With no credentials sent, the write
   endpoints under the prefix can't act for anyone.
 - Job 027, approved 2026-12-02: `connect-src` adds `https://hn.algolia.com/api/v1/search_by_date`, exact.
+- Job 029, approved 2026-12-02: `connect-src` adds `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`, exact.
 - Job 043, approved 2026-12-03: besides page views, Umami Cloud gets four named events (`sample`, `lookup`, `drop`,
   `save`) with no properties, under the same conditions as page views. The "never sent to analytics" list is unchanged.
 
 ## Measured, not yet enforced
 
 Current numbers only; how they're measured is in [AGENTS.md](AGENTS.md#measuring-sizes), past values in git history.
-Last measured 2026-12-03, by job:
+Last measured 2026-12-04, by job:
 
-- 043: the index page JS, the VideoStudio chunk, the FAQ / privacy / how-to page JS, the CSS, the home page media and
-  the test count.
-- 042: the `github` and `samples` chunks.
+- 029: the index page JS, the `bluesky` and `samples` chunks, the CSS, the FAQ and how-to page media and the test count.
+- 043: the VideoStudio chunk, the FAQ / privacy / how-to page JS and the home page media.
+- 042: the `github` chunk.
 - 040: the `gitlab` and `hackernews` chunks.
-- 037: the `load` chunk, and the FAQ, privacy and how-to page media.
+- 037: the `load` chunk and the privacy page media.
 - 026: every other row.
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 88.755 kB chunks + 2.057 kB loader = 90.812 kB  | must not grow > 2 kB without a reason in the PR          |
+| Index page JS (with Umami ID)           | 88.983 kB chunks + 2.057 kB loader = 91.040 kB  | must not grow > 2 kB without a reason in the PR          |
 | Lazy `VideoStudio` chunk                | 68.515 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
 | Lazy `github` / `gitlab` / `hackernews` | 1.739 / 1.828 / 1.722 kB                        | —                                                        |
+| Lazy `bluesky`                          | 2.293 kB                                        | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.349 + 4.192 = 4.541 kB                        | —                                                        |
-| Lazy `samples` (See a sample wrap)      | 2.603 kB                                        | report in the PR when it changes                         |
+| Lazy `samples` (See a sample wrap)      | 2.831 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.9 / 1.4 / 0.9 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
-| CSS                                     | 8.612 kB                                        | report in the PR when it changes                         |
-| FAQ / privacy page media                | 214.8 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
-| How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.8–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
+| CSS                                     | 8.676 kB                                        | report in the PR when it changes                         |
+| FAQ / privacy page media                | 238.9 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
+| How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.7–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
 | Home page media (cards, no clip)        | 131.5 kB                                        | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
-| Test count                              | 902                                             | must not fall                                            |
+| Test count                              | 1056                                            | must not fall                                            |
 
 ## Not enforced (and why)
 

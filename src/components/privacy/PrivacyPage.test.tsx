@@ -73,6 +73,7 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
     'GitHub lookups',
     'GitLab lookups',
     'Hacker News lookups',
+    'Bluesky lookups',
     'Analytics',
     'Storage on your device',
     'Your choices',
@@ -97,7 +98,7 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
   )
   expect(
     screen.getByText(
-      /only exceptions are the GitHub, GitLab and Hacker News Search APIs and Umami's page counter\. No code on the page sends any of them your files/,
+      /only exceptions are the GitHub, GitLab, Bluesky and Hacker News Search APIs and Umami's page counter\. No code on the page sends any of them your files/,
     ),
   ).toBeTruthy()
 })
@@ -123,6 +124,7 @@ test('without a website ID the page says nothing is counted and offers no switch
     'GitHub lookups',
     'GitLab lookups',
     'Hacker News lookups',
+    'Bluesky lookups',
     'Analytics',
     'Storage on your device',
     'Contact',
@@ -229,7 +231,7 @@ test('the privacy page says what a GitHub lookup sends, and that the policy allo
   expect(lookups).not.toMatch(/it's gone/)
   expect(
     screen.getByText(
-      /only exceptions are the GitHub, GitLab and Hacker News Search APIs\. No code/,
+      /only exceptions are the GitHub, GitLab, Bluesky and Hacker News Search APIs\. No code/,
     ),
   ).toBeTruthy()
 })
@@ -279,10 +281,32 @@ test("the privacy page says what a Hacker News lookup sends, that Algolia runs H
   ).toBe('https://www.algolia.com/policies/privacy')
 })
 
+test("the privacy page says what a Bluesky lookup sends, that Bluesky Social PBC runs the AppView, and links Bluesky's privacy policy", () => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
+  page()
+  const section = screen.getByRole('heading', {
+    level: 2,
+    name: 'Bluesky lookups',
+  }).nextElementSibling
+  assert(section)
+  expect(section.textContent).toMatch(/public\.api\.bsky\.app/)
+  expect(section.textContent).toMatch(/Bluesky Social PBC runs it/)
+  expect(section.textContent).toMatch(/only the handle, the kind of feed, the page size/)
+  expect(section.textContent).toMatch(/at most 20 requests/)
+  expect(section.textContent).toMatch(/no cookies/)
+  expect(section.textContent).toMatch(/Bluesky sees your IP address/)
+  expect(section.textContent).toMatch(/OpenWrapped doesn't store or count the handle/)
+  expect(
+    within(section as HTMLElement)
+      .getByRole('link', { name: "Bluesky's privacy policy" })
+      .getAttribute('href'),
+  ).toBe('https://bsky.social/about/support/privacy-policy')
+})
+
 test('the footer names Spotify and every source as not affiliated, and the Wrapped trademark', () => {
   page()
   expect(screen.getByRole('contentinfo').textContent).toContain(
-    'Not affiliated with Spotify, Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, or Hacker News. Wrapped® is a registered trademark of Spotify AB.',
+    'Not affiliated with Spotify, Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, Hacker News, or Bluesky. Wrapped® is a registered trademark of Spotify AB.',
   )
 })
 
@@ -294,7 +318,7 @@ test('who runs OpenWrapped names Spotify and every source as not affiliated, and
   }).nextElementSibling
   assert(section)
   expect(section.textContent).toMatch(
-    /not affiliated with Spotify, Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, or Hacker News\. Wrapped® is a registered trademark of Spotify AB\. Questions about/,
+    /not affiliated with Spotify, Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, Hacker News, or Bluesky\. Wrapped® is a registered trademark of Spotify AB\. Questions about/,
   )
 })
 
@@ -322,6 +346,7 @@ test.each([
     'gitlab',
     'gitlab',
     'hackernews',
+    'bluesky',
     ...(id ? ['umami'] : []),
   ])
 })
@@ -349,6 +374,7 @@ test.each([
       `The handle and the year, to api.github.com, which also sees your IP address.${lookupCounted}`,
       `The username, its account number and the year, to gitlab.com, which also sees your IP address.${lookupCounted}`,
       `The username and the year's start and end, to hn.algolia.com, which also sees your IP address.${lookupCounted}`,
+      `The handle, and where in its feed to read next, to public.api.bsky.app, which also sees your IP address.${lookupCounted}`,
       'Which page you opened, the page you came from, your browser, system, device, screen size, language and IP address, to the page counter. The counter turns the IP address into a rough location. When you open a sample, make a wrap from a handle or a file, or save a wrap, the counter also gets that action\'s name, such as "save", with the same details. It gets nothing about your service, handle or file.',
     ],
   ],
@@ -360,6 +386,7 @@ test.each([
       'The handle and the year, to api.github.com, which also sees your IP address.',
       'The username, its account number and the year, to gitlab.com, which also sees your IP address.',
       "The username and the year's start and end, to hn.algolia.com, which also sees your IP address.",
+      'The handle, and where in its feed to read next, to public.api.bsky.app, which also sees your IP address.',
       'Nothing. No page on this site is counted.',
     ],
   ],
@@ -368,9 +395,16 @@ test.each([
   page()
   const picker = screen.getByRole('group', { name: 'Pick what you do on the site' })
   const radios = within(picker).getAllByRole<HTMLInputElement>('radio')
-  expect(radios.map((r) => r.checked)).toEqual([true, false, false, false, false])
+  expect(radios.map((r) => r.checked)).toEqual([true, false, false, false, false, false])
   // global.css lights the connect-src rows by these values.
-  expect(radios.map((r) => r.value)).toEqual(['file', 'github', 'gitlab', 'hackernews', 'umami'])
+  expect(radios.map((r) => r.value)).toEqual([
+    'file',
+    'github',
+    'gitlab',
+    'hackernews',
+    'bluesky',
+    'umami',
+  ])
   expect([...picker.querySelectorAll('.answer')].map((a) => a.textContent)).toEqual(said)
 })
 

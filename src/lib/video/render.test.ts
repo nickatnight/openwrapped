@@ -1,5 +1,7 @@
 import { assert, expect, test } from 'vitest'
 
+import { blueskySlides } from '@/lib/vendors/bluesky'
+
 import { formats } from './formats'
 import {
   type Ctx,
@@ -1274,3 +1276,36 @@ test('a detail too long for two lines ends the second line with an ellipsis', ()
   for (const line of detail)
     expect(line.text.length * line.size * charWidth).toBeLessThanOrEqual(formats[0].w * 0.8)
 })
+
+test.each(formats)(
+  'in $name a Bluesky top post cut to 100 characters fits the card on two lines, never squeezed',
+  (format) => {
+    const post =
+      'View counts—now available in beta—appear on posts from Nov 18 and later with 100+ views. \n\nAgain, they only appear on your own posts, and only you can see them.'
+    const top = blueskySlides({
+      posts: [
+        { at: new Date(2026, 10, 19), text: post, likes: 1504, reposts: 74, tags: [], reply: true },
+      ],
+      hitPageCap: false,
+    }).find((s) => s.title === 'Likes on your top post')
+    assert(top?.kind === 'stat')
+    const text = top.detail ?? ''
+    expect([...text]).toHaveLength(100)
+    const cards = buildScenes('Bluesky', 2026, [top])
+    const { ctx, calls } = recordingCtx()
+    createRenderer(cards, format)(ctx, defined(cardTimes(cards)[1]).t)
+    const detail = textsWithSize(calls).filter((l) => l.size === 40)
+    expect(detail).toHaveLength(2)
+    expect(
+      text.startsWith(
+        detail
+          .map((l) => l.text)
+          .join(' ')
+          .replace(/…$/, ''),
+      ),
+    ).toBe(true)
+    for (const line of detail)
+      expect(line.text.length * line.size * charWidth).toBeLessThanOrEqual(format.w * 0.8)
+    expect(outside(format, calls)).toEqual([])
+  },
+)

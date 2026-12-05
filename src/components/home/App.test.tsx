@@ -9,6 +9,11 @@ import { answer, leaves } from '@/components/ui/leaves'
 import { Layout } from '@/layouts/Layout'
 import { vendors } from '@/lib/vendors'
 import {
+  bskyNotFound,
+  bskyOptOut,
+  bskyPage,
+  bskyPost,
+  bskyRepost,
   gitlabOpened,
   gitlabProjects,
   gitlabPush,
@@ -232,17 +237,18 @@ test('beside the drop zone, each export service links its guide and says how lon
     expect(within(list).getByRole('link', { name })).toBeTruthy()
 })
 
-test('the export section says the handle sources need no export, and links the one with a guide', () => {
+test('the export section says the handle sources need no export, and links each one with a guide', () => {
   render(<App holds={holds()} stage={stage()} />)
   const section = exportSection()
   expect(section.textContent).toContain(
-    'GitHub, GitLab, and Hacker News need no export. Type your handle at the top of the page.',
+    'GitHub, GitLab, Hacker News, and Bluesky need no export. Type your handle at the top of the page.',
   )
   const guided = handleSources.filter((s) => s.guide)
-  expect(guided.map((s) => s.name)).toEqual(['Hacker News'])
-  expect(within(section).getByRole('link', { name: 'Hacker News' }).getAttribute('href')).toBe(
-    `${import.meta.env.BASE_URL}how-to/hacker-news/`,
-  )
+  expect(guided.map((s) => s.name)).toEqual(['Hacker News', 'Bluesky'])
+  for (const { name, guide } of guided)
+    expect(within(section).getByRole('link', { name }).getAttribute('href')).toBe(
+      `${import.meta.env.BASE_URL}${guide}`,
+    )
 })
 
 test.each([
@@ -420,7 +426,7 @@ test('How it works names its three steps, then shows two last cards, each named 
     'Save it and share it',
   ])
   expect(steps[0]?.textContent).toContain(
-    'Open a sample, type a GitHub, GitLab, or Hacker News handle, or drop a data export from Netflix, Uber, DoorDash, or Eventbrite.',
+    'Open a sample, type a GitHub, GitLab, Hacker News, or Bluesky handle, or drop a data export from Netflix, Uber, DoorDash, or Eventbrite.',
   )
   expect(steps[1]?.textContent).toContain('never uploads your files')
   expect(steps[2]?.textContent).toMatch(/MP4.*PNG/)
@@ -1140,7 +1146,7 @@ test('the page has no axe violations with a handle error and after a lookup', as
 test('the sentence under the headline says what you get, and from which sources', () => {
   render(<App holds={holds()} stage={stage()} />)
   expect(screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent).toBe(
-    'Turn your Netflix, Uber, DoorDash, or Eventbrite history into a short video and cards to share. A public GitHub, GitLab, or Hacker News profile works too.',
+    'Turn your Netflix, Uber, DoorDash, or Eventbrite history into a short video and cards to share. A public GitHub, GitLab, Hacker News, or Bluesky profile works too.',
   )
 })
 
@@ -1148,12 +1154,12 @@ test.each([
   [
     'on',
     '00000000-0000-4000-8000-000000000000',
-    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle and the year to the site you pick, and for GitLab also your account number. For Hacker News, that site is HN Search, which Algolia runs. The page counter learns only that a lookup happened, never the handle. See what leaves this tab.',
+    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle to the site you pick. It also sends the year, except to Bluesky, and for GitLab your account number. For Hacker News, that site is HN Search, which Algolia runs. The page counter learns only that a lookup happened, never the handle. See what leaves this tab.',
   ],
   [
     'off',
     '',
-    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle and the year to the site you pick, and for GitLab also your account number. For Hacker News, that site is HN Search, which Algolia runs. See what leaves this tab.',
+    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle to the site you pick. It also sends the year, except to Bluesky, and for GitLab your account number. For Hacker News, that site is HN Search, which Algolia runs. See what leaves this tab.',
   ],
 ])(
   'with counting %s, the line after the handle form says what a lookup sends and where, and links the full table',
@@ -1207,7 +1213,7 @@ const handleSourcesGroup = () => screen.getByRole('group', { name: 'Or try it wi
 const pickGitlab = () =>
   fireEvent.click(within(handleSourcesGroup()).getByRole('radio', { name: 'GitLab' }))
 
-test('the handle form offers GitHub, GitLab and Hacker News as radios in one group, GitHub first and picked', () => {
+test('the handle form offers GitHub, GitLab, Hacker News and Bluesky as radios in one group, GitHub first and picked', () => {
   render(<App holds={holds()} stage={stage()} />)
   const group = screen.getByRole('group', { name: 'Or try it with your handle' })
   const radios = within(group).getAllByRole('radio')
@@ -1215,6 +1221,7 @@ test('the handle form offers GitHub, GitLab and Hacker News as radios in one gro
     ['GitHub', true],
     ['GitLab', false],
     ['Hacker News', false],
+    ['Bluesky', false],
   ])
   // Arrow keys move between native radios only when they share a name.
   expect(new Set(radios.map((r) => r.getAttribute('name')))).toEqual(new Set(['source']))
@@ -1491,6 +1498,133 @@ test('the page has no axe violations with Hacker News picked, its error, and its
   stubHackerNews()
   lookUp('tptacek', 'Hacker News username')
   await sectionNamed('Hacker News 2026')
+  expect(await violations()).toEqual([])
+})
+
+function stubBluesky({ status = 200, body = undefined as unknown, hang = false } = {}) {
+  const urls: string[] = []
+  const fetch = vi.fn(async (url: string) => {
+    urls.push(url)
+    if (hang) return new Promise<Response>(() => {})
+    if (body !== undefined) return json(body, status)
+    return json(
+      bskyPage([
+        bskyRepost('2026-04-04T09:00:00.000Z'),
+        bskyPost('2026-04-03T09:00:00.000Z', { text: 'v1.138 is live!', tags: ['bluesky'] }),
+        bskyPost('2026-04-02T02:00:00.000Z', { reply: true, likeCount: 12, repostCount: 1 }),
+        bskyPost('2026-04-01T09:00:00.000Z', { likeCount: 3, repostCount: 0 }),
+        bskyPost('2025-12-01T09:00:00.000Z'),
+      ]),
+    )
+  })
+  vi.stubGlobal('fetch', fetch)
+  return { fetch, urls }
+}
+
+const pickBluesky = () =>
+  fireEvent.click(within(handleSourcesGroup()).getByRole('radio', { name: 'Bluesky' }))
+
+test('picking Bluesky names the field for a Bluesky handle and changes its placeholder', () => {
+  render(<App holds={holds()} stage={stage()} />)
+  pickBluesky()
+  expect(
+    within(handleSourcesGroup()).getByRole<HTMLInputElement>('radio', { name: 'Bluesky' }).checked,
+  ).toBe(true)
+  expect(screen.getByLabelText('Bluesky handle').getAttribute('placeholder')).toBe(
+    'name.bsky.social',
+  )
+})
+
+test('looking up a Bluesky handle shows its wrap and asks only the Bluesky feed', async () => {
+  const { urls } = stubBluesky()
+  render(<App holds={holds()} stage={stage()} />)
+  pickBluesky()
+  lookUp('@Bsky.App', 'Bluesky handle')
+  const wrap = await sectionNamed('Bluesky 2026')
+  expect(
+    within(wrap)
+      .getAllByRole('heading', { level: 3 })
+      .map((h) => h.textContent),
+  ).toEqual([
+    'Posts',
+    'Likes received',
+    'Likes on your top post',
+    'Top hashtags',
+    'Busiest month',
+    'Late-night posts',
+    'Longest streak',
+  ])
+  expect(urls).toEqual([
+    'https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=bsky.app&filter=posts_with_replies&limit=100',
+  ])
+})
+
+test('a refused Bluesky handle says why in Bluesky terms and asks nothing', () => {
+  const { fetch } = stubBluesky()
+  render(<App holds={holds()} stage={stage()} />)
+  pickBluesky()
+  lookUp('someone', 'Bluesky handle')
+  expect(screen.getByLabelText('Bluesky handle').getAttribute('aria-invalid')).toBe('true')
+  expect(screen.getByRole('alert').textContent).toBe(
+    'A Bluesky handle is a full domain name, like name.bsky.social or a custom domain such as nick.dev.',
+  )
+  lookUp('  ', 'Bluesky handle')
+  expect(screen.getByRole('alert').textContent).toBe('Type your Bluesky handle.')
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('a Bluesky lookup in progress is announced by name', () => {
+  stubBluesky({ hang: true })
+  render(<App holds={holds()} stage={stage()} />)
+  pickBluesky()
+  lookUp('bsky.app', 'Bluesky handle')
+  expect(screen.getByRole('status').textContent).toBe('Looking up your Bluesky activity…')
+})
+
+test.each([
+  [
+    'an unknown handle',
+    { status: 400, body: bskyNotFound },
+    'No Bluesky account named bsky.app. Check the spelling.',
+  ],
+  ['a quiet year', { body: bskyPage([]) }, 'No Bluesky posts or replies by bsky.app in 2026.'],
+  [
+    'an account that opted out',
+    { body: bskyPage([bskyPost('2026-04-01T09:00:00.000Z', { labels: [bskyOptOut] })]) },
+    "bsky.app asked Bluesky to hide their posts from people who aren't signed in, so there's no wrap.",
+  ],
+  [
+    'a rate limit',
+    { status: 429, body: { error: 'RateLimitExceeded' } },
+    'Bluesky limits lookups, and the limit is used up. Try again in a few minutes.',
+  ],
+])('a Bluesky lookup with %s shows the error in the form', async (_, failure, message) => {
+  stubBluesky(failure)
+  render(<App holds={holds()} stage={stage()} />)
+  pickBluesky()
+  lookUp('bsky.app', 'Bluesky handle')
+  const alert = await screen.findByRole('alert')
+  expect(alert.textContent).toBe(message)
+  expect(alert.closest('form')).toBeTruthy()
+})
+
+test('the page has no axe violations with Bluesky picked, its error, and its wrap', async () => {
+  render(
+    <Layout page="home">
+      <App holds={holds()} stage={stage()} />
+    </Layout>,
+  )
+  pickBluesky()
+  expect(await violations()).toEqual([])
+  lookUp('someone', 'Bluesky handle')
+  expect(await violations()).toEqual([])
+  stubBluesky({ status: 400, body: bskyNotFound })
+  lookUp('bsky.app', 'Bluesky handle')
+  await screen.findByText('No Bluesky account named bsky.app. Check the spelling.')
+  expect(await violations()).toEqual([])
+  stubBluesky()
+  lookUp('bsky.app', 'Bluesky handle')
+  await sectionNamed('Bluesky 2026')
   expect(await violations()).toEqual([])
 })
 

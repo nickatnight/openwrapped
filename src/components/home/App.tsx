@@ -85,8 +85,9 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
           <p className="privacy">
             <span>
               <b>It all runs in this tab.</b> Your files never leave your browser. A lookup sends
-              your handle and the year to the site you pick, and for GitLab also your account
-              number. For Hacker News, that site is HN Search, which Algolia runs.{' '}
+              your handle to the site you pick. It also sends the year, except to Bluesky, and for
+              GitLab your account number. For Hacker News, that site is HN Search, which Algolia
+              runs.{' '}
               {analyticsOn() &&
                 'The page counter learns only that a lookup happened, never the handle. '}
               <a href="#leaves">See what leaves this tab</a>.

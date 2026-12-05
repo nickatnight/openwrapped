@@ -34,7 +34,7 @@ function Card({ name, title }: { name: SampleName; title: string }) {
   )
 }
 
-const guided: SampleName[] = ['Netflix', 'Uber', 'DoorDash', 'Eventbrite', 'Hacker News']
+const guided: SampleName[] = ['Netflix', 'Uber', 'DoorDash', 'Eventbrite', 'Hacker News', 'Bluesky']
 
 type Answer = {
   q: string
@@ -59,10 +59,10 @@ const faq = (analyticsOn: boolean): Answer[] => [
     a: (
       <p>
         It's a web page that turns your {and} data exports into a video about your {year}. It can
-        also use your public GitHub, GitLab or Hacker News activity. You can save the video and post
-        it, and download its cards as PNG images. Type your handle at the top of the home page, or
-        drop your export under "Have a data export?" further down. The page then scrolls to your
-        video.
+        also use your public GitHub, GitLab, Hacker News or Bluesky activity. You can save the video
+        and post it, and download its cards as PNG images. Type your handle at the top of the home
+        page, or drop your export under "Have a data export?" further down. The page then scrolls to
+        your video.
       </p>
     ),
   },
@@ -75,7 +75,8 @@ const faq = (analyticsOn: boolean): Answer[] => [
           <EndFrame key={name} name={name} />
         ))}
         <figcaption>
-          The last cards of sample Netflix, Uber, DoorDash, Eventbrite and Hacker News wraps.
+          The last cards of sample Netflix, Uber, DoorDash, Eventbrite, Hacker News and Bluesky
+          wraps.
         </figcaption>
       </figure>
     ),
@@ -174,6 +175,32 @@ const faq = (analyticsOn: boolean): Answer[] => [
     ),
   },
   {
+    q: 'How does the Bluesky wrap work?',
+    shape: 'aside mirror',
+    proof: <Card name="Bluesky" title="Posts" />,
+    a: (
+      <>
+        <p>
+          Pick Bluesky under "Or try it with your handle" and type your full handle, such as
+          name.bsky.social or your own domain. Your browser asks Bluesky's public AppView for your
+          feed. Bluesky Social PBC runs it at public.api.bsky.app. There's no sign-in. It reads the
+          text, time, hashtags, likes and reposts of your public posts and replies from {year}. It
+          leaves out your reposts of other people's posts. The{' '}
+          <a href={`${base}how-to/bluesky/`}>Bluesky guide</a> has the details.
+        </p>
+        <p>
+          Likes and reposts are counted as of today. Bluesky can't be asked for one year, so the
+          lookup reads your feed back from today, 100 items a request. It stops after 20 requests,
+          and then the counts say "at least".
+        </p>
+        <p>
+          Bluesky has a setting that asks apps not to show your account to people who aren't signed
+          in. If you turned it on, there's no wrap.
+        </p>
+      </>
+    ),
+  },
+  {
     q: 'Are my files uploaded anywhere?',
     shape: 'aside',
     proof: (
@@ -187,13 +214,13 @@ const faq = (analyticsOn: boolean): Answer[] => [
         <p>
           No. Your browser reads the files in this tab and builds the video and its cards there.
           Nothing from your files is sent to a server, and nothing is kept after you close the tab.
-          A lookup sends the handle you type to the one service you picked: GitHub, GitLab or Hacker
-          News Search, which Algolia runs. That service sees your IP address and that the request
-          came from OpenWrapped, as with any site that uses its API.
+          A lookup sends the handle you type to the one service you picked: GitHub, GitLab, Bluesky
+          or Hacker News Search, which Algolia runs. That service sees your IP address and that the
+          request came from OpenWrapped, as with any site that uses its API.
         </p>
         <p>
           The page's security policy also tells your browser to block connections to all other
-          servers. The only exceptions are the GitHub, GitLab and Hacker News Search APIs
+          servers. The only exceptions are the GitHub, GitLab, Bluesky and Hacker News Search APIs
           {analyticsOn ? " and Umami's page counter" : ''}. None of them ever gets your files or
           anything read from them.
         </p>

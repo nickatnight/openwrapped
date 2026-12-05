@@ -3,6 +3,7 @@ import Papa from 'papaparse'
 import { year } from '@/lib/year'
 import type { Slide } from '@/types/domain'
 
+import { blueskySlides } from './bluesky'
 import { doordash } from './doordash'
 import { eventbrite } from './eventbrite'
 import { githubSlides } from './github'
@@ -274,6 +275,29 @@ function hackerNewsSample() {
   })
 }
 
+const topPost = 40
+const topPostText =
+  'First tomatoes of the summer, grown on a fourth-floor balcony. Worth every trip up the stairs.'
+
+function blueskySample() {
+  const random = seeded(7)
+  const tags = deal(random, [
+    [['gardening'], 24],
+    [['sourdough'], 17],
+    [['birding'], 11],
+    [[], 104],
+  ])
+  const posts = times(random, tags.length, { lateNight: 9, busiestMonth: 4 }).map((at, i) => ({
+    at,
+    text: i === topPost ? topPostText : `Post ${i + 1}`,
+    likes: i === topPost ? 318 : Math.floor(random() * 40),
+    reposts: i === topPost ? 27 : Math.floor(random() * 4),
+    tags: tags[i] ?? [],
+    reply: random() < 0.3,
+  }))
+  return blueskySlides({ posts, hitPageCap: false })
+}
+
 const samples = {
   Netflix: netflixSample,
   Uber: uberSample,
@@ -282,6 +306,7 @@ const samples = {
   GitHub: githubSample,
   GitLab: gitlabSample,
   'Hacker News': hackerNewsSample,
+  Bluesky: blueskySample,
 } satisfies Record<string, () => Slide[]>
 
 export type SampleName = keyof typeof samples

@@ -5,6 +5,7 @@ const serviceOf: Record<string, string> = {
   'api.github.com': 'github',
   'gitlab.com': 'gitlab',
   'hn.algolia.com': 'hackernews',
+  'public.api.bsky.app': 'bluesky',
 }
 
 export function ConnectSrc() {

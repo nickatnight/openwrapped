@@ -35,7 +35,7 @@ A source that reads a file needs a how-to guide:
 5. Add the guide page to the guide-page JS cap and the component's test to the axe list in
    [CONSTRAINTS.md](CONSTRAINTS.md). In the README's source list, link the source's name to the guide.
 
-A handle source in `src/lib/vendors/handles.ts` can set `guide` the same way, as Hacker News does.
+A handle source in `src/lib/vendors/handles.ts` can set `guide` the same way, as Hacker News and Bluesky do.
 
 You don't need to add the guide page to `tests/builtSite.test.ts` or `tests/meta.test.ts`. They read the guide pages
 from `vendors` and `handleSources`.

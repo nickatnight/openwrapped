@@ -199,6 +199,15 @@ test('the home page runs React, with the video studio left out until import()', 
   expect([...scripts.values()].some((code) => /import\(["'`]\.\/VideoStudio/.test(code))).toBe(true)
 })
 
+test('the home page loads each handle fetcher only through import()', () => {
+  const scripts = staticScripts(site.counted, 'index.html')
+  for (const vendor of ['github', 'gitlab', 'hackernews', 'bluesky']) {
+    expect([...scripts.keys()].filter((path) => path.includes(`${vendor}.`))).toEqual([])
+    const lazy = new RegExp(`import\\(["'\`]\\./${vendor}\\.`)
+    expect([...scripts.values()].some((code) => lazy.test(code))).toBe(true)
+  }
+})
+
 test('the home page leaves the sample wraps out until import(), so only See a sample wrap fetches them', () => {
   const scripts = staticScripts(site.counted, 'index.html')
   expect([...scripts.keys()].filter((path) => /samples/.test(path))).toEqual([])
@@ -442,7 +451,7 @@ const underline = (file: string, selector: string, hovered: boolean) => {
   return textDecorationLine === 'underline' && textDecorationColor !== 'rgba(0, 0, 0, 0)'
 }
 
-test.each(['file', 'github', 'gitlab', 'hackernews', 'umami'])(
+test.each(['file', 'github', 'gitlab', 'hackernews', 'bluesky', 'umami'])(
   'with counting on, picking %s on the Privacy page lights its servers in the connect-src list, and always the page counter',
   (value) => {
     const style = document.createElement('style')
@@ -458,9 +467,53 @@ test.each(['file', 'github', 'gitlab', 'hackernews', 'umami'])(
       return getComputedStyle(li).backgroundColor === 'rgb(111, 242, 176)'
     }
     expect(lit('umami')).toBe(true)
-    for (const row of ['github', 'gitlab', 'hackernews']) expect(lit(row), row).toBe(row === value)
+    for (const row of ['github', 'gitlab', 'hackernews', 'bluesky'])
+      expect(lit(row), row).toBe(row === value)
   },
 )
+
+// jsdom lays pages out at 1024 px, so these read the rules from 900 px up.
+const styled = (file: string) => {
+  const style = document.createElement('style')
+  style.textContent = builtCss()
+  document.head.replaceChildren(style)
+  document.body.replaceChildren(...parse(site.counted, file).body.childNodes)
+}
+
+test("the Bluesky guide's six answers run two to a column, and no columns section of three or fewer does", () => {
+  const rows = guides.flatMap((file) => {
+    styled(file)
+    return [...document.querySelectorAll('.qa.columns > div')].map((div) => ({
+      file,
+      answers: div.querySelectorAll(':scope > h3').length,
+      rows: getComputedStyle(div).gridTemplateRows,
+    }))
+  })
+  expect(rows).toContainEqual({
+    file: 'how-to/bluesky/index.html',
+    answers: 6,
+    rows: 'auto auto auto 1fr',
+  })
+  const fewer = rows.filter((r) => r.answers <= 3)
+  expect(fewer.length).toBeGreaterThan(0)
+  for (const r of fewer) expect(r.rows, `${r.file} (${r.answers})`).not.toBe('auto auto auto 1fr')
+})
+
+test("the Privacy page's four lookup sections run two by two, and no other band does", () => {
+  const bands = ['faq/index.html', 'privacy/index.html'].flatMap((file) => {
+    styled(file)
+    return [...document.querySelectorAll('.band')].map((band) => {
+      const { gridAutoFlow, gridTemplateColumns } = getComputedStyle(band)
+      return {
+        file,
+        parts: band.children.length,
+        twoByTwo: gridAutoFlow === 'row' && gridTemplateColumns.startsWith('repeat(2,'),
+      }
+    })
+  })
+  expect(bands).toContainEqual({ file: 'privacy/index.html', parts: 4, twoByTwo: true })
+  for (const b of bands) expect(b.twoByTwo, `${b.file} (${b.parts})`).toBe(b.parts === 4)
+})
 
 test("the home page's links in running text are underlined at rest, as links", () => {
   for (const selector of ['.privacy a', '.file-hint a', '.guides p a', '.promise p a'])

@@ -7,16 +7,18 @@ import { afterEach, assert, expect, test, vi } from 'vitest'
 
 import { FaqPage } from '@/components/faq/FaqPage'
 import { PrivacyPage } from '@/components/privacy/PrivacyPage'
+import { fetchBluesky } from '@/lib/vendors/bluesky'
 import { doordash } from '@/lib/vendors/doordash'
 import { eventbrite } from '@/lib/vendors/eventbrite'
 import { hnPage } from '@/lib/vendors/fixtures'
 import { fetchHackerNews } from '@/lib/vendors/hackernews'
-import { parseHackerNewsHandle } from '@/lib/vendors/handles'
+import { parseBlueskyHandle, parseHackerNewsHandle } from '@/lib/vendors/handles'
 import { netflix } from '@/lib/vendors/netflix'
 import { uber } from '@/lib/vendors/uber'
 import { year } from '@/lib/year'
 import type { Vendor } from '@/types/domain'
 
+import { HowToBluesky } from './HowToBluesky'
 import { HowToDoorDash } from './HowToDoorDash'
 import { HowToEventbrite } from './HowToEventbrite'
 import { HowToHackerNews } from './HowToHackerNews'
@@ -38,6 +40,7 @@ afterEach(() => {
 })
 
 test.each<[string, () => ReactNode]>([
+  ['the Bluesky guide', () => <HowToBluesky />],
   ['the DoorDash guide', () => <HowToDoorDash />],
   ['the Eventbrite guide', () => <HowToEventbrite />],
   ['the Hacker News guide', () => <HowToHackerNews />],
@@ -61,6 +64,7 @@ test.each<[string, () => ReactNode]>([
 )
 
 test.each<[string, () => ReactNode, string]>([
+  ['the Bluesky guide', () => <HowToBluesky />, 'bluesky'],
   ['the DoorDash guide', () => <HowToDoorDash />, 'doordash'],
   ['the Eventbrite guide', () => <HowToEventbrite />, 'eventbrite'],
   ['the Hacker News guide', () => <HowToHackerNews />, 'hacker-news'],
@@ -99,6 +103,11 @@ test.each<[string, () => ReactNode, string]>([
 )
 
 test.each<[string, () => ReactNode, string[]]>([
+  [
+    'the Bluesky guide',
+    () => <HowToBluesky />,
+    ['Posts', 'Likes on your top post', 'Top hashtags', 'Busiest month'],
+  ],
   [
     'the DoorDash guide',
     () => <HowToDoorDash />,
@@ -214,6 +223,57 @@ test('the Hacker News guide lights every field the lookup reads: story hits with
   expect(slides.find((s) => s.title === 'Points on your top story')).toMatchObject({
     value: Math.max(...hits.map((h) => Number(h.points))),
   })
+})
+
+test('the Bluesky guide lights every field the lookup reads: feed posts with only those fields make a wrap', async () => {
+  render(<HowToBluesky />)
+  const table = screen.getByRole('table')
+  const head = [...table.querySelectorAll('thead th:not(.more)')].map((th) => ({
+    field: th.textContent ?? '',
+    lit: th.classList.contains('read'),
+  }))
+  // How Bluesky sends each field: a reply as an object, hashtags as tag facets, counts as numbers.
+  const asSent: Record<string, (cell: string) => unknown> = {
+    'record.reply': (cell) => (cell ? {} : undefined),
+    'record.facets': (cell) => [
+      { features: [{ $type: 'app.bsky.richtext.facet#tag', tag: cell.replace(/^#/, '') }] },
+    ],
+    likeCount: Number,
+    repostCount: Number,
+  }
+  const rows = [...table.querySelectorAll('tbody tr')].map((tr) =>
+    [...tr.querySelectorAll('td:not(.more)')].map((td) => td.textContent ?? ''),
+  )
+  const feed = rows.map((cells) => {
+    const post: Record<string, unknown> = {}
+    const parts: Record<string, Record<string, unknown>> = { author: {}, record: {} }
+    head.forEach(({ field, lit }, i) => {
+      if (!lit) return
+      const value = (asSent[field] ?? String)(cells[i] ?? '')
+      const [outer = '', inner] = field.split('.')
+      const part = parts[outer]
+      if (inner && part) part[inner] = value
+      else post[outer] = value
+    })
+    return { post: { ...post, ...parts } }
+  })
+  const column = (field: string) => (cells: string[]) =>
+    cells[head.findIndex((h) => h.field === field)] ?? ''
+  const handle = parseBlueskyHandle(column('author.handle')(rows[0] ?? []))
+  assert(handle)
+  const slides = await fetchBluesky(
+    handle,
+    year,
+    async () => new Response(JSON.stringify({ feed })),
+  )
+  const replies = rows.filter(column('record.reply')).length
+  expect(slides.find((s) => s.title === 'Posts')).toMatchObject({
+    value: rows.length - replies,
+  })
+  expect(slides.find((s) => s.title === 'Likes on your top post')).toMatchObject({
+    value: Math.max(...rows.map((cells) => Number(column('likeCount')(cells)))),
+  })
+  expect(slides.find((s) => s.title === 'Top hashtags')).toBeDefined()
 })
 
 test.each([

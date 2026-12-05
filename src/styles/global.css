@@ -679,6 +679,13 @@ main.home > * {
   font-family: var(--font-display);
   font-weight: 600;
 }
+/* Slim enough that Bluesky's placeholder, name.bsky.social, shows whole at 320 px. */
+@media (max-width: 359px) {
+  .handle input,
+  .handle .button.handle-button {
+    padding-inline: 0.6rem;
+  }
+}
 .steady {
   display: inline-grid;
 }
@@ -1434,6 +1441,11 @@ main.home > * {
     grid-auto-columns: minmax(0, 1fr);
     gap: var(--s5);
   }
+  /* Four parts, the privacy page's lookups, run two by two: four columns of body text are too narrow. */
+  .band:has(> :nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .band > .qa {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
@@ -1487,6 +1499,11 @@ main.home > * {
   /* A column of heading, steps and note. */
   .qa.columns > div:has(> ol + p) {
     grid-template-rows: auto auto 1fr;
+  }
+  /* Four or more answers run two to a column, so six make three columns of two, not six narrow ones.
+     Each answer is one h3 and one p; a section with steps would need its own rows. */
+  .qa.columns > div:has(> h3:nth-of-type(4)) {
+    grid-template-rows: auto auto auto 1fr;
   }
   .qa.columns h3 {
     margin: 0;
@@ -1594,7 +1611,7 @@ main.home > * {
   font-size: var(--text-small);
 }
 .qa.aside > .ends {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--s1);
   justify-items: stretch;
   max-width: 400px;
@@ -1776,6 +1793,7 @@ main.home > * {
 .qa:has(.leaves [value='github']:checked) .connect .github,
 .qa:has(.leaves [value='gitlab']:checked) .connect .gitlab,
 .qa:has(.leaves [value='hackernews']:checked) .connect .hackernews,
+.qa:has(.leaves [value='bluesky']:checked) .connect .bluesky,
 .qa:has(.leaves :checked) .connect .umami {
   background: var(--c4);
   color: var(--ink);

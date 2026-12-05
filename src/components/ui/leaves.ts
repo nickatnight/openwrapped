@@ -1,5 +1,5 @@
 export type Leave = {
-  value: 'file' | 'github' | 'gitlab' | 'hackernews' | 'umami'
+  value: 'file' | 'github' | 'gitlab' | 'hackernews' | 'bluesky' | 'umami'
   action: string
   what: string
   to?: string
@@ -47,6 +47,13 @@ export function leaves(counting: boolean): Leave[] {
       action: 'Look up a Hacker News username',
       what: "The username and the year's start and end",
       to: `hn.algolia.com, ${ip}`,
+      ...lookup,
+    },
+    {
+      value: 'bluesky',
+      action: 'Look up a Bluesky handle',
+      what: 'The handle, and where in its feed to read next',
+      to: `public.api.bsky.app, ${ip}`,
       ...lookup,
     },
     {

@@ -18,6 +18,7 @@ test('there is a sample wrap for every service the page reads', () => {
     'GitHub',
     'GitLab',
     'Hacker News',
+    'Bluesky',
   ])
 })
 
@@ -106,6 +107,19 @@ test.each<[SampleName, string[]]>([
       'Longest streak',
     ],
   ],
+  [
+    'Bluesky',
+    [
+      'Posts',
+      'Likes received',
+      'Likes on your top post',
+      'Top hashtags',
+      'Busiest month',
+      'Late-night posts',
+      'Busiest day',
+      'Longest streak',
+    ],
+  ],
 ])('the %s sample shows every card a full year of that service makes', (name, expected) => {
   expect(titles(name)).toEqual(expected)
 })
@@ -130,6 +144,13 @@ test('the samples hold the numbers the shipped sample cards show', () => {
   expect(sampleSlides('Hacker News').find((s) => s.title === 'Stories')).toMatchObject({
     value: 42,
     detail: 'for 1,318 points in all',
+  })
+  expect(sampleSlides('Bluesky').find((s) => s.title === 'Top hashtags')).toMatchObject({
+    items: [
+      { label: '#gardening', count: 24 },
+      { label: '#sourdough', count: 17 },
+      { label: '#birding', count: 11 },
+    ],
   })
 })
 

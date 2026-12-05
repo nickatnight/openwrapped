@@ -175,7 +175,7 @@ export function PrivacyPage() {
           <p>Nothing from your files is stored. Close the tab and they're gone.</p>
           <p>
             The page's security policy tells your browser to block connections to all other servers.
-            The only exceptions are the GitHub, GitLab and Hacker News Search APIs
+            The only exceptions are the GitHub, GitLab, Bluesky and Hacker News Search APIs
             {counting
               ? " and Umami's page counter. No code on the page sends any of them your files, their names, what's in them, or which services you used."
               : ". No code on the page sends them your files, their names or what's in them."}
@@ -240,6 +240,27 @@ export function PrivacyPage() {
           </p>
           <p>
             OpenWrapped doesn't store or count the username. Your browser may remember what you type
+            in forms, as on any site.
+          </p>
+        </>
+      ),
+    },
+    {
+      heading: 'Bluesky lookups',
+      body: (
+        <>
+          <p>
+            If you pick Bluesky and type a handle, your browser asks Bluesky's public AppView
+            (public.api.bsky.app) for that account's feed. Bluesky Social PBC runs it. The browser
+            reads the feed page by page until it reaches {year - 1}, in at most 20 requests. The
+            requests carry only the handle, the kind of feed, the page size and the page marker
+            Bluesky sent back. They carry no files, nothing read from them, and no cookies or
+            sign-in. Bluesky sees your IP address and that the request came from OpenWrapped, as
+            with any site that uses its API. Read{' '}
+            <a href="https://bsky.social/about/support/privacy-policy">Bluesky's privacy policy</a>.
+          </p>
+          <p>
+            OpenWrapped doesn't store or count the handle. Your browser may remember what you type
             in forms, as on any site.
           </p>
         </>

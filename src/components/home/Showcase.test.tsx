@@ -99,6 +99,7 @@ test.each([
   ['DoorDash', 'Orders placed', '/samples/doordash/orders-placed.webp'],
   ['Eventbrite', 'Events', '/samples/eventbrite/events.webp'],
   ['Hacker News', 'Stories', '/samples/hacker-news/stories.webp'],
+  ['Bluesky', 'Posts', '/samples/bluesky/posts.webp'],
   ['GitHub', 'Commits', '/samples/github/commits.webp'],
   ['GitLab', 'Commits pushed', '/samples/gitlab/commits-pushed.webp'],
 ] as const)(
