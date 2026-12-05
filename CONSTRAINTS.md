@@ -159,9 +159,10 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 ## Measured, not yet enforced
 
 Current numbers only; how they're measured is in [AGENTS.md](AGENTS.md#measuring-sizes), past values in git history.
-Last measured 2026-12-04, by job:
+Last measured 2026-12-05, by job:
 
-- 044: the index page JS, the VideoStudio, `github` and `samples` chunks, the CSS and the test count.
+- 045: the index page JS, the CSS and the test count.
+- 044: the VideoStudio, `github` and `samples` chunks.
 - 029: the `bluesky` chunk and the FAQ and how-to page media.
 - 043: the FAQ / privacy / how-to page JS and the home page media.
 - 040: the `gitlab` and `hackernews` chunks.
@@ -179,7 +180,7 @@ Last measured 2026-12-04, by job:
 | Lazy `samples` (See a sample wrap)      | 2.849 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.9 / 1.4 / 0.9 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
-| CSS                                     | 8.920 kB                                        | report in the PR when it changes                         |
+| CSS                                     | 8.750 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy page media                | 238.9 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
 | How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.7–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
 | Home page media (cards, no clip)        | 131.5 kB                                        | report in the PR when it changes                         |

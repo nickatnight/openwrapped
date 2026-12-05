@@ -132,12 +132,6 @@ main {
   flex-wrap: wrap;
   gap: var(--s1) 2.5rem;
   padding-block: var(--s3);
-  --fork-room: 9.25rem;
-  padding-right: clamp(
-    var(--page-gutter),
-    calc(var(--fork-room) - (100vw - var(--page-max)) / 2),
-    var(--fork-room)
-  );
   font-weight: 600;
 }
 .wordmark {
@@ -159,48 +153,8 @@ main {
   gap: var(--s1) 1.75rem;
 }
 
-.fork-me {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 1;
-  width: 13em;
-  height: 13em;
-  overflow: hidden;
-  pointer-events: none;
-  font-family: var(--font-display);
-  font-size: 0.8125rem;
-}
-.fork-me a {
-  position: absolute;
-  top: 4.9em;
-  right: 4.9em;
-  width: 26em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4em;
-  padding-block: 0.65em;
-  background: var(--ink);
-  color: var(--bg);
-  font-weight: 600;
-  text-decoration: none;
-  line-height: 1;
-  transform: translate(50%, -50%) rotate(45deg);
-  pointer-events: auto;
-  transition: background-color 150ms var(--ease-out);
-}
-.fork-me a:hover {
-  background: var(--c2);
-}
-.fork-me svg {
-  width: 1.25em;
-  height: 1.25em;
-}
 @media (max-width: 599px) {
-  /* The ribbon's band reaches about 6rem in at the nav's row: links wrap before they slide under it, and the gap keeps Privacy clear of it at 360px. */
   .site-header {
-    --fork-room: 6rem;
     row-gap: 0.25rem;
     padding-block: 0.5rem 0.375rem;
   }

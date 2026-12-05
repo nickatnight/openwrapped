@@ -19,7 +19,7 @@ const hrefs = (scope: HTMLElement) =>
       .map((a) => [a.textContent, a.getAttribute('href')]),
   )
 
-test('the header links home, to the export steps, the FAQ, the privacy page and the source code', () => {
+test('the header links home, to the export steps, the FAQ and the privacy page', () => {
   render(
     <Layout page="faq">
       <main />
@@ -30,22 +30,25 @@ test('the header links home, to the export steps, the FAQ, the privacy page and 
     'Get your data': `${base}#export`,
     FAQ: `${base}faq/`,
     Privacy: `${base}privacy/`,
-    'Fork me on GitHub': 'https://github.com/nickatnight/openwrapped',
   })
 })
 
 test.each(['home', 'faq', 'privacy'] as const)(
-  'the %s page shows one fork me link to the repo, last in the header, in the same tab',
+  'the %s page links the repo once, as GitHub in the footer, in the same tab',
   (page) => {
     render(
       <Layout page={page}>
         <main />
       </Layout>,
     )
-    const fork = screen.getByRole('link', { name: 'Fork me on GitHub' })
-    expect(fork.getAttribute('href')).toBe('https://github.com/nickatnight/openwrapped')
-    expect(fork.hasAttribute('target')).toBe(false)
-    expect(within(screen.getByRole('banner')).getAllByRole('link').at(-1)).toBe(fork)
+    const repoLinks = screen
+      .getAllByRole('link')
+      .filter((a) => a.getAttribute('href') === 'https://github.com/nickatnight/openwrapped')
+    expect(repoLinks).toHaveLength(1)
+    const [repo] = repoLinks
+    expect(repo?.textContent).toBe('GitHub')
+    expect(repo?.closest('nav')?.getAttribute('aria-label')).toBe('Footer')
+    expect(repo?.hasAttribute('target')).toBe(false)
   },
 )
 
@@ -145,7 +148,7 @@ test('on the home page the wordmark is not a link, so clicking it cannot reload 
     within(banner)
       .getAllByRole('link')
       .map((a) => a.textContent),
-  ).toEqual(['Get your data', 'FAQ', 'Privacy', 'Fork me on GitHub'])
+  ).toEqual(['Get your data', 'FAQ', 'Privacy'])
 })
 
 test('the header shows the favicon as a decorative logo inside the wordmark, linked home only off the home page', () => {
