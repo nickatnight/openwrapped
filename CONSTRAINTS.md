@@ -74,7 +74,7 @@ Read this before writing code. Do not weaken it to make a change pass.
 - Every build environment targets Vite's default, `baseline-widely-available`, not Astro's `esnext`.
   `tests/builtSite.test.ts` checks one fallback.
 - Page JS caps, gzip as measured in [AGENTS.md](AGENTS.md#measuring-sizes), checked by `tests/builtSite.test.ts`:
-  - index page: at most 91.1 kB, Astro's inline island loader included;
+  - index page: at most 92.0 kB, Astro's inline island loader included;
   - FAQ, privacy and the six how-to guide pages (`/how-to/bluesky/`, `/how-to/doordash/`, `/how-to/eventbrite/`,
     `/how-to/hacker-news/`, `/how-to/netflix/`, `/how-to/uber/`): under 2 kB each, and no React.
 
@@ -146,6 +146,8 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 - Job 029, approved 2026-12-02: `connect-src` adds `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`, exact.
 - Job 043, approved 2026-12-03: besides page views, Umami Cloud gets four named events (`sample`, `lookup`, `drop`,
   `save`) with no properties, under the same conditions as page views. The "never sent to analytics" list is unchanged.
+- Job 044, approved 2026-12-04: the index page JS cap rises from 91.1 kB to 92.0 kB. Pasted profile links, the
+  shareable link, the rate-limit countdown and the lookup progress line all run in the home page's island.
 
 ## Measured, not yet enforced
 

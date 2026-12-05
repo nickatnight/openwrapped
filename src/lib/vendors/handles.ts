@@ -13,27 +13,36 @@ const hackerNewsPattern = /^[a-z\d_-]{2,15}$/i
 // atproto handle syntax: dot-separated segments of 1 to 63 letters, digits and inner hyphens; the last starts with a letter.
 const blueskyPattern = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z](?:[a-z\d-]{0,61}[a-z\d])?$/
 
-const typed = (raw: string) => raw.trim().replace(/^@/, '')
+// A pasted profile link counts as its handle. A link to another site, or a deeper path, is left to fail the pattern.
+const githubLink = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#]+)\/?(?:[?#].*)?$/i
+const gitlabLink = /^(?:https?:\/\/)?(?:www\.)?gitlab\.com\/([^/?#]+)\/?(?:[?#].*)?$/i
+const hackerNewsLink = /^(?:https?:\/\/)?(?:www\.)?news\.ycombinator\.com\/user\?id=([^&#]+)$/i
+const blueskyLink = /^(?:https?:\/\/)?(?:www\.)?bsky\.app\/profile\/([^/?#]+)\/?$/i
+
+const typed = (raw: string, link: RegExp) => {
+  const text = raw.trim()
+  return (link.exec(text)?.[1] ?? text).replace(/^@/, '').replace(/\/$/, '')
+}
 
 export function parseGithubHandle(raw: string): GithubHandle | undefined {
-  const handle = typed(raw)
+  const handle = typed(raw, githubLink)
   return handle.length <= 39 && githubPattern.test(handle) ? (handle as GithubHandle) : undefined
 }
 
 export function parseGitlabHandle(raw: string): GitlabHandle | undefined {
-  const handle = typed(raw)
+  const handle = typed(raw, gitlabLink)
   return handle.length <= 255 && gitlabPattern.test(handle) && !gitlabSuffix.test(handle)
     ? (handle as GitlabHandle)
     : undefined
 }
 
 export function parseHackerNewsHandle(raw: string): HackerNewsHandle | undefined {
-  const handle = typed(raw)
+  const handle = typed(raw, hackerNewsLink)
   return hackerNewsPattern.test(handle) ? (handle as HackerNewsHandle) : undefined
 }
 
 export function parseBlueskyHandle(raw: string): BlueskyHandle | undefined {
-  const handle = typed(raw).toLowerCase()
+  const handle = typed(raw, blueskyLink).toLowerCase()
   return handle.length <= 253 && blueskyPattern.test(handle) ? (handle as BlueskyHandle) : undefined
 }
 
