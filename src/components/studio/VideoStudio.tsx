@@ -32,12 +32,15 @@ export function VideoStudio({
   year,
   slides,
   textAlternativeId,
+  link,
 }: {
   vendor: string
   year: number
   slides: Slide[]
   /** The element that holds the video's stats as text, since the canvas has none. */
   textAlternativeId: string
+  /** The address that runs this wrap's lookup again. Wraps from files and samples have none. */
+  link?: string
 }) {
   const scenes = useMemo(() => buildScenes(vendor, year, slides), [vendor, year, slides])
   const duration = totalDuration(scenes)
@@ -54,6 +57,19 @@ export function VideoStudio({
   })
   const { progress, saving, start, saveCards } = useExport(setError, fontText)
   const name = downloadName(vendor, year)
+  // Kept per link, so a new lookup's wrap offers its own link afresh.
+  const [copiedLink, setCopiedLink] = useState<string>()
+
+  async function onCopyLink(link: string) {
+    setError('')
+    try {
+      await navigator.clipboard.writeText(link)
+      setCopiedLink(link)
+    } catch {
+      // Also catches a missing navigator.clipboard, which pages without https have.
+      setError("Couldn't copy the link. Copy it from the address bar instead.")
+    }
+  }
 
   function onSaveCards() {
     pause()
@@ -100,7 +116,25 @@ export function VideoStudio({
           >
             {exporting ? 'Exporting…' : 'Export MP4'}
           </button>
+          {link && (
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => void onCopyLink(link)}
+            >
+              {/* Both labels share one cell, so the button keeps its width when it says it copied. */}
+              <span className="steady">
+                <span aria-hidden={copiedLink === link || undefined}>Copy link</span>
+                <span aria-hidden={copiedLink !== link || undefined}>Link copied</span>
+              </span>
+            </button>
+          )}
         </div>
+        {link && (
+          <p role="status" className="visually-hidden">
+            {copiedLink === link ? 'Link copied' : ''}
+          </p>
+        )}
         {exporting && <progress value={progress} aria-label="Export progress" />}
         {error && (
           <p role="alert" className="callout callout-error">

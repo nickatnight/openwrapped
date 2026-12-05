@@ -368,3 +368,59 @@ test('inside an app’s own browser, the studio says saving may not work and whe
     ua(was)
   }
 })
+
+const link = 'https://openwrapped.com/?github=octocat'
+const linkedStudio = () => (
+  <main>
+    <p id="stats">Commits: 3</p>
+    <VideoStudio
+      vendor="GitHub"
+      year={2026}
+      slides={slides}
+      textAlternativeId="stats"
+      link={link}
+    />
+  </main>
+)
+const clipboard = (value: unknown) =>
+  Object.defineProperty(navigator, 'clipboard', { value, configurable: true })
+
+test('a wrap without a link, such as a file or a sample, offers no Copy link', () => {
+  render(studio())
+  expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull()
+})
+
+test("Copy link sits beside Export MP4, copies the wrap's link and says it did", async () => {
+  const writeText = vi.fn(() => Promise.resolve())
+  clipboard({ writeText })
+  try {
+    render(linkedStudio())
+    const copy = screen.getByRole('button', { name: 'Copy link' })
+    expect(copy.parentElement).toBe(
+      screen.getByRole('button', { name: 'Export MP4' }).parentElement,
+    )
+    fireEvent.click(copy)
+    expect(await screen.findByText('Link copied', { selector: '[role="status"]' })).toBeTruthy()
+    expect(writeText).toHaveBeenCalledWith(link)
+    expect(await violations()).toEqual([])
+  } finally {
+    clipboard(undefined)
+  }
+})
+
+test.each([
+  ['refuses', { writeText: () => Promise.reject(new DOMException('denied', 'NotAllowedError')) }],
+  ['is missing, as on a page without https', undefined],
+])('a clipboard that %s says to copy the address instead', async (_, value) => {
+  clipboard(value)
+  try {
+    render(linkedStudio())
+    fireEvent.click(screen.getByRole('button', { name: 'Copy link' }))
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      "Couldn't copy the link. Copy it from the address bar instead.",
+    )
+    expect(screen.queryByText('Link copied', { selector: '[role="status"]' })).toBeNull()
+  } finally {
+    clipboard(undefined)
+  }
+})

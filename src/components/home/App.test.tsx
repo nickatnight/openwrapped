@@ -1212,6 +1212,29 @@ test('a second lookup replaces the first GitHub wrap', async () => {
   expect(screen.getAllByRole('heading', { level: 2, name: 'GitHub 2026' })).toHaveLength(1)
 })
 
+test("a handle's wrap offers Copy link with its own address, and a file's wrap does not", async () => {
+  const writeText = vi.fn(() => Promise.resolve())
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  try {
+    stubGithub()
+    render(<App holds={holds()} stage={stage()} />)
+    fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
+      target: { files: [new File([netflixCsv], 'ViewingActivity.csv')] },
+    })
+    const netflix = await sectionNamed('Netflix 2026')
+    await within(netflix).findByRole('button', { name: 'Export MP4' })
+    expect(within(netflix).queryByRole('button', { name: 'Copy link' })).toBeNull()
+    lookUp('octocat')
+    const github = await sectionNamed('GitHub 2026')
+    fireEvent.click(await within(github).findByRole('button', { name: 'Copy link' }))
+    await waitFor(() =>
+      expect(writeText).toHaveBeenCalledWith(`${location.origin}/?github=octocat`),
+    )
+  } finally {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
+  }
+})
+
 test('a repeat lookup of the same GitHub handle asks GitHub nothing', async () => {
   stubGithub()
   render(<App holds={holds()} stage={stage()} />)

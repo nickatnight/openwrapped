@@ -11,6 +11,8 @@ export type Wrap = {
   error?: string
   profiles?: ProfileWrap[]
   sample?: boolean
+  /** The address that runs this wrap's lookup again, for wraps made from a handle. */
+  link?: string
 }
 
 export const unsupportedFile = "Didn't find a supported export in that file."
@@ -76,13 +78,13 @@ export function useWraps(vendors: Vendor[], year: number) {
     }
     try {
       const slides = await lookup.run(year, get)
-      setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides }))
       // replaceState, so Back still leaves the page and only the latest lookup is in the address.
       const link = new URL(
         `?${new URLSearchParams({ [source.key]: lookup.handle })}`,
         location.href,
       )
       history.replaceState(history.state, '', link)
+      setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides, link: link.href }))
       if (slides.length) track('lookup')
     } catch (e) {
       setLookupError(errorMessage(e))

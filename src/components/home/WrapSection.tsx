@@ -85,6 +85,7 @@ export function WrapSection({ wrap, year }: { wrap: Wrap; year: number }) {
             year={year}
             slides={slides}
             textAlternativeId={statsId}
+            link={wrap.link}
           />
         </Suspense>
       )}
