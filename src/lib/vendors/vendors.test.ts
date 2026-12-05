@@ -1,4 +1,4 @@
-// The Netflix and DoorDash fixtures are synthetic. Uber's use the real export's header lines with synthetic rows. Never commit real export rows.
+// Every fixture row is synthetic. Uber's fixtures use the real export's header lines. Never commit real export rows.
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
 

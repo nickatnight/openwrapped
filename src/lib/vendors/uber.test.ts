@@ -19,8 +19,9 @@ test('uber counts completed rides in the year from the lifetime trips file', () 
     'Late-night rides',
   ])
   expect(headline(s, 'Rides taken')).toBe('3')
-  expect(detail(s, 'Rides taken')).toMatch(/47\.50 in fares/)
-  expect(detail(s, 'Rides taken')).toMatch(/\$|USD/)
+  // The fixture's first completed ride has an empty currency code, so this checks the USD fallback.
+  const usd = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(47.5)
+  expect(detail(s, 'Rides taken')).toBe(`${usd} in fares`)
   expect(headline(s, 'Miles traveled')).toBe('10')
   expect(headline(s, 'Top cities')).toBe('San Francisco')
   expect(headline(s, 'Late-night rides')).toBe('1')
