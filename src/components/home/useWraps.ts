@@ -76,7 +76,7 @@ export function useWraps(vendors: Vendor[], year: number) {
     try {
       const slides = await lookup.run(year, get)
       const shareUrl = new URL(
-        `?${new URLSearchParams({ [source.key]: lookup.handle })}`,
+        `?${new URLSearchParams({ [source.queryParam]: lookup.handle })}`,
         location.href,
       )
       history.replaceState(history.state, '', shareUrl)

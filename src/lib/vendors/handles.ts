@@ -62,7 +62,7 @@ const loaded = <T>(module: Promise<T>) =>
   })
 
 export type HandleSource = {
-  key: 'github' | 'gitlab' | 'hackernews' | 'bluesky'
+  queryParam: 'github' | 'gitlab' | 'hackernews' | 'bluesky'
   name: string
   label: string
   placeholder: string
@@ -73,7 +73,7 @@ export type HandleSource = {
 
 export const handleSources: [HandleSource, ...HandleSource[]] = [
   {
-    key: 'github',
+    queryParam: 'github',
     name: 'GitHub',
     label: 'GitHub handle',
     placeholder: 'octocat',
@@ -91,7 +91,7 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
     },
   },
   {
-    key: 'gitlab',
+    queryParam: 'gitlab',
     name: 'GitLab',
     label: 'GitLab username',
     placeholder: 'tanuki',
@@ -109,7 +109,7 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
     },
   },
   {
-    key: 'hackernews',
+    queryParam: 'hackernews',
     name: 'Hacker News',
     label: 'Hacker News username',
     placeholder: 'dang',
@@ -127,7 +127,7 @@ export const handleSources: [HandleSource, ...HandleSource[]] = [
     },
   },
   {
-    key: 'bluesky',
+    queryParam: 'bluesky',
     name: 'Bluesky',
     label: 'Bluesky handle',
     placeholder: 'name.bsky.social',

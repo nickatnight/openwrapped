@@ -39,9 +39,9 @@ export function HandleForm({
 
   const openLink = useEffectEvent(() => {
     const query = new URLSearchParams(location.search)
-    const linked = handleSources.find((s) => query.has(s.key))
+    const linked = handleSources.find((s) => query.has(s.queryParam))
     if (!linked) return
-    const raw = query.get(linked.key) ?? ''
+    const raw = query.get(linked.queryParam) ?? ''
     setSource(linked)
     if (field.current) field.current.value = raw
     lookUp(linked, raw)
