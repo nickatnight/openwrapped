@@ -1019,7 +1019,6 @@ test('a GitLab lookup shows its page count rising while it runs, then clears it'
       ),
     )
   }
-  vi.stubGlobal('fetch', answer)
   await act(async () => {
     for (const release of held.splice(0)) release()
   })
@@ -1046,7 +1045,6 @@ test("each lookup counts its pages from zero, not from the last lookup's total",
   await waitFor(() =>
     expect(line?.textContent).toBe('Looking up this GitHub user. 1 page of results read so far.'),
   )
-  vi.stubGlobal('fetch', answer)
   await act(async () => {
     for (const release of held.splice(0)) release()
   })
