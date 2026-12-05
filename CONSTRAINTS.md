@@ -163,10 +163,10 @@ Last measured 2026-12-04, by job:
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 89.819 kB chunks + 2.057 kB loader = 91.876 kB  | must not grow > 2 kB without a reason in the PR          |
-| Lazy `VideoStudio` chunk                | 68.666 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
+| Index page JS (with Umami ID)           | 89.802 kB chunks + 2.057 kB loader = 91.859 kB  | must not grow > 2 kB without a reason in the PR          |
+| Lazy `VideoStudio` chunk                | 68.669 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
-| Lazy `github` / `gitlab` / `hackernews` | 2.054 / 1.828 / 1.722 kB                        | —                                                        |
+| Lazy `github` / `gitlab` / `hackernews` | 2.091 / 1.828 / 1.722 kB                        | —                                                        |
 | Lazy `bluesky`                          | 2.293 kB                                        | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.349 + 4.192 = 4.541 kB                        | —                                                        |
 | Lazy `samples` (See a sample wrap)      | 2.849 kB                                        | report in the PR when it changes                         |
