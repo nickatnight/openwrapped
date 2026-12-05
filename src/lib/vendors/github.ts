@@ -89,14 +89,19 @@ const perPage = 100
 const maxPages = 2
 
 const unreadable = () => new Error("GitHub sent an answer this page can't read. Try again later.")
+// GitHub sends retry-after for its secondary limit, and the reset time for the hourly one.
+function secondsToWait(headers: Headers) {
+  const read = (name: string) => Number(headers.get(name) || NaN)
+  const after = read('retry-after')
+  if (Number.isFinite(after)) return after
+  const reset = read('x-ratelimit-reset') - Date.now() / 1000
+  if (Number.isFinite(reset)) return reset
+  return 60
+}
 class RateLimited extends RetryLater {
   constructor(headers: Headers) {
-    // GitHub sends retry-after for its secondary limit, and the reset time for the hourly one.
-    const read = (name: string) => Number(headers.get(name) || NaN)
-    const after = read('retry-after')
-    const reset = read('x-ratelimit-reset') - Date.now() / 1000
-    const wait = Number.isFinite(after) ? after : Number.isFinite(reset) ? reset : 60
-    super("GitHub's lookup limit is used up.", Math.min(120, Math.max(1, Math.ceil(wait))))
+    const seconds = Math.ceil(secondsToWait(headers))
+    super("GitHub's lookup limit is used up.", Math.min(120, Math.max(1, seconds)))
   }
 }
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
@@ -198,12 +203,12 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
     }
     return { total: first.total, sample }
   }
-  const opened = (type: 'pr' | 'issue', perPage: number) =>
+  const searchIssues = (type: 'pr' | 'issue', perPage: number) =>
     json(`/search/issues?q=${author}+type:${type}+created:${range}&per_page=${perPage}`)
 
   // shortcut: the repos come from the year's latest 100 pull requests, read more pages if prolific users miss repos.
   async function pullRequests() {
-    const body = await opened('pr', 100)
+    const body = await searchIssues('pr', 100)
     const items = isRecord(body) && Array.isArray(body.items) ? body.items : undefined
     if (!items) throw unreadable()
     return { pulls: totalCount(body), pulledTo: items.map(repoOf) }
@@ -212,7 +217,7 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
   const [{ total, sample }, { pulls, pulledTo }, issues] = await Promise.all([
     commits(),
     pullRequests(),
-    opened('issue', 1).then(totalCount),
+    searchIssues('issue', 1).then(totalCount),
   ])
   return githubSlides({ login, commits: total, sample, pulledTo, pulls, issues })
 }
