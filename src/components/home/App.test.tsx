@@ -1280,6 +1280,32 @@ test('submitting again during the countdown looks up at once, and the countdown 
 const lookUpField = (field: string, value: string) =>
   fireEvent.change(screen.getByLabelText(field), { target: { value } })
 
+test("a countdown stopped by a new lookup never shows under that lookup's own error", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  stubGithub({ searchStatus: 403, retryAfter: '3' })
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  stubGithub({ userStatus: 422 })
+  lookUp('nobody-here')
+  await waitFor(() => expect(screen.getByRole('alert').textContent).not.toMatch(/limit/))
+  await act(() => vi.advanceTimersByTimeAsync(1000))
+  expect(screen.queryByText(/Trying again/)).toBeNull()
+  expect(screen.getByRole('alert').textContent).not.toMatch(/Trying again/)
+})
+
+test('typing in the last second of a countdown still stops the rerun', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  stubGithub({ searchStatus: 403, retryAfter: '1' })
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  lookUpField('GitHub handle', 'someone')
+  const { fetch } = stubGithub()
+  await act(() => vi.advanceTimersByTimeAsync(2000))
+  expect(fetch).not.toHaveBeenCalled()
+})
+
 test('a lookup that works clears the alert an earlier one left', async () => {
   stubGithub({ userStatus: 422 })
   render(<App holds={holds()} stage={stage()} />)
