@@ -26,6 +26,7 @@ export function useWraps(vendors: Vendor[], year: number) {
   const [sampleError, setSampleError] = useState('')
   const [sampleLoading, setSampleLoading] = useState(false)
   const [retryIn, setRetryIn] = useState<number>()
+  const [pages, setPages] = useState(0)
   // Bumped by every new lookup, cancel and unmount, so a countdown left behind stops.
   const runs = useRef(0)
   useEffect(() => () => void runs.current++, [])
@@ -63,10 +64,17 @@ export function useWraps(vendors: Vendor[], year: number) {
   async function addHandle(name: string, lookup: Lookup) {
     const run = ++runs.current
     setRetryIn(undefined)
+    setPages(0)
     setLookingUp(true)
     setLookupError('')
+    // Every answer a lookup reads is one page, so the count needs nothing from the vendors.
+    const get = async (url: string, init: RequestInit) => {
+      const res = await fetch(url, init)
+      setPages((n) => n + 1)
+      return res
+    }
     try {
-      const slides = await lookup(year, fetch)
+      const slides = await lookup(year, get)
       setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides }))
       if (slides.length) track('lookup')
     } catch (e) {
@@ -119,6 +127,7 @@ export function useWraps(vendors: Vendor[], year: number) {
     busy,
     lookingUp,
     retryIn,
+    pages,
     addFiles,
     addHandle,
     cancelRetry,

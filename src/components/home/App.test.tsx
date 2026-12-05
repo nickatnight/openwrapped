@@ -946,10 +946,43 @@ test('a lookup in progress is announced, and the announcement ends with it', asy
   const status = screen.getByRole('status')
   expect(status.textContent).toBe('')
   lookUp('octocat')
-  expect(status.textContent).toBe('Looking up your GitHub activity…')
+  expect(status.textContent).toBe('Looking up your GitHub activity.')
   expect(status.closest('form')?.getAttribute('aria-busy')).toBe('true')
   await sectionNamed('GitHub 2026')
   expect(status.textContent).toBe('')
+})
+
+test('a lookup shows how many pages it has read while it runs, and screen readers hear only its start', async () => {
+  const { fetch: answer } = stubGithub()
+  const held: (() => void)[] = []
+  vi.stubGlobal(
+    'fetch',
+    (url: string) => new Promise((resolve) => held.push(() => resolve(answer(url)))),
+  )
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  const status = screen.getByRole('status')
+  const line = status.parentElement
+  expect(line?.textContent).toBe('Looking up your GitHub activity.')
+  // The GitHub code loads first, so wait for each request before answering it.
+  const answerOne = async () => {
+    await waitFor(() => expect(held.length).toBeGreaterThan(0))
+    await act(async () => held.shift()?.())
+  }
+  await answerOne()
+  await waitFor(() =>
+    expect(line?.textContent).toBe('Looking up your GitHub activity. 1 page read so far.'),
+  )
+  await answerOne()
+  await waitFor(() =>
+    expect(line?.textContent).toBe('Looking up your GitHub activity. 2 pages read so far.'),
+  )
+  expect(status.textContent).toBe('Looking up your GitHub activity.')
+  await act(async () => {
+    for (const release of held.splice(0)) release()
+  })
+  await sectionNamed('GitHub 2026')
+  expect(line?.textContent).toBe('')
 })
 
 test('a lookup error shows in the form, under the field it is about', async () => {
@@ -1407,7 +1440,7 @@ test('a GitLab lookup in progress is announced by name, and the source stays put
   render(<App holds={holds()} stage={stage()} />)
   pickGitlab()
   lookUp('stanhu', 'GitLab username')
-  expect(screen.getByRole('status').textContent).toBe('Looking up your GitLab activity…')
+  expect(screen.getByRole('status').textContent).toBe('Looking up your GitLab activity.')
   const github = within(handleSourcesGroup()).getByRole<HTMLInputElement>('radio', {
     name: 'GitHub',
   })
@@ -1533,7 +1566,7 @@ test('a Hacker News lookup in progress is announced by name', () => {
   render(<App holds={holds()} stage={stage()} />)
   pickHackerNews()
   lookUp('tptacek', 'Hacker News username')
-  expect(screen.getByRole('status').textContent).toBe('Looking up your Hacker News activity…')
+  expect(screen.getByRole('status').textContent).toBe('Looking up your Hacker News activity.')
 })
 
 test.each([
@@ -1653,7 +1686,7 @@ test('a Bluesky lookup in progress is announced by name', () => {
   render(<App holds={holds()} stage={stage()} />)
   pickBluesky()
   lookUp('bsky.app', 'Bluesky handle')
-  expect(screen.getByRole('status').textContent).toBe('Looking up your Bluesky activity…')
+  expect(screen.getByRole('status').textContent).toBe('Looking up your Bluesky activity.')
 })
 
 test.each([

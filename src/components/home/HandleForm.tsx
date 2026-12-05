@@ -8,6 +8,7 @@ export function HandleForm({
   busy,
   lookupError,
   retryIn,
+  pages,
   onLookup,
   onChange,
 }: {
@@ -15,6 +16,8 @@ export function HandleForm({
   lookupError: string
   /** Seconds until a rate-limited lookup runs again by itself. */
   retryIn?: number
+  /** Answers the running lookup has read so far. */
+  pages: number
   onLookup: (source: string, lookup: Lookup) => void
   /** A new source or handle was picked, so a lookup waiting to run again should not. */
   onChange: () => void
@@ -104,10 +107,12 @@ export function HandleForm({
               ` Trying again in ${retryIn} second${retryIn === 1 ? '' : 's'}.`}
           </p>
         )}
+        <p className="handle-progress">
+          {/* The count sits outside the live region, so screen readers hear the start and not each page. */}
+          <span role="status">{busy ? `Looking up your ${source.name} activity.` : ''}</span>
+          {busy && pages > 0 && ` ${pages} page${pages === 1 ? '' : 's'} read so far.`}
+        </p>
       </div>
-      <p role="status" className="visually-hidden">
-        {busy ? `Looking up your ${source.name} activity…` : ''}
-      </p>
     </form>
   )
 }
