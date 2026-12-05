@@ -115,16 +115,16 @@ const faq = (analyticsOn: boolean): Answer[] => [
           cards about when you committed use your latest 200.
         </p>
         <p>
-          GitHub also credits you with commits other people made with your email address, such as
-          one copied from a tutorial. So a commit counts only in a repo you own or opened a pull
-          request to that year. A commit pushed straight to someone else's repo, with no pull
-          request from you, is left out.
+          GitHub also credits you with any commit made under your email address, even one a stranger
+          made after copying your address from a tutorial. So a commit counts only if it's in a repo
+          you own, or in one you opened a pull request to in {year}. A commit you pushed straight to
+          someone else's repo, with no pull request, doesn't count.
         </p>
         <p>
           GitHub allows 10 searches a minute for visitors who aren't signed in. A lookup uses 4 or 5
           of them, so you get two lookups a minute. If you hit the limit, the page counts down to
-          when GitHub allows more and tries again by itself. A handle you already looked up in this
-          tab shows again without asking GitHub.
+          when GitHub allows more and tries again by itself, up to twice. Look up the same handle
+          again in this tab and its wrap shows without asking GitHub.
         </p>
       </>
     ),

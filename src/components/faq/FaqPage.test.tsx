@@ -174,9 +174,12 @@ test('the GitHub answer says only public activity counts and why commits can dif
   expect(answer).toMatch(/contribution graph/)
   expect(answer).toMatch(/every fork or mirror/)
   expect(answer).toMatch(/two lookups a minute/)
-  expect(answer).toMatch(/tries again by itself/)
+  expect(answer).toMatch(/tries again by itself, up to twice/)
   expect(answer).toMatch(/latest 200/)
-  expect(answer).toMatch(/only in a repo you own or opened a pull request to/)
+  expect(answer).toMatch(
+    /only if it's in a repo you own, or in one you opened a pull request to in \d{4}\./,
+  )
+  expect(answer).toMatch(/its wrap shows without asking GitHub/)
 })
 
 test('the GitLab answer says only public gitlab.com activity counts, and that pushes count every commit they carry', () => {

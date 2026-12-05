@@ -123,7 +123,7 @@ export function HandleForm({
         <p className="handle-progress">
           {/* The count sits outside the live region, so screen readers hear the start and not each page. */}
           <span role="status">{busy ? `Looking up your ${source.name} activity.` : ''}</span>
-          {busy && pages > 0 && ` ${pages} page${pages === 1 ? '' : 's'} read so far.`}
+          {busy && pages > 0 && ` ${pages} page${pages === 1 ? '' : 's'} of results read so far.`}
         </p>
       </div>
     </form>

@@ -971,11 +971,15 @@ test('a lookup shows how many pages it has read while it runs, and screen reader
   }
   await answerOne()
   await waitFor(() =>
-    expect(line?.textContent).toBe('Looking up your GitHub activity. 1 page read so far.'),
+    expect(line?.textContent).toBe(
+      'Looking up your GitHub activity. 1 page of results read so far.',
+    ),
   )
   await answerOne()
   await waitFor(() =>
-    expect(line?.textContent).toBe('Looking up your GitHub activity. 2 pages read so far.'),
+    expect(line?.textContent).toBe(
+      'Looking up your GitHub activity. 2 pages of results read so far.',
+    ),
   )
   expect(status.textContent).toBe('Looking up your GitHub activity.')
   await act(async () => {

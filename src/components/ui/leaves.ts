@@ -59,9 +59,9 @@ export function leaves(counting: boolean): Leave[] {
     {
       value: 'link',
       action: "Open or reload a wrap's link",
-      what: 'The handle in the link, as part of the page address',
+      what: 'The page address with the handle in it',
       to: `the host that serves openwrapped.com, ${ip}`,
-      more: `A lookup that works puts its handle in the page address. Then the lookup runs and sends what its row above says.${counting ? ' The page counter gets the page view without the handle.' : ''}`,
+      more: `A lookup that works puts its handle in the page address. The page then looks up the handle, which sends the same as typing it in yourself.${counting ? ' The page counter counts the visit but never gets the handle.' : ''}`,
     },
     {
       value: 'umami',
