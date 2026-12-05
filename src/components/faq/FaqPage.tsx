@@ -111,13 +111,19 @@ const faq = (analyticsOn: boolean): Answer[] => [
           Commits come from GitHub's commit search. It looks only at the default branch of each
           public repository. It also counts a commit again in every fork or mirror that has a copy.
           So your count can be lower or higher than the contribution graph on your profile, and
-          sometimes far higher. If you made more than 500 commits in the year, the top repos and the
-          cards about when you committed use your latest 500.
+          sometimes far higher. If you made more than 200 commits in the year, the top repos and the
+          cards about when you committed use your latest 200.
         </p>
         <p>
-          GitHub allows 10 searches a minute for visitors who aren't signed in. A lookup uses 4 to 8
-          of them, so you get one or two lookups a minute. If you hit the limit, wait a minute and
-          try again.
+          GitHub also credits you with commits other people made with your email address, such as
+          one copied from a tutorial. So a commit counts only in a repo you own or opened a pull
+          request to that year. A commit pushed straight to someone else's repo, with no pull
+          request from you, is left out.
+        </p>
+        <p>
+          GitHub allows 10 searches a minute for visitors who aren't signed in. A lookup uses 4 or 5
+          of them, so you get two lookups a minute. If you hit the limit, wait a minute and try
+          again.
         </p>
       </>
     ),

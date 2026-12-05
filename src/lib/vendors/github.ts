@@ -4,27 +4,45 @@ import type { Slide, StatSlide } from '@/types/domain'
 import { type GithubHandle, parseGithubHandle } from './handles'
 
 export type Activity = {
+  login: string
   commits: number
   sample: { wallClock: Date; repo: string }[]
+  /** Repos the user opened pull requests to in the year. */
+  pulledTo: string[]
   pulls: number
   issues: number
 }
 
 const counted = (n: number, noun: string) => `${n} ${noun}${n === 1 ? '' : 's'}`
 
-export function githubSlides({ commits, sample, pulls, issues }: Activity): Slide[] {
-  const dates = sample.map((c) => c.wallClock)
-  // shortcut: each search page is a request against a limit of 10 a minute, so repos and timing come from the latest 500 commits; add pages or a token if heavy users want exact figures.
+export function githubSlides({
+  login,
+  commits,
+  sample,
+  pulledTo,
+  pulls,
+  issues,
+}: Activity): Slide[] {
+  // GitHub links a commit to every account that claims its email, so a tutorial's email pulls in strangers' repos.
+  // shortcut: commits pushed straight to an org repo with no pull request from the user this year are dropped too; match on more than owner and PRs if users miss them.
+  const theirs = new Set(pulledTo.map((r) => r.toLowerCase()))
+  const own = (repo: string) =>
+    repo.toLowerCase().startsWith(`${login.toLowerCase()}/`) || theirs.has(repo.toLowerCase())
+  const mine = sample.filter((c) => own(c.repo))
+  const dates = mine.map((c) => c.wallClock)
+  // shortcut: each search page is a request against a limit of 10 a minute, so repos and timing come from the latest 200 commits; add pages or a token if heavy users want exact figures.
   const partial = sample.length < commits
-  const note = partial ? `, in your latest ${sample.length} commits` : ''
-  const repos = sample.map((c) => c.repo)
-  const committed: Slide[] = commits
+  const dropped = mine.length < sample.length
+  const total = dropped ? mine.length : commits
+  const note = partial ? `, in your latest ${mine.length} commits` : ''
+  const repos = mine.map((c) => c.repo)
+  const committed: Slide[] = total
     ? [
         {
           kind: 'stat',
           title: 'Commits',
-          value: commits,
-          detail: `across ${partial ? 'at least ' : ''}${counted(new Set(repos).size, 'repo')}`,
+          value: total,
+          detail: `${dropped && partial ? 'or more, ' : ''}across ${partial ? 'at least ' : ''}${counted(new Set(repos).size, 'repo')}`,
           lead: 'How much did you ship?',
         },
       ]
@@ -41,13 +59,13 @@ export function githubSlides({ commits, sample, pulls, issues }: Activity): Slid
           },
         ]
       : []
-  const sampled: Slide[] = sample.length
+  const sampled: Slide[] = mine.length
     ? [
         {
           ...ranking(
             'Top repos',
             repos,
-            partial ? `of your latest ${sample.length} commits` : 'commits',
+            partial ? `of your latest ${mine.length} commits` : 'commits',
           ),
           lead: 'Where did you commit the most?',
         },
@@ -69,7 +87,7 @@ export function githubSlides({ commits, sample, pulls, issues }: Activity): Slid
 
 const api = 'https://api.github.com'
 const perPage = 100
-const maxPages = 5
+const maxPages = 2
 
 const unreadable = () => new Error("GitHub sent an answer this page can't read. Try again later.")
 class RateLimited extends Error {
@@ -95,6 +113,13 @@ function commitOf(item: unknown): Activity['sample'][number] {
   const wallClock = new Date(clock ?? NaN)
   if (Number.isNaN(wallClock.getTime()) || typeof repo !== 'string') throw unreadable()
   return { wallClock, repo }
+}
+
+function repoOf(item: unknown) {
+  const url = isRecord(item) ? item.repository_url : undefined
+  const repo = typeof url === 'string' ? /\/repos\/([^/]+\/[^/]+)$/.exec(url)?.[1] : undefined
+  if (!repo) throw unreadable()
+  return repo
 }
 
 function commitPage(body: unknown) {
@@ -171,13 +196,21 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
     }
     return { total: first.total, sample }
   }
-  const opened = async (type: 'pr' | 'issue') =>
-    totalCount(await json(`/search/issues?q=${author}+type:${type}+created:${range}&per_page=1`))
+  const opened = (type: 'pr' | 'issue', perPage: number) =>
+    json(`/search/issues?q=${author}+type:${type}+created:${range}&per_page=${perPage}`)
 
-  const [{ total, sample }, pulls, issues] = await Promise.all([
+  // shortcut: the repos come from the year's latest 100 pull requests; read more pages if prolific users miss repos.
+  async function pullRequests() {
+    const body = await opened('pr', 100)
+    const items = isRecord(body) && Array.isArray(body.items) ? body.items : undefined
+    if (!items) throw unreadable()
+    return { pulls: totalCount(body), pulledTo: items.map(repoOf) }
+  }
+
+  const [{ total, sample }, { pulls, pulledTo }, issues] = await Promise.all([
     commits(),
-    opened('pr'),
-    opened('issue'),
+    pullRequests(),
+    opened('issue', 1).then(totalCount),
   ])
-  return githubSlides({ commits: total, sample, pulls, issues })
+  return githubSlides({ login, commits: total, sample, pulledTo, pulls, issues })
 }

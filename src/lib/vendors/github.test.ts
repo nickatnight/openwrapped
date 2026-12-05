@@ -39,6 +39,8 @@ test.each([
 const clock = (iso: string) => new Date(iso)
 
 const activity = (overrides: Partial<Activity> = {}): Activity => ({
+  login: 'octo',
+  pulledTo: [],
   commits: 5,
   sample: [
     { wallClock: clock('2026-03-02T01:30:00'), repo: 'octo/site' },
@@ -107,7 +109,49 @@ test('commits without pull requests or issues give no pull request slide', () =>
 })
 
 test('a year with no commits, pull requests or issues gives no slides', () => {
-  expect(githubSlides({ commits: 0, sample: [], pulls: 0, issues: 0 })).toEqual([])
+  expect(githubSlides(activity({ commits: 0, sample: [], pulls: 0, issues: 0 }))).toEqual([])
+})
+
+const strangers = activity({
+  commits: 5,
+  sample: [
+    { wallClock: clock('2026-03-02T10:00:00'), repo: 'octo/site' },
+    { wallClock: clock('2026-03-03T10:00:00'), repo: 'Octo/cli' },
+    { wallClock: clock('2026-03-04T10:00:00'), repo: 'github/docs' },
+    { wallClock: clock('2026-03-05T01:00:00'), repo: 'stranger/tutorial' },
+    { wallClock: clock('2026-03-06T01:00:00'), repo: 'stranger/tutorial' },
+  ],
+  pulledTo: ['GitHub/Docs'],
+})
+
+test("commits in a repo the user neither owns nor opened a pull request to are someone else's, and count nowhere", () => {
+  expect(summary(githubSlides(strangers))).toEqual([
+    ['Commits', 3, 'across 3 repos'],
+    ['Pull requests', 7, 'and 2 issues opened'],
+    ['Top repos', ['octo/site 1 commits', 'Octo/cli 1 commits', 'github/docs 1 commits']],
+    ['Late-night commits', 0, 'Made between midnight and 4am'],
+    ['Longest streak', '3 days', 'of commits in a row'],
+  ])
+})
+
+test("with someone else's commits in a sample that misses some, the headline counts the user's and says or more", () => {
+  const slides = githubSlides({ ...strangers, commits: 1234 })
+  expect(summary(slides).slice(0, 3)).toEqual([
+    ['Commits', 3, 'or more, across at least 3 repos'],
+    ['Pull requests', 7, 'and 2 issues opened'],
+    [
+      'Top repos',
+      [
+        'octo/site 1 of your latest 3 commits',
+        'Octo/cli 1 of your latest 3 commits',
+        'github/docs 1 of your latest 3 commits',
+      ],
+    ],
+  ])
+})
+
+test("with none of someone else's commits in the sample, the headline stays GitHub's total", () => {
+  expect(githubSlides(activity({ commits: 1234 }))[0]).toMatchObject({ value: 1234 })
 })
 
 const found = (...items: unknown[]) => ({
@@ -157,10 +201,16 @@ const fullPage = (n = 100) =>
 
 type Page = { total: number; items: unknown[] } | { status: number }
 
-const github = (pages: Page[], prs = 3, issues = 1) =>
+const pullTo = (...repos: string[]) => ({
+  total_count: repos.length,
+  incomplete_results: false,
+  items: repos.map((r) => ({ repository_url: `https://api.github.com/repos/${r}` })),
+})
+
+const github = (pages: Page[], prs: unknown = issueCount(3), issues = 1) =>
   stubFetch((url) => {
     if (url.includes('/search/users')) return { status: 200, body: user }
-    if (url.includes('type:pr')) return { status: 200, body: issueCount(prs) }
+    if (url.includes('type:pr')) return { status: 200, body: prs }
     if (url.includes('type:issue')) return { status: 200, body: issueCount(issues) }
     const page = Number(new URL(url).searchParams.get('page'))
     const p = pages[page - 1]
@@ -183,7 +233,7 @@ test("a lookup asks for the user, the year's commits and the PR and issue counts
   expect(calls.map((c) => c.url).sort()).toEqual([
     'https://api.github.com/search/commits?q=author:octocat+author-date:2026-01-01..2026-12-31&sort=author-date&per_page=100&page=1',
     'https://api.github.com/search/issues?q=author:octocat+type:issue+created:2026-01-01..2026-12-31&per_page=1',
-    'https://api.github.com/search/issues?q=author:octocat+type:pr+created:2026-01-01..2026-12-31&per_page=1',
+    'https://api.github.com/search/issues?q=author:octocat+type:pr+created:2026-01-01..2026-12-31&per_page=100',
     'https://api.github.com/search/users?q=user:octocat&per_page=1',
   ])
   expect(calls.every((c) => c.accept === 'application/vnd.github+json')).toBe(true)
@@ -226,12 +276,11 @@ test("commit times are read on the committer's clock, so a 1:30am commit anywher
 
 test('commit pages ask only for the pages the total needs', async () => {
   const { get, calls } = github([
-    { total: 250, items: fullPage() },
-    { total: 250, items: fullPage() },
-    { total: 250, items: fullPage(50) },
+    { total: 150, items: fullPage() },
+    { total: 150, items: fullPage(50) },
   ])
   await fetchGithub(handle('octocat'), 2026, get)
-  expect(calls.filter((c) => c.url.includes('search/commits'))).toHaveLength(3)
+  expect(calls.filter((c) => c.url.includes('search/commits'))).toHaveLength(2)
 })
 
 test('a short first page asks for no more, whatever the total says', async () => {
@@ -240,39 +289,19 @@ test('a short first page asks for no more, whatever the total says', async () =>
   expect(calls.filter((c) => c.url.includes('search/commits'))).toHaveLength(1)
 })
 
-test('after the first page, the remaining commit pages are asked for together', async () => {
-  let inFlight = 0
-  let most = 0
-  const page = commitPage(1234, fullPage())
-  const get = async (url: string) => {
-    const later = url.includes('search/commits') && !url.endsWith('page=1')
-    if (later) most = Math.max(most, ++inFlight)
-    await new Promise((r) => setTimeout(r, 5))
-    if (later) inFlight--
-    const body = url.includes('/search/users')
-      ? user
-      : url.includes('commits')
-        ? page
-        : issueCount(0)
-    return new Response(JSON.stringify(body))
-  }
-  await fetchGithub(handle('octocat'), 2026, get)
-  expect(most).toBe(4)
-})
-
 test('a rate limit on a later commit page keeps the pages that arrived and says the rest is sampled', async () => {
   const full = { total: 1234, items: fullPage() }
-  const { get } = github([full, full, { status: 403 }, full, full])
+  const { get } = github([full, { status: 403 }])
   const slides = await fetchGithub(handle('octocat'), 2026, get)
   expect(slides[0]).toMatchObject({ title: 'Commits', value: 1234 })
   expect(slides.find((s) => s.title === 'Late-night commits')).toMatchObject({
-    detail: 'Made between midnight and 4am, in your latest 200 commits',
+    detail: 'Made between midnight and 4am, in your latest 100 commits',
   })
 })
 
 test('any other failure on a later commit page still fails the lookup', async () => {
   const full = { total: 1234, items: fullPage() }
-  const { get } = github([full, { status: 502 }, full, full, full])
+  const { get } = github([full, { status: 502 }])
   await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
     'GitHub answered with error 502. Try again later.',
   )
@@ -284,15 +313,48 @@ test('commit pages stop once the total is reached, without asking for an empty p
   expect(calls.filter((c) => c.url.includes('search/commits'))).toHaveLength(1)
 })
 
-test('a heavy year reads at most five commit pages, eight requests in all, and says the rest is sampled', async () => {
+test('a heavy year reads at most two commit pages, five requests in all, and says the rest is sampled', async () => {
   const page = { total: 1234, items: fullPage() }
-  const { get, calls } = github([page, page, page, page, page, page])
+  const { get, calls } = github([page, page, page])
   const slides = await fetchGithub(handle('octocat'), 2026, get)
-  expect(calls).toHaveLength(8)
+  expect(calls).toHaveLength(5)
   expect(slides[0]).toMatchObject({ title: 'Commits', value: 1234 })
   expect(slides.find((s) => s.title === 'Late-night commits')).toMatchObject({
-    detail: 'Made between midnight and 4am, in your latest 500 commits',
+    detail: 'Made between midnight and 4am, in your latest 200 commits',
   })
+})
+
+test("a lookup leaves out commits in strangers' repos, and keeps those in repos the user opened pull requests to", async () => {
+  const { get } = github(
+    [
+      {
+        total: 3,
+        items: [
+          commitItem('2026-03-02T10:00:00Z'),
+          commitItem('2026-03-03T10:00:00Z', 'github/docs'),
+          commitItem('2026-03-04T10:00:00Z', 'tutorial-author/first-repo'),
+        ],
+      },
+    ],
+    pullTo('github/docs', 'github/docs'),
+  )
+  const slides = await fetchGithub(handle('octocat'), 2026, get)
+  expect(summary(slides).slice(0, 3)).toEqual([
+    ['Commits', 2, 'across 2 repos'],
+    ['Pull requests', 2, 'and 1 issue opened'],
+    ['Top repos', ['octocat/Hello-World 1 commits', 'github/docs 1 commits']],
+  ])
+})
+
+test.each([
+  ['a pull request without a repository', { total_count: 1, items: [{}] }],
+  ['a pull request in no repository', { total_count: 1, items: [{ repository_url: 'x' }] }],
+  ['a pull request search without items', { total_count: 1 }],
+])('%s is reported as an answer the page cannot read', async (_, prs) => {
+  const { get } = github([{ total: 0, items: [] }], prs)
+  await expect(fetchGithub(handle('octocat'), 2026, get)).rejects.toThrow(
+    "GitHub sent an answer this page can't read. Try again later.",
+  )
 })
 
 test('an unknown user says so and spends no search requests', async () => {
@@ -425,7 +487,7 @@ test('a request GitHub never answers gives up after 15 seconds and says GitHub c
 
 test("every URL a lookup requests is allowed by the build's connect-src", async () => {
   const page = { total: 1234, items: fullPage() }
-  const { get, calls } = github([page, page, page, page, page])
+  const { get, calls } = github([page, page])
   await fetchGithub(handle('octocat'), 2026, get)
   const sources = (/connect-src ([^;]*)/.exec(cspFor(undefined).join('; '))?.[1] ?? '').split(' ')
   // CSP path rules: a source ending in / matches as a prefix, any other must equal the path; the query is ignored.
@@ -433,6 +495,6 @@ test("every URL a lookup requests is allowed by the build's connect-src", async 
     const bare = url.split('?')[0] ?? url
     return sources.some((s) => (s.endsWith('/') ? bare.startsWith(s) : bare === s))
   }
-  expect(calls).toHaveLength(8)
+  expect(calls).toHaveLength(5)
   expect(calls.map((c) => c.url).filter((u) => !allowed(u))).toEqual([])
 })
