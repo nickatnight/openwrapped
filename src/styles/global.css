@@ -712,9 +712,11 @@ main.home > * {
   font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
 }
-/* Two lines while a lookup runs, so the page count wrapping the line later moves nothing. */
-.handle[aria-busy='true'] .handle-message-slot {
-  min-height: calc(2 * 1.5 * var(--text-small));
+/* On a phone the progress line wraps once the page count joins it, so it keeps two lines while a lookup runs. */
+@media (max-width: 599px) {
+  .handle[aria-busy='true'] .handle-message-slot {
+    min-height: calc(2 * 1.5 * var(--text-small));
+  }
 }
 .handle-error {
   color: var(--error-ink);
@@ -2004,6 +2006,22 @@ main.home > * {
 @media (max-width: 599px) {
   .video canvas {
     max-height: min(50vh, 560px);
+  }
+}
+/* As tall as the studio it stands in for, so the studio swaps in without moving the page: the canvas, and on
+   narrow screens the controls (about 20rem) under it. */
+.studio-loading {
+  min-height: calc(min(70vh, 560px) + 2 * var(--s3));
+  margin: var(--s2) 0 0;
+}
+@media (max-width: 689px) {
+  .studio-loading {
+    min-height: calc(min(70vh, 560px) + 3 * var(--s3) + 20rem);
+  }
+}
+@media (max-width: 599px) {
+  .studio-loading {
+    min-height: calc(min(50vh, 560px) + 3 * var(--s3) + 20rem);
   }
 }
 

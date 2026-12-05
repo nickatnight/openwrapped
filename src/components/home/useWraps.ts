@@ -74,6 +74,7 @@ export function useWraps(vendors: Vendor[], year: number) {
       setPages((n) => n + 1)
       return res
     }
+    let wait = 0
     try {
       const slides = await lookup.run(year, get)
       history.replaceState(
@@ -89,27 +90,18 @@ export function useWraps(vendors: Vendor[], year: number) {
       setLookupError(
         errorMessage(e) + (e instanceof RetryLater && !again ? ' Try again later.' : ''),
       )
-      if (again) {
-        setRetryFrom(e.seconds)
-        void retry(ticket, e.seconds, source, lookup, retries + 1)
-      }
+      if (again) wait = e.seconds
     }
     setLookingUp(false)
-  }
-
-  async function retry(
-    ticket: number,
-    seconds: number,
-    source: HandleSource,
-    lookup: Lookup,
-    retries: number,
-  ) {
-    for (let left = seconds; left > 0; left--) {
+    if (!wait) return
+    setRetryFrom(wait)
+    // Counts down, then runs the same lookup again, unless something newer took the ticket.
+    for (; wait > 0; wait--) {
       if (retryTicket.current !== ticket) return
-      setRetryIn(left)
+      setRetryIn(wait)
       await new Promise((r) => setTimeout(r, 1000))
     }
-    if (retryTicket.current === ticket) void addHandle(source, lookup, retries)
+    if (retryTicket.current === ticket) void addHandle(source, lookup, retries + 1)
   }
 
   function cancelRetry() {
