@@ -1114,6 +1114,27 @@ test('a rate-limited lookup counts down under the field, then runs again by itse
   vi.useRealTimers()
 })
 
+test('after two tries by itself in a row, a rate-limited lookup stops and asks to try later', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
+  const { fetch } = stubGithub({ searchStatus: 403, retryAfter: '1' })
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await screen.findByRole('alert')
+  await act(() => vi.advanceTimersByTimeAsync(1000))
+  await act(() => vi.advanceTimersByTimeAsync(1000))
+  await waitFor(() =>
+    expect(screen.getByRole('alert').textContent).toBe(
+      "GitHub's lookup limit is used up. Try again later.",
+    ),
+  )
+  const tries = fetch.mock.calls.length
+  await act(() => vi.advanceTimersByTimeAsync(5000))
+  expect(fetch).toHaveBeenCalledTimes(tries)
+  expect(fetch.mock.calls.filter(([url]) => url.includes('/search/users'))).toHaveLength(3)
+  expect(screen.queryByText(/Trying again/)).toBeNull()
+  vi.useRealTimers()
+})
+
 test.each([
   ['typing another handle', () => lookUpField('GitHub handle', 'someone')],
   [

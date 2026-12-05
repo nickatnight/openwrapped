@@ -61,7 +61,7 @@ export function useWraps(vendors: Vendor[], year: number) {
     }
   }
 
-  async function addHandle(source: HandleSource, lookup: Lookup) {
+  async function addHandle(source: HandleSource, lookup: Lookup, retries = 0) {
     const { name } = source
     const ticket = ++retryTicket.current
     setRetryIn(undefined)
@@ -83,19 +83,29 @@ export function useWraps(vendors: Vendor[], year: number) {
       setHandleWraps((wraps) => new Map(wraps).set(name, { name, slides, shareUrl: shareUrl.href }))
       if (slides.length) track('lookup')
     } catch (e) {
-      setLookupError(errorMessage(e))
-      if (e instanceof RetryLater) void retry(ticket, e.seconds, source, lookup)
+      // Two tries by itself in a row at most, so a block that isn't a rate limit can't poll GitHub all day.
+      const again = e instanceof RetryLater && retries < 2
+      setLookupError(
+        errorMessage(e) + (e instanceof RetryLater && !again ? ' Try again later.' : ''),
+      )
+      if (again) void retry(ticket, e.seconds, source, lookup, retries + 1)
     }
     setLookingUp(false)
   }
 
-  async function retry(ticket: number, seconds: number, source: HandleSource, lookup: Lookup) {
+  async function retry(
+    ticket: number,
+    seconds: number,
+    source: HandleSource,
+    lookup: Lookup,
+    retries: number,
+  ) {
     for (let left = seconds; left > 0; left--) {
       if (retryTicket.current !== ticket) return
       setRetryIn(left)
       await new Promise((r) => setTimeout(r, 1000))
     }
-    if (retryTicket.current === ticket) void addHandle(source, lookup)
+    if (retryTicket.current === ticket) void addHandle(source, lookup, retries)
   }
 
   function cancelRetry() {
