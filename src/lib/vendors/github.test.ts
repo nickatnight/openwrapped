@@ -1,10 +1,18 @@
-import { assert, expect, test, vi } from 'vitest'
+import { afterEach, assert, expect, test, vi } from 'vitest'
 
 import { cspFor } from '@/lib/csp'
 import type { Slide } from '@/types/domain'
 
-import { type Activity, fetchGithub, githubSlides, lookUpGithub } from './github'
+import {
+  type Activity,
+  fetchGithub,
+  forgetGithubLookups,
+  githubSlides,
+  lookUpGithub,
+} from './github'
 import { parseGithubHandle as parseHandle, RetryLater } from './handles'
+
+afterEach(() => forgetGithubLookups())
 
 test('a plain handle is accepted as typed', () => {
   expect(parseHandle('octocat')).toBe('octocat')
@@ -112,14 +120,17 @@ test('a year with no commits, pull requests or issues gives no slides', () => {
   expect(githubSlides(activity({ commits: 0, sample: [], pulls: 0, issues: 0 }))).toEqual([])
 })
 
+// Owners that only start with the login (octo-fan, octo2) are strangers too.
 const strangers = activity({
-  commits: 5,
+  commits: 7,
   sample: [
     { wallClock: clock('2026-03-02T10:00:00'), repo: 'octo/site' },
     { wallClock: clock('2026-03-03T10:00:00'), repo: 'Octo/cli' },
     { wallClock: clock('2026-03-04T10:00:00'), repo: 'github/docs' },
     { wallClock: clock('2026-03-05T01:00:00'), repo: 'stranger/tutorial' },
     { wallClock: clock('2026-03-06T01:00:00'), repo: 'stranger/tutorial' },
+    { wallClock: clock('2026-03-07T01:00:00'), repo: 'octo-fan/tutorial' },
+    { wallClock: clock('2026-03-08T01:00:00'), repo: 'octo2/tutorial' },
   ],
   pulledTo: ['GitHub/Docs'],
 })
@@ -148,6 +159,18 @@ test("with someone else's commits in a sample that misses some, the headline cou
       ],
     ],
   ])
+})
+
+test("a sample of only someone else's commits leaves the pull requests, or no slides at all", () => {
+  const theirs = activity({
+    commits: 2,
+    sample: [
+      { wallClock: clock('2026-03-05T10:00:00'), repo: 'stranger/tutorial' },
+      { wallClock: clock('2026-03-06T10:00:00'), repo: 'octo-fan/tutorial' },
+    ],
+  })
+  expect(summary(githubSlides(theirs))).toEqual([['Pull requests', 7, 'and 2 issues opened']])
+  expect(githubSlides({ ...theirs, pulls: 0, issues: 0 })).toEqual([])
 })
 
 test("with none of someone else's commits in the sample, the headline stays GitHub's total", () => {
@@ -348,6 +371,23 @@ test("a lookup leaves out commits in strangers' repos, and keeps those in repos 
   ])
 })
 
+test("a lookup whose commits are all in strangers' repos and that opened nothing shows no slides", async () => {
+  const { get } = github(
+    [
+      {
+        total: 2,
+        items: [
+          commitItem('2026-03-02T10:00:00Z', 'tutorial-author/first-repo'),
+          commitItem('2026-03-03T10:00:00Z', 'octocat-fan/x'),
+        ],
+      },
+    ],
+    issueCount(0),
+    0,
+  )
+  expect(await fetchGithub(handle('octocat'), 2026, get)).toEqual([])
+})
+
 test.each([
   ['a pull request without a repository', { total_count: 1, items: [{}] }],
   ['a pull request in no repository', { total_count: 1, items: [{ repository_url: 'x' }] }],
@@ -412,26 +452,26 @@ test.each([
 })
 
 test('a second lookup of a handle and year, in any letter case, asks GitHub nothing', async () => {
-  const first = github([{ total: 1, items: [commitItem('2031-03-02T10:00:00Z')] }])
-  const slides = await lookUpGithub(handle('octocat'), 2031, first.get)
+  const first = github([{ total: 1, items: [commitItem('2026-03-02T10:00:00Z')] }])
+  const slides = await lookUpGithub(handle('octocat'), 2026, first.get)
   expect(first.calls).toHaveLength(4)
   const again = github([])
-  expect(await lookUpGithub(handle('OctoCat'), 2031, again.get)).toEqual(slides)
+  expect(await lookUpGithub(handle('OctoCat'), 2026, again.get)).toEqual(slides)
   expect(again.calls).toEqual([])
 })
 
 test('another year of the same handle is a new lookup', async () => {
-  await lookUpGithub(handle('octocat'), 2033, github([{ total: 0, items: [] }]).get)
+  await lookUpGithub(handle('octocat'), 2026, github([{ total: 0, items: [] }]).get)
   const other = github([{ total: 0, items: [] }])
-  await lookUpGithub(handle('octocat'), 2034, other.get)
+  await lookUpGithub(handle('octocat'), 2025, other.get)
   expect(other.calls).toHaveLength(4)
 })
 
 test('a failed lookup is not kept, so the next one asks GitHub again', async () => {
   const { get } = stubFetch(() => ({ status: 403 }))
-  await expect(lookUpGithub(handle('octocat'), 2032, get)).rejects.toThrow()
+  await expect(lookUpGithub(handle('octocat'), 2026, get)).rejects.toThrow()
   const again = github([{ total: 0, items: [] }])
-  await lookUpGithub(handle('octocat'), 2032, again.get)
+  await lookUpGithub(handle('octocat'), 2026, again.get)
   expect(again.calls).toHaveLength(4)
 })
 
