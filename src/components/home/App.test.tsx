@@ -1031,6 +1031,55 @@ test('a GitLab lookup shows its page count rising while it runs, then clears it'
   expect(line?.textContent).toBe('')
 })
 
+test("each lookup counts its pages from zero, not from the last lookup's total", async () => {
+  stubGithub()
+  render(<App holds={holds()} stage={stage()} />)
+  lookUp('octocat')
+  await sectionNamed('GitHub 2026')
+  const { fetch: answer } = stubGithub({ login: 'octocat2' })
+  const held: (() => void)[] = []
+  vi.stubGlobal(
+    'fetch',
+    (url: string) => new Promise((resolve) => held.push(() => resolve(answer(url)))),
+  )
+  const line = screen.getAllByRole('status')[0]?.parentElement
+  lookUp('octocat2')
+  expect(line?.textContent).toBe('Looking up your GitHub activity.')
+  await waitFor(() => expect(held.length).toBeGreaterThan(0))
+  await act(async () => held.shift()?.())
+  await waitFor(() =>
+    expect(line?.textContent).toBe(
+      'Looking up your GitHub activity. 1 page of results read so far.',
+    ),
+  )
+  vi.stubGlobal('fetch', answer)
+  await act(async () => {
+    for (const release of held.splice(0)) release()
+  })
+})
+
+test("each wrap's Copy link copies its own lookup's address, not the latest one", async () => {
+  const writeText = vi.fn(() => Promise.resolve())
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  try {
+    stubGithub()
+    render(<App holds={holds()} stage={stage()} />)
+    lookUp('octocat')
+    const github = await sectionNamed('GitHub 2026')
+    stubGitlab()
+    pickGitlab()
+    lookUp('stanhu', 'GitLab username')
+    await sectionNamed('GitLab 2026')
+    expect(location.search).toBe('?gitlab=stanhu')
+    fireEvent.click(await within(github).findByRole('button', { name: 'Copy link' }))
+    await waitFor(() =>
+      expect(writeText).toHaveBeenCalledWith(`${location.origin}/?github=octocat`),
+    )
+  } finally {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true })
+  }
+})
+
 test('a lookup error shows in the form, under the field it is about', async () => {
   stubGithub({ userStatus: 422 })
   render(<App holds={holds()} stage={stage()} />)
@@ -1225,8 +1274,11 @@ test('submitting again during the countdown looks up at once, and the countdown 
   lookUp('octocat')
   await screen.findByRole('alert')
   const { urls } = stubGithub()
-  lookUp('octocat')
+  // A submit with no edit, so the submit itself has to end the countdown.
+  fireEvent.click(screen.getByRole('button', { name: 'Look up' }))
   await sectionNamed('GitHub 2026')
+  // Emptied, so a stale rerun would ask GitHub again instead of reading the cache.
+  forgetGithubLookups()
   await act(() => vi.advanceTimersByTimeAsync(6000))
   expect(urls.filter((u) => u.includes('/search/users'))).toHaveLength(1)
 })
@@ -1632,7 +1684,7 @@ test('switching source clears the shown error and keeps what was typed', async (
 })
 
 test('a GitLab lookup in progress is announced by name, and the source stays put until it ends', async () => {
-  stubGitlab({ hang: true })
+  const { urls } = stubGitlab({ hang: true })
   render(<App holds={holds()} stage={stage()} />)
   pickGitlab()
   lookUp('stanhu', 'GitLab username')
@@ -1644,6 +1696,8 @@ test('a GitLab lookup in progress is announced by name, and the source stays put
   fireEvent.click(github)
   expect(github.checked).toBe(false)
   expect(screen.getByLabelText('GitLab username')).toBeTruthy()
+  // Ends with the lookup parked in this test's stub, not sending into a later test's.
+  await waitFor(() => expect(urls.length).toBeGreaterThan(0))
 })
 
 test.each([
@@ -1757,12 +1811,13 @@ test('a refused Hacker News username says why in Hacker News terms and asks noth
   expect(fetch).not.toHaveBeenCalled()
 })
 
-test('a Hacker News lookup in progress is announced by name', () => {
-  stubHackerNews({ hang: true })
+test('a Hacker News lookup in progress is announced by name', async () => {
+  const { urls } = stubHackerNews({ hang: true })
   render(<App holds={holds()} stage={stage()} />)
   pickHackerNews()
   lookUp('tptacek', 'Hacker News username')
   expect(screen.getByRole('status').textContent).toBe('Looking up your Hacker News activity.')
+  await waitFor(() => expect(urls.length).toBeGreaterThan(0))
 })
 
 test.each([
@@ -1877,12 +1932,13 @@ test('a refused Bluesky handle says why in Bluesky terms and asks nothing', () =
   expect(fetch).not.toHaveBeenCalled()
 })
 
-test('a Bluesky lookup in progress is announced by name', () => {
-  stubBluesky({ hang: true })
+test('a Bluesky lookup in progress is announced by name', async () => {
+  const { urls } = stubBluesky({ hang: true })
   render(<App holds={holds()} stage={stage()} />)
   pickBluesky()
   lookUp('bsky.app', 'Bluesky handle')
   expect(screen.getByRole('status').textContent).toBe('Looking up your Bluesky activity.')
+  await waitFor(() => expect(urls.length).toBeGreaterThan(0))
 })
 
 test.each([
