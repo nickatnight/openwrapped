@@ -10,14 +10,14 @@ export function HandleForm({
   retryIn,
   pages,
   onLookup,
-  onChange,
+  onEdit,
 }: {
   busy: boolean
   lookupError: string
   retryIn?: number
   pages: number
   onLookup: (source: HandleSource, lookup: Lookup) => void
-  onChange: () => void
+  onEdit: () => void
 }) {
   const [source, setSource] = useState(handleSources[0])
   const [shown, setShown] = useState<'empty' | 'malformed' | 'lookup'>()
@@ -74,7 +74,7 @@ export function HandleForm({
                   if (busy) return
                   setSource(s)
                   setShown(undefined)
-                  onChange()
+                  onEdit()
                 }}
               />
               {s.name}
@@ -98,7 +98,7 @@ export function HandleForm({
             onChange={() => {
               if (busy) return
               setShown(undefined)
-              onChange()
+              onEdit()
             }}
           />
           {/* aria-disabled, not disabled, so the button keeps focus while the lookup runs. */}

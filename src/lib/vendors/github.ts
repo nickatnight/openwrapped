@@ -94,9 +94,9 @@ function secondsToWait(headers: Headers) {
   const read = (name: string) => Number(headers.get(name) || NaN)
   const after = read('retry-after')
   if (Number.isFinite(after)) return after
+  // A reset already past means this clock runs ahead of GitHub's, so it would retry every second until then.
   const reset = read('x-ratelimit-reset') - Date.now() / 1000
-  if (Number.isFinite(reset)) return reset
-  return 60
+  return reset > 0 ? reset : 60
 }
 class RateLimited extends RetryLater {
   constructor(headers: Headers) {

@@ -403,7 +403,7 @@ test.each([
   ['no header', 60, {}],
   ['an unreadable header', 60, { 'retry-after': 'soon' }],
   ['a wait of an hour', 120, { 'retry-after': '3600' }],
-  ['a reset already past', 1, { 'x-ratelimit-reset': '1' }],
+  ['a reset already past, as on a clock that runs ahead', 60, { 'x-ratelimit-reset': '1' }],
 ])('a rate limit with %s says to retry in %i seconds', async (_, seconds, headers) => {
   const { get } = stubFetch(() => ({
     status: 403,

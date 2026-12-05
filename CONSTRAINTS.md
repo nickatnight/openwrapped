@@ -13,15 +13,18 @@ Read this before writing code. Do not weaken it to make a change pass.
   - Umami Cloud page views, and four named events (`sample`, `lookup`, `drop`, `save`) with no properties, only when
     a valid `VITE_UMAMI_WEBSITE_ID` is set at build and the visitor has not opted out or set Do Not Track or Global
     Privacy Control.
-  - GitHub's public REST API (`https://api.github.com`), only after the user submits a GitHub handle, sending only the
-    handle and the year.
-  - GitLab's public REST API (`https://gitlab.com/api/v4/users`), only after the user submits a GitLab username, sending
-    only the username (or the numeric user id GitLab returns for it) and the year, with no credentials.
+  - GitHub's public REST API (`https://api.github.com`), only after the user submits a GitHub handle or opens a page
+    whose address holds one, and again by itself at most twice in a row after a rate limit, sending only the handle and
+    the year.
+  - GitLab's public REST API (`https://gitlab.com/api/v4/users`), only after the user submits a GitLab username or
+    opens a page whose address holds one, sending only the username (or the numeric user id GitLab returns for it) and
+    the year, with no credentials.
   - Hacker News Search, run by Algolia (`https://hn.algolia.com/api/v1/search_by_date`), only after the user submits a
-    Hacker News username, sending only the username and the year's bounds, with no credentials.
-  - Bluesky's public AppView (`https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`), only after the user
-    submits a Bluesky handle, sending only the handle, the fixed filter and page size, and the cursor Bluesky returned,
+    Hacker News username or opens a page whose address holds one, sending only the username and the year's bounds,
     with no credentials.
+  - Bluesky's public AppView (`https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`), only after the user
+    submits a Bluesky handle or opens a page whose address holds one, sending only the handle, the fixed filter and
+    page size, and the cursor Bluesky returned, with no credentials.
 - Never sent to GitHub, GitLab, Hacker News Search, Bluesky or analytics:
   - Dropped files, parsed data and other vendors' results never go to GitHub, GitLab, Hacker News Search or Bluesky.
   - File contents, file names, parsed data, vendor names, the GitHub handle, the GitLab username, the Hacker News
@@ -146,8 +149,12 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 - Job 029, approved 2026-12-02: `connect-src` adds `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`, exact.
 - Job 043, approved 2026-12-03: besides page views, Umami Cloud gets four named events (`sample`, `lookup`, `drop`,
   `save`) with no properties, under the same conditions as page views. The "never sent to analytics" list is unchanged.
-- Job 044, approved 2026-12-04: the index page JS cap rises from 91.1 kB to 92.0 kB. Pasted profile links, the
-  shareable link, the rate-limit countdown and the lookup progress line all run in the home page's island.
+- Job 044, approved 2026-12-04:
+  - The index page JS cap rises from 91.1 kB to 92.0 kB. Pasted profile links, the shareable link, the rate-limit
+    countdown and the lookup progress line all run in the home page's island.
+  - A lookup also runs when a page opens with a handle in its address (`?github=`, `?gitlab=`, `?hackernews=`,
+    `?bluesky=`), and a rate-limited GitHub lookup runs again by itself, at most twice in a row. What each lookup sends
+    is unchanged.
 
 ## Measured, not yet enforced
 

@@ -220,6 +220,24 @@ test('the privacy page has no axe violations, with page counting on and off', as
   expect(await violations()).toEqual([])
 })
 
+test.each([
+  ['GitHub', 'handle', '?github=octocat'],
+  ['GitLab', 'username', '?gitlab=tanuki'],
+  ['Hacker News', 'username', '?hackernews=dang'],
+  ['Bluesky', 'handle', '?bluesky=name.bsky.social'],
+])(
+  'the privacy page says a %s lookup puts the %s in the page address, and where that address goes',
+  (name, what, address) => {
+    vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
+    page()
+    const section = screen.getByRole('heading', { level: 2, name: `${name} lookups` })
+      .nextElementSibling?.textContent
+    expect(section).toContain(
+      `OpenWrapped doesn't store or count the ${what}. A lookup that works puts it in the page address, as in ${address}, so your browser's history keeps it like any address. Opening or reloading that address, or a link with one in it, runs the lookup with no typing and sends the address to the host that serves openwrapped.com.`,
+    )
+  },
+)
+
 test('the privacy page says what a GitHub lookup sends, and that the policy allows GitHub', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   page()

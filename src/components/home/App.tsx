@@ -90,7 +90,7 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
             retryIn={retryIn}
             pages={pages}
             onLookup={addHandle}
-            onChange={cancelRetry}
+            onEdit={cancelRetry}
           />
           <p className="privacy">
             <span>
