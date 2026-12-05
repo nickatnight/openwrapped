@@ -1259,7 +1259,9 @@ test('leaving the page during the countdown stops it, and nothing runs again', a
   expect(errors).not.toHaveBeenCalled()
 })
 
-test('submitting again during the countdown looks up at once, and the countdown ends', async () => {
+const emptyCacheSoAnyRerunAsksGithub = forgetGithubLookups
+
+test('submitting the same handle again during the countdown looks up at once, and the countdown ends', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['setTimeout'] })
   stubGithub({ searchStatus: 403, retryAfter: '5' })
   render(<App holds={holds()} stage={stage()} />)
@@ -1268,7 +1270,7 @@ test('submitting again during the countdown looks up at once, and the countdown 
   const { urls } = stubGithub()
   fireEvent.click(screen.getByRole('button', { name: 'Look up' }))
   await sectionNamed('GitHub 2026')
-  forgetGithubLookups()
+  emptyCacheSoAnyRerunAsksGithub()
   await act(() => vi.advanceTimersByTimeAsync(6000))
   expect(urls.filter((u) => u.includes('/search/users'))).toHaveLength(1)
 })
