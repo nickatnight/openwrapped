@@ -921,22 +921,6 @@ main.home > * {
   width: 30%;
   font-weight: 700;
 }
-.promise .more {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-}
-.promise .button {
-  background: var(--bg);
-  color: var(--ink);
-}
-.promise .button:hover {
-  background: var(--raised);
-}
-.promise .callout {
-  margin: 0;
-}
 @media (min-width: 960px) {
   .export-chapter {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -946,16 +930,7 @@ main.home > * {
   }
   .promise {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
-    grid-template-rows: auto 1fr;
     row-gap: var(--s4);
-  }
-  /* The chapter's action sits under its heading, beside the table. */
-  .promise table {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-  .promise .more {
-    grid-column: 1;
   }
 }
 @media (max-width: 719px) {

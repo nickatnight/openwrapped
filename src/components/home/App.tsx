@@ -34,7 +34,7 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
     cancelRetry,
     addSample,
   } = useWraps(vendors, year)
-  const [sampleFrom, setSampleFrom] = useState<'hero' | 'showcase' | 'leaves'>()
+  const [sampleFrom, setSampleFrom] = useState<'hero' | 'showcase'>()
   const sample = (from: typeof sampleFrom, name: string) => {
     // The buttons stay enabled while a sample loads, so a second tap must not count a second sample.
     if (sampleLoading) return
@@ -44,22 +44,6 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
   const sampleErrorAt = (from: typeof sampleFrom) => (sampleFrom === from ? sampleError : '')
   // Shown as aria-busy, not disabled, so the tapped button keeps focus while the sample loads.
   const opening = (from: typeof sampleFrom) => sampleLoading && sampleFrom === from
-  const sampleButton = (from: 'hero' | 'leaves', className: string) => (
-    <button
-      type="button"
-      className={className}
-      aria-busy={opening(from) || undefined}
-      onClick={() => sample(from, 'Netflix')}
-    >
-      <SampleLabels busy={opening(from)} />
-    </button>
-  )
-  const sampleAlert = (from: typeof sampleFrom) =>
-    sampleErrorAt(from) && (
-      <p role="alert" className="callout callout-error">
-        {sampleError}
-      </p>
-    )
   const results = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!wraps.length) return
@@ -78,9 +62,20 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
           {handleNames} profile works too.
         </p>
         <div className="hero-sample">
-          {sampleButton('hero', 'button primary big')}
+          <button
+            type="button"
+            className="button primary big"
+            aria-busy={opening('hero') || undefined}
+            onClick={() => sample('hero', 'Netflix')}
+          >
+            <SampleLabels busy={opening('hero')} />
+          </button>
           <p>No file, no sign-up.</p>
-          {sampleAlert('hero')}
+          {sampleErrorAt('hero') && (
+            <p role="alert" className="callout callout-error">
+              {sampleError}
+            </p>
+          )}
         </div>
         <Stage {...stage} />
         <div className="hero-actions">
@@ -122,10 +117,7 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
           </p>
         )}
       </ExportChapter>
-      <LeavesChapter>
-        {sampleButton('leaves', 'button big')}
-        {sampleAlert('leaves')}
-      </LeavesChapter>
+      <LeavesChapter />
     </main>
   )
 }

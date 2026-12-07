@@ -1,11 +1,9 @@
-import type { ReactNode } from 'react'
-
 import { cells, leaves } from '@/components/ui/leaves'
 import { analyticsOn } from '@/lib/analytics'
 
 const base = import.meta.env.BASE_URL
 
-export function LeavesChapter({ children }: { children: ReactNode }) {
+export function LeavesChapter() {
   return (
     <section id="leaves" className="chapter lavender promise">
       <div>
@@ -40,7 +38,6 @@ export function LeavesChapter({ children }: { children: ReactNode }) {
           })}
         </tbody>
       </table>
-      <div className="more">{children}</div>
     </section>
   )
 }

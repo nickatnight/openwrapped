@@ -286,7 +286,7 @@ test.each([
   },
 )
 
-test('the table of what leaves this tab links the Privacy page and offers a sample wrap', async () => {
+test('the table of what leaves this tab links the Privacy page, and leaves the sample to the hero and the showcase', () => {
   render(<App holds={holds()} stage={stage()} />)
   const section = screen
     .getByRole('heading', { level: 2, name: 'What leaves this tab' })
@@ -295,8 +295,8 @@ test('the table of what leaves this tab links the Privacy page and offers a samp
   expect(
     within(section).getByRole('link', { name: 'Read the privacy page' }).getAttribute('href'),
   ).toBe(`${import.meta.env.BASE_URL}privacy/`)
-  fireEvent.click(within(section).getByRole('button', { name: 'See a sample wrap' }))
-  expect(await sectionNamed('Sample Netflix 2026')).toBeTruthy()
+  expect(within(section).queryByRole('button', { name: 'See a sample wrap' })).toBeNull()
+  expect(screen.getAllByRole('button', { name: 'See a sample wrap' })).toHaveLength(2)
 })
 
 test('the drop zone says it is reading while files load', async () => {
@@ -2269,10 +2269,6 @@ test('a lookup with no activity in the year sends no lookup event', async () => 
 test.each([
   ['the hero', () => screen.getByRole('heading', { level: 1 })],
   ['the showcase', () => screen.getByRole('heading', { level: 2, name: "What's in a wrap" })],
-  [
-    'What leaves this tab',
-    () => screen.getByRole('heading', { level: 2, name: 'What leaves this tab' }),
-  ],
 ])(
   'a sample from %s shows it is opening, on that button only, and keeps it enabled',
   async (_, heading) => {
@@ -2290,6 +2286,20 @@ test.each([
     expect(document.querySelectorAll('[aria-busy="true"]')).toHaveLength(0)
   },
 )
+
+test.each([
+  ['the hero', () => screen.getByRole('heading', { level: 1 })],
+  ['the showcase', () => screen.getByRole('heading', { level: 2, name: "What's in a wrap" })],
+])('a sample from %s sends one sample event, by name alone', async (_, heading) => {
+  const sent = vi.fn()
+  vi.stubGlobal('umami', { track: sent })
+  render(<App holds={holds()} stage={stage()} />)
+  const section = heading().closest('section')
+  assert(section)
+  fireEvent.click(within(section).getByRole('button', { name: 'See a sample wrap' }))
+  await screen.findByRole('heading', { level: 2, name: /^Sample / })
+  expect(sent.mock.calls).toEqual([['sample']])
+})
 
 test('a second tap while the sample opens sends no second sample event', async () => {
   const sent = vi.fn()
