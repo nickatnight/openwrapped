@@ -1455,7 +1455,7 @@ main.home > * {
 }
 .qa.close > img {
   justify-self: center;
-  width: min(70%, 256px);
+  width: min(50%, 180px);
   height: auto;
   border-radius: 8% / calc(8% * 9 / 16);
   rotate: 3deg;
