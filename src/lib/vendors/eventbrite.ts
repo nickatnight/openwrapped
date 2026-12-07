@@ -1,6 +1,6 @@
 import { currencyCode, num } from '@/lib/ingest/csv'
 import { busiestMonth, funFacts, monthBlocks, ranking } from '@/lib/ingest/stats'
-import type { Slide, Vendor } from '@/types/domain'
+import type { Parse, Slide } from '@/types/domain'
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null
 
@@ -66,69 +66,63 @@ function oneEventPerShow(orders: Order[]) {
   return [...shows.values()]
 }
 
-export const eventbrite: Vendor = {
-  name: 'Eventbrite',
-  filePattern: /(^|\/)Orders\.json$/,
-  guide: 'how-to/eventbrite/',
-  delivery: "Emailed as a ZIP when it's ready",
-  wrap(files, year) {
-    const orders = Object.values(files)
-      .flatMap(parse)
-      .filter(isOrder)
-      .map(toOrder)
-      .filter((o) => o.at.getFullYear() === year)
-    if (!orders.length) return { slides: [] }
+export const wrap: Parse = (files, year) => {
+  const orders = Object.values(files)
+    .flatMap(parse)
+    .filter(isOrder)
+    .map(toOrder)
+    .filter((o) => o.at.getFullYear() === year)
+  if (!orders.length) return { slides: [] }
 
-    const events = oneEventPerShow(orders)
-    const free = events.filter((e) => !e.gross).length
-    const spent = orders.reduce((s, o) => s + o.gross, 0)
-    const dates = events.map((e) => e.at)
-    // shortcut: the export has no currency field, so totals are shown in USD; read the country from order_addresses if non-US buyers matter.
-    const spending: Slide = {
+  const events = oneEventPerShow(orders)
+  const free = events.filter((e) => !e.gross).length
+  const spent = orders.reduce((s, o) => s + o.gross, 0)
+  const dates = events.map((e) => e.at)
+  // shortcut: the export has no currency field, so totals are shown in USD; read the country from order_addresses if non-US buyers matter.
+  const spending: Slide = {
+    kind: 'stat',
+    title: 'Spent on tickets',
+    value: spent,
+    format: { style: 'currency', currency: currencyCode() },
+    detail: 'Order totals, fees included',
+    lead: 'How much went on tickets?',
+  }
+  const slides: Slide[] = [
+    {
       kind: 'stat',
-      title: 'Spent on tickets',
-      value: spent,
-      format: { style: 'currency', currency: currencyCode() },
-      detail: 'Order totals, fees included',
-      lead: 'How much went on tickets?',
-    }
-    const slides: Slide[] = [
+      title: 'Events',
+      value: events.length,
+      ...(free ? { detail: `${free.toLocaleString()} free` } : {}),
+      lead: "Let's count your events.",
+    },
+    ...(spent ? [spending] : []),
+    ...[
       {
-        kind: 'stat',
-        title: 'Events',
-        value: events.length,
-        ...(free ? { detail: `${free.toLocaleString()} free` } : {}),
-        lead: "Let's count your events.",
+        ...ranking(
+          'Top venues',
+          events.flatMap((e) => e.venue || []),
+          'events',
+        ),
+        lead: 'Where did you go most?',
       },
-      ...(spent ? [spending] : []),
-      ...[
-        {
-          ...ranking(
-            'Top venues',
-            events.flatMap((e) => e.venue || []),
-            'events',
-          ),
-          lead: 'Where did you go most?',
-        },
-        {
-          ...ranking(
-            'Top organizers',
-            events.flatMap((e) => e.organizer || []),
-            'events',
-          ),
-          lead: 'Whose events did you keep going to?',
-        },
-      ].filter((r) => r.items.length),
       {
-        kind: 'stat',
-        title: 'Busiest month',
-        value: busiestMonth(dates),
-        lead: 'When were you out the most?',
-        blocks: monthBlocks(dates),
-        funFact: true,
+        ...ranking(
+          'Top organizers',
+          events.flatMap((e) => e.organizer || []),
+          'events',
+        ),
+        lead: 'Whose events did you keep going to?',
       },
-      ...funFacts(dates, 'events'),
-    ]
-    return { slides }
-  },
+    ].filter((r) => r.items.length),
+    {
+      kind: 'stat',
+      title: 'Busiest month',
+      value: busiestMonth(dates),
+      lead: 'When were you out the most?',
+      blocks: monthBlocks(dates),
+      funFact: true,
+    },
+    ...funFacts(dates, 'events'),
+  ]
+  return { slides }
 }

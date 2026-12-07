@@ -1,6 +1,6 @@
 import { csv, currencyCode, num } from '@/lib/ingest/csv'
 import { funFacts, lateNight, ranking } from '@/lib/ingest/stats'
-import type { Slide, Vendor } from '@/types/domain'
+import type { Parse, Slide } from '@/types/domain'
 
 type Row = Record<string, string>
 
@@ -95,14 +95,8 @@ function eatsSlides(rows: Row[], year: number): Slide[] {
   ]
 }
 
-export const uber: Vendor = {
-  name: 'Uber',
-  filePattern: /(rider_lifetime_trips|eats_order_details)[^/]*\.csv$/,
-  guide: 'how-to/uber/',
-  delivery: "Download it from Uber's Privacy Center",
-  wrap(files, year) {
-    const rows = (file: RegExp) =>
-      Object.entries(files).flatMap(([path, text]) => (file.test(path) ? csv(text) : []))
-    return { slides: [...rideSlides(rows(tripsFile), year), ...eatsSlides(rows(eatsFile), year)] }
-  },
+export const wrap: Parse = (files, year) => {
+  const rows = (file: RegExp) =>
+    Object.entries(files).flatMap(([path, text]) => (file.test(path) ? csv(text) : []))
+  return { slides: [...rideSlides(rows(tripsFile), year), ...eatsSlides(rows(eatsFile), year)] }
 }

@@ -3,7 +3,8 @@ import { expect, test } from 'vitest'
 
 import { load } from '@/lib/ingest/load'
 
-import { eventbrite } from './eventbrite'
+import { eventbrite as vendor } from '.'
+import * as eventbrite from './eventbrite'
 import { headline } from './fixtures'
 
 const order = (
@@ -201,10 +202,10 @@ test('only Orders.json is read out of the Eventbrite ZIP, and a loose one is rea
     'User profile/API Keys.json': file([{ key: 'invented' }]),
     'User profile/User addresses.json': file([{ city: 'Harbor' }]),
   })
-  const zipped = await load([new File([zip], 'Eventbrite-export.zip')], [eventbrite])
+  const zipped = await load([new File([zip], 'Eventbrite-export.zip')], [vendor])
   expect(zipped.map((l) => Object.keys(l.files))).toEqual([['User profile/Orders.json']])
-  const loose = await load([new File([file(orders)], 'Orders.json')], [eventbrite])
+  const loose = await load([new File([file(orders)], 'Orders.json')], [vendor])
   expect(loose.map((l) => Object.keys(l.files))).toEqual([['Orders.json']])
-  const renamed = await load([new File([file(orders)], 'MyOrders.json')], [eventbrite])
+  const renamed = await load([new File([file(orders)], 'MyOrders.json')], [vendor])
   expect(renamed).toEqual([])
 })

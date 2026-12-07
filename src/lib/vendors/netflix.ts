@@ -1,6 +1,6 @@
 import { csv } from '@/lib/ingest/csv'
 import { funFacts, lateNight, mostCommon, ranking, rankingOf, top } from '@/lib/ingest/stats'
-import type { Slide, Vendor } from '@/types/domain'
+import type { Parse, Slide } from '@/types/domain'
 
 const seconds = (d = '') => d.split(':').reduce((s, part) => s * 60 + Number(part), 0)
 
@@ -67,33 +67,27 @@ function byProfile(rows: Row[]) {
     .sort((a, b) => b.hours - a.hours)
 }
 
-export const netflix: Vendor = {
-  name: 'Netflix',
-  filePattern: /ViewingActivity\.csv$/,
-  guide: 'how-to/netflix/',
-  delivery: 'Arrives in up to 30 days',
-  wrap(files, year) {
-    const rows = rowsOf(files, year)
-    const slides = slidesOf(rows)
-    const profiles = byProfile(rows)
-    // shortcut: the comparison rankings show the top 5 groups, so a sixth (5 profiles plus Unknown profile) drops off; give rankingOf a size if a real export shows 6.
-    if (profiles.length < 2) return { slides }
-    const hours = profiles.map(({ name, hours }): [string, number] => [name, Math.round(hours)])
-    const favorites = profiles.flatMap(({ name, rows }) =>
-      top(showsOf(rows), 1).map(([show, n]): [string, number] => [`${name}: ${show}`, n]),
-    )
-    slides.splice(
-      2,
-      0,
-      { ...rankingOf('Who watched most', new Map(hours), 'hours'), lead: 'Who watched the most?' },
-      {
-        ...rankingOf("Everyone's favorite", new Map(favorites), 'sessions'),
-        lead: 'What did each profile love?',
-      },
-    )
-    return {
-      slides,
-      profiles: profiles.map(({ name, rows }) => ({ name, slides: slidesOf(rows) })),
-    }
-  },
+export const wrap: Parse = (files, year) => {
+  const rows = rowsOf(files, year)
+  const slides = slidesOf(rows)
+  const profiles = byProfile(rows)
+  // shortcut: the comparison rankings show the top 5 groups, so a sixth (5 profiles plus Unknown profile) drops off; give rankingOf a size if a real export shows 6.
+  if (profiles.length < 2) return { slides }
+  const hours = profiles.map(({ name, hours }): [string, number] => [name, Math.round(hours)])
+  const favorites = profiles.flatMap(({ name, rows }) =>
+    top(showsOf(rows), 1).map(([show, n]): [string, number] => [`${name}: ${show}`, n]),
+  )
+  slides.splice(
+    2,
+    0,
+    { ...rankingOf('Who watched most', new Map(hours), 'hours'), lead: 'Who watched the most?' },
+    {
+      ...rankingOf("Everyone's favorite", new Map(favorites), 'sessions'),
+      lead: 'What did each profile love?',
+    },
+  )
+  return {
+    slides,
+    profiles: profiles.map(({ name, rows }) => ({ name, slides: slidesOf(rows) })),
+  }
 }

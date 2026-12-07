@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
 import { netflixCsv, netflixHouseholdCsv } from './fixtures'
-import { netflix } from './netflix'
+import * as netflix from './netflix'
 
 const household = { 'ViewingActivity.csv': netflixHouseholdCsv }
 const header = netflixHouseholdCsv.split('\n')[0]

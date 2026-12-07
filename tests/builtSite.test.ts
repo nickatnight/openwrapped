@@ -209,13 +209,23 @@ test('the home page runs React, with the video studio left out until import()', 
   expect([...scripts.values()].some((code) => /import\(["'`]\.\/VideoStudio/.test(code))).toBe(true)
 })
 
-test('the home page loads each handle fetcher only through import()', () => {
+test('the home page loads each handle fetcher, and one chunk of every file parser and PapaParse, only through import()', () => {
   const scripts = staticScripts(site.counted, 'index.html')
-  for (const vendor of ['github', 'gitlab', 'hackernews', 'bluesky']) {
-    expect([...scripts.keys()].filter((path) => path.includes(`${vendor}.`))).toEqual([])
-    const lazy = new RegExp(`import\\(["'\`]\\./${vendor}\\.`)
+  for (const chunk of ['github', 'gitlab', 'hackernews', 'bluesky', 'parsers']) {
+    expect([...scripts.keys()].filter((path) => path.includes(`${chunk}.`))).toEqual([])
+    const lazy = new RegExp(`import\\(["'\`]\\./${chunk}\\.`)
     expect([...scripts.values()].some((code) => lazy.test(code))).toBe(true)
   }
+  const papaParseErrorCode = 'UndetectableDelimiter'
+  expect([...scripts.values()].some((code) => code.includes(papaParseErrorCode))).toBe(false)
+})
+
+test('no chunk is named for a file vendor, so the chunks a drop fetches never say which service it was', () => {
+  const files = vendors.map((v) => v.name.toLowerCase())
+  const chunks = readdirSync(join(site.counted, '_astro'))
+  expect(chunks.filter((chunk) => files.some((vendor) => chunk.startsWith(`${vendor}.`)))).toEqual(
+    [],
+  )
 })
 
 test('the home page leaves the sample wraps out until import(), so only See a sample wrap fetches them', () => {
@@ -414,11 +424,11 @@ test.each(['faq/index.html', 'privacy/index.html', ...guides])(
   },
 )
 
-test("the home page's JS, Astro's inline island loader included, stays within 92.0 kB", () => {
+test("the home page's JS, Astro's inline island loader included, stays within 82.0 kB", () => {
   const inline = [...parse(site.counted, 'index.html').querySelectorAll('script:not([src])')]
   const inlineKb = inline.reduce((sum, el) => sum + gzipSync(el.textContent ?? '').length, 0) / 1000
   expect(inlineKb).toBeGreaterThan(0)
-  expect(gzipKb(staticScripts(site.counted, 'index.html')) + inlineKb).toBeLessThanOrEqual(92.0)
+  expect(gzipKb(staticScripts(site.counted, 'index.html')) + inlineKb).toBeLessThanOrEqual(82.0)
 })
 
 const shipped = (file: string) => [...staticScripts(site.counted, file).values()].join('')

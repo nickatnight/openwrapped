@@ -4,7 +4,7 @@ import axe from 'axe-core'
 import { afterEach, expect, test } from 'vitest'
 
 import { Layout } from '@/layouts/Layout'
-import { eventbrite } from '@/lib/vendors/eventbrite'
+import { eventbrite } from '@/lib/vendors'
 import { year } from '@/lib/year'
 
 import { HowToEventbrite } from './HowToEventbrite'
@@ -74,10 +74,10 @@ test('troubleshooting covers an unreadable file, an unsupported file and an empt
   ])
 })
 
-test('the message the guide quotes for an unreadable file is the one the parser throws', () => {
+test('the message the guide quotes for an unreadable file is the one the parser throws', async () => {
   render(<HowToEventbrite />)
   const [quoted] = within(section('If it goes wrong')).getAllByRole('heading', { level: 3 })
-  expect(() => eventbrite.wrap({ 'Orders.json': '{}' }, year)).toThrow(
+  await expect(eventbrite.wrap({ 'Orders.json': '{}' }, year)).rejects.toThrow(
     quoted?.textContent?.slice(1, -1),
   )
 })
@@ -109,9 +109,9 @@ const ordersFrom = (fields: 'lit' | 'all') => {
   return JSON.stringify(orders)
 }
 
-test('the Eventbrite guide shows orders the wrap reads into the cards it shows', () => {
+test('the Eventbrite guide shows orders the wrap reads into the cards it shows', async () => {
   render(<HowToEventbrite />)
-  const made = eventbrite.wrap({ 'Orders.json': ordersFrom('all') }, year).slides
+  const made = (await eventbrite.wrap({ 'Orders.json': ordersFrom('all') }, year)).slides
   const picker = screen.getByRole('group', { name: 'Pick a card to light the columns it reads' })
   const shown = within(picker)
     .getAllByRole('img')
@@ -119,10 +119,10 @@ test('the Eventbrite guide shows orders the wrap reads into the cards it shows',
   expect(made.map((s) => s.title)).toEqual(expect.arrayContaining(shown))
 })
 
-test('the Eventbrite guide lights every field its wrap reads: the lit fields alone make the same wrap', () => {
+test('the Eventbrite guide lights every field its wrap reads: the lit fields alone make the same wrap', async () => {
   render(<HowToEventbrite />)
-  expect(eventbrite.wrap({ 'Orders.json': ordersFrom('lit') }, year)).toEqual(
-    eventbrite.wrap({ 'Orders.json': ordersFrom('all') }, year),
+  expect(await eventbrite.wrap({ 'Orders.json': ordersFrom('lit') }, year)).toEqual(
+    await eventbrite.wrap({ 'Orders.json': ordersFrom('all') }, year),
   )
 })
 

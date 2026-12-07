@@ -4,7 +4,7 @@ import axe from 'axe-core'
 import { afterEach, expect, test } from 'vitest'
 
 import { Layout } from '@/layouts/Layout'
-import { doordash } from '@/lib/vendors/doordash'
+import { doordash } from '@/lib/vendors'
 
 import { HowToDoorDash } from './HowToDoorDash'
 

@@ -7,14 +7,11 @@ import { afterEach, assert, expect, test, vi } from 'vitest'
 
 import { FaqPage } from '@/components/faq/FaqPage'
 import { PrivacyPage } from '@/components/privacy/PrivacyPage'
+import { doordash, eventbrite, netflix, uber } from '@/lib/vendors'
 import { fetchBluesky } from '@/lib/vendors/bluesky'
-import { doordash } from '@/lib/vendors/doordash'
-import { eventbrite } from '@/lib/vendors/eventbrite'
 import { hnPage } from '@/lib/vendors/fixtures'
 import { fetchHackerNews } from '@/lib/vendors/hackernews'
 import { parseBlueskyHandle, parseHackerNewsHandle } from '@/lib/vendors/handles'
-import { netflix } from '@/lib/vendors/netflix'
-import { uber } from '@/lib/vendors/uber'
 import { year } from '@/lib/year'
 import type { Vendor } from '@/types/domain'
 
@@ -149,7 +146,7 @@ test.each<[string, () => ReactNode, Vendor]>([
   ['the DoorDash guide', () => <HowToDoorDash />, doordash],
   ['the Netflix guide', () => <HowToNetflix />, netflix],
   ['the Uber guide', () => <HowToUber />, uber],
-])('%s shows export rows the wrap reads into the cards it shows', (_, page, vendor) => {
+])('%s shows export rows the wrap reads into the cards it shows', async (_, page, vendor) => {
   render(page())
   const table = screen.getByRole('table')
   const name = table.closest('[data-ui]')?.querySelector('.sheet-name')?.textContent ?? ''
@@ -157,7 +154,7 @@ test.each<[string, () => ReactNode, Vendor]>([
     [...row.children].filter((c) => !c.classList.contains('more')).map((c) => c.textContent ?? '')
   const [head, ...rows] = [...table.querySelectorAll('tr')].map(cells)
   const file = Papa.unparse({ fields: head ?? [], data: rows })
-  const made = vendor.wrap({ [name]: file }, year).slides.map((s) => s.title)
+  const made = (await vendor.wrap({ [name]: file }, year)).slides.map((s) => s.title)
   const picker = screen.getByRole('group', { name: 'Pick a card to light the columns it reads' })
   const shown = within(picker)
     .getAllByRole('img')
@@ -171,7 +168,7 @@ test.each<[string, () => ReactNode, Vendor]>([
   ['the Uber guide', () => <HowToUber />, uber],
 ])(
   '%s lights every column its wrap reads: the lit columns alone make the same wrap',
-  (_, page, vendor) => {
+  async (_, page, vendor) => {
     render(page())
     const table = screen.getByRole('table')
     const name = table.closest('[data-ui]')?.querySelector('.sheet-name')?.textContent ?? ''
@@ -185,8 +182,8 @@ test.each<[string, () => ReactNode, Vendor]>([
         data: rows.map((row) => row.filter((_, i) => keep(i))),
       })
     const lit = (i: number) => head[i]?.classList.contains('read') ?? false
-    expect(vendor.wrap({ [name]: csv(lit) }, year)).toEqual(
-      vendor.wrap({ [name]: csv(() => true) }, year),
+    expect(await vendor.wrap({ [name]: csv(lit) }, year)).toEqual(
+      await vendor.wrap({ [name]: csv(() => true) }, year),
     )
   },
 )

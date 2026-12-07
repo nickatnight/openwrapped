@@ -24,7 +24,10 @@ import directions below (see Architecture).
 - `src/components/studio/`: the React side of the lazy video studio. Imports nothing from other components or from
   layouts.
 - `src/lib/`: framework-free TypeScript, no React. `ingest/` reads files, `vendors/` holds one parser per source and
-  the registry that lists them (`index.ts`), and `video/` renders and encodes. `vendors/` never imports `video/`.
+  the registries that list them (`index.ts` for files, `handles.ts` for handles), and `video/` renders and encodes.
+  For each file vendor, `index.ts` holds the name, the file pattern, the path to its how-to guide and the line that
+  says how the export arrives. It loads `parsers.ts` with `import()` (see Lazy chunks). `vendors/` never imports
+  `video/`.
   `ingest/`, `format.ts`, `errorMessage.ts`, `year.ts`, `analytics.ts` and `csp.ts` import neither `vendors/` nor
   `video/`.
 - `src/scripts/`: the page scripts Astro bundles from `<script>` tags. They import only `@/lib/analytics`.
@@ -105,13 +108,20 @@ import directions below (see Architecture).
 - `VideoStudio` (renderer, encoder, mediabunny) loads behind `React.lazy`, with a small `fonts` chunk beside it, only
   after a drop or a lookup.
 - `github`, `gitlab`, `hackernews` and `bluesky` load behind `import()` in `src/lib/vendors/handles.ts`, each on the
-  first lookup for its source.
+  first lookup for its source. Each imports the `stats` chunk, which `parsers` imports too.
+- `parsers` (`src/lib/vendors/parsers.ts`) holds the Netflix, Uber, DoorDash and Eventbrite parsers and PapaParse. It
+  loads behind one `import()` in `src/lib/vendors/index.ts` on the first drop, whichever service the file is from. The
+  four share one chunk so that every drop fetches the same files, and the host's request log can't tell which service
+  a file came from. A chunk per vendor (`netflix.<hash>.js` and so on) would put the service's name in the request
+  log. `tests/builtSite.test.ts` fails if a built chunk is named for a file vendor. If `parsers` fails to load, the
+  section for each dropped file asks for a reload (`src/components/home/ParserLoadFailure.test.tsx`).
 - `load` (the file reader) and the `browser` chunk it imports (fflate) load behind `import()` in
   `src/components/home/useWraps.ts` on the first drop. `VideoStudio` imports the same `browser` chunk, so a lookup with
   no drop fetches it with the studio.
 - `samples` (`src/lib/vendors/samples.ts`, the bundled sample wraps) loads behind `import()` in
-  `src/components/home/useWraps.ts` the first time someone clicks See a sample wrap. It imports the `github`, `gitlab`,
-  `hackernews` and `bluesky` chunks statically, so the first sample of any service fetches all four.
+  `src/components/home/useWraps.ts` the first time someone clicks See a sample wrap. It imports `parsers` and the
+  `github`, `gitlab`, `hackernews` and `bluesky` chunks statically, so the first sample of any service fetches all
+  five.
   `tests/builtSite.test.ts` checks it stays out of the index page. The home page's showcase ("What's in a wrap") needs
   the slide titles and card names before that, and the hero's phone needs the Netflix cards and their text, so `holds()`
   and `stage()` in `src/components/home/holds.ts` make them at build time and `src/pages/index.astro` passes them to the
@@ -145,6 +155,9 @@ import directions below (see Architecture).
 - Changing a lazy chunk changes the hash in its file name. The `import()` strings that load it change with it, so the
   index page's JS, and `samples`, move by about 0.001 kB gzipped. In island code, the minifier keeps a module-level
   `const` as a variable, which costs about 0.004 kB. It inlines a `const` declared inside the function that uses it.
+- The index page's `rolldown-runtime` chunk carries a namespace helper (about 0.09 kB) because `parsers` is both
+  loaded with `import()` and imported directly by `samples`. Job 047 tried `export * as` and a plain exported object;
+  neither removed it.
 - Page media is the bytes on disk (already compressed) of every distinct `/samples/` file a page's `src` and `poster`
   attributes name, summed. Lazy images count though they load only near the viewport. A clip counts though it never
   loads under reduced motion; otherwise `autoplay` fetches all of it at page load, wherever it sits, so a clip goes

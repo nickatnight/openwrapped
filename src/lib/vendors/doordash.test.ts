@@ -3,7 +3,8 @@ import { expect, test } from 'vitest'
 
 import { load } from '@/lib/ingest/load'
 
-import { doordash } from './doordash'
+import { doordash as vendor } from '.'
+import * as doordash from './doordash'
 import { headline } from './fixtures'
 
 const orders = `"ITEM","CATEGORY","STORE_NAME","UNIT_PRICE","QUANTITY","SUBTOTAL","CREATED_AT","DELIVERY_TIME","DELIVERY_ADDRESS"
@@ -31,7 +32,7 @@ test('only the order file is read out of the DoorDash ZIP', async () => {
     'consumer_payment_info.csv': strToU8('"LAST4"\n"1234"\n'),
     'consumer_profile_details.csv': strToU8('"EMAIL"\n"a@b.c"\n'),
   })
-  const loaded = await load([new File([zip], 'doordash_data_archive.zip')], [doordash])
+  const loaded = await load([new File([zip], 'doordash_data_archive.zip')], [vendor])
   expect(loaded.map((l) => Object.keys(l.files))).toEqual([['consumer_order_details.csv']])
 })
 

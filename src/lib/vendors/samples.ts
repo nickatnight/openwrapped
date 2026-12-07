@@ -4,13 +4,10 @@ import { year } from '@/lib/year'
 import type { Slide } from '@/types/domain'
 
 import { blueskySlides } from './bluesky'
-import { doordash } from './doordash'
-import { eventbrite } from './eventbrite'
 import { githubSlides } from './github'
 import { gitlabSlides } from './gitlab'
 import { hackerNewsSlides } from './hackernews'
-import { netflix } from './netflix'
-import { uber } from './uber'
+import { doordash, eventbrite, netflix, uber } from './parsers'
 
 function seeded(seed: number) {
   let s = seed
@@ -94,7 +91,7 @@ function netflixSample() {
     }
   })
   const file = Papa.unparse(rows)
-  return netflix.wrap({ 'ViewingActivity.csv': file }, year).slides
+  return netflix({ 'ViewingActivity.csv': file }, year).slides
 }
 
 function uberSample() {
@@ -127,7 +124,7 @@ function uberSample() {
       Order_UUID: `order-${i}`,
     })),
   )
-  return uber.wrap(
+  return uber(
     {
       'rider_lifetime_trips-0.csv': Papa.unparse(trips),
       'eats_order_details-0.csv': Papa.unparse(orders),
@@ -169,7 +166,7 @@ function doordashSample() {
       CREATED_AT: `${utcStamp(at)}.000000000`,
     }))
   })
-  return doordash.wrap({ 'consumer_order_details.csv': Papa.unparse(rows) }, year).slides
+  return doordash({ 'consumer_order_details.csv': Papa.unparse(rows) }, year).slides
 }
 
 function eventbriteSample() {
@@ -207,7 +204,7 @@ function eventbriteSample() {
       return boughtAFriendsTicket ? [order, { ...order, gross: money(random, 12, 40) }] : [order]
     },
   )
-  return eventbrite.wrap({ 'Orders.json': JSON.stringify(orders) }, year).slides
+  return eventbrite({ 'Orders.json': JSON.stringify(orders) }, year).slides
 }
 
 function githubSample() {

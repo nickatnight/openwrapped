@@ -4,7 +4,7 @@ import axe from 'axe-core'
 import { afterEach, expect, test } from 'vitest'
 
 import { Layout } from '@/layouts/Layout'
-import { uber } from '@/lib/vendors/uber'
+import { uber } from '@/lib/vendors'
 import { year } from '@/lib/year'
 
 import { HowToUber } from './HowToUber'

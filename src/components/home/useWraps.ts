@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { track } from '@/lib/analytics'
 import { errorMessage } from '@/lib/errorMessage'
+import { readerFailed } from '@/lib/vendors'
 import { type HandleSource, type Lookup, RetryLater } from '@/lib/vendors/handles'
 import type { ProfileWrap, Slide, Vendor } from '@/types/domain'
 
@@ -38,7 +39,7 @@ export function useWraps(vendors: Vendor[], year: number) {
     try {
       const reader = await import('@/lib/ingest/load').catch(() => undefined)
       if (!reader) {
-        setFileError("The file reader couldn't load. Reload the page to try again.")
+        setFileError(readerFailed)
         return
       }
       const found = await reader.load(files, vendors)
@@ -46,13 +47,15 @@ export function useWraps(vendors: Vendor[], year: number) {
         setFileError(
           `${unsupportedFile} Open your service's guide in this section to see which file to drop.`,
         )
-      const made = found.map(({ vendor, files }): Wrap => {
-        try {
-          return { name: vendor.name, ...vendor.wrap(files, year) }
-        } catch (e) {
-          return { name: vendor.name, slides: [], error: errorMessage(e) }
-        }
-      })
+      const made = await Promise.all(
+        found.map(async ({ vendor, files }): Promise<Wrap> => {
+          try {
+            return { name: vendor.name, ...(await vendor.wrap(files, year)) }
+          } catch (e) {
+            return { name: vendor.name, slides: [], error: errorMessage(e) }
+          }
+        }),
+      )
       setFileWraps(made)
       if (made.some((w) => !w.error && w.slides.length)) track('drop')
     } catch (e) {
