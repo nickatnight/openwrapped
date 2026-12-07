@@ -151,12 +151,13 @@ main {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s1) 1.75rem;
+  margin-left: auto;
 }
 
 @media (max-width: 599px) {
   .site-header {
     row-gap: 0.25rem;
-    padding-block: 0.5rem 0.375rem;
+    padding-block: 0.5rem 0.75rem;
   }
   .wordmark {
     font-size: var(--text-sub);
