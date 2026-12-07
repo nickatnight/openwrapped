@@ -297,8 +297,7 @@ export function FaqPage() {
   return (
     <main className="doc">
       <div className="doc-hero">
-        <DocTitle lines={['Questions,', 'answered.']} />
-        <p className="lede">What people ask before they drop a file in.</p>
+        <DocTitle lines={['Before you', 'drop a file.']} />
         <div className="doc-hero-actions">
           <WrapButton />
         </div>

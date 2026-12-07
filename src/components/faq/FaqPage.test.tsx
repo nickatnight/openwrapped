@@ -16,6 +16,13 @@ afterEach(() => {
 const answerTo = (question: string) =>
   screen.getByRole('heading', { level: 2, name: question }).nextElementSibling as HTMLElement
 
+test('the FAQ is titled for when to read it, and its hero holds only the title and the way to make a wrap', () => {
+  render(<FaqPage />)
+  const title = screen.getByRole('heading', { level: 1 })
+  expect(title.textContent).toBe('Before you drop a file.')
+  expect(title.parentElement?.textContent).toBe('Before you drop a file.Make your wrap')
+})
+
 test('each handle answer points to the form by its label, not by where it sits', () => {
   render(<FaqPage />)
   for (const { name } of handleSources)
