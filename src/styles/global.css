@@ -2126,10 +2126,9 @@ a.wordmark:active {
   :is(.hero-sample, .hero-actions) > :not(.privacy) {
     animation: rise 500ms var(--ease-out) 350ms backwards;
   }
+  /* Only pictures rise in: text never shows dim while it is read. */
   @supports (animation-timeline: view()) {
-    .chapter > :is(h2, div, form) > :is(h2, h3, p, fieldset, ol, figure, .hold-cards),
-    .chapter > h2,
-    .steps li {
+    .chapter > :is(h2, div, form) > :is(figure, .hold-cards) {
       animation: rise-from-dim linear both;
       animation-timeline: view();
       animation-range: entry 0% entry min(100%, 160px);
@@ -2157,18 +2156,14 @@ a.wordmark:active {
     animation: rise 500ms var(--ease-out) 330ms backwards;
   }
   @supports (animation-timeline: view()) {
-    /* Text fades in by the time it is wholly on screen; blocks that hold text only slide, so none of it shows dim. */
-    .qa > :is(h2, img),
-    .qa > div > :not(ul, ol, fieldset),
-    .qa li,
-    .qa > .proof,
-    .qa > div > fieldset {
+    .qa > img,
+    .qa > .proof {
       animation: rise-from-dim linear both;
       animation-timeline: view();
       animation-range: entry 0% entry min(100%, 160px);
     }
-    .qa > .proof,
-    .qa > div > fieldset {
+    /* A proof can hold text, a caption or a table, so it slides without dimming. */
+    .qa > .proof {
       animation-name: slide-up;
     }
   }
@@ -2180,11 +2175,8 @@ a.wordmark:active {
 }
 
 @media print {
-  .qa > *,
-  .qa > div > *,
-  .chapter > :is(h2, div, form) > :is(h2, h3, p, fieldset, ol, figure, .hold-cards),
-  .chapter > h2,
-  .steps li {
+  .qa > :is(img, .proof),
+  .chapter > :is(h2, div, form) > :is(figure, .hold-cards) {
     animation: none;
   }
 }

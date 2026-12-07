@@ -523,6 +523,18 @@ test("the Bluesky guide's six answers run two to a column, and no columns sectio
   for (const r of fewer) expect(r.rows, `${r.file} (${r.answers})`).not.toBe('auto auto auto 1fr')
 })
 
+test.each(pages)(
+  '%s dims no paragraph or list item with a scroll reveal, outside the hero entrance',
+  (file) => {
+    styled(file)
+    const revealed = [...document.querySelectorAll('main p, main li')]
+      .filter((el) => !el.closest('.hero, .doc-hero'))
+      .filter((el) => getComputedStyle(el).animationName.includes('rise-from-dim'))
+      .map((el) => el.textContent?.slice(0, 40))
+    expect(revealed).toEqual([])
+  },
+)
+
 test("the Privacy page's lookups are one section in two columns, each source's part kept whole", () => {
   styled('privacy/index.html')
   const body = [...document.querySelectorAll('.qa > h2')].find(
