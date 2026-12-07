@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { DocTitle } from '@/components/ui/DocTitle'
-import { analyticsOn } from '@/lib/analytics'
 import { vendors } from '@/lib/vendors'
 import { year } from '@/lib/year'
 
@@ -95,15 +94,8 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
             onEdit={cancelRetry}
           />
           <p className="privacy">
-            <span>
-              <b>It all runs in this tab.</b> Your files never leave your browser. A lookup sends
-              your handle to the site you pick. It also sends the year, except to Bluesky, and for
-              GitLab your account number. For Hacker News, that site is HN Search, which Algolia
-              runs.{' '}
-              {analyticsOn() &&
-                'The page counter learns only that a lookup happened, never the handle. '}
-              <a href="#leaves">See what leaves this tab</a>.
-            </span>
+            <b>It all runs in this tab.</b> Your files never leave your browser. A lookup sends your
+            handle to the site you pick. <a href="#leaves">See what leaves this tab</a>.
           </p>
           <p className="file-hint">
             Have a {exportNames} export? <a href="#export">Drop it in below</a>.

@@ -1520,15 +1520,15 @@ test.each([
   [
     'on',
     '00000000-0000-4000-8000-000000000000',
-    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle to the site you pick. It also sends the year, except to Bluesky, and for GitLab your account number. For Hacker News, that site is HN Search, which Algolia runs. The page counter learns only that a lookup happened, never the handle. See what leaves this tab.',
+    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle to the site you pick. See what leaves this tab.',
   ],
   [
     'off',
     '',
-    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle to the site you pick. It also sends the year, except to Bluesky, and for GitLab your account number. For Hacker News, that site is HN Search, which Algolia runs. See what leaves this tab.',
+    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle to the site you pick. See what leaves this tab.',
   ],
 ])(
-  'with counting %s, the line after the handle form says what a lookup sends and where, and links the full table',
+  'with counting %s, the line after the handle form says files stay and a lookup sends the handle, and links the full table',
   (_, id, said) => {
     vi.stubEnv('VITE_UMAMI_WEBSITE_ID', id)
     render(<App holds={holds()} stage={stage()} />)

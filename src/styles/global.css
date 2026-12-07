@@ -713,19 +713,7 @@ main.home > * {
 }
 
 .privacy {
-  display: flex;
-  gap: 0.75rem;
   font-weight: 500;
-}
-.privacy::before {
-  content: '';
-  flex: none;
-  width: 0.75rem;
-  height: 0.75rem;
-  margin-top: 0.4em;
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  background: var(--c4);
 }
 @media (max-width: 599px) {
   .privacy,
