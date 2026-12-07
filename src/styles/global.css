@@ -336,7 +336,7 @@ main.home > * {
   }
   .hero .lede {
     margin-top: 0.5rem;
-    font-size: inherit;
+    font-size: 1.1875rem;
     line-height: 1.35;
   }
   .phone,
@@ -369,6 +369,10 @@ main.home > * {
   }
 }
 @media (max-width: 599px) {
+  /* Body size keeps Look up on a phone's first screen. */
+  .hero .lede {
+    font-size: inherit;
+  }
   /* As tall as the first screen allows with Look up still on it, and narrow enough to keep See a sample wrap on
      one line beside it. */
   .stage {
