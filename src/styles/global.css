@@ -1,5 +1,4 @@
-/* Arial sized to DM Sans's metrics (capsize, from the latin woff2), so text doesn't move when DM Sans swaps in.
-   Text measures are in em, not ch: ch is the width of "0", which DM Sans draws far wider than Arial. */
+/* Arial sized to DM Sans's metrics (capsize, from the latin woff2), so text doesn't move when DM Sans swaps in. */
 @font-face {
   font-family: 'DM Sans Fallback';
   src: local('Arial');
@@ -8,7 +7,6 @@
   descent-override: 29.66%;
   line-gap-override: 0%;
 }
-/* Links, buttons and the nav are 600: Arial Bold matches DM Sans 600 within 0.4% where synthetic bold runs 3% narrow. */
 @font-face {
   font-family: 'DM Sans Fallback';
   font-weight: 600 700;
@@ -369,7 +367,6 @@ main.home > * {
   }
 }
 @media (max-width: 599px) {
-  /* Body size keeps Look up on a phone's first screen. */
   .hero .lede {
     font-size: inherit;
   }
@@ -651,7 +648,6 @@ main.home > * {
 .handle input[aria-invalid='true'] {
   border-color: var(--error-ink);
 }
-/* Ink like See a sample wrap, so violet marks no second action on the first screen; violet answers the pointer. */
 .handle .button.handle-button {
   display: inline-grid;
   align-items: center;
@@ -1218,7 +1214,6 @@ main.home > * {
   background: var(--c2);
 }
 @media (max-width: 599px) {
-  /* The clip goes under the headline, so the words read as one unit. */
   .lines .line:has(.clip) > span {
     display: flex;
     flex-direction: column;
@@ -1371,7 +1366,6 @@ main.home > * {
     break-inside: avoid;
   }
 }
-/* The Privacy page's lookups: each source's part, an h3 and its paragraph. */
 .qa.spread > div > div {
   padding-top: var(--s1);
 }
@@ -1531,7 +1525,6 @@ main.home > * {
   max-width: 400px;
 }
 @media (min-width: 600px) {
-  /* The strip of six end frames reads best wide, so its answer spans both columns. */
   .qa.aside:has(> .ends) > * {
     grid-area: auto;
     grid-column: 1 / -1;
@@ -2111,7 +2104,6 @@ a.wordmark:active {
   :is(.hero-sample, .hero-actions) > :not(.privacy) {
     animation: rise 500ms var(--ease-out) 350ms backwards;
   }
-  /* Pictures rise in and headings slide up; text never shows dim while it is read. */
   @supports (animation-timeline: view()) {
     .chapter > :is(h2, div, form) > :is(figure, .hold-cards, h2, h3),
     .chapter > h2,
@@ -2156,7 +2148,6 @@ a.wordmark:active {
       animation-timeline: view();
       animation-range: entry 0% entry min(100%, 160px);
     }
-    /* A proof can hold text, a caption or a table, so it slides without dimming, as headings do. */
     .qa > .proof,
     .qa :is(h2, h3),
     .qa > div > fieldset {
