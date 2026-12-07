@@ -161,7 +161,7 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 Current numbers only; how they're measured is in [AGENTS.md](AGENTS.md#measuring-sizes), past values in git history.
 Last measured 2026-12-07, by job:
 
-- 047: the index page JS, the `parsers`, `stats`, `github` and `samples` chunks, and the test count.
+- 047: the index page JS, the test count, and the `parsers`, `stats`, `github` and `samples` chunks.
 - 045: the CSS.
 - 044: the VideoStudio chunk.
 - 029: the `bluesky` chunk and the FAQ and how-to page media.
@@ -179,7 +179,7 @@ Last measured 2026-12-07, by job:
 | Lazy `bluesky`                          | 2.293 kB                                        | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.349 + 4.192 = 4.541 kB                        | —                                                        |
 | Lazy `parsers` (with PapaParse)         | 9.360 kB                                        | report in the PR when it changes                         |
-| Lazy `stats`                            | 1.061 kB                                        | —                                                        |
+| Lazy `stats`                            | 1.061 kB, and handle lookups load it too        | —                                                        |
 | Lazy `samples` (See a sample wrap)      | 2.875 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.9 / 1.4 / 0.9 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
