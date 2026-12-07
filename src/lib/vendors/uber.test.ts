@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 
 import type { Slide } from '@/types/domain'
 
-import { headline, uberEats, uberEatsCsv, uberTrips, uberTripsCsv } from './fixtures'
+import { badUberTrips, headline, uberEats, uberEatsCsv, uberTrips, uberTripsCsv } from './fixtures'
 import { uber } from './uber'
 
 const detail = (s: Slide[], t: string) => {
@@ -19,7 +19,9 @@ test('uber counts completed rides in the year from the lifetime trips file', () 
     'Late-night rides',
   ])
   expect(headline(s, 'Rides taken')).toBe('3')
-  expect(detail(s, 'Rides taken')).toMatch(/47\.50 in fares/)
+  // The fixture's first completed ride has an empty currency code, so this checks the USD fallback.
+  const usd = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(47.5)
+  expect(detail(s, 'Rides taken')).toBe(`${usd} in fares`)
   expect(headline(s, 'Miles traveled')).toBe('10')
   expect(headline(s, 'Top cities')).toBe('San Francisco')
   expect(headline(s, 'Late-night rides')).toBe('1')
@@ -53,15 +55,7 @@ test('uber returns no slides for a year without rides', () => {
 })
 
 test('uber rejects a malformed currency code inside wrap', () => {
-  const bad = uberTrips([
-    {
-      status: 'completed',
-      begintrip_timestamp_local: '2026-03-01 02:05:00',
-      original_fare_local: '20.00',
-      currency_code: '$',
-    },
-  ])
-  expect(() => uber.wrap({ 'rider_lifetime_trips-0.csv': bad }, 2026).slides).toThrow(/\$/)
+  expect(() => uber.wrap({ 'rider_lifetime_trips-0.csv': badUberTrips }, 2026).slides).toThrow(/\$/)
 })
 
 test('uber keeps a city name that contains a comma', () => {

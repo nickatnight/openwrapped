@@ -3,7 +3,7 @@ import Papa from 'papaparse'
 import { formatStat, topLabel } from '@/lib/format'
 import type { Slide } from '@/types/domain'
 
-// shortcut: synthetic, written from memory of the Netflix export with unverified columns; replace with a real anonymized sample before trusting the numbers.
+// shortcut: synthetic rows, written from memory of the Netflix export with unverified columns; check the columns against a real export before trusting the numbers, and never commit real export rows.
 export const netflixCsv = `Profile Name,Start Time,Duration,Attributes,Title,Supplemental Video Type,Device Type,Bookmark,Latest Bookmark,Country
 Sam,2026-03-01 02:10:00,01:00:00,,Stranger Things: Season 4: Chapter One,,Apple TV,01:00:00,01:00:00,US (United States)
 Sam,2026-03-02 20:00:00,00:30:00,,Stranger Things: Season 4: Chapter Two,,Apple TV,00:30:00,00:30:00,US (United States)
@@ -34,6 +34,15 @@ const uberTripsHeader =
   'city_name,profile_type,currency_code,timezone,flow,product_type_name,global_product_name,request_timestamp_local,request_timestamp_utc,request_lat,request_lng,begintrip_timestamp_local,begintrip_timestamp_utc,begintrip_lat,begintrip_lng,dropoff_timestamp_local,dropoff_timestamp_utc,dropoff_lat,dropoff_lng,destination_lat,destination_lng,eta,surge_multiplier,is_surged,has_destination,begintrip_string,destination_string,is_pool_matched,request_to_begin_distance_miles,request_to_begin_duration_seconds,trip_distance_miles,trip_duration_seconds,status,is_completed,is_fare_split,is_flat_rate,is_cash_trip,client_app_version,client_device,promotion_local,promotion_usd,credits_local,credits_usd,has_client_upfront_fare,client_upfront_fare_local,client_upfront_fare_usd,original_fare_local,original_fare_usd,base_fare_local,base_fare_usd,surge_fare_local,surge_fare_usd,minimum_fare_roundup_local,minimum_fare_roundup_usd,per_mile_fare_local,per_mile_fare_usd,per_minute_fare_local,per_minute_fare_usd,cancellation_fee_local,cancellation_fee_usd,rounding_down_amount_local,rounding_down_amount_usd,service_fee_local,service_fee_usd,toll_amount_local,toll_amount_usd,booking_fee_local,booking_fee_usd,tip_amount_local_currency,tip_currency_code,payment_type,card_number,fare_distance_miles,fare_duration_minutes,concierge_source_type,wait_time_fare_local,wait_time_fare_usd,driver_cancellation_reason,is_multidestination,long_distance_surcharge_local,long_distance_surcharge_usd,ufp_type,cancellation_type,is_directed_dispatch_trip,wait_duration_minutes,is_scheduled_trip,is_airport_trip'
 
 export const uberTrips = (rows: Record<string, string>[]) => csvOf(uberTripsHeader, rows)
+
+export const badUberTrips = uberTrips([
+  {
+    status: 'completed',
+    begintrip_timestamp_local: '2026-03-01 02:05:00',
+    original_fare_local: '20.00',
+    currency_code: '$',
+  },
+])
 
 export const uberTripsCsv = uberTrips([
   {

@@ -1,4 +1,4 @@
-// Fixtures are synthetic, written from memory of each export format. Replace with real anonymized samples.
+// Every fixture row is synthetic. Uber's fixtures use the real export's header lines. Never commit real export rows.
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
 
