@@ -4,7 +4,6 @@ import { loaded } from './handles'
 
 const readerFailed = "The file reader couldn't load. Reload the page to try again."
 
-// Each parser loads behind its own literal import() on the first drop that needs it, so the page ships none.
 export const netflix: Vendor = {
   name: 'Netflix',
   filePattern: /ViewingActivity\.csv$/,
@@ -23,7 +22,6 @@ export const uber: Vendor = {
 
 export const doordash: Vendor = {
   name: 'DoorDash',
-  // Only the order file is read; the export's profile, payment and demographic files never leave the ZIP.
   filePattern: /consumer_order_details\.csv$/,
   guide: 'how-to/doordash/',
   delivery: "Emailed when it's ready",

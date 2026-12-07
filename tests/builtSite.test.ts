@@ -217,7 +217,6 @@ test('the home page loads each handle fetcher and file parser, and PapaParse, on
     const lazy = new RegExp(`import\\(["'\`]\\./${vendor}\\.`)
     expect([...scripts.values()].some((code) => lazy.test(code))).toBe(true)
   }
-  // One of PapaParse's error codes, a string the minifier keeps.
   expect([...scripts.values()].some((code) => code.includes('UndetectableDelimiter'))).toBe(false)
 })
 
