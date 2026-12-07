@@ -1,15 +1,20 @@
-import type { Vendor } from '@/types/domain'
+import type { Parse, Vendor } from '@/types/domain'
 
 import { loaded } from './handles'
 
 const readerFailed = "The file reader couldn't load. Reload the page to try again."
+
+const lazyParser =
+  (parser: () => Promise<{ wrap: Parse }>): Vendor['wrap'] =>
+  async (files, year) =>
+    (await loaded(parser(), readerFailed)).wrap(files, year)
 
 export const netflix: Vendor = {
   name: 'Netflix',
   filePattern: /ViewingActivity\.csv$/,
   guide: 'how-to/netflix/',
   delivery: 'Arrives in up to 30 days',
-  wrap: async (files, year) => (await loaded(import('./netflix'), readerFailed)).wrap(files, year),
+  wrap: lazyParser(() => import('./netflix')),
 }
 
 export const uber: Vendor = {
@@ -17,7 +22,7 @@ export const uber: Vendor = {
   filePattern: /(rider_lifetime_trips|eats_order_details)[^/]*\.csv$/,
   guide: 'how-to/uber/',
   delivery: "Download it from Uber's Privacy Center",
-  wrap: async (files, year) => (await loaded(import('./uber'), readerFailed)).wrap(files, year),
+  wrap: lazyParser(() => import('./uber')),
 }
 
 export const doordash: Vendor = {
@@ -25,7 +30,7 @@ export const doordash: Vendor = {
   filePattern: /consumer_order_details\.csv$/,
   guide: 'how-to/doordash/',
   delivery: "Emailed when it's ready",
-  wrap: async (files, year) => (await loaded(import('./doordash'), readerFailed)).wrap(files, year),
+  wrap: lazyParser(() => import('./doordash')),
 }
 
 export const eventbrite: Vendor = {
@@ -33,8 +38,7 @@ export const eventbrite: Vendor = {
   filePattern: /(^|\/)Orders\.json$/,
   guide: 'how-to/eventbrite/',
   delivery: "Emailed as a ZIP when it's ready",
-  wrap: async (files, year) =>
-    (await loaded(import('./eventbrite'), readerFailed)).wrap(files, year),
+  wrap: lazyParser(() => import('./eventbrite')),
 }
 
 export const vendors = [netflix, uber, doordash, eventbrite]
