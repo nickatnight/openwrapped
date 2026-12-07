@@ -651,14 +651,20 @@ main.home > * {
 .handle input[aria-invalid='true'] {
   border-color: var(--error-ink);
 }
+/* Ink like See a sample wrap, so violet marks no second action on the first screen; violet answers the pointer. */
 .handle .button.handle-button {
   display: inline-grid;
   align-items: center;
   flex: none;
-  background: var(--c2);
-  color: var(--c2-ink);
   font-family: var(--font-display);
   font-weight: 600;
+  transition:
+    transform 200ms var(--ease-back),
+    background-color 150ms var(--ease-out);
+}
+.handle .button.handle-button:hover:not([aria-disabled='true']) {
+  background: var(--c2);
+  color: var(--c2-ink);
 }
 /* Slim enough that Bluesky's placeholder, name.bsky.social, shows whole at 320 px. */
 @media (max-width: 359px) {
