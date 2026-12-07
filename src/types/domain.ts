@@ -25,6 +25,7 @@ export type ByKind<U extends { kind: string }> = { [K in U['kind']]: Extract<U, 
 
 export type ProfileWrap = { name: string; slides: Slide[] }
 
+// Throws a readable message on a malformed export. `profiles`: one wrap per profile with activity, most-watched first, only when 2 or more.
 export type Parse = (
   files: Record<string, string>,
   year: number,
