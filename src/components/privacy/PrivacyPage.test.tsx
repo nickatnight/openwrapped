@@ -27,6 +27,16 @@ const signal = () =>
 const OPTED_OUT = "You're opted out. This browser won't be counted."
 const COUNTED = 'This browser is counted, with no cookies. Untick the box to stop.'
 const headings = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+const lookupsSection = () => {
+  const body = screen.getByRole('heading', { level: 2, name: 'Lookups' }).nextElementSibling
+  assert(body instanceof HTMLElement)
+  return body
+}
+const lookupPart = (name: string) => {
+  const part = within(lookupsSection()).getByRole('heading', { level: 3, name }).parentElement
+  assert(part)
+  return part
+}
 const setDoNotTrack = (value: string | null) =>
   Object.defineProperty(navigator, 'doNotTrack', { value, configurable: true })
 const setGlobalPrivacyControl = (value: boolean | undefined) =>
@@ -68,12 +78,8 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
   page()
   expect(headings()).toEqual([
     'What leaves this tab',
-    'Who runs OpenWrapped',
     'Your files',
-    'GitHub lookups',
-    'GitLab lookups',
-    'Hacker News lookups',
-    'Bluesky lookups',
+    'Lookups',
     'Analytics',
     'Storage on your device',
     'Your choices',
@@ -119,12 +125,8 @@ test('without a website ID the page says nothing is counted and offers no switch
   page()
   expect(headings()).toEqual([
     'What leaves this tab',
-    'Who runs OpenWrapped',
     'Your files',
-    'GitHub lookups',
-    'GitLab lookups',
-    'Hacker News lookups',
-    'Bluesky lookups',
+    'Lookups',
     'Analytics',
     'Storage on your device',
     'Contact',
@@ -220,33 +222,43 @@ test('the privacy page has no axe violations, with page counting on and off', as
   expect(await violations()).toEqual([])
 })
 
+test('the lookups section says once what every lookup shares: no files, who sees the IP address, and where the address goes', () => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
+  page()
+  const shared = lookupsSection().textContent
+  expect(shared).toMatch(/The requests carry no files and nothing read from them\./)
+  expect(shared).toMatch(
+    /Requests to GitLab, Hacker News Search and Bluesky also carry no cookies or sign-in\./,
+  )
+  expect(shared).toMatch(
+    /GitHub, GitLab, Algolia and Bluesky each see your IP address and that the request came from OpenWrapped/,
+  )
+  expect(shared).toContain(
+    "OpenWrapped doesn't store or count the handle or username. When a lookup works, the page puts it in its address. Your browser's history keeps that address like any other. Opening that address again, or a link like it that someone shared, runs the lookup with no typing. It also sends the whole address, handle included, to the host that serves openwrapped.com.",
+  )
+})
+
 test.each([
-  ['GitHub', 'handle', '?github=octocat'],
-  ['GitLab', 'username', '?gitlab=tanuki'],
-  ['Hacker News', 'username', '?hackernews=dang'],
-  ['Bluesky', 'handle', '?bluesky=name.bsky.social'],
-])(
-  'the privacy page says a %s lookup puts the %s in the page address, and where that address goes',
-  (name, what, address) => {
-    vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
-    page()
-    const section = screen.getByRole('heading', { level: 2, name: `${name} lookups` })
-      .nextElementSibling?.textContent
-    expect(section).toContain(
-      `OpenWrapped doesn't store or count the ${what}. When a lookup works, the page puts the ${what} in its address, as in openwrapped.com/${address}. Your browser's history keeps that address like any other. Opening that address again, or a link like it that someone shared, runs the lookup with no typing. It also sends the whole address, ${what} included, to the host that serves openwrapped.com.`,
-    )
-  },
-)
+  ['GitHub', '?github=octocat'],
+  ['GitLab', '?gitlab=tanuki'],
+  ['Hacker News', '?hackernews=dang'],
+  ['Bluesky', '?bluesky=name.bsky.social'],
+])("the privacy page gives the %s lookup's own address, openwrapped.com/%s", (name, address) => {
+  vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
+  page()
+  expect(lookupPart(name).textContent).toContain(`openwrapped.com/${address}`)
+})
 
 test('the privacy page says what a GitHub lookup sends, and that the policy allows GitHub', () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   page()
-  const lookups = screen.getByRole('heading', { level: 2, name: 'GitHub lookups' })
-    .nextElementSibling?.textContent
-  expect(lookups).toMatch(/only the handle and the year/)
-  expect(lookups).toMatch(/sees your IP address and that the request came from OpenWrapped/)
-  expect(lookups).toMatch(/OpenWrapped doesn't store or count the handle/)
-  expect(lookups).not.toMatch(/it's gone/)
+  const github = lookupPart('GitHub')
+  expect(github.textContent).toMatch(/api\.github\.com/)
+  expect(github.textContent).toMatch(/only the handle and the year/)
+  expect(github.textContent).not.toMatch(/it's gone/)
+  expect(
+    within(github).getByRole('link', { name: "GitHub's privacy statement" }).getAttribute('href'),
+  ).toBe('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement')
   expect(
     screen.getByText(
       /only exceptions are the GitHub, GitLab, Bluesky and Hacker News Search APIs\. No code/,
@@ -257,67 +269,38 @@ test('the privacy page says what a GitHub lookup sends, and that the policy allo
 test("the privacy page says what a GitLab lookup sends, to whom, and links GitLab's privacy statement", () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   page()
-  const section = screen.getByRole('heading', {
-    level: 2,
-    name: 'GitLab lookups',
-  }).nextElementSibling
-  assert(section)
+  const section = lookupPart('GitLab')
   expect(section.textContent).toMatch(/gitlab\.com/)
   expect(section.textContent).toMatch(
     /only the username, the number GitLab gives the account, and the year/,
   )
-  expect(section.textContent).toMatch(/no cookies/)
-  expect(section.textContent).toMatch(
-    /sees your IP address and that the request came from OpenWrapped/,
-  )
-  expect(section.textContent).toMatch(/OpenWrapped doesn't store or count the username/)
   expect(
-    within(section as HTMLElement)
-      .getByRole('link', { name: "GitLab's privacy statement" })
-      .getAttribute('href'),
+    within(section).getByRole('link', { name: "GitLab's privacy statement" }).getAttribute('href'),
   ).toBe('https://about.gitlab.com/privacy/')
 })
 
 test("the privacy page says what a Hacker News lookup sends, that Algolia runs HN Search, and links Algolia's privacy policy", () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   page()
-  const section = screen.getByRole('heading', {
-    level: 2,
-    name: 'Hacker News lookups',
-  }).nextElementSibling
-  assert(section)
+  const section = lookupPart('Hacker News')
   expect(section.textContent).toMatch(/hn\.algolia\.com/)
   expect(section.textContent).toMatch(/Algolia runs Hacker News Search/)
   expect(section.textContent).toMatch(/only the username and the start and end of the year/)
-  expect(section.textContent).toMatch(/no cookies/)
-  expect(section.textContent).toMatch(/Algolia sees your IP address/)
-  expect(section.textContent).toMatch(/OpenWrapped doesn't store or count the username/)
   expect(
-    within(section as HTMLElement)
-      .getByRole('link', { name: "Algolia's privacy policy" })
-      .getAttribute('href'),
+    within(section).getByRole('link', { name: "Algolia's privacy policy" }).getAttribute('href'),
   ).toBe('https://www.algolia.com/policies/privacy')
 })
 
 test("the privacy page says what a Bluesky lookup sends, that Bluesky Social PBC runs the AppView, and links Bluesky's privacy policy", () => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   page()
-  const section = screen.getByRole('heading', {
-    level: 2,
-    name: 'Bluesky lookups',
-  }).nextElementSibling
-  assert(section)
+  const section = lookupPart('Bluesky')
   expect(section.textContent).toMatch(/public\.api\.bsky\.app/)
   expect(section.textContent).toMatch(/Bluesky Social PBC runs it/)
   expect(section.textContent).toMatch(/only the handle, the kind of feed, the page size/)
   expect(section.textContent).toMatch(/at most 20 requests/)
-  expect(section.textContent).toMatch(/no cookies/)
-  expect(section.textContent).toMatch(/Bluesky sees your IP address/)
-  expect(section.textContent).toMatch(/OpenWrapped doesn't store or count the handle/)
   expect(
-    within(section as HTMLElement)
-      .getByRole('link', { name: "Bluesky's privacy policy" })
-      .getAttribute('href'),
+    within(section).getByRole('link', { name: "Bluesky's privacy policy" }).getAttribute('href'),
   ).toBe('https://bsky.social/about/support/privacy-policy')
 })
 
@@ -328,16 +311,13 @@ test('the footer names Spotify and every source as not affiliated, and the Wrapp
   )
 })
 
-test('who runs OpenWrapped names Spotify and every source as not affiliated, and the Wrapped trademark', () => {
+test('Contact says who runs OpenWrapped and where to write, and the trademark notice is left to the footer', () => {
   page()
-  const section = screen.getByRole('heading', {
-    level: 2,
-    name: 'Who runs OpenWrapped',
-  }).nextElementSibling
-  assert(section)
-  expect(section.textContent).toMatch(
-    /not affiliated with Spotify, Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, Hacker News, or Bluesky\. Wrapped® is a registered trademark of Spotify AB\. Questions about/,
+  const contact = screen.getByRole('heading', { level: 2, name: 'Contact' }).nextElementSibling
+  expect(contact?.textContent).toBe(
+    'OpenWrapped is an independent open-source project. Write to support@openwrapped.com with any question about this page, your data or privacy on OpenWrapped.',
   )
+  expect(screen.getByRole('main').textContent).not.toMatch(/affiliated|trademark/i)
 })
 
 test.each([

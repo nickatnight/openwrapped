@@ -67,16 +67,20 @@ describe.each([
   },
   { build: 'without an Umami ID', dir: site.uncounted, id: '' },
 ])('the site built $build', ({ dir, id }) => {
-  test.each(pages)('%s ships its header and footer as HTML, with the trademark notice', (file) => {
-    const body = parse(dir, file).body
-    expect(body.querySelector('header nav[aria-label="Site"]')).not.toBeNull()
-    expect(body.querySelector('footer nav[aria-label="Footer"]')?.textContent).toBe(
-      'Get your dataFAQPrivacyGitHub',
-    )
-    expect(body.querySelector('footer')?.textContent).toMatch(
-      /^OpenWrapped.*Not affiliated with .+\. Wrapped® is a registered trademark of Spotify AB\.$/,
-    )
-  })
+  test.each(pages)(
+    '%s ships its header and footer as HTML, with the trademark notice once, in the footer',
+    (file) => {
+      const body = parse(dir, file).body
+      expect(body.textContent?.match(/not affiliated/gi)).toHaveLength(1)
+      expect(body.querySelector('header nav[aria-label="Site"]')).not.toBeNull()
+      expect(body.querySelector('footer nav[aria-label="Footer"]')?.textContent).toBe(
+        'Get your dataFAQPrivacyGitHub',
+      )
+      expect(body.querySelector('footer')?.textContent).toMatch(
+        /^OpenWrapped.*Not affiliated with .+\. Wrapped® is a registered trademark of Spotify AB\.$/,
+      )
+    },
+  )
 
   test.each(pages)('%s declares its language and a title', (file) => {
     const doc = parse(dir, file)
@@ -519,20 +523,21 @@ test("the Bluesky guide's six answers run two to a column, and no columns sectio
   for (const r of fewer) expect(r.rows, `${r.file} (${r.answers})`).not.toBe('auto auto auto 1fr')
 })
 
-test("the Privacy page's four lookup sections run two by two, and no other band does", () => {
-  const bands = ['faq/index.html', 'privacy/index.html'].flatMap((file) => {
-    styled(file)
-    return [...document.querySelectorAll('.band')].map((band) => {
-      const { gridAutoFlow, gridTemplateColumns } = getComputedStyle(band)
-      return {
-        file,
-        parts: band.children.length,
-        twoByTwo: gridAutoFlow === 'row' && gridTemplateColumns.startsWith('repeat(2,'),
-      }
-    })
-  })
-  expect(bands).toContainEqual({ file: 'privacy/index.html', parts: 4, twoByTwo: true })
-  for (const b of bands) expect(b.twoByTwo, `${b.file} (${b.parts})`).toBe(b.parts === 4)
+test("the Privacy page's lookups are one section in two columns, each source's part kept whole", () => {
+  styled('privacy/index.html')
+  const body = [...document.querySelectorAll('.qa > h2')].find(
+    (h) => h.textContent === 'Lookups',
+  )?.nextElementSibling
+  assert(body)
+  expect(getComputedStyle(body).columnCount).toBe('2')
+  const parts = [...body.querySelectorAll(':scope > div')]
+  expect(parts.map((part) => part.querySelector('h3')?.textContent)).toEqual([
+    'GitHub',
+    'GitLab',
+    'Hacker News',
+    'Bluesky',
+  ])
+  for (const part of parts) expect(getComputedStyle(part).breakInside).toBe('avoid')
 })
 
 test("the home page's links in running text are underlined at rest, as links", () => {
