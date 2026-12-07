@@ -17,11 +17,15 @@ export const wrap: Parse = (files, year) => {
     .filter((r) => r.at.getFullYear() === year)
   if (!rows.length) return { slides: [] }
 
-  const orderKey = (r: (typeof rows)[number]) => `${r.STORE_NAME}\u0000${r.CREATED_AT}`
+  type Row = (typeof rows)[number]
+  // shortcut: the export has no order ID, so two orders from one store in the same second count once; key on an order ID if the export adds one.
+  const orderKey = (r: Row) => `${r.STORE_NAME}\u0000${r.CREATED_AT}`
   const orders = new Map(rows.map((r) => [orderKey(r), r]))
-  const items = rows.reduce((s, r) => s + (num(r.QUANTITY) || 1), 0)
+  const quantity = (r: Row) => num(r.QUANTITY) || 1
   // shortcut: UNIT_PRICE is read as a plain decimal like "10.00", a format never checked against a real export; check one before trusting the total.
-  const spent = rows.reduce((s, r) => s + num(r.UNIT_PRICE) * (num(r.QUANTITY) || 1), 0)
+  const itemTotal = (r: Row) => num(r.UNIT_PRICE) * quantity(r)
+  const items = rows.reduce((s, r) => s + quantity(r), 0)
+  const spent = rows.reduce((s, r) => s + itemTotal(r), 0)
   // shortcut: the export has no currency column, so totals are shown in USD; read the country from DELIVERY_ADDRESS if non-US users matter.
   const currency = currencyCode()
   const slides: Slide[] = [
