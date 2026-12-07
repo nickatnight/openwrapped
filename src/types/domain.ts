@@ -25,19 +25,22 @@ export type ByKind<U extends { kind: string }> = { [K in U['kind']]: Extract<U, 
 
 export type ProfileWrap = { name: string; slides: Slide[] }
 
+/**
+ * Throws a readable message on a malformed export; the page shows it on this vendor's section.
+ * `profiles` is one wrap per profile with activity in the year, most-watched first,
+ * set only when there are 2 or more.
+ */
+export type Parse = (
+  files: Record<string, string>,
+  year: number,
+) => { slides: Slide[]; profiles?: ProfileWrap[] }
+
 export type Vendor = {
   name: string
   filePattern: RegExp
   guide: `how-to/${string}/`
   /** How the export reaches you, as its guide says: when it arrives, or where to download it. */
   delivery: string
-  /**
-   * Throws a readable message on a malformed export; the page shows it on this vendor's section.
-   * `profiles` is one wrap per profile with activity in the year, most-watched first,
-   * set only when there are 2 or more.
-   */
-  wrap: (
-    files: Record<string, string>,
-    year: number,
-  ) => { slides: Slide[]; profiles?: ProfileWrap[] }
+  /** Loads this vendor's parser on first use, then runs it. */
+  wrap: (...args: Parameters<Parse>) => Promise<ReturnType<Parse>>
 }

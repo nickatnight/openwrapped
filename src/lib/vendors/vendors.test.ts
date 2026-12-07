@@ -4,10 +4,9 @@ import { expect, test } from 'vitest'
 
 import { load } from '@/lib/ingest/load'
 
-import { vendors } from '.'
+import { uber, vendors } from '.'
 import { headline, netflixCsv } from './fixtures'
-import { netflix } from './netflix'
-import { uber } from './uber'
+import * as netflix from './netflix'
 
 test('netflix', () => {
   const s = netflix.wrap({ 'ViewingActivity.csv': netflixCsv }, 2026).slides

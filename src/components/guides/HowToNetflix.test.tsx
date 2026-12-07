@@ -4,7 +4,7 @@ import axe from 'axe-core'
 import { afterEach, expect, test } from 'vitest'
 
 import { Layout } from '@/layouts/Layout'
-import { netflix } from '@/lib/vendors/netflix'
+import { netflix } from '@/lib/vendors'
 
 import { HowToNetflix } from './HowToNetflix'
 

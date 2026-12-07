@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import type { Slide } from '@/types/domain'
 
 import { badUberTrips, headline, uberEats, uberEatsCsv, uberTrips, uberTripsCsv } from './fixtures'
-import { uber } from './uber'
+import * as uber from './uber'
 
 const detail = (s: Slide[], t: string) => {
   const x = s.find((slide) => slide.title === t)

@@ -56,9 +56,12 @@ export class RetryLater extends Error {
 type Get = (url: string, init: RequestInit) => Promise<Response>
 export type Lookup = { handle: string; run: (year: number, get: Get) => Promise<Slide[]> }
 
-const loaded = <T>(module: Promise<T>) =>
+export const loaded = <T>(
+  module: Promise<T>,
+  message = "The lookup couldn't load. Reload the page to try again.",
+) =>
   module.catch(() => {
-    throw new Error("The lookup couldn't load. Reload the page to try again.")
+    throw new Error(message)
   })
 
 export type HandleSource = {

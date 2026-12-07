@@ -4,13 +4,13 @@ import { year } from '@/lib/year'
 import type { Slide } from '@/types/domain'
 
 import { blueskySlides } from './bluesky'
-import { doordash } from './doordash'
-import { eventbrite } from './eventbrite'
+import * as doordash from './doordash'
+import * as eventbrite from './eventbrite'
 import { githubSlides } from './github'
 import { gitlabSlides } from './gitlab'
 import { hackerNewsSlides } from './hackernews'
-import { netflix } from './netflix'
-import { uber } from './uber'
+import * as netflix from './netflix'
+import * as uber from './uber'
 
 function seeded(seed: number) {
   let s = seed

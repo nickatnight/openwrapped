@@ -46,13 +46,15 @@ export function useWraps(vendors: Vendor[], year: number) {
         setFileError(
           `${unsupportedFile} Open your service's guide in this section to see which file to drop.`,
         )
-      const made = found.map(({ vendor, files }): Wrap => {
-        try {
-          return { name: vendor.name, ...vendor.wrap(files, year) }
-        } catch (e) {
-          return { name: vendor.name, slides: [], error: errorMessage(e) }
-        }
-      })
+      const made = await Promise.all(
+        found.map(async ({ vendor, files }): Promise<Wrap> => {
+          try {
+            return { name: vendor.name, ...(await vendor.wrap(files, year)) }
+          } catch (e) {
+            return { name: vendor.name, slides: [], error: errorMessage(e) }
+          }
+        }),
+      )
       setFileWraps(made)
       if (made.some((w) => !w.error && w.slides.length)) track('drop')
     } catch (e) {
