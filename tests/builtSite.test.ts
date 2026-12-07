@@ -217,7 +217,8 @@ test('the home page loads each handle fetcher and file parser, and PapaParse, on
     const lazy = new RegExp(`import\\(["'\`]\\./${vendor}\\.`)
     expect([...scripts.values()].some((code) => lazy.test(code))).toBe(true)
   }
-  expect([...scripts.values()].some((code) => code.includes('UndetectableDelimiter'))).toBe(false)
+  const papaParseErrorCode = 'UndetectableDelimiter'
+  expect([...scripts.values()].some((code) => code.includes(papaParseErrorCode))).toBe(false)
 })
 
 test('the home page leaves the sample wraps out until import(), so only See a sample wrap fetches them', () => {
