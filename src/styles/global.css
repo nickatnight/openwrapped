@@ -1862,22 +1862,22 @@ main.home > * {
 .site-footer {
   --page-max: 1200px;
   --page-gutter: clamp(16px, 5vw, 64px);
+  --focus: var(--bg);
   margin-top: var(--s6);
+  background: var(--ink);
+  color: var(--bg);
 }
 .footer-bar,
 .site-footer .legal {
   padding-inline: max(var(--page-gutter), (100% - var(--page-max)) / 2 + var(--page-gutter));
 }
 .footer-bar {
-  --focus: var(--bg);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: var(--s2) 2.5rem;
-  padding-block: 2.5rem;
-  background: var(--ink);
-  color: var(--bg);
+  padding-block: 2.5rem var(--s3);
 }
 .footer-mark {
   margin: 0;
@@ -1899,7 +1899,8 @@ main.home > * {
 }
 .site-footer .legal {
   margin: 0;
-  padding-block: var(--s2);
+  padding-block: 0 2.5rem;
+  color: color-mix(in srgb, var(--bg) 75%, var(--ink));
   font-size: var(--text-small);
 }
 
