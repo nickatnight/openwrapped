@@ -172,16 +172,16 @@ Last measured 2026-12-07, by job:
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 79.786 kB chunks + 2.057 kB loader = 81.843 kB  | must not grow > 2 kB without a reason in the PR          |
+| Index page JS (with Umami ID)           | 79.791 kB chunks + 2.057 kB loader = 81.848 kB  | must not grow > 2 kB without a reason in the PR          |
 | Lazy `VideoStudio` chunk                | 68.781 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
 | Lazy `github` / `gitlab` / `hackernews` | 2.037 / 1.828 / 1.722 kB                        | —                                                        |
 | Lazy `bluesky`                          | 2.293 kB                                        | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.349 + 4.192 = 4.541 kB                        | —                                                        |
-| Lazy `netflix` / `uber` / `doordash`    | 0.912 / 0.927 / 0.771 kB                        | —                                                        |
+| Lazy `netflix` / `uber` / `doordash`    | 0.912 / 0.927 / 0.780 kB                        | —                                                        |
 | Lazy `eventbrite`                       | 1.102 kB                                        | —                                                        |
 | Lazy `csv` (PapaParse) / `stats`        | 6.932 / 1.061 kB, `stats` shared with lookups   | report in the PR when it changes                         |
-| Lazy `samples` (See a sample wrap)      | 2.920 kB                                        | report in the PR when it changes                         |
+| Lazy `samples` (See a sample wrap)      | 2.921 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.9 / 1.4 / 0.9 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
 | CSS                                     | 8.750 kB                                        | report in the PR when it changes                         |
