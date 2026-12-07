@@ -1234,11 +1234,16 @@ main.home > * {
   background: var(--c2);
 }
 @media (max-width: 599px) {
+  /* The clip goes under the headline, so the words read as one unit. */
+  .lines .line:has(.clip) > span {
+    display: flex;
+    flex-direction: column;
+  }
   .lines .clip {
-    display: block;
+    order: 1;
     width: min(100%, 20rem);
     height: auto;
-    margin-block: 0.12em;
+    margin-top: 0.2em;
   }
 }
 .clip video {
