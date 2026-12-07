@@ -2,7 +2,7 @@ import type { Parse, Vendor } from '@/types/domain'
 
 import { loaded } from './handles'
 
-const readerFailed = "The file reader couldn't load. Reload the page to try again."
+export const readerFailed = "The file reader couldn't load. Reload the page to try again."
 
 const lazyParser =
   (parser: () => Promise<{ wrap: Parse }>): Vendor['wrap'] =>
