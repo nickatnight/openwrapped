@@ -114,9 +114,12 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
   `src/components/studio/**`.
 - The page scripts `src/scripts/count.ts`, `src/scripts/optOut.ts` and `src/scripts/pause.ts` import only
   `src/lib/analytics.ts`.
-- The studio and the file reader (`src/lib/ingest/load.ts` with fflate) load with `import()`, so they stay out of the
-  index page. `tests/builtSite.test.ts` checks the studio. A failed reader chunk shows an error callout that asks for a
-  reload (`src/components/home/ReaderLoadFailure.test.tsx`).
+- The studio, the file reader (`src/lib/ingest/load.ts` with fflate) and the file parsers (`src/lib/vendors/parsers.ts`
+  with PapaParse) load with `import()`, so they stay out of the index page. `tests/builtSite.test.ts` checks the studio
+  and `parsers`. The four parsers share the one `parsers` chunk, so a drop's requests don't tell the host which service
+  the file came from. `tests/builtSite.test.ts` fails if a built chunk is named for a file vendor. A failed reader or
+  parser chunk shows an error callout that asks for a reload (`src/components/home/ReaderLoadFailure.test.tsx`,
+  `src/components/home/ParserLoadFailure.test.tsx`).
 - Only the home page uses a `client:*` directive: `<App client:load />`. FAQ, Privacy and the how-to guides load no
   React. `tests/builtSite.test.ts` checks both, and `tests/homeHydration.test.tsx` fails on any React hydration error.
 
