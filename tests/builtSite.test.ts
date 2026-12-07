@@ -209,16 +209,23 @@ test('the home page runs React, with the video studio left out until import()', 
   expect([...scripts.values()].some((code) => /import\(["'`]\.\/VideoStudio/.test(code))).toBe(true)
 })
 
-test('the home page loads each handle fetcher and file parser, and PapaParse, only through import()', () => {
+test('the home page loads each handle fetcher, and one chunk of every file parser and PapaParse, only through import()', () => {
   const scripts = staticScripts(site.counted, 'index.html')
-  const files = vendors.map((v) => v.name.toLowerCase())
-  for (const vendor of ['github', 'gitlab', 'hackernews', 'bluesky', ...files]) {
-    expect([...scripts.keys()].filter((path) => path.includes(`${vendor}.`))).toEqual([])
-    const lazy = new RegExp(`import\\(["'\`]\\./${vendor}\\.`)
+  for (const chunk of ['github', 'gitlab', 'hackernews', 'bluesky', 'parsers']) {
+    expect([...scripts.keys()].filter((path) => path.includes(`${chunk}.`))).toEqual([])
+    const lazy = new RegExp(`import\\(["'\`]\\./${chunk}\\.`)
     expect([...scripts.values()].some((code) => lazy.test(code))).toBe(true)
   }
   const papaParseErrorCode = 'UndetectableDelimiter'
   expect([...scripts.values()].some((code) => code.includes(papaParseErrorCode))).toBe(false)
+})
+
+test('no chunk is named for a file vendor, so the chunks a drop fetches never say which service it was', () => {
+  const files = vendors.map((v) => v.name.toLowerCase())
+  const chunks = readdirSync(join(site.counted, '_astro'))
+  expect(chunks.filter((chunk) => files.some((vendor) => chunk.startsWith(`${vendor}.`)))).toEqual(
+    [],
+  )
 })
 
 test('the home page leaves the sample wraps out until import(), so only See a sample wrap fetches them', () => {

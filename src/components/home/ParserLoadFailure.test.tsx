@@ -6,7 +6,7 @@ import { netflixCsv, uberTripsCsv } from '@/lib/vendors/fixtures'
 
 import App from './App'
 
-vi.mock('@/lib/vendors/uber', async () => {
+vi.mock('@/lib/vendors/parsers', async () => {
   throw new TypeError('Failed to fetch dynamically imported module')
 })
 
@@ -15,7 +15,7 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
-test("a parser that fails to load asks for a reload on its vendor's section, and the others still wrap", async () => {
+test("parsers that fail to load ask for a reload on every dropped vendor's section", async () => {
   render(<App holds={[]} stage={{ cards: [], label: '' }} />)
   fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: {
@@ -25,14 +25,12 @@ test("a parser that fails to load asks for a reload on its vendor's section, and
       ],
     },
   })
-  const uber = (await screen.findByRole('heading', { level: 2, name: 'Uber 2026' })).closest(
-    'section',
-  )
-  assert(uber)
-  expect(within(uber).getByRole('alert').textContent).toBe(
-    "Couldn't read this export: The file reader couldn't load. Reload the page to try again.",
-  )
-  const netflix = screen.getByRole('heading', { level: 2, name: 'Netflix 2026' }).closest('section')
-  assert(netflix)
-  expect(within(netflix).queryByRole('alert')).toBeNull()
+  await screen.findByRole('heading', { level: 2, name: 'Uber 2026' })
+  for (const name of ['Uber 2026', 'Netflix 2026']) {
+    const section = screen.getByRole('heading', { level: 2, name }).closest('section')
+    assert(section)
+    expect(within(section).getByRole('alert').textContent).toBe(
+      "Couldn't read this export: The file reader couldn't load. Reload the page to try again.",
+    )
+  }
 })
