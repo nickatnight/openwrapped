@@ -20,6 +20,24 @@
   descent-override: 30.89%;
   line-gap-override: 0%;
 }
+/* The same for Roboto, on Android, which has none of the fonts above. Bold is matched to DM Sans at 650. */
+@font-face {
+  font-family: 'DM Sans Fallback Roboto';
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  size-adjust: 104.76%;
+  ascent-override: 94.69%;
+  descent-override: 29.59%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'DM Sans Fallback Roboto';
+  font-weight: 600 700;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 108.15%;
+  ascent-override: 91.72%;
+  descent-override: 28.66%;
+  line-gap-override: 0%;
+}
 
 :root {
   color-scheme: light;
@@ -55,7 +73,8 @@
   --text-title: clamp(1.5rem, 1.1rem + 1.5vw, 2rem);
   --font-display: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
   --font-body:
-    'DM Sans Variable', 'DM Sans Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    'DM Sans Variable', 'DM Sans Fallback', 'DM Sans Fallback Roboto', system-ui, -apple-system,
+    'Segoe UI', Roboto, sans-serif;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);

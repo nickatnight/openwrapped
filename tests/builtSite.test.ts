@@ -373,7 +373,7 @@ test("the home page's first phone card loads first, and is the one sample card i
   expect(preloaded).toEqual([cards[0]?.getAttribute('src')])
 })
 
-test('body text falls back to a metric-matched local face, so DM Sans swaps in without moving the page', () => {
+test('body text falls back to metric-matched local faces, so DM Sans swaps in without moving the page', () => {
   const style = document.createElement('style')
   style.textContent = builtCss()
   document.head.replaceChildren(style)
@@ -385,16 +385,24 @@ test('body text falls back to a metric-matched local face, so DM Sans swaps in w
     .getPropertyValue('--font-body')
     .split(',')
     .map((f) => f.trim().replaceAll(/['"]/g, ''))
-  expect(families.slice(0, 2)).toEqual(['DM Sans Variable', 'DM Sans Fallback'])
+  // Arial and its twins first, then Roboto for Android, which has none of them.
+  const fallbacks = ['DM Sans Fallback', 'DM Sans Fallback Roboto']
+  expect(families.slice(0, 3)).toEqual(['DM Sans Variable', ...fallbacks])
   expect(root.style.getPropertyValue('font-family')).toBe('var(--font-body)')
   const faces = rules.filter(
     (r): r is CSSFontFaceRule =>
       r instanceof CSSFontFaceRule &&
-      r.style.getPropertyValue('font-family').replaceAll(/['"]/g, '') === 'DM Sans Fallback',
+      fallbacks.includes(r.style.getPropertyValue('font-family').replaceAll(/['"]/g, '')),
   )
-  expect(faces.length).toBeGreaterThan(0)
+  // A regular and a bold face for each family.
+  expect(faces).toHaveLength(4)
   for (const face of faces) {
-    for (const descriptor of ['size-adjust', 'ascent-override', 'descent-override'])
+    for (const descriptor of [
+      'size-adjust',
+      'ascent-override',
+      'descent-override',
+      'line-gap-override',
+    ])
       expect(face.style.getPropertyValue(descriptor), descriptor).toMatch(/^\d+(\.\d+)?%$/)
     const src = face.style.getPropertyValue('src')
     expect(src).toMatch(/^local\(/)
@@ -407,7 +415,7 @@ test('body text falls back to a metric-matched local face, so DM Sans swaps in w
   const computed = getComputedStyle(text)
     .fontFamily.split(',')
     .map((f) => f.trim().replaceAll(/['"]/g, ''))
-  expect(computed.slice(0, 2)).toEqual(['DM Sans Variable', 'DM Sans Fallback'])
+  expect(computed.slice(0, 3)).toEqual(['DM Sans Variable', ...fallbacks])
 })
 
 test("under reduced motion, or with no script, the home page's wrap shows its first card still", () => {

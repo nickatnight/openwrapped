@@ -189,18 +189,23 @@ import directions below (see Architecture).
 - Fonts are self-hosted, `font-display: swap`, latin only. Every page preloads Fredoka and DM Sans, because its text is
   static HTML and would otherwise paint in the fallback and shift on swap. DM Mono (video chart axis labels, weight 500)
   has its `@font-face` on every page for the canvas, but downloads only when the studio draws or exports.
-- Until DM Sans loads, body text paints in `DM Sans Fallback`, the second family in `--font-body`. Two
-  `@font-face` rules at the top of `src/styles/global.css` define it. Each resizes a local font to DM Sans's metrics,
-  so where that font is installed, the swap moves no text:
-  - Weight 400 uses Arial, or Liberation Sans or Arimo, which have Arial's glyph widths. Its `local()` list names
-    Arimo by its variable-font name and by its static-font names.
-  - Weights 600 to 700 use the bold faces of the same three fonts.
-  - The `size-adjust`, `ascent-override` and `descent-override` values come from running capsize
-    (`@capsizecss/unpack`, not a project dependency) on the DM Sans latin woff2. If that woff2 changes, recompute them
-    and measure the layout shift (CLS) again.
-  - `tests/builtSite.test.ts` checks that `:root` uses `--font-body`, that the fallback comes second, and that each
-    face has the overrides and loads only `local()` fonts.
-  - Android has none of these fonts, so the swap there still shifts text. No fallback face matches Roboto yet.
+- Until DM Sans loads, body text paints in `DM Sans Fallback`, the second family in `--font-body`, or on Android in
+  `DM Sans Fallback Roboto`, the third. Four `@font-face` rules at the top of `src/styles/global.css` define them.
+  Each resizes a local font to DM Sans's metrics, so where that font is installed, the swap moves almost no text:
+  - `DM Sans Fallback` weight 400 uses Arial, or Liberation Sans or Arimo, which have Arial's glyph widths. Its
+    `local()` list names Arimo by its variable-font name and by its static-font names.
+  - Its weights 600 to 700 use the bold faces of the same three fonts.
+  - `DM Sans Fallback Roboto` uses Roboto and Roboto Bold. Android has none of the Arial fonts.
+  - The `size-adjust`, `ascent-override`, `descent-override` and `line-gap-override` values come from capsize
+    (`@capsizecss/unpack` and `@capsizecss/core`'s `createFontStack`, not project dependencies). DM Sans's side is
+    the latin woff2. Roboto 400 is checked against `@capsizecss/metrics`. The Roboto Bold face is matched to DM Sans
+    instanced at weight 650 (fontTools), the middle of its 600 to 700 range. If the woff2 changes, recompute them and
+    measure the layout shift (CLS) again.
+  - capsize matches average glyph width, so a line that only just fits can still break differently. At 375 px the
+    home lede is five lines in Arial and four in DM Sans.
+  - `tests/builtSite.test.ts` checks that `:root` uses `--font-body`, that the two fallbacks come second and third
+    (in `--font-body` and in the font a `main p` gets), and that each face has the four overrides and loads only
+    `local()` fonts.
 - Text line lengths (`max-width` on text blocks) use `em`, not `ch`. A `ch` is the width of "0" in the font on screen. Arial's "0" is much narrower
   than DM Sans's, so a `ch` width changes when DM Sans swaps in. One `ch` of DM Sans is about 0.684em, so `60ch`
   became `41em`. Use `em` for any new line length.
