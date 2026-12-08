@@ -20,7 +20,6 @@
   descent-override: 30.89%;
   line-gap-override: 0%;
 }
-/* The same for Roboto, on Android, which has none of the fonts above. Bold is matched to DM Sans at 650. */
 @font-face {
   font-family: 'DM Sans Fallback Roboto';
   src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
@@ -393,7 +392,6 @@ main.home > * {
   .hero .lede {
     margin-top: 0.5rem;
     font-size: inherit;
-    /* pretty breaks every line differently in the fallback face, so they all move when DM Sans swaps in. */
     text-wrap: wrap;
   }
   .phone,
@@ -401,8 +399,6 @@ main.home > * {
   .hero-actions {
     margin-top: 0.5rem;
   }
-  /* As tall as the first screen allows with Look up still on it, and narrow enough to keep See a sample wrap on
-     one line beside it. Everything else down to Look up's bottom edge is about 30rem tall. */
   .stage {
     --w: clamp(6.5rem, min((100svh - 30rem) * 9 / 16, 100vw - 15rem), 10.5rem);
   }

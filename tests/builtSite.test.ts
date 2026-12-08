@@ -385,7 +385,6 @@ test('body text falls back to metric-matched local faces, so DM Sans swaps in wi
     .getPropertyValue('--font-body')
     .split(',')
     .map((f) => f.trim().replaceAll(/['"]/g, ''))
-  // Arial and its twins first, then Roboto for Android, which has none of them.
   const fallbacks = ['DM Sans Fallback', 'DM Sans Fallback Roboto']
   expect(families.slice(0, 3)).toEqual(['DM Sans Variable', ...fallbacks])
   expect(root.style.getPropertyValue('font-family')).toBe('var(--font-body)')
@@ -394,7 +393,6 @@ test('body text falls back to metric-matched local faces, so DM Sans swaps in wi
       r instanceof CSSFontFaceRule &&
       fallbacks.includes(r.style.getPropertyValue('font-family').replaceAll(/['"]/g, '')),
   )
-  // A regular and a bold face for each family.
   expect(faces).toHaveLength(4)
   for (const face of faces) {
     for (const descriptor of [
@@ -408,7 +406,6 @@ test('body text falls back to metric-matched local faces, so DM Sans swaps in wi
     expect(src).toMatch(/^local\(/)
     expect(src).not.toMatch(/url\(/)
   }
-  // What the text gets, so a later rule that sets its own stack fails too.
   styled('index.html')
   const text = document.querySelector('main p')
   assert(text)
