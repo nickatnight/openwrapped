@@ -152,7 +152,7 @@ const backgroundAt = (draw: (ctx: Ctx, t: number) => void, t: number) => {
 
 test('scene backgrounds rotate pink, lavender, butter, mint from the intro on', () => {
   const stat = { kind: 'stat', title: 'Rides', value: 1 } as const
-  const many = buildScenes('Uber', 2026, [stat, stat, stat, stat, stat])
+  const many = buildScenes('Lyft', 2026, [stat, stat, stat, stat, stat])
   const draw = createRenderer(many, formats[0])
   expect(many.map((s) => backgroundAt(draw, s.start + 1.5))).toEqual([
     pink,
@@ -403,7 +403,7 @@ test('the key card pops in from 0.8, past full size, and settles at 1', () => {
 
 test('a fun fact gets a "Fun fact" pill and a smaller card than a big number', () => {
   const value = { kind: 'stat', title: 'Busiest day', value: 12 } as const
-  const both = buildScenes('Uber', 2026, [value, { ...value, funFact: true }])
+  const both = buildScenes('Lyft', 2026, [value, { ...value, funFact: true }])
   const draw = createRenderer(both, formats[0])
   const at = (t: number) => {
     const { ctx, calls, texts } = recordingCtx()
@@ -832,7 +832,7 @@ test('a column chart highlights only the flagged column', () => {
       ...(i === flag && { highlight: true as const }),
     }))
   const highlighted = (counts: number[], flag?: number) => {
-    const sc = buildScenes('Uber', 2026, [
+    const sc = buildScenes('Lyft', 2026, [
       {
         kind: 'stat',
         title: 'Busiest day',

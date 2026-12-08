@@ -7,10 +7,9 @@ const origin = process.env.ORIGIN ?? 'http://127.0.0.1:5450'
 const chrome =
   process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
-const guided = ['Netflix', 'Uber', 'DoorDash', 'Eventbrite', 'Lyft', 'Hacker News', 'Bluesky']
+const guided = ['Netflix', 'DoorDash', 'Eventbrite', 'Lyft', 'Hacker News', 'Bluesky']
 const wanted = {
   Netflix: ['Hours watched', 'Top shows', 'Late-night sessions', 'Favorite device'],
-  Uber: ['Rides taken', 'Miles traveled', 'Top cities', 'Late-night rides'],
   DoorDash: ['Orders placed', 'Spent on food', 'Top restaurants', 'Most ordered'],
   Eventbrite: ['Events', 'Spent on tickets', 'Top venues', 'Busiest month'],
   Lyft: ['Rides taken', 'Time in a Lyft', 'Top cities', 'Longest ride'],

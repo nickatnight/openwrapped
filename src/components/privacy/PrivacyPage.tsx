@@ -38,7 +38,7 @@ function OptOut() {
 
 function MadeHere() {
   const cards = [
-    ['Uber', 'Rides taken'],
+    ['Lyft', 'Rides taken'],
     ['DoorDash', 'Top restaurants'],
     ['Hacker News', 'Stories'],
   ] as const
@@ -179,8 +179,8 @@ const counted: (Part | Part[])[] = [
         </p>
         <ul>
           <li>
-            the page's path and title, such as <code translate="no">/how-to/uber/</code> when you
-            open the Uber guide
+            the page's path and title, such as <code translate="no">/how-to/lyft/</code> when you
+            open the Lyft guide
           </li>
           <li>the page you came from</li>
           <li>your browser, operating system and device type</li>

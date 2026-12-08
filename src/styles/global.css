@@ -398,7 +398,7 @@ main.home > * {
     margin-top: 0.5rem;
   }
   .stage {
-    --to-look-up-without-phone: 31.5rem;
+    --to-look-up-without-phone: 30rem;
     --w: clamp(
       5.5rem,
       min((100svh - var(--to-look-up-without-phone)) * 9 / 16, 100vw - 15rem),
@@ -1570,7 +1570,7 @@ main.home > * {
   font-size: var(--text-small);
 }
 .qa.aside > .ends {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--s1);
   justify-items: stretch;
   max-width: 400px;

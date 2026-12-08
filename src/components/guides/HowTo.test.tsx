@@ -7,7 +7,7 @@ import { afterEach, assert, expect, test, vi } from 'vitest'
 
 import { FaqPage } from '@/components/faq/FaqPage'
 import { PrivacyPage } from '@/components/privacy/PrivacyPage'
-import { doordash, eventbrite, lyft, netflix, uber } from '@/lib/vendors'
+import { doordash, eventbrite, lyft, netflix } from '@/lib/vendors'
 import { fetchBluesky } from '@/lib/vendors/bluesky'
 import { hnPage } from '@/lib/vendors/fixtures'
 import { fetchHackerNews } from '@/lib/vendors/hackernews'
@@ -21,7 +21,6 @@ import { HowToEventbrite } from './HowToEventbrite'
 import { HowToHackerNews } from './HowToHackerNews'
 import { HowToLyft } from './HowToLyft'
 import { HowToNetflix } from './HowToNetflix'
-import { HowToUber } from './HowToUber'
 
 // The first text after the code in document order, so a chip inside a link or emphasis is still checked.
 const textAfter = (code: Element) => {
@@ -44,7 +43,6 @@ test.each<[string, () => ReactNode]>([
   ['the Hacker News guide', () => <HowToHackerNews />],
   ['the Lyft guide', () => <HowToLyft />],
   ['the Netflix guide', () => <HowToNetflix />],
-  ['the Uber guide', () => <HowToUber />],
   ['the privacy page', () => <PrivacyPage />],
   ['the FAQ', () => <FaqPage />],
 ])(
@@ -69,7 +67,6 @@ test.each<[string, () => ReactNode, string]>([
   ['the Hacker News guide', () => <HowToHackerNews />, 'hacker-news'],
   ['the Lyft guide', () => <HowToLyft />, 'lyft'],
   ['the Netflix guide', () => <HowToNetflix />, 'netflix'],
-  ['the Uber guide', () => <HowToUber />, 'uber'],
 ])(
   '%s opens with its sample wrap playing in the title and a Make your wrap button, and closes on its last card',
   (_, page, dir) => {
@@ -133,11 +130,6 @@ test.each<[string, () => ReactNode, string[]]>([
     () => <HowToNetflix />,
     ['Hours watched', 'Top shows', 'Late-night sessions', 'Favorite device'],
   ],
-  [
-    'the Uber guide',
-    () => <HowToUber />,
-    ['Rides taken', 'Miles traveled', 'Top cities', 'Late-night rides'],
-  ],
 ])('%s lets you pick each card the wrap makes, the first picked', (_, page, titles) => {
   render(page())
   const picker = screen.getByRole('group', { name: 'Pick a card to light the columns it reads' })
@@ -154,7 +146,6 @@ test.each<[string, () => ReactNode, Vendor]>([
   ['the DoorDash guide', () => <HowToDoorDash />, doordash],
   ['the Lyft guide', () => <HowToLyft />, lyft],
   ['the Netflix guide', () => <HowToNetflix />, netflix],
-  ['the Uber guide', () => <HowToUber />, uber],
 ])('%s shows export rows the wrap reads into the cards it shows', async (_, page, vendor) => {
   render(page())
   const table = screen.getByRole('table')
@@ -175,7 +166,6 @@ test.each<[string, () => ReactNode, Vendor]>([
   ['the DoorDash guide', () => <HowToDoorDash />, doordash],
   ['the Lyft guide', () => <HowToLyft />, lyft],
   ['the Netflix guide', () => <HowToNetflix />, netflix],
-  ['the Uber guide', () => <HowToUber />, uber],
 ])(
   '%s lights every column its wrap reads: the lit columns alone make the same wrap',
   async (_, page, vendor) => {
@@ -285,7 +275,6 @@ test('the Bluesky guide lights every field the lookup reads: feed posts with onl
 
 test.each([
   ['Netflix', netflix, HowToNetflix, /up to 30 days/i, /up to 30 days/i],
-  ['Uber', uber, HowToUber, /Privacy Center[\s\S]*Download Your Data/, /Uber's Privacy Center/],
   ['DoorDash', doordash, HowToDoorDash, /emails you when/i, /^Emailed when/],
   ['Eventbrite', eventbrite, HowToEventbrite, /emails you a ZIP/i, /^Emailed as a ZIP/],
   [

@@ -23,11 +23,11 @@ test('the showcase shows only the picked service, and switches when another is p
   render(<Showcase holds={holds()} onSample={() => {}} error="" />)
   const lists = () => screen.getAllByRole('list').map((l) => l.getAttribute('aria-label'))
   expect(lists()).toEqual(['The slides of a sample Netflix wrap'])
-  fireEvent.click(within(picker()).getByRole('radio', { name: 'Uber' }))
-  expect(lists()).toEqual(['The slides of a sample Uber wrap'])
+  fireEvent.click(within(picker()).getByRole('radio', { name: 'Lyft' }))
+  expect(lists()).toEqual(['The slides of a sample Lyft wrap'])
   expect(screen.getAllByRole('img').map((i) => i.getAttribute('src'))).toEqual([
-    '/samples/uber/rides-taken.webp',
-    '/samples/uber/end.webp',
+    '/samples/lyft/rides-taken.webp',
+    '/samples/lyft/end.webp',
   ])
 })
 
@@ -95,7 +95,6 @@ test.each(guided)(
 
 test.each([
   ['Netflix', 'Hours watched', '/samples/netflix/hours-watched.webp'],
-  ['Uber', 'Rides taken', '/samples/uber/rides-taken.webp'],
   ['DoorDash', 'Orders placed', '/samples/doordash/orders-placed.webp'],
   ['Eventbrite', 'Events', '/samples/eventbrite/events.webp'],
   ['Lyft', 'Rides taken', '/samples/lyft/rides-taken.webp'],

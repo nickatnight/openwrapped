@@ -101,7 +101,7 @@ test('with page counting on, the page explains Umami and offers an opt-out', () 
     screen.getByText(/^Nothing, unless you opt out\. Then the page saves just one thing/),
   ).toBeTruthy()
   expect(screen.getByText(/the page's path and title/).textContent).toMatch(
-    /the page's path and title, such as \/how-to\/uber\/ when you open the Uber guide/,
+    /the page's path and title, such as \/how-to\/lyft\/ when you open the Lyft guide/,
   )
   expect(
     screen.getByText(
@@ -324,7 +324,7 @@ test("the privacy page says what a Bluesky lookup sends, that Bluesky Social PBC
 test('the footer names Spotify and every source as not affiliated, and the Wrapped trademark', () => {
   page()
   expect(screen.getByRole('contentinfo').textContent).toContain(
-    'Not affiliated with Spotify, Netflix, Uber, DoorDash, Eventbrite, Lyft, GitHub, GitLab, Hacker News, or Bluesky. Wrapped® is a registered trademark of Spotify AB.',
+    'Not affiliated with Spotify, Netflix, DoorDash, Eventbrite, Lyft, GitHub, GitLab, Hacker News, or Bluesky. Wrapped® is a registered trademark of Spotify AB.',
   )
 })
 

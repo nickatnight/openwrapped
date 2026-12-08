@@ -110,9 +110,9 @@ import directions below (see Architecture).
   after a drop or a lookup.
 - `github`, `gitlab`, `hackernews` and `bluesky` load behind `import()` in `src/lib/vendors/handles.ts`, each on the
   first lookup for its source. Each imports the `stats` chunk, which `parsers` imports too.
-- `parsers` (`src/lib/vendors/parsers.ts`) holds the Netflix, Uber, DoorDash, Eventbrite and Lyft parsers and PapaParse.
+- `parsers` (`src/lib/vendors/parsers.ts`) holds the Netflix, DoorDash, Eventbrite and Lyft parsers and PapaParse.
   It loads behind one `import()` in `src/lib/vendors/index.ts` on the first drop, whichever service the file is from.
-  The five share one chunk so that every drop fetches the same files, and the host's request log can't tell which
+  The four share one chunk so that every drop fetches the same files, and the host's request log can't tell which
   service a file came from. A chunk per vendor (`netflix.<hash>.js` and so on) would put the service's name in the
   request log. `tests/builtSite.test.ts` fails if a built chunk is named for a file vendor. If `parsers` fails to load,
   the section for each dropped file asks for a reload (`src/components/home/ParserLoadFailure.test.tsx`).
@@ -189,7 +189,7 @@ import directions below (see Architecture).
   It quantizes to 256 colours with sharp to stay under the 150 kB `tests/meta.test.ts` allows. Its sentence names every
   source by hand, so a new source means editing it and rerunning the script.
 - The home showcase shows each service's first card and its end frame (GitHub and GitLab: their one card). How it works
-  shows Uber's and Hacker News's end frames.
+  shows Lyft's and Bluesky's end frames.
 - Fonts are self-hosted, `font-display: swap`, latin only. Every page preloads Fredoka and DM Sans, because its text is
   static HTML and would otherwise paint in the fallback and shift on swap. DM Mono (video chart axis labels, weight 500)
   has its `@font-face` on every page for the canvas, but downloads only when the studio draws or exports.

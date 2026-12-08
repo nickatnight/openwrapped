@@ -90,7 +90,7 @@ const slides: Slide[] = [
   { kind: 'stat', title: 'Rides', value: 110 },
   { kind: 'ranking', title: 'Top cities', unit: 'rides', items: [{ label: 'A', count: 2 }] },
 ]
-const duration = totalDuration(buildScenes('Uber', 2026, slides))
+const duration = totalDuration(buildScenes('Lyft', 2026, slides))
 const composed = composeSoundtrack(duration)
 function expectTheBeat(audio: unknown) {
   assert(audio instanceof StubAudioBuffer, 'expected the generated beat')
@@ -105,7 +105,7 @@ function expectTheBeat(audio: unknown) {
 const studio = (s = slides) => (
   <main>
     <p id="stats">Rides: 110</p>
-    <VideoStudio vendor="Uber" year={2026} slides={s} textAlternativeId="stats" />
+    <VideoStudio vendor="Lyft" year={2026} slides={s} textAlternativeId="stats" />
   </main>
 )
 const exportReady = () =>
@@ -205,7 +205,7 @@ test('without an audio encoder the default beat exports silent, but an uploaded 
 test('the beat is made in a worker: Export waits for it, and a reply for an old length is dropped', async () => {
   StubWorker.holdReplies = true
   const studio = (s: Slide[]) => (
-    <VideoStudio vendor="Uber" year={2026} slides={s} textAlternativeId="stats" />
+    <VideoStudio vendor="Lyft" year={2026} slides={s} textAlternativeId="stats" />
   )
   const { rerender } = render(studio(slides))
   const exportButton = screen.getByRole<HTMLButtonElement>('button', { name: 'Export MP4' })
@@ -221,7 +221,7 @@ test('the beat is made in a worker: Export waits for it, and a reply for an old 
   expect(exportButton.disabled).toBe(true)
   act(() => worker.reply(second))
   expect(await exportedAudio()).toMatchObject({
-    options: { length: Math.ceil(totalDuration(buildScenes('Uber', 2026, longer)) * 48000) },
+    options: { length: Math.ceil(totalDuration(buildScenes('Lyft', 2026, longer)) * 48000) },
   })
 })
 
@@ -257,7 +257,7 @@ test('switching to other slides after the beat is ready exports a beat for the n
   const longer: Slide[] = [...slides, { kind: 'stat', title: 'Trips', value: 3 }]
   rerender(studio(longer))
   expect(await exportedAudio()).toMatchObject({
-    options: { length: Math.ceil(totalDuration(buildScenes('Uber', 2026, longer)) * 48000) },
+    options: { length: Math.ceil(totalDuration(buildScenes('Lyft', 2026, longer)) * 48000) },
   })
 })
 

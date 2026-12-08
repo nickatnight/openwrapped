@@ -78,8 +78,8 @@ Read this before writing code. Do not weaken it to make a change pass.
   `tests/builtSite.test.ts` checks one fallback.
 - Page JS caps, gzip as measured in [AGENTS.md](AGENTS.md#measuring-sizes), checked by `tests/builtSite.test.ts`:
   - index page: at most 82.0 kB, Astro's inline island loader included;
-  - FAQ, privacy and the seven how-to guide pages (`/how-to/bluesky/`, `/how-to/doordash/`, `/how-to/eventbrite/`,
-    `/how-to/hacker-news/`, `/how-to/lyft/`, `/how-to/netflix/`, `/how-to/uber/`): under 2 kB each, and no React.
+  - FAQ, privacy and the six how-to guide pages (`/how-to/bluesky/`, `/how-to/doordash/`, `/how-to/eventbrite/`,
+    `/how-to/hacker-news/`, `/how-to/lyft/`, `/how-to/netflix/`): under 2 kB each, and no React.
 
 ### Accessibility
 
@@ -92,8 +92,7 @@ Read this before writing code. Do not weaken it to make a change pass.
   - `src/components/privacy/PrivacyPage.test.tsx`: the privacy page with counting on (box ticked and unticked) and off,
     rendered as shipped: the static page, then the opt-out script (`src/scripts/optOut.ts`) run on it.
   - `HowToBluesky.test.tsx`, `HowToDoorDash.test.tsx`, `HowToEventbrite.test.tsx`, `HowToHackerNews.test.tsx`,
-    `HowToLyft.test.tsx`, `HowToNetflix.test.tsx` and `HowToUber.test.tsx` in `src/components/guides/`: each how-to
-    guide inside `Layout`.
+    `HowToLyft.test.tsx` and `HowToNetflix.test.tsx` in `src/components/guides/`: each how-to guide inside `Layout`.
 - On UI changes, check contrast in Chrome, by hand or script: every text pair AA, on every page (the site is light only).
   In the same pass, check that no page scrolls sideways at 320, 340, 360, 375 and 390 px (WCAG 1.4.10 Reflow).
 
@@ -117,7 +116,7 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
   `src/lib/analytics.ts`.
 - The studio, the file reader (`src/lib/ingest/load.ts` with fflate) and the file parsers (`src/lib/vendors/parsers.ts`
   with PapaParse) load with `import()`, so they stay out of the index page. `tests/builtSite.test.ts` checks the studio
-  and `parsers`. The five parsers share the one `parsers` chunk, so a drop's requests don't tell the host which service
+  and `parsers`. The four parsers share the one `parsers` chunk, so a drop's requests don't tell the host which service
   the file came from. `tests/builtSite.test.ts` fails if a built chunk is named for a file vendor. A failed reader or
   parser chunk shows an error callout that asks for a reload (`src/components/home/ReaderLoadFailure.test.tsx`,
   `src/components/home/ParserLoadFailure.test.tsx`).
@@ -163,38 +162,38 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 ## Measured, not yet enforced
 
 Current numbers only; how they're measured is in [AGENTS.md](AGENTS.md#measuring-sizes), past values in git history.
-Last measured 2026-12-07, by job:
+Last measured 2026-12-08, by job:
 
-- 050: the index page JS, the test count, the CSS, the `parsers` and `samples` chunks, and the FAQ and how-to page
-  media.
+- 051: the index page JS, the test count, the CSS, the `parsers` and `samples` chunks, and the FAQ, privacy, how-to
+  and home page media.
 - 048: the `github` chunk.
 - 047: the `stats` chunk.
 - 044: the VideoStudio chunk.
 - 029: the `bluesky` chunk.
-- 043: the FAQ / privacy / how-to page JS and the home page media.
+- 043: the FAQ / privacy / how-to page JS.
 - 040: the `gitlab` and `hackernews` chunks.
-- 037: the `load` chunk and the privacy page media.
+- 037: the `load` chunk.
 - 026: every other row.
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 79.748 kB chunks + 2.057 kB loader = 81.805 kB  | must not grow > 2 kB without a reason in the PR          |
+| Index page JS (with Umami ID)           | 79.683 kB chunks + 2.057 kB loader = 81.740 kB  | must not grow > 2 kB without a reason in the PR          |
 | Lazy `VideoStudio` chunk                | 68.781 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
 | Lazy `github` / `gitlab` / `hackernews` | 2.050 / 1.828 / 1.722 kB                        | —                                                        |
 | Lazy `bluesky`                          | 2.293 kB                                        | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.349 + 4.192 = 4.541 kB                        | —                                                        |
-| Lazy `parsers` (with PapaParse)         | 10.010 kB                                       | report in the PR when it changes                         |
+| Lazy `parsers` (with PapaParse)         | 9.575 kB                                        | report in the PR when it changes                         |
 | Lazy `stats`                            | 1.061 kB, and handle lookups load it too        | —                                                        |
-| Lazy `samples` (See a sample wrap)      | 3.218 kB                                        | report in the PR when it changes                         |
+| Lazy `samples` (See a sample wrap)      | 2.875 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.9 / 1.4 / 0.9 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
 | CSS                                     | 8.739 kB                                        | report in the PR when it changes                         |
-| FAQ / privacy page media                | 252.1 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
-| How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 89.7–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
-| Home page media (cards, no clip)        | 131.5 kB                                        | report in the PR when it changes                         |
+| FAQ / privacy page media                | 238.3 / 143.8 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
+| How-to media (4 cards, end, clip)       | 168.2–183.8 kB a guide, of which clip 89.7–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
+| Home page media (cards, no clip)        | 133.3 kB                                        | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
-| Test count                              | 1259                                            | must not fall                                            |
+| Test count                              | 1196                                            | must not fall                                            |
 
 ## Not enforced (and why)
 

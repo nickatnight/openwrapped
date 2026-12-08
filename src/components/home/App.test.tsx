@@ -9,7 +9,6 @@ import { answer, leaves } from '@/components/ui/leaves'
 import { Layout } from '@/layouts/Layout'
 import { vendors } from '@/lib/vendors'
 import {
-  badUberTrips,
   bskyNotFound,
   bskyOptOut,
   bskyPage,
@@ -24,10 +23,6 @@ import {
   hnStory,
   netflixCsv,
   netflixHouseholdCsv,
-  uberEats,
-  uberEatsCsv,
-  uberTrips,
-  uberTripsCsv,
 } from '@/lib/vendors/fixtures'
 import { forgetGithubLookups } from '@/lib/vendors/github'
 import { handleSources } from '@/lib/vendors/handles'
@@ -37,6 +32,7 @@ import App from './App'
 import { holds, stage } from './holds'
 
 const fileDrag = { dataTransfer: { types: ['Files'] } }
+const badLyftRides = () => new File(['not,lyft,columns\n1,2,3'], 'passenger_rides.csv')
 
 const getDropZone = () => screen.getByRole('group', { name: /drop export zips/i })
 
@@ -120,22 +116,19 @@ test('the page brings the results into view after a load', async () => {
   await waitFor(() => expect(scrolledTo.some((el) => el.contains(heading))).toBe(true))
 })
 
-test('a malformed Uber currency shows an error on that wrap and keeps the page', async () => {
+test('a malformed Lyft export shows an error on that wrap and keeps the page', async () => {
   render(<App holds={holds()} stage={stage()} />)
   fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
-    target: {
-      files: [
-        new File([badUberTrips], 'rider_lifetime_trips-0.csv'),
-        new File([netflixCsv], 'ViewingActivity.csv'),
-      ],
-    },
+    target: { files: [badLyftRides(), new File([netflixCsv], 'ViewingActivity.csv')] },
   })
 
-  const uber = (await screen.findByRole('heading', { level: 2, name: 'Uber 2026' })).closest(
+  const lyft = (await screen.findByRole('heading', { level: 2, name: 'Lyft 2026' })).closest(
     'section',
   )
-  assert(uber)
-  expect(within(uber).getByRole('alert').textContent).toMatch(/^Couldn't read this export: .*\$/)
+  assert(lyft)
+  expect(within(lyft).getByRole('alert').textContent).toBe(
+    "Couldn't read this export: passenger_rides.csv isn't Lyft's list of rides.",
+  )
   expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
 })
 
@@ -226,7 +219,6 @@ test('beside the drop zone, each export service links its guide and says how lon
   // A screen reader hears the service, a pause, then how its export arrives, as its guide says.
   for (const name of [
     'Netflix: Arrives in up to 30 days',
-    "Uber: Download it from Uber's Privacy Center",
     "DoorDash: Emailed when it's ready",
     "Eventbrite: Emailed as a ZIP when it's ready",
     'Lyft: Emailed within a few hours',
@@ -433,7 +425,7 @@ test('How it works names its three steps, then shows two last cards, each named 
     'Save it and share it',
   ])
   expect(steps[0]?.textContent).toContain(
-    'Open a sample, type a GitHub, GitLab, Hacker News, or Bluesky handle, or drop a data export from Netflix, Uber, DoorDash, Eventbrite, or Lyft.',
+    'Open a sample, type a GitHub, GitLab, Hacker News, or Bluesky handle, or drop a data export from Netflix, DoorDash, Eventbrite, or Lyft.',
   )
   expect(steps[1]?.textContent).toContain('never uploads your files')
   expect(steps[2]?.textContent).toMatch(/MP4.*PNG/)
@@ -442,8 +434,8 @@ test('How it works names its three steps, then shows two last cards, each named 
       .getAllByRole('img')
       .map((img) => img.getAttribute('alt')),
   ).toEqual([
-    expect.stringMatching(/^The last card of a sample Uber wrap: /),
-    expect.stringMatching(/^The last card of a sample Hacker News wrap: /),
+    expect.stringMatching(/^The last card of a sample Lyft wrap: /),
+    expect.stringMatching(/^The last card of a sample Bluesky wrap: /),
   ])
 })
 
@@ -534,10 +526,7 @@ test('the page has no axe violations before and after a drop', async () => {
 
   fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
     target: {
-      files: [
-        new File([badUberTrips], 'rider_lifetime_trips-0.csv'),
-        new File([netflixCsv], 'ViewingActivity.csv'),
-      ],
+      files: [badLyftRides(), new File([netflixCsv], 'ViewingActivity.csv')],
     },
   })
   const netflix = (await screen.findByRole('heading', { level: 2, name: 'Netflix 2026' })).closest(
@@ -547,69 +536,6 @@ test('the page has no axe violations before and after a drop', async () => {
   await within(netflix).findByRole('combobox', { name: 'Size' })
   expect(screen.getByRole('alert')).toBeTruthy()
   expect(await violations()).toEqual([])
-})
-
-test('dropping the two loose Uber CSVs shows rides and Eats in one Uber wrap', async () => {
-  render(<App holds={holds()} stage={stage()} />)
-  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
-    target: {
-      files: [
-        new File([uberTripsCsv], 'rider_lifetime_trips-0.csv'),
-        new File([uberEatsCsv], 'eats_order_details-0.csv'),
-      ],
-    },
-  })
-
-  const uber = (await screen.findByRole('heading', { level: 2, name: 'Uber 2026' })).closest(
-    'section',
-  )
-  assert(uber)
-  const slides = within(uber)
-    .getAllByRole('article')
-    .map((a) => [
-      within(a).getByRole('heading').textContent,
-      a.querySelector('.value')?.textContent,
-    ])
-  expect(slides).toEqual([
-    ['Rides taken', '3'],
-    ['Miles traveled', '10'],
-    ['Top cities', 'San Francisco'],
-    ['Late-night rides', '1'],
-    ['Uber Eats orders', '2'],
-  ])
-  expect(screen.getAllByRole('heading', { level: 2, name: /2026/ })).toHaveLength(1)
-  expect(await violations()).toEqual([])
-})
-
-test('rides and Eats can each have a busiest day, and both show', async () => {
-  const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
-  render(<App holds={holds()} stage={stage()} />)
-  const ride = {
-    status: 'completed',
-    begintrip_timestamp_local: '2026-06-01 12:00:00',
-    original_fare_local: '10.00',
-    currency_code: 'USD',
-  }
-  const order = (id: string) => ({
-    Request_Time_Local: '2026-06-02 19:00:00',
-    Order_Status: 'completed',
-    Order_Price: '20.00',
-    Currency: 'USD',
-    Order_UUID: id,
-  })
-  fireEvent.change(screen.getByLabelText(/drop export zips/i, { selector: 'input' }), {
-    target: {
-      files: [
-        new File([uberTrips([ride, ride, ride])], 'rider_lifetime_trips-0.csv'),
-        new File([uberEats(['a', 'b', 'c'].map(order))], 'eats_order_details-0.csv'),
-      ],
-    },
-  })
-  await screen.findByRole('heading', { level: 2, name: 'Uber 2026' })
-  const logged = errors.mock.calls.flat().join(' ')
-  errors.mockRestore()
-  expect(screen.getAllByRole('heading', { name: 'Busiest day' })).toHaveLength(2)
-  expect(logged).not.toMatch(/same key/)
 })
 
 test('the video studio offers a size but no template to pick', async () => {
@@ -1513,7 +1439,7 @@ test('the page has no axe violations with a handle error and after a lookup', as
 test('the sentence under the headline says what you get, and from which sources', () => {
   render(<App holds={holds()} stage={stage()} />)
   expect(screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent).toBe(
-    'Turn your Netflix, Uber, DoorDash, Eventbrite, or Lyft history into a short video and cards to share. A public GitHub, GitLab, Hacker News, or Bluesky profile works too.',
+    'Turn your Netflix, DoorDash, Eventbrite, or Lyft history into a short video and cards to share. A public GitHub, GitLab, Hacker News, or Bluesky profile works too.',
   )
 })
 
@@ -1550,7 +1476,7 @@ test('the hero points owners of an export to the drop zone further down', () => 
   assert(target)
   expect(target.contains(getDropZone())).toBe(true)
   expect(link.parentElement?.textContent).toBe(
-    'Have a Netflix, Uber, DoorDash, Eventbrite, or Lyft export? Drop it in below.',
+    'Have a Netflix, DoorDash, Eventbrite, or Lyft export? Drop it in below.',
   )
 })
 
@@ -2187,12 +2113,12 @@ test('a second sample replaces the first, and a sample sits beside your own wrap
   await sectionNamed('Sample Netflix 2026')
   expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
 
-  fireEvent.click(within(services).getByRole('radio', { name: 'Uber' }))
+  fireEvent.click(within(services).getByRole('radio', { name: 'Lyft' }))
   fireEvent.click(showcaseSample())
-  await sectionNamed('Sample Uber 2026')
+  await sectionNamed('Sample Lyft 2026')
   expect(screen.queryByRole('heading', { level: 2, name: 'Sample Netflix 2026' })).toBeNull()
   expect(screen.getByRole('heading', { level: 2, name: 'Netflix 2026' })).toBeTruthy()
-  expect(samples()).toEqual(['Sample Uber 2026'])
+  expect(samples()).toEqual(['Sample Lyft 2026'])
   expect(errors).not.toHaveBeenCalled()
 })
 
@@ -2234,11 +2160,7 @@ const oldNetflix = netflixCsv
   .join('\n')
 
 test.each([
-  [
-    'a malformed export',
-    () => [new File([badUberTrips], 'rider_lifetime_trips-0.csv')],
-    'Uber 2026',
-  ],
+  ['a malformed export', () => [badLyftRides()], 'Lyft 2026'],
   [
     'an export with nothing in the year',
     () => [new File([oldNetflix], 'ViewingActivity.csv')],
