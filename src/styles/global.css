@@ -248,7 +248,6 @@ main.home > * {
   max-width: 25em;
   margin: 1.75rem 0 0;
   font-size: var(--text-sub);
-  text-wrap: pretty;
 }
 .hero-sample {
   grid-area: sample;
@@ -392,7 +391,6 @@ main.home > * {
   .hero .lede {
     margin-top: 0.5rem;
     font-size: inherit;
-    text-wrap: wrap;
   }
   .phone,
   .hero-sample,
@@ -410,6 +408,11 @@ main.home > * {
   .hero .button.big {
     padding-inline: 0.875rem;
     font-size: var(--text-small);
+  }
+}
+@media (min-width: 600px) {
+  .hero .lede {
+    text-wrap: pretty;
   }
 }
 
