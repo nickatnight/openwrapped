@@ -164,8 +164,8 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 Current numbers only; how they're measured is in [AGENTS.md](AGENTS.md#measuring-sizes), past values in git history.
 Last measured 2026-12-07, by job:
 
-- 048: the index page JS, the CSS and the test count.
-- 047: the `parsers`, `stats`, `github` and `samples` chunks.
+- 048: the index page JS, the CSS, the test count, and the `github` and `samples` chunks.
+- 047: the `parsers` and `stats` chunks.
 - 044: the VideoStudio chunk.
 - 029: the `bluesky` chunk and the FAQ and how-to page media.
 - 043: the FAQ / privacy / how-to page JS and the home page media.
@@ -178,20 +178,20 @@ Last measured 2026-12-07, by job:
 | Index page JS (with Umami ID)           | 79.676 kB chunks + 2.057 kB loader = 81.733 kB  | must not grow > 2 kB without a reason in the PR          |
 | Lazy `VideoStudio` chunk                | 68.781 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
-| Lazy `github` / `gitlab` / `hackernews` | 2.037 / 1.828 / 1.722 kB                        | —                                                        |
+| Lazy `github` / `gitlab` / `hackernews` | 2.050 / 1.828 / 1.722 kB                        | —                                                        |
 | Lazy `bluesky`                          | 2.293 kB                                        | —                                                        |
 | Lazy `load` + `browser` (fflate)        | 0.349 + 4.192 = 4.541 kB                        | —                                                        |
 | Lazy `parsers` (with PapaParse)         | 9.360 kB                                        | report in the PR when it changes                         |
 | Lazy `stats`                            | 1.061 kB, and handle lookups load it too        | —                                                        |
-| Lazy `samples` (See a sample wrap)      | 2.875 kB                                        | report in the PR when it changes                         |
+| Lazy `samples` (See a sample wrap)      | 2.874 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.9 / 1.4 / 0.9 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
-| CSS                                     | 8.565 kB                                        | report in the PR when it changes                         |
+| CSS                                     | 8.622 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy page media                | 238.9 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
 | How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.7–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
 | Home page media (cards, no clip)        | 131.5 kB                                        | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
-| Test count                              | 1175                                            | must not fall                                            |
+| Test count                              | 1179                                            | must not fall                                            |
 
 ## Not enforced (and why)
 
