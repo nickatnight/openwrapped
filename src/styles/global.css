@@ -1,7 +1,7 @@
 /* Arial sized to DM Sans's metrics (capsize, from the latin woff2), so text doesn't move when DM Sans swaps in. */
 @font-face {
   font-family: 'DM Sans Fallback';
-  src: local('Arial');
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Arimo');
   size-adjust: 104.53%;
   ascent-override: 94.9%;
   descent-override: 29.66%;
@@ -10,7 +10,9 @@
 @font-face {
   font-family: 'DM Sans Fallback';
   font-weight: 600 700;
-  src: local('Arial Bold'), local('Arial-BoldMT');
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold'), local('Arimo Bold'), local('Arimo-Bold');
   size-adjust: 100.35%;
   ascent-override: 98.85%;
   descent-override: 30.89%;

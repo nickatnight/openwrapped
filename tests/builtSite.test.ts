@@ -373,6 +373,34 @@ test("the home page's first phone card loads first, and is the one sample card i
   expect(preloaded).toEqual([cards[0]?.getAttribute('src')])
 })
 
+test('body text falls back to a metric-matched local face, so DM Sans swaps in without moving the page', () => {
+  const style = document.createElement('style')
+  style.textContent = builtCss()
+  document.head.replaceChildren(style)
+  assert(style.sheet)
+  const rules = [...style.sheet.cssRules]
+  const root = rules.find((r) => r instanceof CSSStyleRule && r.selectorText === ':root')
+  assert(root instanceof CSSStyleRule)
+  const families = root.style
+    .getPropertyValue('--font-body')
+    .split(',')
+    .map((f) => f.trim().replaceAll(/['"]/g, ''))
+  expect(families.slice(0, 2)).toEqual(['DM Sans Variable', 'DM Sans Fallback'])
+  const faces = rules.filter(
+    (r): r is CSSFontFaceRule =>
+      r instanceof CSSFontFaceRule &&
+      r.style.getPropertyValue('font-family').replaceAll(/['"]/g, '') === 'DM Sans Fallback',
+  )
+  expect(faces.length).toBeGreaterThan(0)
+  for (const face of faces) {
+    for (const descriptor of ['size-adjust', 'ascent-override', 'descent-override'])
+      expect(face.style.getPropertyValue(descriptor), descriptor).toMatch(/^\d+(\.\d+)?%$/)
+    const src = face.style.getPropertyValue('src')
+    expect(src).toMatch(/^local\(/)
+    expect(src).not.toMatch(/url\(/)
+  }
+})
+
 test("under reduced motion, or with no script, the home page's wrap shows its first card still", () => {
   const style = document.createElement('style')
   style.textContent = builtCss()
@@ -534,6 +562,21 @@ test.each(pages)(
     expect(revealed).toEqual([])
   },
 )
+
+test("the home page's figures and card strips still rise in as they scroll into view", () => {
+  styled('index.html')
+  const rising = [...document.querySelectorAll('.chapter :is(figure, .hold-cards)')].filter((el) =>
+    getComputedStyle(el).animationName.includes('rise-from-dim'),
+  )
+  expect(rising.length).toBeGreaterThan(0)
+})
+
+test('How it works keeps its visible list numbers, which keep the list a list in Safari', () => {
+  styled('index.html')
+  const steps = document.querySelector('.steps')
+  assert(steps)
+  expect(getComputedStyle(steps).listStyleType).not.toBe('none')
+})
 
 test("the Privacy page's lookups are one section in two columns, each source's part kept whole", () => {
   styled('privacy/index.html')
