@@ -410,6 +410,17 @@ test('body text falls back to metric-matched local faces, so DM Sans swaps in wi
     expect(src).toMatch(/^local\(/)
     expect(src).not.toMatch(/url\(/)
   }
+  // Roboto isn't on dev Macs, so a misnamed face would show only on Android, as a layout shift.
+  const localNames = (face: CSSFontFaceRule) =>
+    [...face.style.getPropertyValue('src').matchAll(/local\(['"]?([^'")]+)/g)].map((m) => m[1])
+  expect(
+    faces
+      .filter((face) => familyOf(face) === 'DM Sans Fallback Roboto')
+      .map((face) => [face.style.getPropertyValue('font-weight'), localNames(face)]),
+  ).toEqual([
+    ['', ['Roboto', 'Roboto Regular', 'Roboto-Regular']],
+    ['600 700', ['Roboto Bold', 'Roboto-Bold']],
+  ])
   styled('index.html')
   const text = document.querySelector('main p')
   assert(text)
