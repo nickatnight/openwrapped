@@ -144,6 +144,10 @@ import directions below (see Architecture).
 - `.handle-message-slot::before` in `src/styles/global.css` holds a hidden copy of the longest progress line (Hacker
   News with a two-digit page count). It reserves that line's height, so the slot keeps one height as the text changes.
   When you change the wording in `HandleForm.tsx`, change this copy too. No test checks that they match.
+- Under 600 px, `--to-look-up-without-phone` in `src/styles/global.css` is the home hero's height down to Look up's
+  bottom edge, without the phone. It sizes the phone so that Look up stays on the first screen. After any change to
+  the hero's text or spacing on phones, measure Look up's bottom edge again in Chrome at 375×667 and 390×844. No test
+  checks it.
 
 ## Measuring sizes
 
@@ -209,8 +213,7 @@ import directions below (see Architecture).
     face, fontTools made a static copy of DM Sans at weight 650, the middle of the face's 600 to 700 range, and capsize
     matched Roboto Bold to that copy. If the DM Sans woff2 changes, recompute every face's values and measure the
     layout shift (CLS) again.
-  - capsize matches average glyph width, so a line that only just fits can still break differently. At 375 px the
-    home lede is five lines in Arial and four in DM Sans.
+  - capsize matches average glyph width, so a line that only just fits can still break differently.
   - `tests/builtSite.test.ts` checks that `:root` uses `--font-body`, and that the two fallbacks come second and third
     both in `--font-body` and in the computed font of the home page's first `main p`. It also checks that each
     fallback face has the four overrides and loads only `local()` fonts.
