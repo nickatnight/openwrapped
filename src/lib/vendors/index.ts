@@ -41,4 +41,12 @@ export const eventbrite: Vendor = {
   wrap: lazyParser('eventbrite'),
 }
 
-export const vendors = [netflix, uber, doordash, eventbrite]
+export const lyft: Vendor = {
+  name: 'Lyft',
+  filePattern: /(^|\/)(passenger_rides|payments_from_user)\.csv$/,
+  guide: 'how-to/lyft/',
+  delivery: 'Emailed within a few hours',
+  wrap: lazyParser('lyft'),
+}
+
+export const vendors = [netflix, uber, doordash, eventbrite, lyft]

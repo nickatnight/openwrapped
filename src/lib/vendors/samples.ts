@@ -7,7 +7,7 @@ import { blueskySlides } from './bluesky'
 import { githubSlides } from './github'
 import { gitlabSlides } from './gitlab'
 import { hackerNewsSlides } from './hackernews'
-import { doordash, eventbrite, netflix, uber } from './parsers'
+import { doordash, eventbrite, lyft, netflix, uber } from './parsers'
 
 function seeded(seed: number) {
   let s = seed
@@ -207,6 +207,44 @@ function eventbriteSample() {
   return eventbrite({ 'Orders.json': JSON.stringify(orders) }, year).slides
 }
 
+function lyftSample() {
+  const random = seeded(8)
+  const airport = 'LAX Terminal 3, Zone C2'
+  const pickups = deal(random, [
+    ['Los Angeles, CA 90012', 26],
+    ['Santa Monica, CA 90401', 12],
+    ['Pasadena, CA 91101', 7],
+    ['Burbank, CA 91502', 5],
+    ['Glendale, CA 91203', 4],
+    ['Long Beach, CA 90802', 3],
+    [airport, 4],
+  ])
+  const rides = times(random, pickups.length, { lateNight: 6, busiestMonth: 6 }).map((at, i) => {
+    const pickup = pickups[i] ?? airport
+    const minutes = pickup === airport ? 35 + random() * 20 : 8 + random() * 27
+    const country = pick(random, ['United States', 'USA', 'US'])
+    return {
+      status: 'finished',
+      pickup_timestamp: `${utcStamp(at)} UTC`,
+      pickup_address: pickup === airport ? pickup : `${100 + i} Harbor Way, ${pickup}, ${country}`,
+      dropoff_timestamp: `${utcStamp(new Date(at.getTime() + minutes * 6e4))} UTC`,
+    }
+  })
+  const charges = rides.map((r) => ({
+    created_at: r.dropoff_timestamp,
+    amount: money(random, 11, 42),
+    currency: 'USD',
+    payment_method: 'card',
+  }))
+  return lyft(
+    {
+      'passenger_rides.csv': Papa.unparse(rides),
+      'payments_from_user.csv': Papa.unparse(charges),
+    },
+    year,
+  ).slides
+}
+
 function githubSample() {
   const random = seeded(4)
   const repos = deal(random, [
@@ -307,6 +345,7 @@ const samples = {
   Uber: uberSample,
   DoorDash: doordashSample,
   Eventbrite: eventbriteSample,
+  Lyft: lyftSample,
   GitHub: githubSample,
   GitLab: gitlabSample,
   'Hacker News': hackerNewsSample,

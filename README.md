@@ -16,6 +16,7 @@ From a data export, each with a step-by-step guide:
 - [Uber](https://openwrapped.com/how-to/uber/): rides, Uber Eats orders, or both.
 - [DoorDash](https://openwrapped.com/how-to/doordash/): orders.
 - [Eventbrite](https://openwrapped.com/how-to/eventbrite/): ticket orders.
+- [Lyft](https://openwrapped.com/how-to/lyft/): rides, and what your card paid for them.
 
 From a username, with no export:
 

@@ -98,6 +98,7 @@ test.each([
   ['Uber', 'Rides taken', '/samples/uber/rides-taken.webp'],
   ['DoorDash', 'Orders placed', '/samples/doordash/orders-placed.webp'],
   ['Eventbrite', 'Events', '/samples/eventbrite/events.webp'],
+  ['Lyft', 'Rides taken', '/samples/lyft/rides-taken.webp'],
   ['Hacker News', 'Stories', '/samples/hacker-news/stories.webp'],
   ['Bluesky', 'Posts', '/samples/bluesky/posts.webp'],
   ['GitHub', 'Commits', '/samples/github/commits.webp'],

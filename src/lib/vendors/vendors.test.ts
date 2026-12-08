@@ -109,3 +109,35 @@ test('load only matches the vendors it is given', async () => {
   )
   expect(loaded.map((l) => l.vendor.name)).toEqual(['Uber'])
 })
+
+test('load takes only the rides and payments files out of a Lyft export ZIP', async () => {
+  const names = [
+    'GetStarted.html',
+    'charge_accounts.csv',
+    'logon_details.csv',
+    'lyft_bike_scooters.csv',
+    'passenger_rides.csv',
+    'payments_from_user.csv',
+    'phone_calls.csv',
+    'sms_messages.csv',
+    'user_profile.csv',
+    'user_ratings.csv',
+    'user_shortcuts.csv',
+  ]
+  const zip = zipSync(Object.fromEntries(names.map((name) => [name, strToU8('x')])))
+  const loaded = await load([new File([zip], 'lyft_data.zip')], vendors)
+  expect(loaded.map((l) => [l.vendor.name, Object.keys(l.files).sort()])).toEqual([
+    ['Lyft', ['passenger_rides.csv', 'payments_from_user.csv']],
+  ])
+})
+
+test('load accepts either Lyft CSV on its own', async () => {
+  for (const name of ['passenger_rides.csv', 'payments_from_user.csv']) {
+    const loaded = await load([new File(['x'], name)], vendors)
+    expect(loaded.map((l) => [l.vendor.name, Object.keys(l.files)])).toEqual([['Lyft', [name]]])
+  }
+})
+
+test('load leaves out a renamed Lyft CSV', async () => {
+  expect(await load([new File(['x'], 'my_passenger_rides.csv')], vendors)).toEqual([])
+})

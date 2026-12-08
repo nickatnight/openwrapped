@@ -1,4 +1,4 @@
-import { csv, currencyCode, num } from '@/lib/ingest/csv'
+import { csv, money, num } from '@/lib/ingest/csv'
 import { funFacts, lateNight, ranking } from '@/lib/ingest/stats'
 import type { Parse, Slide } from '@/types/domain'
 
@@ -9,12 +9,6 @@ const eatsFile = /eats_order_details[^/]*\.csv$/
 
 // "2026-03-01 01:30:00" is the local wall-clock time with no zone. "T" without "Z" makes Date read it as local, so late-night is the hour the rider saw.
 const parseLocal = (s = '') => new Date(s.replace(' ', 'T'))
-
-// shortcut: callers pass the first row's currency, so a year with mixed currencies is summed and shown in that one; group the sums by currency if multi-currency accounts matter.
-const money = (amount: number, currency?: string) =>
-  new Intl.NumberFormat(undefined, { style: 'currency', currency: currencyCode(currency) }).format(
-    amount,
-  )
 
 function rideSlides(rows: Row[], year: number): Slide[] {
   const rides = rows

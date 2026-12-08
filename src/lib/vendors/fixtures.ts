@@ -204,6 +204,119 @@ export const uberEatsCsv = uberEats([
   },
 ])
 
+const lyftRidesHeader =
+  'status,requested_timestamp,requested_lat,requested_lng,pickup_timestamp,pickup_address,pickup_lat,pickup_lng,destination_address,dropoff_timestamp,dropoff_lat,dropoff_lng'
+
+export const lyftRides = (rows: Record<string, string>[]) => csvOf(lyftRidesHeader, rows)
+
+export const lyftRide = (pickup: string, dropoff: string, pickup_address: string) => ({
+  status: 'finished',
+  requested_timestamp: pickup,
+  requested_lat: '30.1234',
+  requested_lng: '-140.12345',
+  pickup_timestamp: pickup,
+  pickup_address,
+  pickup_lat: '30.12345',
+  pickup_lng: '-140.123456',
+  destination_address: '1 Pier Rd, Riverton, CA 94000, US',
+  dropoff_timestamp: dropoff,
+  dropoff_lat: '30.54321',
+  dropoff_lng: '-140.54321',
+})
+
+const lyftUnfinished = (status: string, requested_timestamp: string) => ({
+  status,
+  requested_timestamp,
+  requested_lat: '30.12345',
+  requested_lng: '-140.12345',
+  pickup_timestamp: '',
+  pickup_address: '410 Harbor Way, Riverton, CA 94000, United States',
+  pickup_lat: '',
+  pickup_lng: '',
+  destination_address: '12 Mill Rd, Fairview, CA, United States',
+  dropoff_timestamp: '',
+  dropoff_lat: '',
+  dropoff_lng: '',
+})
+
+export const lyftRidesCsv = lyftRides([
+  lyftRide(
+    '2026-03-14 16:00:00 UTC',
+    '2026-03-14 16:24:00 UTC',
+    '410 Harbor Way, Riverton, CA 94000, United States',
+  ),
+  lyftRide(
+    '2026-03-14 18:10:00 UTC',
+    '2026-03-14 18:40:00 UTC',
+    '77 Orchard Ln, Riverton, CA 94000-1234, USA',
+  ),
+  lyftRide(
+    '2026-06-02 09:30:00 UTC',
+    '2026-06-02 10:15:00 UTC',
+    '12 Mill Rd, Fairview, CA 94100, US',
+  ),
+  lyftRide(
+    '2026-07-20 14:00:00 UTC',
+    '2026-07-20 14:12:00 UTC',
+    'Riverton Airport Garage 2, Zone C2',
+  ),
+  lyftRide(
+    '2026-01-01 05:30:00 UTC',
+    '2026-01-01 05:50:00 UTC',
+    '9 Elm St, Lakemont, CA, Stany Zjednoczone',
+  ),
+  lyftUnfinished('canceled', '2026-04-01 12:00:00 UTC'),
+  lyftUnfinished('lapsed', '2026-04-02 12:00:00 UTC'),
+  lyftRide(
+    '2025-11-05 17:00:00 UTC',
+    '2025-11-05 18:30:00 UTC',
+    '5 Bay St, Fairview, CA 94100, US',
+  ),
+])
+
+export const lyftUnfinishedCsv = lyftRides([
+  lyftUnfinished('canceled', '2026-04-01 12:00:00 UTC'),
+  lyftUnfinished('lapsed', '2026-04-02 12:00:00 UTC'),
+  {
+    ...lyftRide(
+      '2026-04-03 12:00:00 UTC',
+      '2026-04-03 12:10:00 UTC',
+      '1 Pier Rd, Riverton, CA 94000, US',
+    ),
+    status: 'canceled',
+  },
+  {
+    ...lyftRide(
+      '2026-04-04 12:00:00 UTC',
+      '2026-04-04 12:10:00 UTC',
+      '1 Pier Rd, Riverton, CA 94000, US',
+    ),
+    status: 'lapsed',
+  },
+])
+
+const lyftPaymentsHeader = 'created_at,amount,currency,payment_method,last_four,email_address'
+
+export const lyftPayments = (rows: Record<string, string>[]) => csvOf(lyftPaymentsHeader, rows)
+
+export const lyftCharge = (created_at: string, amount: string, payment_method = 'card') => ({
+  created_at,
+  amount,
+  currency: 'USD',
+  payment_method,
+  last_four: payment_method === 'card' ? '*0000' : '',
+  email_address: '',
+})
+
+export const lyftPaymentsCsv = lyftPayments([
+  lyftCharge('2026-03-14 16:30:00 UTC', '18.40'),
+  lyftCharge('2026-03-14 18:45:00 UTC', '21.15'),
+  lyftCharge('2026-06-02 10:20:00 UTC', '5', 'coupon'),
+  lyftCharge('2026-06-02 10:21:00 UTC', '31.7'),
+  lyftCharge('2026-01-01 06:00:00 UTC', '12'),
+  lyftCharge('2025-11-05 18:35:00 UTC', '64.00'),
+])
+
 export function headline(slides: Slide[], title: string) {
   const slide = slides.find((s) => s.title === title)
   if (slide?.kind === 'stat') return formatStat(slide)
