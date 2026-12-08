@@ -1570,7 +1570,7 @@ main.home > * {
   font-size: var(--text-small);
 }
 .qa.aside > .ends {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: var(--s1);
   justify-items: stretch;
   max-width: 400px;

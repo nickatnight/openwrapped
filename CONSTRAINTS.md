@@ -193,7 +193,7 @@ Last measured 2026-12-08, by job:
 | How-to media (4 cards, end, clip)       | 168.2–183.8 kB a guide, of which clip 89.7–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
 | Home page media (cards, no clip)        | 133.3 kB                                        | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
-| Test count                              | 1195                                            | must not fall                                            |
+| Test count                              | 1196                                            | must not fall                                            |
 
 ## Not enforced (and why)
 

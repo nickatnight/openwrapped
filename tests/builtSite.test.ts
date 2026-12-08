@@ -430,6 +430,20 @@ test('body text falls back to metric-matched local faces, so DM Sans swaps in wi
   ])
 })
 
+test("the FAQ's row of end frames has one column per card, so no column stays empty", () => {
+  const style = document.createElement('style')
+  style.textContent = builtCss()
+  document.head.replaceChildren(style)
+  assert(style.sheet)
+  const ends = [...style.sheet.cssRules].find(
+    (r) => r instanceof CSSStyleRule && r.selectorText.replaceAll(' ', '') === '.qa.aside>.ends',
+  )
+  assert(ends instanceof CSSStyleRule)
+  const cards = parse(site.counted, 'faq/index.html').querySelectorAll('.qa.aside > .ends img')
+  expect(cards.length).toBeGreaterThan(0)
+  expect(ends.style.gridTemplateColumns).toMatch(new RegExp(`^repeat\\(${cards.length},`))
+})
+
 test("under reduced motion, or with no script, the home page's wrap shows its first card still", () => {
   const style = document.createElement('style')
   style.textContent = builtCss()
