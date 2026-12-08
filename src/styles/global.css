@@ -1,3 +1,26 @@
+/* Arial sized to DM Sans's metrics (capsize, from the latin woff2), so text doesn't move when DM Sans swaps in. */
+@font-face {
+  font-family: 'DM Sans Fallback';
+  src:
+    local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Arimo'),
+    local('Arimo Regular'), local('Arimo-Regular');
+  size-adjust: 104.53%;
+  ascent-override: 94.9%;
+  descent-override: 29.66%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'DM Sans Fallback';
+  font-weight: 600 700;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold'), local('Arimo Bold'), local('Arimo-Bold');
+  size-adjust: 100.35%;
+  ascent-override: 98.85%;
+  descent-override: 30.89%;
+  line-gap-override: 0%;
+}
+
 :root {
   color-scheme: light;
   --bg: #fff4f6;
@@ -31,7 +54,8 @@
   --text-sub: 1.375rem;
   --text-title: clamp(1.5rem, 1.1rem + 1.5vw, 2rem);
   --font-display: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
-  --font-body: 'DM Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body:
+    'DM Sans Variable', 'DM Sans Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -151,12 +175,13 @@ main {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s1) 1.75rem;
+  margin-left: auto;
 }
 
 @media (max-width: 599px) {
   .site-header {
     row-gap: 0.25rem;
-    padding-block: 0.5rem 0.375rem;
+    padding-block: 0.5rem 0.75rem;
   }
   .wordmark {
     font-size: var(--text-sub);
@@ -313,7 +338,7 @@ main.home > * {
   }
   .hero .lede {
     margin-top: 0.5rem;
-    font-size: inherit;
+    font-size: 1.1875rem;
     line-height: 1.35;
   }
   .phone,
@@ -332,7 +357,6 @@ main.home > * {
   }
   .hero .handle {
     padding: 0.625rem 0.75rem 0;
-    border-radius: 22px;
   }
   .hero .handle legend {
     font-size: inherit;
@@ -346,6 +370,9 @@ main.home > * {
   }
 }
 @media (max-width: 599px) {
+  .hero .lede {
+    font-size: inherit;
+  }
   /* As tall as the first screen allows with Look up still on it, and narrow enough to keep See a sample wrap on
      one line beside it. */
   .stage {
@@ -437,7 +464,7 @@ main.home > * {
     aspect-ratio: 9 / 16;
     object-fit: cover;
     border: 10px solid var(--ink);
-    border-radius: 26px;
+    border-radius: var(--radius-m);
   }
   .fan:first-child {
     transform: translate(-100%, -55%) rotate(-9deg);
@@ -449,7 +476,7 @@ main.home > * {
 .lede {
   margin: 0 0 var(--s4);
   font-size: var(--text-sub);
-  max-width: 32ch;
+  max-width: 21.9em;
 }
 
 .drop {
@@ -509,7 +536,7 @@ main.home > * {
   display: grid;
   gap: var(--s1);
   padding: 1.25rem 1.25rem 0.375rem;
-  border-radius: 28px;
+  border-radius: var(--radius-m);
   background: var(--surface);
 }
 .handle label {
@@ -628,10 +655,17 @@ main.home > * {
   display: inline-grid;
   align-items: center;
   flex: none;
-  background: var(--c2);
-  color: var(--c2-ink);
   font-family: var(--font-display);
   font-weight: 600;
+  transition:
+    transform 200ms var(--ease-back),
+    background-color 150ms var(--ease-out);
+}
+@media (hover: hover) {
+  .handle .button.handle-button:hover:not([aria-disabled='true']) {
+    background: var(--c2);
+    color: var(--c2-ink);
+  }
 }
 /* Slim enough that Bluesky's placeholder, name.bsky.social, shows whole at 320 px. */
 @media (max-width: 359px) {
@@ -690,19 +724,7 @@ main.home > * {
 }
 
 .privacy {
-  display: flex;
-  gap: 0.75rem;
   font-weight: 500;
-}
-.privacy::before {
-  content: '';
-  flex: none;
-  width: 0.75rem;
-  height: 0.75rem;
-  margin-top: 0.4em;
-  border: 3px solid var(--ink);
-  border-radius: 50%;
-  background: var(--c4);
 }
 @media (max-width: 599px) {
   .privacy,
@@ -818,7 +840,7 @@ main.home > * {
   margin-top: 2rem;
   min-height: 18rem;
   align-content: center;
-  border-radius: 36px;
+  border-radius: var(--radius-l);
 }
 .export-chapter .callout {
   margin: 1rem 0 0;
@@ -844,7 +866,7 @@ main.home > * {
   align-items: center;
   column-gap: 1rem;
   padding: 1rem 1.5rem;
-  border-radius: 22px;
+  border-radius: var(--radius-m);
   background: color-mix(in srgb, var(--raised) 55%, transparent);
   text-decoration: none;
   transition:
@@ -900,22 +922,6 @@ main.home > * {
   width: 30%;
   font-weight: 700;
 }
-.promise .more {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-}
-.promise .button {
-  background: var(--bg);
-  color: var(--ink);
-}
-.promise .button:hover {
-  background: var(--raised);
-}
-.promise .callout {
-  margin: 0;
-}
 @media (min-width: 960px) {
   .export-chapter {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -925,16 +931,7 @@ main.home > * {
   }
   .promise {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
-    grid-template-rows: auto 1fr;
     row-gap: var(--s4);
-  }
-  /* The chapter's action sits under its heading, beside the table. */
-  .promise table {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-  .promise .more {
-    grid-column: 1;
   }
 }
 @media (max-width: 719px) {
@@ -973,7 +970,7 @@ main.home > * {
 .hold img,
 .pair img {
   border: 8px solid var(--ink);
-  border-radius: 30px;
+  border-radius: var(--radius-m);
   background: var(--ink);
 }
 .pink .holds-pick label {
@@ -989,71 +986,24 @@ main.home > * {
   display: grid;
   gap: 2.25rem;
   margin: 3rem 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
+  padding: 0 0 0 1.05em;
+  font-size: var(--text-title);
 }
-.steps li {
-  --disc: 4rem;
-  counter-increment: step;
-  display: grid;
-  grid-template-columns: var(--disc) minmax(0, 1fr);
-  grid-template-areas: 'badge title' 'badge text';
-  align-content: start;
-  column-gap: 1.25rem;
-}
-.steps li::before,
-.steps li::after {
-  content: '';
-  grid-area: badge;
-  align-self: start;
-  justify-self: center;
-}
-/* The step's number, unseen in its disc: Safari drops list semantics from items with no visible marker. */
-.steps li::before {
-  content: counter(step);
-  color: transparent;
-  width: var(--disc);
-  height: var(--disc);
-  border-radius: 50%;
-  background: var(--c1);
-}
-.steps li::after {
-  width: 1.375rem;
-  height: 1.375rem;
-  margin-top: calc(var(--disc) / 2 - 0.6875rem);
-  border-radius: 50%;
-  background: var(--bg);
-}
-.steps li:nth-child(2)::before {
-  background: var(--c2);
-}
-.steps li:nth-child(2)::after {
-  width: 1.25rem;
-  margin-left: 0.375rem;
-  border-radius: 0;
-  background: var(--c2-ink);
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-}
-.steps li:nth-child(3)::before {
-  background: var(--ink);
-}
-.steps li:nth-child(3)::after {
-  border-radius: 0;
-  background: var(--butter);
-  clip-path: polygon(30% 0, 70% 0, 70% 45%, 100% 45%, 50% 100%, 0 45%, 30% 45%);
+/* A visible marker, not list-style: none, so Safari keeps the list's semantics. */
+.steps li::marker {
+  font-family: var(--font-display);
+  font-weight: 600;
 }
 .steps h3 {
-  grid-area: title;
   margin: 0;
-  font-size: var(--text-title);
+  font-size: 1em;
   font-weight: 600;
   line-height: 1.15;
 }
 .steps p {
-  grid-area: text;
   max-width: 30em;
   margin: 0.375rem 0 0;
+  font-size: 1.0625rem;
 }
 .pair {
   display: grid;
@@ -1082,17 +1032,12 @@ main.home > * {
   }
 }
 @media (max-width: 599px) {
-  .steps li {
-    --disc: 3rem;
-    column-gap: 0.875rem;
-  }
   .pair figure:nth-child(2) {
     margin-top: 2.5rem;
   }
   .hold img,
   .pair img {
     border-width: 6px;
-    border-radius: 24px;
   }
 }
 
@@ -1174,7 +1119,7 @@ main.home > * {
   gap: var(--s2);
 }
 .holds-play p {
-  max-width: 44ch;
+  max-width: 30.1em;
   margin: 0;
 }
 @media (min-width: 768px) {
@@ -1211,7 +1156,7 @@ main.home > * {
 }
 
 .callout {
-  max-width: 60ch;
+  max-width: 41.9em;
   margin: 0 0 var(--s3);
   padding: var(--s2) var(--s3);
   border-radius: var(--radius-m);
@@ -1274,11 +1219,15 @@ main.home > * {
   background: var(--c2);
 }
 @media (max-width: 599px) {
+  .lines .line:has(.clip) > span {
+    display: flex;
+    flex-direction: column;
+  }
   .lines .clip {
-    display: block;
+    order: 1;
     width: min(100%, 20rem);
     height: auto;
-    margin-block: 0.12em;
+    margin-top: 0.2em;
   }
 }
 .clip video {
@@ -1290,27 +1239,28 @@ main.home > * {
 .doc-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s3) var(--s5);
-  align-items: end;
+  gap: var(--s3);
   padding-bottom: var(--s4);
 }
 .doc-hero h1 {
   margin-bottom: var(--s2);
 }
-.doc-hero .lede {
-  max-width: 34ch;
-  text-wrap: balance;
-  margin: 0;
-  font-size: var(--text-title);
-  line-height: 1.25;
-}
 @media (min-width: 900px) {
   .doc-hero {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--s5);
+    align-items: end;
   }
   .doc-hero h1 {
     grid-column: 1 / -1;
   }
+}
+.doc-hero .lede {
+  max-width: 23.3em;
+  text-wrap: balance;
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: 1.25;
 }
 .pause {
   justify-self: start;
@@ -1342,11 +1292,6 @@ main.home > * {
   align-items: center;
   gap: var(--s1) var(--s3);
 }
-@media (min-width: 900px) {
-  .doc-hero-actions {
-    justify-self: end;
-  }
-}
 @media (prefers-reduced-motion: reduce), (scripting: none) {
   .pause {
     display: none;
@@ -1370,7 +1315,7 @@ main.home > * {
 .qa p,
 .qa ul,
 .qa ol {
-  max-width: 60ch;
+  max-width: 41em;
   margin: 0 0 var(--s2);
 }
 .qa h3 {
@@ -1421,11 +1366,6 @@ main.home > * {
     grid-auto-columns: minmax(0, 1fr);
     gap: var(--s5);
   }
-  /* Four parts, the privacy page's lookups, run two by two: four columns of body text are too narrow. */
-  .band:has(> :nth-child(4)) {
-    grid-auto-flow: row;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .band > .qa {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
@@ -1440,6 +1380,9 @@ main.home > * {
   .qa.spread > div > * {
     break-inside: avoid;
   }
+}
+.lookup {
+  padding-top: var(--s1);
 }
 @media (min-width: 600px) {
   .qa.numbered ol {
@@ -1459,7 +1402,7 @@ main.home > * {
   font-size: 1em;
 }
 .qa.statement > div p {
-  max-width: 46ch;
+  max-width: 31.5em;
   font-size: var(--text-title);
   line-height: 1.25;
   text-wrap: pretty;
@@ -1502,7 +1445,7 @@ main.home > * {
 }
 .qa.close > img {
   justify-self: center;
-  width: min(70%, 256px);
+  width: min(50%, 180px);
   height: auto;
   border-radius: 8% / calc(8% * 9 / 16);
   rotate: 3deg;
@@ -1597,9 +1540,11 @@ main.home > * {
   max-width: 400px;
 }
 @media (min-width: 600px) {
-  .qa.aside > .ends {
+  .qa.aside:has(> .ends) > * {
     grid-area: auto;
-    grid-column: 2;
+    grid-column: 1 / -1;
+  }
+  .qa.aside > .ends {
     gap: var(--s2);
     max-width: none;
   }
@@ -1741,7 +1686,7 @@ main.home > * {
   font-weight: 700;
 }
 .leaves .answer {
-  max-width: 48ch;
+  max-width: 32.8em;
 }
 
 .connect {
@@ -1910,22 +1855,22 @@ main.home > * {
 .site-footer {
   --page-max: 1200px;
   --page-gutter: clamp(16px, 5vw, 64px);
+  --focus: var(--bg);
   margin-top: var(--s6);
+  background: var(--ink);
+  color: var(--bg);
 }
 .footer-bar,
 .site-footer .legal {
   padding-inline: max(var(--page-gutter), (100% - var(--page-max)) / 2 + var(--page-gutter));
 }
 .footer-bar {
-  --focus: var(--bg);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: var(--s2) 2.5rem;
-  padding-block: 2.5rem;
-  background: var(--ink);
-  color: var(--bg);
+  padding-block: 2.5rem var(--s3);
 }
 .footer-mark {
   margin: 0;
@@ -1947,7 +1892,8 @@ main.home > * {
 }
 .site-footer .legal {
   margin: 0;
-  padding-block: var(--s2);
+  padding-block: 0 2.5rem;
+  color: color-mix(in srgb, var(--bg) 75%, var(--ink));
   font-size: var(--text-small);
 }
 
@@ -2174,12 +2120,15 @@ a.wordmark:active {
     animation: rise 500ms var(--ease-out) 350ms backwards;
   }
   @supports (animation-timeline: view()) {
-    .chapter > :is(h2, div, form) > :is(h2, h3, p, fieldset, ol, figure, .hold-cards),
+    .chapter > :is(h2, div, form) > :is(figure, .hold-cards, h2, h3),
     .chapter > h2,
     .steps li {
-      animation: rise-from-dim linear both;
+      animation: slide-up linear both;
       animation-timeline: view();
       animation-range: entry 0% entry min(100%, 160px);
+    }
+    .chapter > :is(h2, div, form) > :is(figure, .hold-cards) {
+      animation-name: rise-from-dim;
     }
   }
 }
@@ -2204,19 +2153,16 @@ a.wordmark:active {
     animation: rise 500ms var(--ease-out) 330ms backwards;
   }
   @supports (animation-timeline: view()) {
-    /* Text fades in by the time it is wholly on screen; blocks that hold text only slide, so none of it shows dim. */
-    .qa > :is(h2, img),
-    .qa > div > :not(ul, ol, fieldset),
-    .qa li,
+    .qa > img,
     .qa > .proof,
+    .qa :is(h2, h3),
     .qa > div > fieldset {
-      animation: rise-from-dim linear both;
+      animation: slide-up linear both;
       animation-timeline: view();
       animation-range: entry 0% entry min(100%, 160px);
     }
-    .qa > .proof,
-    .qa > div > fieldset {
-      animation-name: slide-up;
+    .qa > img {
+      animation-name: rise-from-dim;
     }
   }
 }
@@ -2227,9 +2173,10 @@ a.wordmark:active {
 }
 
 @media print {
-  .qa > *,
-  .qa > div > *,
-  .chapter > :is(h2, div, form) > :is(h2, h3, p, fieldset, ol, figure, .hold-cards),
+  .qa > :is(img, .proof),
+  .qa :is(h2, h3),
+  .qa > div > fieldset,
+  .chapter > :is(h2, div, form) > :is(figure, .hold-cards, h2, h3),
   .chapter > h2,
   .steps li {
     animation: none;

@@ -3,25 +3,12 @@ import type { ComponentProps, ReactNode } from 'react'
 import { ClipOnDemand, cardText, SampleCard, Section, WrapButton } from '@/components/guides/HowTo'
 import { DocTitle } from '@/components/ui/DocTitle'
 import { analyticsOn } from '@/lib/analytics'
-import { notAffiliatedWith } from '@/lib/vendors/names'
 import { slug } from '@/lib/vendors/samples'
 import { year } from '@/lib/year'
 import { optOutIds, optOutStatus } from '@/scripts/optOut'
 
 import { ConnectSrc } from './ConnectSrc'
 import { WhatLeaves } from './WhatLeaves'
-
-function WhereTheHandleGoes({ name, address }: { name: string; address: string }) {
-  return (
-    <p>
-      OpenWrapped doesn't store or count the {name}. When a lookup works, the page puts the {name}{' '}
-      in its address, as in openwrapped.com/?{address}. Your browser's history keeps that address
-      like any other. Opening that address again, or a link like it that someone shared, runs the
-      lookup with no typing. It also sends the whole address, {name} included, to the host that
-      serves openwrapped.com. Your browser may also remember what you type in forms, as on any site.
-    </p>
-  )
-}
 
 const email = <a href="mailto:support@openwrapped.com">support@openwrapped.com</a>
 
@@ -80,7 +67,101 @@ type Part = {
 
 const contact: Part = {
   heading: 'Contact',
-  body: <p>Write to {email} with any question about privacy on OpenWrapped.</p>,
+  body: (
+    <p>
+      OpenWrapped is an independent open-source project. Write to {email} with any question about
+      this page, your data or privacy on OpenWrapped.
+    </p>
+  ),
+}
+
+function Lookup({
+  source,
+  address,
+  policy,
+  children,
+}: {
+  source: string
+  address: string
+  policy: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <div className="lookup">
+      <h3>{source}</h3>
+      <p>
+        {children} The home page's address looks like{' '}
+        <code translate="no">openwrapped.com/?{address}</code> after a {source} lookup works. Read{' '}
+        {policy}.
+      </p>
+    </div>
+  )
+}
+
+const lookups: Part = {
+  heading: 'Lookups',
+  shape: 'spread',
+  body: (
+    <>
+      <p>
+        A lookup sends a handle or username to one public API, and the answer comes back to this
+        tab. The requests carry no files, nothing read from them, and no cookies or sign-in. GitHub,
+        GitLab, Bluesky and Algolia, which runs Hacker News Search, each see your IP address and
+        that the request came from OpenWrapped, as they would for any site that uses their APIs.
+      </p>
+      <p>
+        OpenWrapped doesn't store or count the handle or username. When a lookup works, the home
+        page adds the handle or username to its own address. Your browser's history keeps that
+        address like any other. Opening it again, or opening a link like it that someone shared,
+        runs the lookup with no typing. Your browser then sends the whole address, handle or
+        username included, to the host that serves openwrapped.com. Your browser may also remember
+        what you type in forms, as on any site.
+      </p>
+      <Lookup
+        source="GitHub"
+        address="github=octocat"
+        policy={
+          <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
+            GitHub's privacy statement
+          </a>
+        }
+      >
+        Your browser asks GitHub's public API (api.github.com) about the handle's public activity in{' '}
+        {year}. The requests carry only the handle and the year.
+      </Lookup>
+      <Lookup
+        source="GitLab"
+        address="gitlab=tanuki"
+        policy={<a href="https://about.gitlab.com/privacy/">GitLab's privacy statement</a>}
+      >
+        Your browser asks GitLab's public API (gitlab.com) for the account and its public activity
+        in {year}. The requests carry only the username, the number GitLab gives the account, and
+        the year.
+      </Lookup>
+      <Lookup
+        source="Hacker News"
+        address="hackernews=dang"
+        policy={<a href="https://www.algolia.com/policies/privacy">Algolia's privacy policy</a>}
+      >
+        Your browser asks Hacker News Search (hn.algolia.com) for the username's stories and
+        comments in {year}. Algolia runs Hacker News Search for Hacker News. The requests carry only
+        the username and the start and end of the year.
+      </Lookup>
+      <Lookup
+        source="Bluesky"
+        address="bluesky=name.bsky.social"
+        policy={
+          <a href="https://bsky.social/about/support/privacy-policy">Bluesky's privacy policy</a>
+        }
+      >
+        Your browser asks public.api.bsky.app for the account's feed. Bluesky Social PBC runs that
+        server, its public AppView, to serve posts to apps. The browser reads the feed in batches,
+        newest first, until it reaches posts from before {year}, in at most 20 requests. The
+        requests carry only the handle, the kind of feed, how many posts to send at once, and the
+        marker Bluesky sent back with the previous batch.
+      </Lookup>
+    </>
+  ),
 }
 
 // An array is a band: its sections side by side.
@@ -98,8 +179,8 @@ const counted: (Part | Part[])[] = [
         </p>
         <ul>
           <li>
-            the page's path and title, such as <code>/how-to/uber/</code> when you open the Uber
-            guide
+            the page's path and title, such as <code translate="no">/how-to/uber/</code> when you
+            open the Uber guide
           </li>
           <li>the page you came from</li>
           <li>your browser, operating system and device type</li>
@@ -125,8 +206,8 @@ const counted: (Part | Part[])[] = [
       body: (
         <p>
           Nothing, unless you opt out. Then the page saves just one thing: the{' '}
-          <code>umami.disabled</code> setting in this browser's local storage, so it stops counting
-          you. It sets no cookies.
+          <code translate="no">umami.disabled</code> setting in this browser's local storage, so it
+          stops counting you. It sets no cookies.
         </p>
       ),
     },
@@ -166,16 +247,6 @@ export function PrivacyPage() {
       proof: <ConnectSrc />,
     },
     {
-      heading: 'Who runs OpenWrapped',
-      body: (
-        <p>
-          OpenWrapped is an independent open-source project, not affiliated with {notAffiliatedWith}
-          . Wrapped® is a registered trademark of Spotify AB. Questions about this page or your data
-          go to {email}.
-        </p>
-      ),
-    },
-    {
       heading: 'Your files',
       proof: <MadeHere />,
       body: (
@@ -196,77 +267,6 @@ export function PrivacyPage() {
       ),
     },
   ]
-  const lookups: Part[] = [
-    {
-      heading: 'GitHub lookups',
-      body: (
-        <>
-          <p>
-            If you type a GitHub handle, your browser asks GitHub's public API (api.github.com)
-            about that handle's public activity in {year}. The requests carry only the handle and
-            the year. They carry no files and nothing read from them. GitHub sees your IP address
-            and that the request came from OpenWrapped, as with any site that uses its API. Read{' '}
-            <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
-              GitHub's privacy statement
-            </a>
-            .
-          </p>
-          <WhereTheHandleGoes name="handle" address="github=octocat" />
-        </>
-      ),
-    },
-    {
-      heading: 'GitLab lookups',
-      body: (
-        <>
-          <p>
-            If you pick GitLab and type a username, your browser asks GitLab's public API
-            (gitlab.com) for that account and its public activity in {year}. The requests carry only
-            the username, the number GitLab gives the account, and the year. They carry no files,
-            nothing read from them, and no cookies or sign-in. GitLab sees your IP address and that
-            the request came from OpenWrapped, as with any site that uses its API. Read{' '}
-            <a href="https://about.gitlab.com/privacy/">GitLab's privacy statement</a>.
-          </p>
-          <WhereTheHandleGoes name="username" address="gitlab=tanuki" />
-        </>
-      ),
-    },
-    {
-      heading: 'Hacker News lookups',
-      body: (
-        <>
-          <p>
-            If you pick Hacker News and type a username, your browser asks Hacker News Search
-            (hn.algolia.com) for that username's stories and comments in {year}. Algolia runs Hacker
-            News Search for Hacker News. The requests carry only the username and the start and end
-            of the year. They carry no files, nothing read from them, and no cookies or sign-in.
-            Algolia sees your IP address and that the request came from OpenWrapped, as with any
-            site that uses its API. Read{' '}
-            <a href="https://www.algolia.com/policies/privacy">Algolia's privacy policy</a>.
-          </p>
-          <WhereTheHandleGoes name="username" address="hackernews=dang" />
-        </>
-      ),
-    },
-    {
-      heading: 'Bluesky lookups',
-      body: (
-        <>
-          <p>
-            If you pick Bluesky and type a handle, your browser asks Bluesky's public AppView
-            (public.api.bsky.app) for that account's feed. Bluesky Social PBC runs it. The browser
-            reads the feed page by page until it reaches {year - 1}, in at most 20 requests. The
-            requests carry only the handle, the kind of feed, the page size and the page marker
-            Bluesky sent back. They carry no files, nothing read from them, and no cookies or
-            sign-in. Bluesky sees your IP address and that the request came from OpenWrapped, as
-            with any site that uses its API. Read{' '}
-            <a href="https://bsky.social/about/support/privacy-policy">Bluesky's privacy policy</a>.
-          </p>
-          <WhereTheHandleGoes name="handle" address="bluesky=name.bsky.social" />
-        </>
-      ),
-    },
-  ]
   return (
     <main className="doc">
       <div className="doc-hero">
@@ -280,8 +280,7 @@ export function PrivacyPage() {
           <WrapButton />
         </div>
       </div>
-      {before.map(part)}
-      <div className="band">{lookups.map(part)}</div>
+      {[...before, lookups].map(part)}
       {(counting ? counted : uncounted).map((p) =>
         Array.isArray(p) ? (
           <div className="band" key={p[0]?.heading}>

@@ -148,6 +148,7 @@ export async function fetchGithub(handle: GithubHandle, year: number, get: Get):
     try {
       res = await get(`${api}${path}`, {
         headers: { Accept: 'application/vnd.github+json' },
+        credentials: 'omit',
         cache: 'no-store',
         redirect: 'error',
         signal: AbortSignal.timeout(15_000),

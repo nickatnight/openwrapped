@@ -67,16 +67,20 @@ describe.each([
   },
   { build: 'without an Umami ID', dir: site.uncounted, id: '' },
 ])('the site built $build', ({ dir, id }) => {
-  test.each(pages)('%s ships its header and footer as HTML, with the trademark notice', (file) => {
-    const body = parse(dir, file).body
-    expect(body.querySelector('header nav[aria-label="Site"]')).not.toBeNull()
-    expect(body.querySelector('footer nav[aria-label="Footer"]')?.textContent).toBe(
-      'Get your dataFAQPrivacyGitHub',
-    )
-    expect(body.querySelector('footer')?.textContent).toMatch(
-      /^OpenWrapped.*Not affiliated with .+\. Wrapped® is a registered trademark of Spotify AB\.$/,
-    )
-  })
+  test.each(pages)(
+    '%s ships its header and footer as HTML, with the trademark notice once, in the footer',
+    (file) => {
+      const body = parse(dir, file).body
+      expect(body.textContent?.match(/not affiliated/gi)).toHaveLength(1)
+      expect(body.querySelector('header nav[aria-label="Site"]')).not.toBeNull()
+      expect(body.querySelector('footer nav[aria-label="Footer"]')?.textContent).toBe(
+        'Get your dataFAQPrivacyGitHub',
+      )
+      expect(body.querySelector('footer')?.textContent).toMatch(
+        /^OpenWrapped.*Not affiliated with .+\. Wrapped® is a registered trademark of Spotify AB\.$/,
+      )
+    },
+  )
 
   test.each(pages)('%s declares its language and a title', (file) => {
     const doc = parse(dir, file)
@@ -369,6 +373,35 @@ test("the home page's first phone card loads first, and is the one sample card i
   expect(preloaded).toEqual([cards[0]?.getAttribute('src')])
 })
 
+test('body text falls back to a metric-matched local face, so DM Sans swaps in without moving the page', () => {
+  const style = document.createElement('style')
+  style.textContent = builtCss()
+  document.head.replaceChildren(style)
+  assert(style.sheet)
+  const rules = [...style.sheet.cssRules]
+  const root = rules.find((r) => r instanceof CSSStyleRule && r.selectorText === ':root')
+  assert(root instanceof CSSStyleRule)
+  const families = root.style
+    .getPropertyValue('--font-body')
+    .split(',')
+    .map((f) => f.trim().replaceAll(/['"]/g, ''))
+  expect(families.slice(0, 2)).toEqual(['DM Sans Variable', 'DM Sans Fallback'])
+  expect(root.style.getPropertyValue('font-family')).toBe('var(--font-body)')
+  const faces = rules.filter(
+    (r): r is CSSFontFaceRule =>
+      r instanceof CSSFontFaceRule &&
+      r.style.getPropertyValue('font-family').replaceAll(/['"]/g, '') === 'DM Sans Fallback',
+  )
+  expect(faces.length).toBeGreaterThan(0)
+  for (const face of faces) {
+    for (const descriptor of ['size-adjust', 'ascent-override', 'descent-override'])
+      expect(face.style.getPropertyValue(descriptor), descriptor).toMatch(/^\d+(\.\d+)?%$/)
+    const src = face.style.getPropertyValue('src')
+    expect(src).toMatch(/^local\(/)
+    expect(src).not.toMatch(/url\(/)
+  }
+})
+
 test("under reduced motion, or with no script, the home page's wrap shows its first card still", () => {
   const style = document.createElement('style')
   style.textContent = builtCss()
@@ -519,20 +552,52 @@ test("the Bluesky guide's six answers run two to a column, and no columns sectio
   for (const r of fewer) expect(r.rows, `${r.file} (${r.answers})`).not.toBe('auto auto auto 1fr')
 })
 
-test("the Privacy page's four lookup sections run two by two, and no other band does", () => {
-  const bands = ['faq/index.html', 'privacy/index.html'].flatMap((file) => {
+test.each(pages)(
+  '%s dims no heading, paragraph or list item with a scroll reveal, outside the hero entrance',
+  (file) => {
     styled(file)
-    return [...document.querySelectorAll('.band')].map((band) => {
-      const { gridAutoFlow, gridTemplateColumns } = getComputedStyle(band)
-      return {
-        file,
-        parts: band.children.length,
-        twoByTwo: gridAutoFlow === 'row' && gridTemplateColumns.startsWith('repeat(2,'),
-      }
-    })
-  })
-  expect(bands).toContainEqual({ file: 'privacy/index.html', parts: 4, twoByTwo: true })
-  for (const b of bands) expect(b.twoByTwo, `${b.file} (${b.parts})`).toBe(b.parts === 4)
+    const revealed = [...document.querySelectorAll('main :is(h2, h3, p, li)')]
+      .filter((el) => !el.closest('.hero, .doc-hero'))
+      .filter((el) => getComputedStyle(el).animationName.includes('rise-from-dim'))
+      .map((el) => el.textContent?.slice(0, 40))
+    expect(revealed).toEqual([])
+  },
+)
+
+test("the home page's figures and card strips still rise in as they scroll into view", () => {
+  styled('index.html')
+  const rising = [...document.querySelectorAll('.chapter :is(figure, .hold-cards)')].filter((el) =>
+    getComputedStyle(el).animationName.includes('rise-from-dim'),
+  )
+  expect(rising.length).toBeGreaterThan(0)
+})
+
+test('How it works keeps its visible list numbers, which keep the list a list in Safari', () => {
+  styled('index.html')
+  const steps = document.querySelector('.steps')
+  assert(steps)
+  expect(getComputedStyle(steps).listStyleType).not.toBe('none')
+  for (const step of steps.querySelectorAll(':scope > li')) {
+    expect(getComputedStyle(step).listStyleType).not.toBe('none')
+    expect(getComputedStyle(step).display).toBe('list-item')
+  }
+})
+
+test("the Privacy page's lookups are one section in two columns, each source's part kept whole", () => {
+  styled('privacy/index.html')
+  const body = [...document.querySelectorAll('.qa > h2')].find(
+    (h) => h.textContent === 'Lookups',
+  )?.nextElementSibling
+  assert(body)
+  expect(getComputedStyle(body).columnCount).toBe('2')
+  const parts = [...body.querySelectorAll(':scope > .lookup')]
+  expect(parts.map((part) => part.querySelector('h3')?.textContent)).toEqual([
+    'GitHub',
+    'GitLab',
+    'Hacker News',
+    'Bluesky',
+  ])
+  for (const part of parts) expect(getComputedStyle(part).breakInside).toBe('avoid')
 })
 
 test("the home page's links in running text are underlined at rest, as links", () => {

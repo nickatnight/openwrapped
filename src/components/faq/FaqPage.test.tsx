@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react'
 import axe from 'axe-core'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, assert, expect, test, vi } from 'vitest'
 
 import { Layout } from '@/layouts/Layout'
 import { handleSources } from '@/lib/vendors/handles'
@@ -15,6 +15,20 @@ afterEach(() => {
 
 const answerTo = (question: string) =>
   screen.getByRole('heading', { level: 2, name: question }).nextElementSibling as HTMLElement
+
+test('the FAQ is titled for when to read it, and its hero holds only the title and the way to make a wrap', () => {
+  render(<FaqPage />)
+  const title = screen.getByRole('heading', { level: 1 })
+  expect(title.textContent).toBe('Before you drop a file.')
+  const hero = title.parentElement
+  assert(hero)
+  expect(hero.querySelector('.lede')).toBeNull()
+  expect(
+    within(hero)
+      .getAllByRole('link')
+      .map((link) => link.textContent),
+  ).toEqual(['Make your wrap'])
+})
 
 test('each handle answer points to the form by its label, not by where it sits', () => {
   render(<FaqPage />)
@@ -39,7 +53,7 @@ test('the FAQ has one title and a heading for each question', () => {
     'Which browsers can make the video?',
     'Why only 2026?',
     'What does the analytics collect?',
-    'Is it free, and who makes it?',
+    'Is it free?',
   ])
 })
 
@@ -257,11 +271,13 @@ test('the uploads answer says a GitHub lookup sends the handle, and the policy a
   expect(uncounted).not.toMatch(/umami/i)
 })
 
-test('the who-makes-it answer names Spotify and every source as not affiliated, and the Wrapped trademark', () => {
+test('the is-it-free answer says free, MIT and independent, and leaves the trademark notice to the footer', () => {
   render(<FaqPage />)
-  expect(answerTo('Is it free, and who makes it?').textContent).toContain(
-    "It's an independent project, not affiliated with Spotify, Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, Hacker News, or Bluesky. Wrapped® is a registered trademark of Spotify AB.",
+  const answer = answerTo('Is it free?').textContent
+  expect(answer).toBe(
+    "It's free and open source under the MIT license. It's an independent project.",
   )
+  expect(screen.getByRole('main').textContent).not.toMatch(/affiliated|trademark/i)
 })
 
 test.each([
