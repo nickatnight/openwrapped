@@ -246,7 +246,9 @@ test.each([
 ])("the privacy page gives the %s lookup's own address, openwrapped.com/%s", (name, address) => {
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   page()
-  expect(lookupPart(name).textContent).toContain(`openwrapped.com/${address}`)
+  expect(lookupPart(name).textContent).toContain(
+    `The address looks like openwrapped.com/${address} when a lookup works.`,
+  )
 })
 
 test('the privacy page says what a GitHub lookup sends, and that the policy allows GitHub', () => {

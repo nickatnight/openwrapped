@@ -98,7 +98,7 @@ const lookups: Part = {
         <h3>GitHub</h3>
         <p>
           Your browser asks GitHub's public API (api.github.com) about the handle's public activity
-          in {year}. The requests carry only the handle and the year. The address looks like
+          in {year}. The requests carry only the handle and the year. The address looks like{' '}
           <code>openwrapped.com/?github=octocat</code> when a lookup works. Read{' '}
           <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
             GitHub's privacy statement
@@ -120,7 +120,7 @@ const lookups: Part = {
         <p>
           Your browser asks Hacker News Search (hn.algolia.com) for the username's stories and
           comments in {year}. Algolia runs Hacker News Search for Hacker News. The requests carry
-          only the username and the start and end of the year. The address looks like
+          only the username and the start and end of the year. The address looks like{' '}
           <code>openwrapped.com/?hackernews=dang</code> when a lookup works. Read{' '}
           <a href="https://www.algolia.com/policies/privacy">Algolia's privacy policy</a>.
         </p>
@@ -131,7 +131,7 @@ const lookups: Part = {
           Your browser asks Bluesky's public AppView (public.api.bsky.app) for the account's feed.
           Bluesky Social PBC runs it. The browser reads the feed page by page until it reaches{' '}
           {year - 1}, in at most 20 requests. The requests carry only the handle, the kind of feed,
-          the page size and the page marker Bluesky sent back. The address looks like
+          the page size and the page marker Bluesky sent back. The address looks like{' '}
           <code>openwrapped.com/?bluesky=name.bsky.social</code> when a lookup works. Read{' '}
           <a href="https://bsky.social/about/support/privacy-policy">Bluesky's privacy policy</a>.
         </p>
