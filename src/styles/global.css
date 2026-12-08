@@ -398,7 +398,12 @@ main.home > * {
     margin-top: 0.5rem;
   }
   .stage {
-    --w: clamp(6.5rem, min((100svh - 30rem) * 9 / 16, 100vw - 15rem), 10.5rem);
+    --to-look-up-without-phone: 30rem;
+    --w: clamp(
+      6.5rem,
+      min((100svh - var(--to-look-up-without-phone)) * 9 / 16, 100vw - 15rem),
+      10.5rem
+    );
   }
   .hero .button.big::before {
     display: none;
