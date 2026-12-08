@@ -104,10 +104,9 @@ const lookups: Part = {
     <>
       <p>
         A lookup sends a handle or username to one public API, and the answer comes back to this
-        tab. The requests carry no files and nothing read from them. Requests to GitLab, Hacker News
-        Search and Bluesky also carry no cookies or sign-in. GitHub, GitLab, Algolia and Bluesky
-        each see your IP address and that the request came from OpenWrapped, as with any site that
-        uses their APIs.
+        tab. The requests carry no files, nothing read from them, and no cookies or sign-in. GitHub,
+        GitLab, Algolia and Bluesky each see your IP address and that the request came from
+        OpenWrapped, as with any site that uses their APIs.
       </p>
       <p>
         OpenWrapped doesn't store or count the handle or username. When a lookup works, the page

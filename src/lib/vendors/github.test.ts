@@ -202,9 +202,19 @@ const issueCount = (total: number) => ({ total_count: total, incomplete_results:
 type Reply = { status: number; body?: unknown; raw?: string; headers?: HeadersInit } | 'offline'
 
 function stubFetch(answer: (url: string) => Reply) {
-  const calls: { url: string; accept: string | null; cache?: RequestCache }[] = []
+  const calls: {
+    url: string
+    accept: string | null
+    cache?: RequestCache
+    credentials?: RequestCredentials
+  }[] = []
   const get = async (url: string, init: RequestInit) => {
-    calls.push({ url, accept: new Headers(init.headers).get('Accept'), cache: init.cache })
+    calls.push({
+      url,
+      accept: new Headers(init.headers).get('Accept'),
+      cache: init.cache,
+      credentials: init.credentials,
+    })
     const reply = answer(url)
     if (reply === 'offline') throw new TypeError('Failed to fetch')
     return new Response(reply.raw ?? JSON.stringify(reply.body ?? {}), {
@@ -270,6 +280,12 @@ test("lookups ask the browser not to keep GitHub's answers, which name the handl
   const { get, calls } = github([{ total: 0, items: [] }])
   await fetchGithub(handle('octocat'), 2026, get)
   expect(calls.map((c) => c.cache)).toEqual(['no-store', 'no-store', 'no-store', 'no-store'])
+})
+
+test('GitHub lookups send no cookies or sign-in', async () => {
+  const { get, calls } = github([{ total: 0, items: [] }])
+  await fetchGithub(handle('octocat'), 2026, get)
+  expect(calls.map((c) => c.credentials)).toEqual(['omit', 'omit', 'omit', 'omit'])
 })
 
 test('searches use the login GitHub returns, not the letter case that was typed', async () => {

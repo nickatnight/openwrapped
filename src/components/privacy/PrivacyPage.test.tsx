@@ -226,9 +226,8 @@ test('the lookups section says once what every lookup shares: no files, who sees
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   page()
   const shared = lookupsSection().textContent
-  expect(shared).toMatch(/The requests carry no files and nothing read from them\./)
   expect(shared).toMatch(
-    /Requests to GitLab, Hacker News Search and Bluesky also carry no cookies or sign-in\./,
+    /The requests carry no files, nothing read from them, and no cookies or sign-in\./,
   )
   expect(shared).toMatch(
     /GitHub, GitLab, Algolia and Bluesky each see your IP address and that the request came from OpenWrapped/,

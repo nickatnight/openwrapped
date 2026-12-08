@@ -90,7 +90,7 @@ export default function App({ holds, stage }: { holds: Hold[]; stage: StageProps
           />
           <p className="privacy">
             <b>It all runs in this tab.</b> Your files never leave your browser. A lookup sends your
-            handle to the site you pick. <a href="#leaves">See what leaves this tab</a>.
+            handle to one public API. <a href="#leaves">See what leaves this tab</a>.
           </p>
           <p className="file-hint">
             Have a {exportNames} export? <a href="#export">Drop it in below</a>.
