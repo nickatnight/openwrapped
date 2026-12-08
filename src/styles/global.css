@@ -660,9 +660,11 @@ main.home > * {
     transform 200ms var(--ease-back),
     background-color 150ms var(--ease-out);
 }
-.handle .button.handle-button:hover:not([aria-disabled='true']) {
-  background: var(--c2);
-  color: var(--c2-ink);
+@media (hover: hover) {
+  .handle .button.handle-button:hover:not([aria-disabled='true']) {
+    background: var(--c2);
+    color: var(--c2-ink);
+  }
 }
 /* Slim enough that Bluesky's placeholder, name.bsky.social, shows whole at 320 px. */
 @media (max-width: 359px) {
@@ -2119,7 +2121,7 @@ a.wordmark:active {
   @supports (animation-timeline: view()) {
     .chapter > :is(h2, div, form) > :is(figure, .hold-cards, h2, h3),
     .chapter > h2,
-    .steps h3 {
+    .steps li {
       animation: slide-up linear both;
       animation-timeline: view();
       animation-range: entry 0% entry min(100%, 160px);
@@ -2175,7 +2177,7 @@ a.wordmark:active {
   .qa > div > fieldset,
   .chapter > :is(h2, div, form) > :is(figure, .hold-cards, h2, h3),
   .chapter > h2,
-  .steps h3 {
+  .steps li {
     animation: none;
   }
 }
