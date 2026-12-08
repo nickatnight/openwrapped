@@ -34,15 +34,7 @@ function Card({ name, title }: { name: SampleName; title: string }) {
   )
 }
 
-const guided: SampleName[] = [
-  'Netflix',
-  'Uber',
-  'DoorDash',
-  'Eventbrite',
-  'Lyft',
-  'Hacker News',
-  'Bluesky',
-]
+const guided: SampleName[] = ['Netflix', 'DoorDash', 'Eventbrite', 'Lyft', 'Hacker News', 'Bluesky']
 
 type Answer = {
   q: string
@@ -83,8 +75,8 @@ const faq = (analyticsOn: boolean): Answer[] => [
           <EndFrame key={name} name={name} />
         ))}
         <figcaption>
-          The last cards of sample Netflix, Uber, DoorDash, Eventbrite, Lyft, Hacker News and
-          Bluesky wraps.
+          The last cards of sample Netflix, DoorDash, Eventbrite, Lyft, Hacker News and Bluesky
+          wraps.
         </figcaption>
       </figure>
     ),
@@ -271,8 +263,8 @@ const faq = (analyticsOn: boolean): Answer[] => [
         It counts page views with Umami Cloud. For each view it records the page you opened, its
         title and the page you came from. It also records your browser, operating system, device
         type, screen size, language and rough location (country, region and city). A how-to guide
-        counts like any page, so opening one records its path, such as <code>/how-to/uber/</code>{' '}
-        for the Uber guide. It counts page views from one browser as one visitor for about a month,
+        counts like any page, so opening one records its path, such as <code>/how-to/lyft/</code>{' '}
+        for the Lyft guide. It counts page views from one browser as one visitor for about a month,
         using a hash of your IP address and browser. It sets no cookies and doesn't store your IP
         address. It also counts four actions: opening a sample, making a wrap from a handle, making
         one from a file, and saving one. Each count carries the action's name, such as "save", and

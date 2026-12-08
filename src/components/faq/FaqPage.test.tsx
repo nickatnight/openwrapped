@@ -62,7 +62,7 @@ test('the services answer names every supported service in a sentence and links 
   const answer = answerTo('Which services work?')
   const base = import.meta.env.BASE_URL
   expect(answer.textContent).toBe(
-    'These, for now: Netflix, Uber, DoorDash, Eventbrite, Lyft, GitHub, GitLab, Hacker News, and Bluesky.',
+    'These, for now: Netflix, DoorDash, Eventbrite, Lyft, GitHub, GitLab, Hacker News, and Bluesky.',
   )
   expect(
     within(answer)
@@ -70,7 +70,6 @@ test('the services answer names every supported service in a sentence and links 
       .map((a) => [a.textContent, a.getAttribute('href')]),
   ).toEqual([
     ['Netflix', `${base}how-to/netflix/`],
-    ['Uber', `${base}how-to/uber/`],
     ['DoorDash', `${base}how-to/doordash/`],
     ['Eventbrite', `${base}how-to/eventbrite/`],
     ['Lyft', `${base}how-to/lyft/`],
@@ -88,12 +87,12 @@ test('the services answer shows the last card of each guided sample, Lyft and Bl
       .getAllByRole('img')
       .map((img) => img.getAttribute('src')),
   ).toEqual(
-    ['netflix', 'uber', 'doordash', 'eventbrite', 'lyft', 'hacker-news', 'bluesky'].map(
+    ['netflix', 'doordash', 'eventbrite', 'lyft', 'hacker-news', 'bluesky'].map(
       (dir) => `${base}samples/${dir}/end.webp`,
     ),
   )
   expect(figure.querySelector('figcaption')?.textContent).toBe(
-    'The last cards of sample Netflix, Uber, DoorDash, Eventbrite, Lyft, Hacker News and Bluesky wraps.',
+    'The last cards of sample Netflix, DoorDash, Eventbrite, Lyft, Hacker News and Bluesky wraps.',
   )
 })
 
@@ -106,7 +105,6 @@ test('the FAQ points to each guide and to the privacy page, and says every handl
       .map((a) => [a.textContent, a.getAttribute('href')]),
   ).toEqual([
     ['Netflix', `${base}how-to/netflix/`],
-    ['Uber', `${base}how-to/uber/`],
     ['DoorDash', `${base}how-to/doordash/`],
     ['Eventbrite', `${base}how-to/eventbrite/`],
     ['Lyft', `${base}how-to/lyft/`],
@@ -172,9 +170,9 @@ test('the analytics answer says opening a guide records its path, only when coun
   render(<FaqPage />)
   const counted = answerTo('What does the analytics collect?')
   expect(counted.textContent).toMatch(
-    /A how-to guide counts like any page, so opening one records its path, such as \/how-to\/uber\/ for the Uber guide\./,
+    /A how-to guide counts like any page, so opening one records its path, such as \/how-to\/lyft\/ for the Lyft guide\./,
   )
-  expect(within(counted).getByText('/how-to/uber/').tagName).toBe('CODE')
+  expect(within(counted).getByText('/how-to/lyft/').tagName).toBe('CODE')
   expect(counted.textContent).not.toMatch(/which services you used/)
 
   cleanup()

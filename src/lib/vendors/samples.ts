@@ -7,7 +7,7 @@ import { blueskySlides } from './bluesky'
 import { githubSlides } from './github'
 import { gitlabSlides } from './gitlab'
 import { hackerNewsSlides } from './hackernews'
-import { doordash, eventbrite, lyft, netflix, uber } from './parsers'
+import { doordash, eventbrite, lyft, netflix } from './parsers'
 
 function seeded(seed: number) {
   let s = seed
@@ -92,45 +92,6 @@ function netflixSample() {
   })
   const file = Papa.unparse(rows)
   return netflix({ 'ViewingActivity.csv': file }, year).slides
-}
-
-function uberSample() {
-  const random = seeded(2)
-  const cities = deal(random, [
-    ['San Francisco', 52],
-    ['Oakland', 19],
-    ['Berkeley', 9],
-    ['San Jose', 4],
-    ['Sacramento', 2],
-  ])
-  const trips = times(random, cities.length, { lateNight: 7, busiestMonth: 11 }).map((at, i) => ({
-    city_name: cities[i],
-    currency_code: 'USD',
-    flow: 'UberX',
-    product_type_name: 'uberX',
-    status: 'completed',
-    begintrip_timestamp_local: localStamp(at),
-    trip_distance_miles: (1.2 + random() * 11).toFixed(2),
-    original_fare_local: money(random, 9, 38),
-  }))
-  const orders = times(random, 31, { lateNight: 4, busiestMonth: 1 }).flatMap((at, i) =>
-    Array.from({ length: 1 + (i % 3) }, (_, item) => ({
-      Restaurant_Name: pick(random, ['Noodle Bar', 'Taqueria Uno', 'Green Bowl']),
-      Request_Time_Local: localStamp(at),
-      Order_Status: 'completed',
-      Item_Name: `Item ${item + 1}`,
-      Order_Price: money(random, 18, 42),
-      Currency: 'USD',
-      Order_UUID: `order-${i}`,
-    })),
-  )
-  return uber(
-    {
-      'rider_lifetime_trips-0.csv': Papa.unparse(trips),
-      'eats_order_details-0.csv': Papa.unparse(orders),
-    },
-    year,
-  ).slides
 }
 
 function doordashSample() {
@@ -342,7 +303,6 @@ function blueskySample() {
 
 const samples = {
   Netflix: netflixSample,
-  Uber: uberSample,
   DoorDash: doordashSample,
   Eventbrite: eventbriteSample,
   Lyft: lyftSample,

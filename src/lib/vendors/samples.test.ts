@@ -12,7 +12,6 @@ afterEach(() => {
 test('there is a sample wrap for every service the page reads', () => {
   expect(sampleNames).toEqual([
     'Netflix',
-    'Uber',
     'DoorDash',
     'Eventbrite',
     'Lyft',
@@ -31,20 +30,6 @@ test.each<[SampleName, string[]]>([
       'Top shows',
       'Late-night sessions',
       'Favorite device',
-      'Busiest day',
-      'Longest streak',
-    ],
-  ],
-  [
-    'Uber',
-    [
-      'Rides taken',
-      'Miles traveled',
-      'Top cities',
-      'Late-night rides',
-      'Busiest day',
-      'Longest streak',
-      'Uber Eats orders',
       'Busiest day',
       'Longest streak',
     ],
@@ -138,7 +123,6 @@ test.each<[SampleName, string[]]>([
 })
 
 test('the samples hold the numbers the shipped sample cards show', () => {
-  expect(headline(sampleSlides('Uber'), 'Rides taken')).toBe('86')
   expect(headline(sampleSlides('Netflix'), 'Late-night sessions')).toBe('23')
   expect(sampleSlides('DoorDash').find((s) => s.title === 'Top restaurants')).toMatchObject({
     items: [

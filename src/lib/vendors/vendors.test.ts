@@ -1,10 +1,10 @@
-// Every fixture row is synthetic. Uber's fixtures use the real export's header lines. Never commit real export rows.
+// Every fixture row is synthetic. Never commit real export rows.
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
 
 import { load } from '@/lib/ingest/load'
 
-import { uber, vendors } from '.'
+import { lyft, vendors } from '.'
 import { headline, netflixCsv } from './fixtures'
 import * as netflix from './netflix'
 
@@ -39,12 +39,12 @@ test('load picks vendor files out of a zip and accepts loose files', async () =>
     'netflix-report/README.txt': strToU8('ignore me'),
   })
   const loaded = await load(
-    [new File([zip], 'netflix.zip'), new File(['x'], 'rider_lifetime_trips-0.csv')],
+    [new File([zip], 'netflix.zip'), new File(['x'], 'consumer_order_details.csv')],
     vendors,
   )
   expect(loaded.map((l) => [l.vendor.name, Object.keys(l.files)])).toEqual([
     ['Netflix', ['netflix-report/CONTENT_INTERACTION/ViewingActivity.csv']],
-    ['Uber', ['rider_lifetime_trips-0.csv']],
+    ['DoorDash', ['consumer_order_details.csv']],
   ])
   expect(await load([new File(['x'], 'random.txt')], vendors)).toEqual([])
 })
@@ -71,43 +71,12 @@ test('load never reads a loose file no source wants, even dropped beside one it 
   ])
 })
 
-test('load takes only the rides and Eats files out of an Uber export ZIP', async () => {
-  const zip = zipSync({
-    'Uber Data/Rider/rider_lifetime_trips-0.csv': strToU8('x'),
-    'Uber Data/Rider/rider_lifetime_trips-1.csv': strToU8('x'),
-    'Uber Data/Rider/rider_app_analytics-0.csv': strToU8('x'),
-    'Uber Data/Rider/rider_lifetime_ratings_received-0.csv': strToU8('x'),
-    'Uber Data/Eats/eats_order_details-0.csv': strToU8('x'),
-    'Uber Data/Account and Profile/payment_methods-0.csv': strToU8('x'),
-    'Uber Data/Account and Profile/rider_eater_saved_locations.csv': strToU8('x'),
-    'Uber Data/readme.html': strToU8('x'),
-  })
-  const loaded = await load([new File([zip], 'Uber Data Request 0000.zip')], vendors)
-  expect(loaded.map((l) => [l.vendor.name, Object.keys(l.files).sort()])).toEqual([
-    [
-      'Uber',
-      [
-        'Uber Data/Eats/eats_order_details-0.csv',
-        'Uber Data/Rider/rider_lifetime_trips-0.csv',
-        'Uber Data/Rider/rider_lifetime_trips-1.csv',
-      ],
-    ],
-  ])
-})
-
-test('load accepts either Uber CSV on its own', async () => {
-  for (const name of ['rider_lifetime_trips-0.csv', 'eats_order_details-0.csv']) {
-    const loaded = await load([new File(['x'], name)], vendors)
-    expect(loaded.map((l) => [l.vendor.name, Object.keys(l.files)])).toEqual([['Uber', [name]]])
-  }
-})
-
 test('load only matches the vendors it is given', async () => {
   const loaded = await load(
-    [new File([netflixCsv], 'ViewingActivity.csv'), new File(['x'], 'rider_lifetime_trips-0.csv')],
-    [uber],
+    [new File([netflixCsv], 'ViewingActivity.csv'), new File(['x'], 'passenger_rides.csv')],
+    [lyft],
   )
-  expect(loaded.map((l) => l.vendor.name)).toEqual(['Uber'])
+  expect(loaded.map((l) => l.vendor.name)).toEqual(['Lyft'])
 })
 
 test('load takes only the rides and payments files out of a Lyft export ZIP', async () => {
