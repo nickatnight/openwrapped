@@ -415,6 +415,7 @@ main.home > * {
     font-size: var(--text-small);
   }
 }
+/* On phones, pretty rewraps the whole lede differently in the fallback face, which raised CLS. */
 @media (min-width: 600px) {
   .hero .lede {
     text-wrap: pretty;
