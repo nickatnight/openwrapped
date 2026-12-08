@@ -374,6 +374,8 @@ main.home > * {
   .hero .lede {
     margin-top: 0.5rem;
     font-size: inherit;
+    /* pretty breaks every line differently in the fallback face, so they all move when DM Sans swaps in. */
+    text-wrap: wrap;
   }
   /* As tall as the first screen allows with Look up still on it, and narrow enough to keep See a sample wrap on
      one line beside it. */
