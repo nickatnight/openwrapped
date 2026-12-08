@@ -2108,14 +2108,12 @@ a.wordmark:active {
     .chapter > :is(h2, div, form) > :is(figure, .hold-cards, h2, h3),
     .chapter > h2,
     .steps h3 {
-      animation: rise-from-dim linear both;
+      animation: slide-up linear both;
       animation-timeline: view();
       animation-range: entry 0% entry min(100%, 160px);
     }
-    .chapter > :is(h2, div, form) > :is(h2, h3),
-    .chapter > h2,
-    .steps h3 {
-      animation-name: slide-up;
+    .chapter > :is(h2, div, form) > :is(figure, .hold-cards) {
+      animation-name: rise-from-dim;
     }
   }
 }
@@ -2144,14 +2142,12 @@ a.wordmark:active {
     .qa > .proof,
     .qa :is(h2, h3),
     .qa > div > fieldset {
-      animation: rise-from-dim linear both;
+      animation: slide-up linear both;
       animation-timeline: view();
       animation-range: entry 0% entry min(100%, 160px);
     }
-    .qa > .proof,
-    .qa :is(h2, h3),
-    .qa > div > fieldset {
-      animation-name: slide-up;
+    .qa > img {
+      animation-name: rise-from-dim;
     }
   }
 }

@@ -524,10 +524,10 @@ test("the Bluesky guide's six answers run two to a column, and no columns sectio
 })
 
 test.each(pages)(
-  '%s dims no paragraph or list item with a scroll reveal, outside the hero entrance',
+  '%s dims no heading, paragraph or list item with a scroll reveal, outside the hero entrance',
   (file) => {
     styled(file)
-    const revealed = [...document.querySelectorAll('main p, main li')]
+    const revealed = [...document.querySelectorAll('main :is(h2, h3, p, li)')]
       .filter((el) => !el.closest('.hero, .doc-hero'))
       .filter((el) => getComputedStyle(el).animationName.includes('rise-from-dim'))
       .map((el) => el.textContent?.slice(0, 40))
