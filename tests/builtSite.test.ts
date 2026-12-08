@@ -381,10 +381,9 @@ test('body text falls back to metric-matched local faces, so DM Sans swaps in wi
   const rules = [...style.sheet.cssRules]
   const root = rules.find((r) => r instanceof CSSStyleRule && r.selectorText === ':root')
   assert(root instanceof CSSStyleRule)
-  const families = root.style
-    .getPropertyValue('--font-body')
-    .split(',')
-    .map((f) => f.trim().replaceAll(/['"]/g, ''))
+  const familiesIn = (stack: string) =>
+    stack.split(',').map((f) => f.trim().replaceAll(/['"]/g, ''))
+  const families = familiesIn(root.style.getPropertyValue('--font-body'))
   const fallbacks = ['DM Sans Fallback', 'DM Sans Fallback Roboto']
   expect(families.slice(0, 3)).toEqual(['DM Sans Variable', ...fallbacks])
   expect(root.style.getPropertyValue('font-family')).toBe('var(--font-body)')
@@ -414,10 +413,10 @@ test('body text falls back to metric-matched local faces, so DM Sans swaps in wi
   styled('index.html')
   const text = document.querySelector('main p')
   assert(text)
-  const computed = getComputedStyle(text)
-    .fontFamily.split(',')
-    .map((f) => f.trim().replaceAll(/['"]/g, ''))
-  expect(computed.slice(0, 3)).toEqual(['DM Sans Variable', ...fallbacks])
+  expect(familiesIn(getComputedStyle(text).fontFamily).slice(0, 3)).toEqual([
+    'DM Sans Variable',
+    ...fallbacks,
+  ])
 })
 
 test("under reduced motion, or with no script, the home page's wrap shows its first card still", () => {
