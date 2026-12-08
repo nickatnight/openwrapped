@@ -230,10 +230,10 @@ test('the lookups section says once what every lookup shares: no files, who sees
     /The requests carry no files, nothing read from them, and no cookies or sign-in\./,
   )
   expect(shared).toMatch(
-    /GitHub, GitLab, Algolia and Bluesky each see your IP address and that the request came from OpenWrapped/,
+    /GitHub, GitLab, Bluesky and Algolia, which runs Hacker News Search, each see your IP address and that the request came from OpenWrapped/,
   )
   expect(shared).toContain(
-    "OpenWrapped doesn't store or count the handle or username. When a lookup works, the page puts it in its address. Your browser's history keeps that address like any other. Opening that address again, or a link like it that someone shared, runs the lookup with no typing. It also sends the whole address, handle included, to the host that serves openwrapped.com.",
+    "OpenWrapped doesn't store or count the handle or username. When a lookup works, the page adds the handle or username to its own address. Your browser's history keeps that address like any other. Opening it again, or opening a link like it that someone shared, runs the lookup with no typing. Your browser then sends the whole address, handle included, to the host that serves openwrapped.com.",
   )
 })
 
@@ -246,7 +246,7 @@ test.each([
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   page()
   expect(lookupPart(name).textContent).toContain(
-    `The address looks like openwrapped.com/${address} when a lookup works.`,
+    `This page's address looks like openwrapped.com/${address} after a lookup works.`,
   )
 })
 
@@ -297,9 +297,13 @@ test("the privacy page says what a Bluesky lookup sends, that Bluesky Social PBC
   page()
   const section = lookupPart('Bluesky')
   expect(section.textContent).toMatch(/public\.api\.bsky\.app/)
-  expect(section.textContent).toMatch(/Bluesky Social PBC runs it/)
+  expect(section.textContent).toMatch(
+    /Bluesky Social PBC runs that server, its public AppView, to serve posts to apps\./,
+  )
   expect(section.textContent).toMatch(/only the handle, the kind of feed, the page size/)
-  expect(section.textContent).toMatch(/at most 20 requests/)
+  expect(section.textContent).toMatch(
+    /reads the feed in batches, newest first, until it reaches posts from \d{4}, in at most 20 requests\./,
+  )
   expect(
     within(section).getByRole('link', { name: "Bluesky's privacy policy" }).getAttribute('href'),
   ).toBe('https://bsky.social/about/support/privacy-policy')

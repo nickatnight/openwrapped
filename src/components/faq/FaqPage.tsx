@@ -280,7 +280,7 @@ const faq = (analyticsOn: boolean): Answer[] => [
     ),
   },
   {
-    q: 'Is it free, and who makes it?',
+    q: 'Is it free?',
     band: true,
     a: <p>It's free and open source under the MIT license. It's an independent project.</p>,
   },

@@ -46,7 +46,7 @@ test('the FAQ has one title and a heading for each question', () => {
     'Which browsers can make the video?',
     'Why only 2026?',
     'What does the analytics collect?',
-    'Is it free, and who makes it?',
+    'Is it free?',
   ])
 })
 
@@ -264,9 +264,9 @@ test('the uploads answer says a GitHub lookup sends the handle, and the policy a
   expect(uncounted).not.toMatch(/umami/i)
 })
 
-test('the who-makes-it answer says free, MIT and independent, and leaves the trademark notice to the footer', () => {
+test('the is-it-free answer says free, MIT and independent, and leaves the trademark notice to the footer', () => {
   render(<FaqPage />)
-  const answer = answerTo('Is it free, and who makes it?').textContent
+  const answer = answerTo('Is it free?').textContent
   expect(answer).toBe(
     "It's free and open source under the MIT license. It's an independent project.",
   )

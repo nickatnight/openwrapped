@@ -90,8 +90,8 @@ function Lookup({
     <div className="lookup">
       <h3>{source}</h3>
       <p>
-        {children} The address looks like <code>openwrapped.com/?{address}</code> when a lookup
-        works. Read {policy}.
+        {children} This page's address looks like <code>openwrapped.com/?{address}</code> after a
+        lookup works. Read {policy}.
       </p>
     </div>
   )
@@ -105,15 +105,16 @@ const lookups: Part = {
       <p>
         A lookup sends a handle or username to one public API, and the answer comes back to this
         tab. The requests carry no files, nothing read from them, and no cookies or sign-in. GitHub,
-        GitLab, Algolia and Bluesky each see your IP address and that the request came from
-        OpenWrapped, as with any site that uses their APIs.
+        GitLab, Bluesky and Algolia, which runs Hacker News Search, each see your IP address and
+        that the request came from OpenWrapped, as they would for any site that uses their APIs.
       </p>
       <p>
         OpenWrapped doesn't store or count the handle or username. When a lookup works, the page
-        puts it in its address. Your browser's history keeps that address like any other. Opening
-        that address again, or a link like it that someone shared, runs the lookup with no typing.
-        It also sends the whole address, handle included, to the host that serves openwrapped.com.
-        Your browser may also remember what you type in forms, as on any site.
+        adds the handle or username to its own address. Your browser's history keeps that address
+        like any other. Opening it again, or opening a link like it that someone shared, runs the
+        lookup with no typing. Your browser then sends the whole address, handle included, to the
+        host that serves openwrapped.com. Your browser may also remember what you type in forms, as
+        on any site.
       </p>
       <Lookup
         source="GitHub"
@@ -152,10 +153,11 @@ const lookups: Part = {
           <a href="https://bsky.social/about/support/privacy-policy">Bluesky's privacy policy</a>
         }
       >
-        Your browser asks Bluesky's public AppView (public.api.bsky.app) for the account's feed.
-        Bluesky Social PBC runs it. The browser reads the feed page by page until it reaches{' '}
-        {year - 1}, in at most 20 requests. The requests carry only the handle, the kind of feed,
-        the page size and the page marker Bluesky sent back.
+        Your browser asks public.api.bsky.app for the account's feed. Bluesky Social PBC runs that
+        server, its public AppView, to serve posts to apps. The browser reads the feed in batches,
+        newest first, until it reaches posts from {year - 1}, in at most 20 requests. The requests
+        carry only the handle, the kind of feed, the page size and the page marker Bluesky sent
+        back.
       </Lookup>
     </>
   ),
