@@ -400,6 +400,14 @@ test('body text falls back to a metric-matched local face, so DM Sans swaps in w
     expect(src).toMatch(/^local\(/)
     expect(src).not.toMatch(/url\(/)
   }
+  // What the text gets, so a later rule that sets its own stack fails too.
+  styled('index.html')
+  const text = document.querySelector('main p')
+  assert(text)
+  const computed = getComputedStyle(text)
+    .fontFamily.split(',')
+    .map((f) => f.trim().replaceAll(/['"]/g, ''))
+  expect(computed.slice(0, 2)).toEqual(['DM Sans Variable', 'DM Sans Fallback'])
 })
 
 test("under reduced motion, or with no script, the home page's wrap shows its first card still", () => {
@@ -577,7 +585,9 @@ test('How it works keeps its visible list numbers, which keep the list a list in
   const steps = document.querySelector('.steps')
   assert(steps)
   expect(getComputedStyle(steps).listStyleType).not.toBe('none')
-  for (const step of steps.querySelectorAll(':scope > li')) {
+  const items = steps.querySelectorAll(':scope > li')
+  expect(items).toHaveLength(3)
+  for (const step of items) {
     expect(getComputedStyle(step).listStyleType).not.toBe('none')
     expect(getComputedStyle(step).display).toBe('list-item')
   }

@@ -6,6 +6,7 @@ import { afterEach, assert, expect, test, vi } from 'vitest'
 import { answer, leaves } from '@/components/ui/leaves'
 import { Layout } from '@/layouts/Layout'
 import { cspFor } from '@/lib/csp'
+import { year } from '@/lib/year'
 import { optOutIds, wireOptOut } from '@/scripts/optOut'
 
 import { PrivacyPage } from './PrivacyPage'
@@ -312,8 +313,8 @@ test("the privacy page says what a Bluesky lookup sends, that Bluesky Social PBC
   expect(section.textContent).toMatch(
     /only the handle, the kind of feed, how many posts to send at once, and the marker Bluesky sent back with the previous batch\./,
   )
-  expect(section.textContent).toMatch(
-    /reads the feed in batches, newest first, until it reaches posts from before \d{4}, in at most 20 requests\./,
+  expect(section.textContent).toContain(
+    `reads the feed in batches, newest first, until it reaches posts from before ${year}, in at most 20 requests.`,
   )
   expect(
     within(section).getByRole('link', { name: "Bluesky's privacy policy" }).getAttribute('href'),
