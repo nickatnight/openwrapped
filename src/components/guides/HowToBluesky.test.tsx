@@ -46,7 +46,9 @@ test('the guide names the one address a lookup asks, what it sends, and who runs
   const address = within(sends).getByText(/^public\.api\.bsky\.app\//)
   expect(address.tagName).toBe('CODE')
   expect(connect.split(' ')).toContain(`https://${address.textContent}`)
-  expect(sends.textContent).toMatch(/only your handle/)
+  expect(sends.textContent).toContain(
+    'carries only your handle, the kind of feed, how many posts to send at once, and the marker Bluesky sent back with the previous batch. It sends no cookies.',
+  )
   expect(sends.textContent).toMatch(/Bluesky Social PBC/)
   expect(sends.textContent).toMatch(/IP address/)
   expect(sends.textContent).toMatch(/stops after 20 requests/)

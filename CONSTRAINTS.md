@@ -23,8 +23,8 @@ Read this before writing code. Do not weaken it to make a change pass.
     Hacker News username or opens a page whose address holds one, sending only the username and the year's bounds,
     with no credentials.
   - Bluesky's public AppView (`https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`), only after the user
-    submits a Bluesky handle or opens a page whose address holds one, sending only the handle, the fixed filter and
-    page size, and the cursor Bluesky returned, with no credentials.
+    submits a Bluesky handle or opens a page whose address holds one, sending only the handle, the fixed filter, the
+    fixed number of posts to send at once, and the cursor Bluesky returned, with no credentials.
 - Never sent to GitHub, GitLab, Hacker News Search, Bluesky or analytics:
   - Dropped files, parsed data and other vendors' results never go to GitHub, GitLab, Hacker News Search or Bluesky.
   - File contents, file names, parsed data, vendor names, the GitHub handle, the GitLab username, the Hacker News
