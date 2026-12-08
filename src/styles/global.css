@@ -20,6 +20,23 @@
   descent-override: 30.89%;
   line-gap-override: 0%;
 }
+@font-face {
+  font-family: 'DM Sans Fallback Roboto';
+  src: local('Roboto'), local('Roboto Regular'), local('Roboto-Regular');
+  size-adjust: 104.76%;
+  ascent-override: 94.69%;
+  descent-override: 29.59%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'DM Sans Fallback Roboto';
+  font-weight: 600 700;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 108.15%;
+  ascent-override: 91.72%;
+  descent-override: 28.66%;
+  line-gap-override: 0%;
+}
 
 :root {
   color-scheme: light;
@@ -55,7 +72,8 @@
   --text-title: clamp(1.5rem, 1.1rem + 1.5vw, 2rem);
   --font-display: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
   --font-body:
-    'DM Sans Variable', 'DM Sans Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    'DM Sans Variable', 'DM Sans Fallback', 'DM Sans Fallback Roboto', system-ui, -apple-system,
+    'Segoe UI', Roboto, sans-serif;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -337,7 +355,7 @@ main.home > * {
     padding-top: 0.5rem;
   }
   .hero .lede {
-    margin-top: 0.5rem;
+    margin-top: 1rem;
     font-size: 1.1875rem;
     line-height: 1.35;
   }
@@ -373,10 +391,19 @@ main.home > * {
   .hero .lede {
     font-size: inherit;
   }
-  /* As tall as the first screen allows with Look up still on it, and narrow enough to keep See a sample wrap on
-     one line beside it. */
+  .hero .lede,
+  .phone,
+  .hero-sample,
+  .hero-actions {
+    margin-top: 0.5rem;
+  }
   .stage {
-    --w: clamp(6.5rem, min((100svh - 27rem) * 9 / 16, 100vw - 15rem), 10.5rem);
+    --to-look-up-without-phone: 30rem;
+    --w: clamp(
+      6.5rem,
+      min((100svh - var(--to-look-up-without-phone)) * 9 / 16, 100vw - 15rem),
+      10.5rem
+    );
   }
   .hero .button.big::before {
     display: none;
@@ -386,6 +413,12 @@ main.home > * {
   .hero .button.big {
     padding-inline: 0.875rem;
     font-size: var(--text-small);
+  }
+}
+/* On phones, text-wrap: pretty rewraps the whole lede differently in the fallback face, which raised CLS. */
+@media (min-width: 600px) {
+  .hero .lede {
+    text-wrap: pretty;
   }
 }
 
@@ -725,6 +758,9 @@ main.home > * {
 
 .privacy {
   font-weight: 500;
+}
+.privacy a {
+  white-space: nowrap;
 }
 @media (max-width: 599px) {
   .privacy,

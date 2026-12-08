@@ -23,8 +23,8 @@ Read this before writing code. Do not weaken it to make a change pass.
     Hacker News username or opens a page whose address holds one, sending only the username and the year's bounds,
     with no credentials.
   - Bluesky's public AppView (`https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed`), only after the user
-    submits a Bluesky handle or opens a page whose address holds one, sending only the handle, the fixed filter and
-    page size, and the cursor Bluesky returned, with no credentials.
+    submits a Bluesky handle or opens a page whose address holds one, sending only the handle, the fixed filter, the
+    fixed number of posts per reply, and the cursor Bluesky returned, with no credentials.
 - Never sent to GitHub, GitLab, Hacker News Search, Bluesky or analytics:
   - Dropped files, parsed data and other vendors' results never go to GitHub, GitLab, Hacker News Search or Bluesky.
   - File contents, file names, parsed data, vendor names, the GitHub handle, the GitLab username, the Hacker News
@@ -164,7 +164,8 @@ Checked by `noRestrictedImports` overrides in `biome.json` (`pnpm lint`), unless
 Current numbers only; how they're measured is in [AGENTS.md](AGENTS.md#measuring-sizes), past values in git history.
 Last measured 2026-12-07, by job:
 
-- 048: the index page JS, the CSS, the test count, and the `github` and `samples` chunks.
+- 049: the CSS.
+- 048: the index page JS, the test count, and the `github` and `samples` chunks.
 - 047: the `parsers` and `stats` chunks.
 - 044: the VideoStudio chunk.
 - 029: the `bluesky` chunk and the FAQ and how-to page media.
@@ -186,7 +187,7 @@ Last measured 2026-12-07, by job:
 | Lazy `samples` (See a sample wrap)      | 2.874 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy / each how-to page JS     | 0.9 / 1.4 / 0.9 kB                              | 2 kB cap (Tests and build)                               |
 | Umami tracker (`public/umami.js`)       | 4.5 kB, async, only when counting is on         | outside the 2 kB rule (owner's choice)                   |
-| CSS                                     | 8.638 kB                                        | report in the PR when it changes                         |
+| CSS                                     | 8.742 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy page media                | 238.9 / 144.3 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
 | How-to media (4 cards, end, clip)       | 167.6–183.8 kB a guide, of which clip 92.7–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
 | Home page media (cards, no clip)        | 131.5 kB                                        | report in the PR when it changes                         |

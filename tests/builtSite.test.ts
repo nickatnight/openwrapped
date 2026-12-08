@@ -373,7 +373,7 @@ test("the home page's first phone card loads first, and is the one sample card i
   expect(preloaded).toEqual([cards[0]?.getAttribute('src')])
 })
 
-test('body text falls back to a metric-matched local face, so DM Sans swaps in without moving the page', () => {
+test('body text falls back to metric-matched local faces, so DM Sans swaps in without moving the page', () => {
   const style = document.createElement('style')
   style.textContent = builtCss()
   document.head.replaceChildren(style)
@@ -381,25 +381,53 @@ test('body text falls back to a metric-matched local face, so DM Sans swaps in w
   const rules = [...style.sheet.cssRules]
   const root = rules.find((r) => r instanceof CSSStyleRule && r.selectorText === ':root')
   assert(root instanceof CSSStyleRule)
-  const families = root.style
-    .getPropertyValue('--font-body')
-    .split(',')
-    .map((f) => f.trim().replaceAll(/['"]/g, ''))
-  expect(families.slice(0, 2)).toEqual(['DM Sans Variable', 'DM Sans Fallback'])
+  const familiesIn = (stack: string) =>
+    stack.split(',').map((f) => f.trim().replaceAll(/['"]/g, ''))
+  const families = familiesIn(root.style.getPropertyValue('--font-body'))
+  const fallbacks = ['DM Sans Fallback', 'DM Sans Fallback Roboto']
+  expect(families.slice(0, 3)).toEqual(['DM Sans Variable', ...fallbacks])
   expect(root.style.getPropertyValue('font-family')).toBe('var(--font-body)')
+  const familyOf = (face: CSSFontFaceRule) =>
+    face.style.getPropertyValue('font-family').replaceAll(/['"]/g, '')
   const faces = rules.filter(
-    (r): r is CSSFontFaceRule =>
-      r instanceof CSSFontFaceRule &&
-      r.style.getPropertyValue('font-family').replaceAll(/['"]/g, '') === 'DM Sans Fallback',
+    (r): r is CSSFontFaceRule => r instanceof CSSFontFaceRule && fallbacks.includes(familyOf(r)),
   )
-  expect(faces.length).toBeGreaterThan(0)
+  expect(faces.map((face) => [familyOf(face), face.style.getPropertyValue('font-weight')])).toEqual(
+    fallbacks.flatMap((family) => [
+      [family, ''],
+      [family, '600 700'],
+    ]),
+  )
   for (const face of faces) {
-    for (const descriptor of ['size-adjust', 'ascent-override', 'descent-override'])
+    for (const descriptor of [
+      'size-adjust',
+      'ascent-override',
+      'descent-override',
+      'line-gap-override',
+    ])
       expect(face.style.getPropertyValue(descriptor), descriptor).toMatch(/^\d+(\.\d+)?%$/)
     const src = face.style.getPropertyValue('src')
     expect(src).toMatch(/^local\(/)
     expect(src).not.toMatch(/url\(/)
   }
+  // Roboto isn't on dev Macs, so a misnamed face would show only on Android, as a layout shift.
+  const localNames = (face: CSSFontFaceRule) =>
+    [...face.style.getPropertyValue('src').matchAll(/local\(['"]?([^'")]+)/g)].map((m) => m[1])
+  expect(
+    faces
+      .filter((face) => familyOf(face) === 'DM Sans Fallback Roboto')
+      .map((face) => [face.style.getPropertyValue('font-weight'), localNames(face)]),
+  ).toEqual([
+    ['', ['Roboto', 'Roboto Regular', 'Roboto-Regular']],
+    ['600 700', ['Roboto Bold', 'Roboto-Bold']],
+  ])
+  styled('index.html')
+  const text = document.querySelector('main p')
+  assert(text)
+  expect(familiesIn(getComputedStyle(text).fontFamily).slice(0, 3)).toEqual([
+    'DM Sans Variable',
+    ...fallbacks,
+  ])
 })
 
 test("under reduced motion, or with no script, the home page's wrap shows its first card still", () => {
@@ -577,7 +605,9 @@ test('How it works keeps its visible list numbers, which keep the list a list in
   const steps = document.querySelector('.steps')
   assert(steps)
   expect(getComputedStyle(steps).listStyleType).not.toBe('none')
-  for (const step of steps.querySelectorAll(':scope > li')) {
+  const items = steps.querySelectorAll(':scope > li')
+  expect(items).toHaveLength(3)
+  for (const step of items) {
     expect(getComputedStyle(step).listStyleType).not.toBe('none')
     expect(getComputedStyle(step).display).toBe('list-item')
   }

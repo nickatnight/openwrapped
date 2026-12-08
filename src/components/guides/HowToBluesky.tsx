@@ -44,8 +44,10 @@ export function HowToBluesky() {
             <wbr />
             app.bsky.feed.getAuthorFeed
           </code>{' '}
-          and carries only your handle, the kind of feed, the page size and the page marker Bluesky
-          sent back, with no cookies. Bluesky sees your IP address, as any site you visit does. See{' '}
+          and carries only your handle, the kind of feed and how many posts to send at once. From
+          the second request on, it also carries the marker Bluesky sent back with the previous
+          batch of posts, which says where that batch ended. Your browser sends no cookies. Bluesky
+          sees your IP address, as any site you visit does. See{' '}
           <a href="https://bsky.social/about/support/privacy-policy">Bluesky's privacy policy</a>{' '}
           for what it keeps.
         </p>
