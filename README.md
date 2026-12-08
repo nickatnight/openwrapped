@@ -13,7 +13,6 @@ OpenWrapped turns your own data into a Wrapped-style recap: an MP4 video and a s
 From a data export, each with a step-by-step guide:
 
 - [Netflix](https://openwrapped.com/how-to/netflix/): viewing history. If two or more profiles watched, you can also make a wrap for each one.
-- [Uber](https://openwrapped.com/how-to/uber/): rides, Uber Eats orders, or both.
 - [DoorDash](https://openwrapped.com/how-to/doordash/): orders.
 - [Eventbrite](https://openwrapped.com/how-to/eventbrite/): ticket orders.
 - [Lyft](https://openwrapped.com/how-to/lyft/): rides, and what your card paid for them.
