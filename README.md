@@ -32,10 +32,10 @@ No export yet? On the home page, press See a sample wrap, or pick a service unde
 
 Your browser reads your files and never uploads them. A lookup sends only the following to the service you pick, and never anything from your files. When the build counts visits (see Develop), the page counter also gets the event name `lookup`, but never the handle.
 
-- GitHub: the handle and the year.
+- GitHub: the handle and the year, with no cookies ([GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)).
 - GitLab: the username, the account number GitLab returns for it, and the year, with no cookies ([GitLab's privacy statement](https://about.gitlab.com/privacy/)).
 - Hacker News Search (`hn.algolia.com`), which Algolia runs: the username and the start and end of the year, with no cookies ([Algolia's privacy policy](https://www.algolia.com/policies/privacy)).
-- Bluesky's public AppView (`public.api.bsky.app`), which Bluesky Social PBC runs: the handle, the kind of feed, the page size, and the page marker Bluesky sent back, with no cookies ([Bluesky's privacy policy](https://bsky.social/about/support/privacy-policy)).
+- Bluesky's public AppView (`public.api.bsky.app`), which Bluesky Social PBC runs: the handle, the kind of feed, how many posts to send at once, and the marker Bluesky sent back with the previous batch, with no cookies ([Bluesky's privacy policy](https://bsky.social/about/support/privacy-policy)).
 
 That service also sees your IP address, as with any site that uses its API. The built site's Content Security Policy lets pages load only the site's own files. It lets them connect only to these API paths: GitHub's user, commit and issue search, GitLab's `/api/v4/users` and every path under it, Hacker News Search's `/api/v1/search_by_date`, and Bluesky's `/xrpc/app.bsky.feed.getAuthorFeed`. When the build sets an Umami website ID, it also allows Umami Cloud's page counter. That counter gets page views and the names of four actions (`sample`, `lookup`, `drop`, `save`), each with the same details as a page view. It never gets a handle or anything from a file. The counter skips visitors who send Do Not Track or Global Privacy Control, or who opt out. The full policy is at [openwrapped.com/privacy/](https://openwrapped.com/privacy/).
 
