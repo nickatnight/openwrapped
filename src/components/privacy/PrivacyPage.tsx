@@ -90,8 +90,8 @@ function Lookup({
     <div className="lookup">
       <h3>{source}</h3>
       <p>
-        {children} This page's address looks like <code>openwrapped.com/?{address}</code> after a
-        lookup works. Read {policy}.
+        {children} This page's address looks like{' '}
+        <code translate="no">openwrapped.com/?{address}</code> after a lookup works. Read {policy}.
       </p>
     </div>
   )
@@ -178,8 +178,8 @@ const counted: (Part | Part[])[] = [
         </p>
         <ul>
           <li>
-            the page's path and title, such as <code>/how-to/uber/</code> when you open the Uber
-            guide
+            the page's path and title, such as <code translate="no">/how-to/uber/</code> when you
+            open the Uber guide
           </li>
           <li>the page you came from</li>
           <li>your browser, operating system and device type</li>
@@ -205,8 +205,8 @@ const counted: (Part | Part[])[] = [
       body: (
         <p>
           Nothing, unless you opt out. Then the page saves just one thing: the{' '}
-          <code>umami.disabled</code> setting in this browser's local storage, so it stops counting
-          you. It sets no cookies.
+          <code translate="no">umami.disabled</code> setting in this browser's local storage, so it
+          stops counting you. It sets no cookies.
         </p>
       ),
     },
