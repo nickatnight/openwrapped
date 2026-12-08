@@ -1520,12 +1520,12 @@ test.each([
   [
     'on',
     '00000000-0000-4000-8000-000000000000',
-    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle to one public API. See what leaves this tab.',
+    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle to the service you pick, or to Algolia for Hacker News. See what leaves this tab.',
   ],
   [
     'off',
     '',
-    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle to one public API. See what leaves this tab.',
+    'It all runs in this tab. Your files never leave your browser. A lookup sends your handle to the service you pick, or to Algolia for Hacker News. See what leaves this tab.',
   ],
 ])(
   'with counting %s, the line after the handle form says files stay and a lookup sends the handle, and links the full table',

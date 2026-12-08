@@ -233,7 +233,7 @@ test('the lookups section says once what every lookup shares: no files, who sees
     /GitHub, GitLab, Bluesky and Algolia, which runs Hacker News Search, each see your IP address and that the request came from OpenWrapped/,
   )
   expect(shared).toContain(
-    "OpenWrapped doesn't store or count the handle or username. When a lookup works, the page adds the handle or username to its own address. Your browser's history keeps that address like any other. Opening it again, or opening a link like it that someone shared, runs the lookup with no typing. Your browser then sends the whole address, handle or username included, to the host that serves openwrapped.com.",
+    "OpenWrapped doesn't store or count the handle or username. When a lookup works, the home page adds the handle or username to its own address. Your browser's history keeps that address like any other. Opening it again, or opening a link like it that someone shared, runs the lookup with no typing. Your browser then sends the whole address, handle or username included, to the host that serves openwrapped.com.",
   )
 })
 
@@ -255,7 +255,7 @@ test.each([
   vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
   page()
   expect(lookupPart(name).textContent).toContain(
-    `This page's address looks like openwrapped.com/${address} after a lookup works.`,
+    `The home page's address looks like openwrapped.com/${address} after a ${name} lookup works.`,
   )
 })
 
@@ -309,9 +309,11 @@ test("the privacy page says what a Bluesky lookup sends, that Bluesky Social PBC
   expect(section.textContent).toMatch(
     /Bluesky Social PBC runs that server, its public AppView, to serve posts to apps\./,
   )
-  expect(section.textContent).toMatch(/only the handle, the kind of feed, the page size/)
   expect(section.textContent).toMatch(
-    /reads the feed in batches, newest first, until it reaches posts from \d{4}, in at most 20 requests\./,
+    /only the handle, the kind of feed, how many posts to send at once, and the marker Bluesky sent back with the previous batch\./,
+  )
+  expect(section.textContent).toMatch(
+    /reads the feed in batches, newest first, until it reaches posts from before \d{4}, in at most 20 requests\./,
   )
   expect(
     within(section).getByRole('link', { name: "Bluesky's privacy policy" }).getAttribute('href'),
