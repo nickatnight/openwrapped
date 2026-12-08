@@ -388,12 +388,17 @@ test('body text falls back to metric-matched local faces, so DM Sans swaps in wi
   const fallbacks = ['DM Sans Fallback', 'DM Sans Fallback Roboto']
   expect(families.slice(0, 3)).toEqual(['DM Sans Variable', ...fallbacks])
   expect(root.style.getPropertyValue('font-family')).toBe('var(--font-body)')
+  const familyOf = (face: CSSFontFaceRule) =>
+    face.style.getPropertyValue('font-family').replaceAll(/['"]/g, '')
   const faces = rules.filter(
-    (r): r is CSSFontFaceRule =>
-      r instanceof CSSFontFaceRule &&
-      fallbacks.includes(r.style.getPropertyValue('font-family').replaceAll(/['"]/g, '')),
+    (r): r is CSSFontFaceRule => r instanceof CSSFontFaceRule && fallbacks.includes(familyOf(r)),
   )
-  expect(faces).toHaveLength(4)
+  expect(faces.map((face) => [familyOf(face), face.style.getPropertyValue('font-weight')])).toEqual(
+    fallbacks.flatMap((family) => [
+      [family, ''],
+      [family, '600 700'],
+    ]),
+  )
   for (const face of faces) {
     for (const descriptor of [
       'size-adjust',
