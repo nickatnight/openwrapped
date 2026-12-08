@@ -52,7 +52,8 @@ import directions below (see Architecture).
   `cspFor()` and that every inline script and style has its hash in the policy.
 - Why each `connect-src` entry is safe:
   - Paths are exact because a source ending in `/` matches every path under it.
-  - GitHub defines only GET on the three search paths, so the page can't post to GitHub's write endpoints.
+  - GitHub defines only GET on the three search paths, so the page can't post to GitHub's write endpoints. Requests
+    omit credentials and the page holds no token.
   - GitLab's write endpoints under `https://gitlab.com/api/v4/users/` need a signed-in token or session; requests omit
     credentials and the page holds no token.
   - The Hacker News Search path is a read-only search endpoint that needs no key.
@@ -188,6 +189,20 @@ import directions below (see Architecture).
 - Fonts are self-hosted, `font-display: swap`, latin only. Every page preloads Fredoka and DM Sans, because its text is
   static HTML and would otherwise paint in the fallback and shift on swap. DM Mono (video chart axis labels, weight 500)
   has its `@font-face` on every page for the canvas, but downloads only when the studio draws or exports.
+- Until DM Sans loads, body text paints in `DM Sans Fallback`, the second family in `--font-body`. Its two
+  `@font-face` rules at the top of `src/styles/global.css` resize a local font to DM Sans's metrics, so the swap
+  moves no text:
+  - Weight 400 uses Arial, or one of its metric twins, Liberation Sans or Arimo. Arimo is listed under its variable
+    name and its static names.
+  - Weights 600 to 700 use the bold faces of the same three fonts.
+  - The `size-adjust`, `ascent-override` and `descent-override` values come from capsize run on the DM Sans latin
+    woff2 (`@capsizecss/unpack`, not a dependency). If that woff2 changes, recompute them and measure CLS again.
+  - `tests/builtSite.test.ts` checks that `:root` uses `--font-body`, that the fallback comes second, and that each
+    face has the overrides and loads only `local()` fonts.
+  - Android has none of these fonts, so the swap there still shifts text. No fallback face matches Roboto yet.
+- Text measures are in `em`, not `ch`. A `ch` is the width of "0" in the font on screen. Arial's "0" is much narrower
+  than DM Sans's, so a `ch` width changes when DM Sans swaps in. One `ch` of DM Sans is about 0.684em, so `60ch`
+  became `41em`. Use `em` for any new measure.
 
 ## CI
 
