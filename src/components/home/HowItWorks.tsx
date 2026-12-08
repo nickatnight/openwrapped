@@ -2,7 +2,7 @@ import type { Hold } from './holds'
 import { exportNames, handleNames } from './sources'
 
 const ends = [
-  ['Uber', 'The last card sums up your year.'],
+  ['Lyft', 'The last card sums up your year.'],
   ['Hacker News', 'Each card saves as a PNG to post.'],
 ] as const
 
