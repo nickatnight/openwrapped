@@ -377,10 +377,15 @@ main.home > * {
     /* pretty breaks every line differently in the fallback face, so they all move when DM Sans swaps in. */
     text-wrap: wrap;
   }
+  .phone,
+  .hero-sample,
+  .hero-actions {
+    margin-top: 0.5rem;
+  }
   /* As tall as the first screen allows with Look up still on it, and narrow enough to keep See a sample wrap on
-     one line beside it. */
+     one line beside it. Everything else down to Look up's bottom edge is about 30rem tall. */
   .stage {
-    --w: clamp(6.5rem, min((100svh - 27rem) * 9 / 16, 100vw - 15rem), 10.5rem);
+    --w: clamp(6.5rem, min((100svh - 30rem) * 9 / 16, 100vw - 15rem), 10.5rem);
   }
   .hero .button.big::before {
     display: none;
