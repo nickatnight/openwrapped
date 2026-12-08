@@ -435,7 +435,7 @@ test('How it works names its three steps, then shows two last cards, each named 
       .map((img) => img.getAttribute('alt')),
   ).toEqual([
     expect.stringMatching(/^The last card of a sample Lyft wrap: /),
-    expect.stringMatching(/^The last card of a sample Hacker News wrap: /),
+    expect.stringMatching(/^The last card of a sample Bluesky wrap: /),
   ])
 })
 

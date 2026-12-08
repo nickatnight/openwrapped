@@ -189,7 +189,7 @@ import directions below (see Architecture).
   It quantizes to 256 colours with sharp to stay under the 150 kB `tests/meta.test.ts` allows. Its sentence names every
   source by hand, so a new source means editing it and rerunning the script.
 - The home showcase shows each service's first card and its end frame (GitHub and GitLab: their one card). How it works
-  shows Lyft's and Hacker News's end frames.
+  shows Lyft's and Bluesky's end frames.
 - Fonts are self-hosted, `font-display: swap`, latin only. Every page preloads Fredoka and DM Sans, because its text is
   static HTML and would otherwise paint in the fallback and shift on swap. DM Mono (video chart axis labels, weight 500)
   has its `@font-face` on every page for the canvas, but downloads only when the studio draws or exports.

@@ -3,7 +3,7 @@ import { exportNames, handleNames } from './sources'
 
 const ends = [
   ['Lyft', 'The last card sums up your year.'],
-  ['Hacker News', 'Each card saves as a PNG to post.'],
+  ['Bluesky', 'Each card saves as a PNG to post.'],
 ] as const
 
 export function HowItWorks({ holds }: { holds: Hold[] }) {

@@ -177,7 +177,7 @@ Last measured 2026-12-08, by job:
 
 | What                                    | Size                                            | Direction                                                |
 | --------------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
-| Index page JS (with Umami ID)           | 79.682 kB chunks + 2.057 kB loader = 81.739 kB  | must not grow > 2 kB without a reason in the PR          |
+| Index page JS (with Umami ID)           | 79.683 kB chunks + 2.057 kB loader = 81.740 kB  | must not grow > 2 kB without a reason in the PR          |
 | Lazy `VideoStudio` chunk                | 68.781 kB, plus 0.7 kB `fonts`                  | report in the PR when it changes                         |
 | Lazy `soundtrack.worker`                | 1.493 kB                                        | report in the PR when it changes                         |
 | Lazy `github` / `gitlab` / `hackernews` | 2.050 / 1.828 / 1.722 kB                        | —                                                        |
@@ -191,7 +191,7 @@ Last measured 2026-12-08, by job:
 | CSS                                     | 8.739 kB                                        | report in the PR when it changes                         |
 | FAQ / privacy page media                | 238.3 / 143.8 kB, of which the clip 99.0 kB     | report in the PR when it changes                         |
 | How-to media (4 cards, end, clip)       | 168.2–183.8 kB a guide, of which clip 89.7–99.4 | report in the PR; each clip < 100 kB (built-site test)   |
-| Home page media (cards, no clip)        | 132.6 kB                                        | report in the PR when it changes                         |
+| Home page media (cards, no clip)        | 133.3 kB                                        | report in the PR when it changes                         |
 | Fonts (Fredoka / DM Sans / DM Mono)     | 29.7 / 36.9 / 15.0 kB woff2                     | no remote fonts; another family needs a reason in the PR |
 | Test count                              | 1194                                            | must not fall                                            |
 

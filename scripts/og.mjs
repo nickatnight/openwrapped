@@ -26,7 +26,7 @@ html,body{width:1200px;height:630px;overflow:hidden;background:#fff4f6;color:#1b
 h1{font:700 118px/0.92 Fredoka;letter-spacing:-0.04em}
 p{font:500 29px/1.35 'DM Sans';margin-top:34px;text-wrap:balance}
 </style>
-${card('lyft/time-in-a-lyft', -70, -30, -9)}
+${card('lyft/time-in-a-lyft', -40, -30, -9)}
 ${card('doordash/end', 40, 300, 6)}
 ${card('gitlab/commits-pushed', 1050, 110, 10)}
 <img class="phone" src="${at('public/samples/netflix/hours-watched.webp')}">
