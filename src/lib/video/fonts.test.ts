@@ -23,11 +23,11 @@ test('warmFonts asks the browser for all three candy faces', async () => {
 
 test('a face that fails to load does not block drawing', async () => {
   stubFonts(() => Promise.reject(new Error('offline')))
-  await expect(loadFonts('Uber')).resolves.toBeUndefined()
+  await expect(loadFonts('Lyft')).resolves.toBeUndefined()
 })
 
 test('a browser without the font loading API draws straight away', async () => {
-  await expect(loadFonts('Uber')).resolves.toBeUndefined()
+  await expect(loadFonts('Lyft')).resolves.toBeUndefined()
 })
 
 test('loadFonts asks for every face with the text it will draw, so other subsets load too', async () => {
@@ -38,7 +38,7 @@ test('loadFonts asks for every face with the text it will draw, so other subsets
 })
 
 test('glyphsDrawn covers what the video draws: names, labels in capitals, formatted values', () => {
-  const scenes = buildScenes('Uber', 2026, [
+  const scenes = buildScenes('Lyft', 2026, [
     {
       kind: 'stat',
       title: 'Spent',
@@ -55,7 +55,7 @@ test('glyphsDrawn covers what the video draws: names, labels in capitals, format
 test("glyphsDrawn covers the outro's formatted stat on its own", () => {
   const outro: Scene = {
     kind: 'outro',
-    title: 'Uber 2026',
+    title: 'Lyft 2026',
     stat: {
       kind: 'stat',
       title: 'Spent',
