@@ -190,12 +190,19 @@ import directions below (see Architecture).
   static HTML and would otherwise paint in the fallback and shift on swap. DM Mono (video chart axis labels, weight 500)
   has its `@font-face` on every page for the canvas, but downloads only when the studio draws or exports.
 - Until DM Sans loads, body text paints in `DM Sans Fallback`, the second family in `--font-body`. On Android it
-  paints in `DM Sans Fallback Roboto`, the third. Four `@font-face` rules at the top of `src/styles/global.css` define them.
-  Each resizes a local font to DM Sans's metrics, so where that font is installed, the swap moves almost no text:
+  paints in `DM Sans Fallback Roboto`, the third. Four `@font-face` rules at the top of `src/styles/global.css`
+  define them. Each resizes a local font to DM Sans's metrics, so where that font is installed, the swap moves almost
+  no text:
   - `DM Sans Fallback` weight 400 uses Arial, or Liberation Sans or Arimo, which have Arial's glyph widths. Its
     `local()` list names Arimo by its variable-font name and by its static-font names.
   - `DM Sans Fallback` weights 600 to 700 use the bold faces of the same three fonts.
   - `DM Sans Fallback Roboto` is for Android, which has none of those three fonts. It uses Roboto and Roboto Bold.
+  - The Roboto Bold face matches only where a static Roboto Bold is installed, which is Android 11 and older. Android
+    12 and later ship Roboto as one variable font, and Chrome's `local()` finds only its default instance, by the
+    names `Roboto` and `Roboto-Regular`. There, bold body text paints in the regular face and can still rewrap. At
+    768 px the handle form's source buttons wrap to a second row on swap and move the form (CLS about 0.08). Keep the
+    bold face, which costs nothing where it fails. Don't add `local('Roboto')` to it, because 600-weight text would
+    then paint in an unbolded regular face.
   - The `size-adjust`, `ascent-override`, `descent-override` and `line-gap-override` values come from capsize
     (`@capsizecss/unpack` and `@capsizecss/core`'s `createFontStack`, not project dependencies), run on the DM Sans
     latin woff2. For Roboto 400, the Roboto entry in `@capsizecss/metrics` gives the same values. For the Roboto Bold
