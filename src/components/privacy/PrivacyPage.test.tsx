@@ -233,9 +233,18 @@ test('the lookups section says once what every lookup shares: no files, who sees
     /GitHub, GitLab, Bluesky and Algolia, which runs Hacker News Search, each see your IP address and that the request came from OpenWrapped/,
   )
   expect(shared).toContain(
-    "OpenWrapped doesn't store or count the handle or username. When a lookup works, the page adds the handle or username to its own address. Your browser's history keeps that address like any other. Opening it again, or opening a link like it that someone shared, runs the lookup with no typing. Your browser then sends the whole address, handle included, to the host that serves openwrapped.com.",
+    "OpenWrapped doesn't store or count the handle or username. When a lookup works, the page adds the handle or username to its own address. Your browser's history keeps that address like any other. Opening it again, or opening a link like it that someone shared, runs the lookup with no typing. Your browser then sends the whole address, handle or username included, to the host that serves openwrapped.com.",
   )
 })
+
+test.each(['GitHub', 'GitLab', 'Hacker News', 'Bluesky'])(
+  "the %s lookup part leaves the shared facts to the section's opening",
+  (name) => {
+    vi.stubEnv('VITE_UMAMI_WEBSITE_ID', '')
+    page()
+    expect(lookupPart(name).textContent).not.toMatch(/IP address|no files|doesn't store|cookies/)
+  },
+)
 
 test.each([
   ['GitHub', '?github=octocat'],

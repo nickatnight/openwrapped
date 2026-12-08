@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react'
 import axe from 'axe-core'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, assert, expect, test, vi } from 'vitest'
 
 import { Layout } from '@/layouts/Layout'
 import { handleSources } from '@/lib/vendors/handles'
@@ -20,7 +20,14 @@ test('the FAQ is titled for when to read it, and its hero holds only the title a
   render(<FaqPage />)
   const title = screen.getByRole('heading', { level: 1 })
   expect(title.textContent).toBe('Before you drop a file.')
-  expect(title.parentElement?.textContent).toBe('Before you drop a file.Make your wrap')
+  const hero = title.parentElement
+  assert(hero)
+  expect(hero.querySelector('.lede')).toBeNull()
+  expect(
+    within(hero)
+      .getAllByRole('link')
+      .map((link) => link.textContent),
+  ).toEqual(['Make your wrap'])
 })
 
 test('each handle answer points to the form by its label, not by where it sits', () => {

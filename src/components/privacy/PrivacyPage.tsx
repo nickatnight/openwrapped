@@ -112,9 +112,9 @@ const lookups: Part = {
         OpenWrapped doesn't store or count the handle or username. When a lookup works, the page
         adds the handle or username to its own address. Your browser's history keeps that address
         like any other. Opening it again, or opening a link like it that someone shared, runs the
-        lookup with no typing. Your browser then sends the whole address, handle included, to the
-        host that serves openwrapped.com. Your browser may also remember what you type in forms, as
-        on any site.
+        lookup with no typing. Your browser then sends the whole address, handle or username
+        included, to the host that serves openwrapped.com. Your browser may also remember what you
+        type in forms, as on any site.
       </p>
       <Lookup
         source="GitHub"
