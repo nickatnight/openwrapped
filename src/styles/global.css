@@ -230,6 +230,7 @@ main.home > * {
   max-width: 25em;
   margin: 1.75rem 0 0;
   font-size: var(--text-sub);
+  text-wrap: pretty;
 }
 .hero-sample {
   grid-area: sample;
@@ -337,7 +338,7 @@ main.home > * {
     padding-top: 0.5rem;
   }
   .hero .lede {
-    margin-top: 0.5rem;
+    margin-top: 1rem;
     font-size: 1.1875rem;
     line-height: 1.35;
   }
@@ -371,6 +372,7 @@ main.home > * {
 }
 @media (max-width: 599px) {
   .hero .lede {
+    margin-top: 0.5rem;
     font-size: inherit;
   }
   /* As tall as the first screen allows with Look up still on it, and narrow enough to keep See a sample wrap on
@@ -725,6 +727,9 @@ main.home > * {
 
 .privacy {
   font-weight: 500;
+}
+.privacy a {
+  white-space: nowrap;
 }
 @media (max-width: 599px) {
   .privacy,
