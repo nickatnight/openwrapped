@@ -75,6 +75,28 @@ const contact: Part = {
   ),
 }
 
+function Lookup({
+  source,
+  address,
+  policy,
+  children,
+}: {
+  source: string
+  address: string
+  policy: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <div className="lookup">
+      <h3>{source}</h3>
+      <p>
+        {children} The address looks like <code>openwrapped.com/?{address}</code> when a lookup
+        works. Read {policy}.
+      </p>
+    </div>
+  )
+}
+
 const lookups: Part = {
   heading: 'Lookups',
   shape: 'spread',
@@ -94,48 +116,48 @@ const lookups: Part = {
         It also sends the whole address, handle included, to the host that serves openwrapped.com.
         Your browser may also remember what you type in forms, as on any site.
       </p>
-      <div className="lookup">
-        <h3>GitHub</h3>
-        <p>
-          Your browser asks GitHub's public API (api.github.com) about the handle's public activity
-          in {year}. The requests carry only the handle and the year. The address looks like{' '}
-          <code>openwrapped.com/?github=octocat</code> when a lookup works. Read{' '}
+      <Lookup
+        source="GitHub"
+        address="github=octocat"
+        policy={
           <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
             GitHub's privacy statement
           </a>
-          .
-        </p>
-      </div>
-      <div className="lookup">
-        <h3>GitLab</h3>
-        <p>
-          Your browser asks GitLab's public API (gitlab.com) for the account and its public activity
-          in {year}. The requests carry only the username, the number GitLab gives the account, and
-          the year. The address looks like <code>openwrapped.com/?gitlab=tanuki</code> when a lookup
-          works. Read <a href="https://about.gitlab.com/privacy/">GitLab's privacy statement</a>.
-        </p>
-      </div>
-      <div className="lookup">
-        <h3>Hacker News</h3>
-        <p>
-          Your browser asks Hacker News Search (hn.algolia.com) for the username's stories and
-          comments in {year}. Algolia runs Hacker News Search for Hacker News. The requests carry
-          only the username and the start and end of the year. The address looks like{' '}
-          <code>openwrapped.com/?hackernews=dang</code> when a lookup works. Read{' '}
-          <a href="https://www.algolia.com/policies/privacy">Algolia's privacy policy</a>.
-        </p>
-      </div>
-      <div className="lookup">
-        <h3>Bluesky</h3>
-        <p>
-          Your browser asks Bluesky's public AppView (public.api.bsky.app) for the account's feed.
-          Bluesky Social PBC runs it. The browser reads the feed page by page until it reaches{' '}
-          {year - 1}, in at most 20 requests. The requests carry only the handle, the kind of feed,
-          the page size and the page marker Bluesky sent back. The address looks like{' '}
-          <code>openwrapped.com/?bluesky=name.bsky.social</code> when a lookup works. Read{' '}
-          <a href="https://bsky.social/about/support/privacy-policy">Bluesky's privacy policy</a>.
-        </p>
-      </div>
+        }
+      >
+        Your browser asks GitHub's public API (api.github.com) about the handle's public activity in{' '}
+        {year}. The requests carry only the handle and the year.
+      </Lookup>
+      <Lookup
+        source="GitLab"
+        address="gitlab=tanuki"
+        policy={<a href="https://about.gitlab.com/privacy/">GitLab's privacy statement</a>}
+      >
+        Your browser asks GitLab's public API (gitlab.com) for the account and its public activity
+        in {year}. The requests carry only the username, the number GitLab gives the account, and
+        the year.
+      </Lookup>
+      <Lookup
+        source="Hacker News"
+        address="hackernews=dang"
+        policy={<a href="https://www.algolia.com/policies/privacy">Algolia's privacy policy</a>}
+      >
+        Your browser asks Hacker News Search (hn.algolia.com) for the username's stories and
+        comments in {year}. Algolia runs Hacker News Search for Hacker News. The requests carry only
+        the username and the start and end of the year.
+      </Lookup>
+      <Lookup
+        source="Bluesky"
+        address="bluesky=name.bsky.social"
+        policy={
+          <a href="https://bsky.social/about/support/privacy-policy">Bluesky's privacy policy</a>
+        }
+      >
+        Your browser asks Bluesky's public AppView (public.api.bsky.app) for the account's feed.
+        Bluesky Social PBC runs it. The browser reads the feed page by page until it reaches{' '}
+        {year - 1}, in at most 20 requests. The requests carry only the handle, the kind of feed,
+        the page size and the page marker Bluesky sent back.
+      </Lookup>
     </>
   ),
 }
