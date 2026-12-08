@@ -32,7 +32,6 @@ import App from './App'
 import { holds, stage } from './holds'
 
 const fileDrag = { dataTransfer: { types: ['Files'] } }
-// A rides file without Lyft's columns: its parser throws, so its wrap shows an error.
 const badLyftRides = () => new File(['not,lyft,columns\n1,2,3'], 'passenger_rides.csv')
 
 const getDropZone = () => screen.getByRole('group', { name: /drop export zips/i })

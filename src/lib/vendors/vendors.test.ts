@@ -1,4 +1,3 @@
-// Every fixture row is synthetic. Never commit real export rows.
 import { strToU8, zipSync } from 'fflate'
 import { expect, test } from 'vitest'
 
