@@ -14,3 +14,9 @@ export function currencyCode(s?: string): CurrencyCode {
   if (!isCurrencyCode(code)) throw new Error(`"${code}" isn't a currency code.`)
   return code
 }
+
+// shortcut: callers pass the first row's currency, so a year with mixed currencies is summed and shown in that one; group the sums by currency if multi-currency accounts matter.
+export const money = (amount: number, currency?: string) =>
+  new Intl.NumberFormat(undefined, { style: 'currency', currency: currencyCode(currency) }).format(
+    amount,
+  )

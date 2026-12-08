@@ -7,7 +7,7 @@ import { afterEach, assert, expect, test, vi } from 'vitest'
 
 import { FaqPage } from '@/components/faq/FaqPage'
 import { PrivacyPage } from '@/components/privacy/PrivacyPage'
-import { doordash, eventbrite, netflix, uber } from '@/lib/vendors'
+import { doordash, eventbrite, lyft, netflix, uber } from '@/lib/vendors'
 import { fetchBluesky } from '@/lib/vendors/bluesky'
 import { hnPage } from '@/lib/vendors/fixtures'
 import { fetchHackerNews } from '@/lib/vendors/hackernews'
@@ -19,6 +19,7 @@ import { HowToBluesky } from './HowToBluesky'
 import { HowToDoorDash } from './HowToDoorDash'
 import { HowToEventbrite } from './HowToEventbrite'
 import { HowToHackerNews } from './HowToHackerNews'
+import { HowToLyft } from './HowToLyft'
 import { HowToNetflix } from './HowToNetflix'
 import { HowToUber } from './HowToUber'
 
@@ -41,6 +42,7 @@ test.each<[string, () => ReactNode]>([
   ['the DoorDash guide', () => <HowToDoorDash />],
   ['the Eventbrite guide', () => <HowToEventbrite />],
   ['the Hacker News guide', () => <HowToHackerNews />],
+  ['the Lyft guide', () => <HowToLyft />],
   ['the Netflix guide', () => <HowToNetflix />],
   ['the Uber guide', () => <HowToUber />],
   ['the privacy page', () => <PrivacyPage />],
@@ -65,6 +67,7 @@ test.each<[string, () => ReactNode, string]>([
   ['the DoorDash guide', () => <HowToDoorDash />, 'doordash'],
   ['the Eventbrite guide', () => <HowToEventbrite />, 'eventbrite'],
   ['the Hacker News guide', () => <HowToHackerNews />, 'hacker-news'],
+  ['the Lyft guide', () => <HowToLyft />, 'lyft'],
   ['the Netflix guide', () => <HowToNetflix />, 'netflix'],
   ['the Uber guide', () => <HowToUber />, 'uber'],
 ])(
@@ -121,6 +124,11 @@ test.each<[string, () => ReactNode, string[]]>([
     ['Stories', 'Points on your top story', 'Busiest month', 'Late-night posts'],
   ],
   [
+    'the Lyft guide',
+    () => <HowToLyft />,
+    ['Rides taken', 'Time in a Lyft', 'Top cities', 'Longest ride'],
+  ],
+  [
     'the Netflix guide',
     () => <HowToNetflix />,
     ['Hours watched', 'Top shows', 'Late-night sessions', 'Favorite device'],
@@ -144,6 +152,7 @@ test.each<[string, () => ReactNode, string[]]>([
 
 test.each<[string, () => ReactNode, Vendor]>([
   ['the DoorDash guide', () => <HowToDoorDash />, doordash],
+  ['the Lyft guide', () => <HowToLyft />, lyft],
   ['the Netflix guide', () => <HowToNetflix />, netflix],
   ['the Uber guide', () => <HowToUber />, uber],
 ])('%s shows export rows the wrap reads into the cards it shows', async (_, page, vendor) => {
@@ -164,6 +173,7 @@ test.each<[string, () => ReactNode, Vendor]>([
 
 test.each<[string, () => ReactNode, Vendor]>([
   ['the DoorDash guide', () => <HowToDoorDash />, doordash],
+  ['the Lyft guide', () => <HowToLyft />, lyft],
   ['the Netflix guide', () => <HowToNetflix />, netflix],
   ['the Uber guide', () => <HowToUber />, uber],
 ])(
@@ -278,6 +288,13 @@ test.each([
   ['Uber', uber, HowToUber, /Privacy Center[\s\S]*Download Your Data/, /Uber's Privacy Center/],
   ['DoorDash', doordash, HowToDoorDash, /emails you when/i, /^Emailed when/],
   ['Eventbrite', eventbrite, HowToEventbrite, /emails you a ZIP/i, /^Emailed as a ZIP/],
+  [
+    'Lyft',
+    lyft,
+    HowToLyft,
+    /emails you a download link, usually within a few hours/i,
+    /^Emailed within a few hours$/,
+  ],
 ])(
   "the home page's line on how %s's export arrives is what its guide says",
   (_, vendor, Guide, guideSays, homeSays) => {

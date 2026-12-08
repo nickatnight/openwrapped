@@ -229,6 +229,7 @@ test('beside the drop zone, each export service links its guide and says how lon
     "Uber: Download it from Uber's Privacy Center",
     "DoorDash: Emailed when it's ready",
     "Eventbrite: Emailed as a ZIP when it's ready",
+    'Lyft: Emailed within a few hours',
   ])
     expect(within(list).getByRole('link', { name })).toBeTruthy()
 })
@@ -432,7 +433,7 @@ test('How it works names its three steps, then shows two last cards, each named 
     'Save it and share it',
   ])
   expect(steps[0]?.textContent).toContain(
-    'Open a sample, type a GitHub, GitLab, Hacker News, or Bluesky handle, or drop a data export from Netflix, Uber, DoorDash, or Eventbrite.',
+    'Open a sample, type a GitHub, GitLab, Hacker News, or Bluesky handle, or drop a data export from Netflix, Uber, DoorDash, Eventbrite, or Lyft.',
   )
   expect(steps[1]?.textContent).toContain('never uploads your files')
   expect(steps[2]?.textContent).toMatch(/MP4.*PNG/)
@@ -1512,7 +1513,7 @@ test('the page has no axe violations with a handle error and after a lookup', as
 test('the sentence under the headline says what you get, and from which sources', () => {
   render(<App holds={holds()} stage={stage()} />)
   expect(screen.getByRole('heading', { level: 1 }).nextElementSibling?.textContent).toBe(
-    'Turn your Netflix, Uber, DoorDash, or Eventbrite history into a short video and cards to share. A public GitHub, GitLab, Hacker News, or Bluesky profile works too.',
+    'Turn your Netflix, Uber, DoorDash, Eventbrite, or Lyft history into a short video and cards to share. A public GitHub, GitLab, Hacker News, or Bluesky profile works too.',
   )
 })
 
@@ -1549,7 +1550,7 @@ test('the hero points owners of an export to the drop zone further down', () => 
   assert(target)
   expect(target.contains(getDropZone())).toBe(true)
   expect(link.parentElement?.textContent).toBe(
-    'Have a Netflix, Uber, DoorDash, or Eventbrite export? Drop it in below.',
+    'Have a Netflix, Uber, DoorDash, Eventbrite, or Lyft export? Drop it in below.',
   )
 })
 

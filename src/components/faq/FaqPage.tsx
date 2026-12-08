@@ -34,7 +34,15 @@ function Card({ name, title }: { name: SampleName; title: string }) {
   )
 }
 
-const guided: SampleName[] = ['Netflix', 'Uber', 'DoorDash', 'Eventbrite', 'Hacker News', 'Bluesky']
+const guided: SampleName[] = [
+  'Netflix',
+  'Uber',
+  'DoorDash',
+  'Eventbrite',
+  'Lyft',
+  'Hacker News',
+  'Bluesky',
+]
 
 type Answer = {
   q: string
@@ -75,8 +83,8 @@ const faq = (analyticsOn: boolean): Answer[] => [
           <EndFrame key={name} name={name} />
         ))}
         <figcaption>
-          The last cards of sample Netflix, Uber, DoorDash, Eventbrite, Hacker News and Bluesky
-          wraps.
+          The last cards of sample Netflix, Uber, DoorDash, Eventbrite, Lyft, Hacker News and
+          Bluesky wraps.
         </figcaption>
       </figure>
     ),

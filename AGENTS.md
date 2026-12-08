@@ -110,12 +110,12 @@ import directions below (see Architecture).
   after a drop or a lookup.
 - `github`, `gitlab`, `hackernews` and `bluesky` load behind `import()` in `src/lib/vendors/handles.ts`, each on the
   first lookup for its source. Each imports the `stats` chunk, which `parsers` imports too.
-- `parsers` (`src/lib/vendors/parsers.ts`) holds the Netflix, Uber, DoorDash and Eventbrite parsers and PapaParse. It
-  loads behind one `import()` in `src/lib/vendors/index.ts` on the first drop, whichever service the file is from. The
-  four share one chunk so that every drop fetches the same files, and the host's request log can't tell which service
-  a file came from. A chunk per vendor (`netflix.<hash>.js` and so on) would put the service's name in the request
-  log. `tests/builtSite.test.ts` fails if a built chunk is named for a file vendor. If `parsers` fails to load, the
-  section for each dropped file asks for a reload (`src/components/home/ParserLoadFailure.test.tsx`).
+- `parsers` (`src/lib/vendors/parsers.ts`) holds the Netflix, Uber, DoorDash, Eventbrite and Lyft parsers and PapaParse.
+  It loads behind one `import()` in `src/lib/vendors/index.ts` on the first drop, whichever service the file is from.
+  The five share one chunk so that every drop fetches the same files, and the host's request log can't tell which
+  service a file came from. A chunk per vendor (`netflix.<hash>.js` and so on) would put the service's name in the
+  request log. `tests/builtSite.test.ts` fails if a built chunk is named for a file vendor. If `parsers` fails to load,
+  the section for each dropped file asks for a reload (`src/components/home/ParserLoadFailure.test.tsx`).
 - `load` (the file reader) and the `browser` chunk it imports (fflate) load behind `import()` in
   `src/components/home/useWraps.ts` on the first drop. `VideoStudio` imports the same `browser` chunk, so a lookup with
   no drop fetches it with the studio.

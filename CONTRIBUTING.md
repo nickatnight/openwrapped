@@ -12,7 +12,9 @@ Netflix or DoorDash. Others look up a handle, like GitHub or Hacker News.
 
 1. Add a parser in `src/lib/vendors/`. Its `wrap()` returns `{ slides }`. See `Vendor` in `src/types/domain.ts` for the
    full shape. (Netflix also returns `profiles`, one wrap per person on a shared export.)
-2. Register it in `src/lib/vendors/index.ts`.
+2. Register it in `src/lib/vendors/index.ts`. For a file source, set `wrap` there to `lazyParser('<source>')`. That
+   loads `src/lib/vendors/parsers.ts`, the one chunk every file parser shares, and calls its export named
+   `<source>`. So also export the parser's `wrap` from `parsers.ts` under that name.
 3. Add its name to the page description in `src/pages/index.astro`. The layout, `src/layouts/Base.astro`, uses that
    description for both the meta description and `og:description`.
 4. Add it to the source list in the README.

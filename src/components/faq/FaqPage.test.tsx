@@ -62,7 +62,7 @@ test('the services answer names every supported service in a sentence and links 
   const answer = answerTo('Which services work?')
   const base = import.meta.env.BASE_URL
   expect(answer.textContent).toBe(
-    'These, for now: Netflix, Uber, DoorDash, Eventbrite, GitHub, GitLab, Hacker News, and Bluesky.',
+    'These, for now: Netflix, Uber, DoorDash, Eventbrite, Lyft, GitHub, GitLab, Hacker News, and Bluesky.',
   )
   expect(
     within(answer)
@@ -73,12 +73,13 @@ test('the services answer names every supported service in a sentence and links 
     ['Uber', `${base}how-to/uber/`],
     ['DoorDash', `${base}how-to/doordash/`],
     ['Eventbrite', `${base}how-to/eventbrite/`],
+    ['Lyft', `${base}how-to/lyft/`],
     ['Hacker News', `${base}how-to/hacker-news/`],
     ['Bluesky', `${base}how-to/bluesky/`],
   ])
 })
 
-test('the services answer shows the last card of each guided sample, Eventbrite and Bluesky included, and names them', () => {
+test('the services answer shows the last card of each guided sample, Lyft and Bluesky included, and names them', () => {
   render(<FaqPage />)
   const figure = answerTo('Which services work?').nextElementSibling as HTMLElement
   const base = import.meta.env.BASE_URL
@@ -87,12 +88,12 @@ test('the services answer shows the last card of each guided sample, Eventbrite 
       .getAllByRole('img')
       .map((img) => img.getAttribute('src')),
   ).toEqual(
-    ['netflix', 'uber', 'doordash', 'eventbrite', 'hacker-news', 'bluesky'].map(
+    ['netflix', 'uber', 'doordash', 'eventbrite', 'lyft', 'hacker-news', 'bluesky'].map(
       (dir) => `${base}samples/${dir}/end.webp`,
     ),
   )
   expect(figure.querySelector('figcaption')?.textContent).toBe(
-    'The last cards of sample Netflix, Uber, DoorDash, Eventbrite, Hacker News and Bluesky wraps.',
+    'The last cards of sample Netflix, Uber, DoorDash, Eventbrite, Lyft, Hacker News and Bluesky wraps.',
   )
 })
 
@@ -108,6 +109,7 @@ test('the FAQ points to each guide and to the privacy page, and says every handl
     ['Uber', `${base}how-to/uber/`],
     ['DoorDash', `${base}how-to/doordash/`],
     ['Eventbrite', `${base}how-to/eventbrite/`],
+    ['Lyft', `${base}how-to/lyft/`],
     ['Hacker News', `${base}how-to/hacker-news/`],
     ['Bluesky', `${base}how-to/bluesky/`],
   ])

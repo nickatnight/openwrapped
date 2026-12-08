@@ -15,6 +15,7 @@ test('there is a sample wrap for every service the page reads', () => {
     'Uber',
     'DoorDash',
     'Eventbrite',
+    'Lyft',
     'GitHub',
     'GitLab',
     'Hacker News',
@@ -68,6 +69,18 @@ test.each<[SampleName, string[]]>([
       'Top venues',
       'Top organizers',
       'Busiest month',
+      'Busiest day',
+      'Longest streak',
+    ],
+  ],
+  [
+    'Lyft',
+    [
+      'Rides taken',
+      'Time in a Lyft',
+      'Top cities',
+      'Longest ride',
+      'Late-night rides',
       'Busiest day',
       'Longest streak',
     ],
@@ -141,6 +154,7 @@ test('the samples hold the numbers the shipped sample cards show', () => {
   expect(sampleSlides('Eventbrite').find((s) => s.title === 'Top organizers')).toMatchObject({
     items: expect.arrayContaining([{ label: 'Salt & Co', count: 3 }]),
   })
+  expect(headline(sampleSlides('Lyft'), 'Rides taken')).toBe('61')
   expect(sampleSlides('Hacker News').find((s) => s.title === 'Stories')).toMatchObject({
     value: 42,
     detail: 'for 1,318 points in all',
@@ -152,6 +166,23 @@ test('the samples hold the numbers the shipped sample cards show', () => {
       { label: '#birding', count: 11 },
     ],
   })
+})
+
+test("the Lyft sample's top five cities leave out its four airport pickups and its sixth city, Long Beach", () => {
+  expect(sampleSlides('Lyft').find((s) => s.title === 'Top cities')).toMatchObject({
+    items: [
+      { label: 'Los Angeles', count: 26 },
+      { label: 'Santa Monica', count: 12 },
+      { label: 'Pasadena', count: 7 },
+      { label: 'Burbank', count: 5 },
+      { label: 'Glendale', count: 4 },
+    ],
+  })
+  const longBeachRides = 3
+  const airportPickups = 4
+  expect(headline(sampleSlides('Lyft'), 'Rides taken')).toBe(
+    String(26 + 12 + 7 + 5 + 4 + longBeachRides + airportPickups),
+  )
 })
 
 // Kiritimati is 14 hours ahead with no DST; New York and Lord Howe (a 30-minute DST) skip an hour at night, where the late-night times fall.
