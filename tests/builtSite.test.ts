@@ -542,7 +542,7 @@ test("the Privacy page's lookups are one section in two columns, each source's p
   )?.nextElementSibling
   assert(body)
   expect(getComputedStyle(body).columnCount).toBe('2')
-  const parts = [...body.querySelectorAll(':scope > div')]
+  const parts = [...body.querySelectorAll(':scope > .lookup')]
   expect(parts.map((part) => part.querySelector('h3')?.textContent)).toEqual([
     'GitHub',
     'GitLab',

@@ -94,7 +94,7 @@ const lookups: Part = {
         It also sends the whole address, handle included, to the host that serves openwrapped.com.
         Your browser may also remember what you type in forms, as on any site.
       </p>
-      <div>
+      <div className="lookup">
         <h3>GitHub</h3>
         <p>
           Your browser asks GitHub's public API (api.github.com) about the handle's public activity
@@ -106,7 +106,7 @@ const lookups: Part = {
           .
         </p>
       </div>
-      <div>
+      <div className="lookup">
         <h3>GitLab</h3>
         <p>
           Your browser asks GitLab's public API (gitlab.com) for the account and its public activity
@@ -115,7 +115,7 @@ const lookups: Part = {
           works. Read <a href="https://about.gitlab.com/privacy/">GitLab's privacy statement</a>.
         </p>
       </div>
-      <div>
+      <div className="lookup">
         <h3>Hacker News</h3>
         <p>
           Your browser asks Hacker News Search (hn.algolia.com) for the username's stories and
@@ -125,7 +125,7 @@ const lookups: Part = {
           <a href="https://www.algolia.com/policies/privacy">Algolia's privacy policy</a>.
         </p>
       </div>
-      <div>
+      <div className="lookup">
         <h3>Bluesky</h3>
         <p>
           Your browser asks Bluesky's public AppView (public.api.bsky.app) for the account's feed.

@@ -1366,7 +1366,7 @@ main.home > * {
     break-inside: avoid;
   }
 }
-.qa.spread > div > div {
+.lookup {
   padding-top: var(--s1);
 }
 @media (min-width: 600px) {
