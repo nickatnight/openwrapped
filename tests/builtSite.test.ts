@@ -386,6 +386,7 @@ test('body text falls back to a metric-matched local face, so DM Sans swaps in w
     .split(',')
     .map((f) => f.trim().replaceAll(/['"]/g, ''))
   expect(families.slice(0, 2)).toEqual(['DM Sans Variable', 'DM Sans Fallback'])
+  expect(root.style.getPropertyValue('font-family')).toBe('var(--font-body)')
   const faces = rules.filter(
     (r): r is CSSFontFaceRule =>
       r instanceof CSSFontFaceRule &&
@@ -576,6 +577,10 @@ test('How it works keeps its visible list numbers, which keep the list a list in
   const steps = document.querySelector('.steps')
   assert(steps)
   expect(getComputedStyle(steps).listStyleType).not.toBe('none')
+  for (const step of steps.querySelectorAll(':scope > li')) {
+    expect(getComputedStyle(step).listStyleType).not.toBe('none')
+    expect(getComputedStyle(step).display).toBe('list-item')
+  }
 })
 
 test("the Privacy page's lookups are one section in two columns, each source's part kept whole", () => {
